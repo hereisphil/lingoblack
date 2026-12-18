@@ -9,22 +9,26 @@ export const EXERCISES = [
   "listening-flip",
   "term-typed",
   "picture-flip",
+  "meaning-choice",
+  "term-choice",
 ] as const
 
 /** What each one asks of the learner: packages/core/README.md, "Exercises". */
 export type Exercise = (typeof EXERCISES)[number]
 
 /**
- * `typed`: the Evaluator checks what the learner typed. `flip`: the learner
- * thinks of the answer, flips the card, and rates themselves.
+ * `typed`: the Evaluator checks what the learner typed. `flip`: the learner thinks of the answer,
+ * flips the card, and rates themselves. `choice`: the learner picks the answer from a few (#137).
  */
-export type ExerciseKind = "typed" | "flip"
+export type ExerciseKind = "typed" | "flip" | "choice"
 
 const KIND = {
   "meaning-typed": "typed",
   "listening-flip": "flip",
   "term-typed": "typed",
   "picture-flip": "flip",
+  "meaning-choice": "choice",
+  "term-choice": "choice",
 } as const satisfies Record<Exercise, ExerciseKind>
 
 export function exerciseKind(exercise: Exercise): ExerciseKind {
@@ -39,6 +43,8 @@ const ASKS = {
   "listening-flip": "meaning",
   "term-typed": "term",
   "picture-flip": "term",
+  "meaning-choice": "meaning",
+  "term-choice": "term",
 } as const satisfies Record<Exercise, ExerciseAsks>
 
 export function exerciseAsks(exercise: Exercise): ExerciseAsks {
@@ -85,6 +91,8 @@ export type ExerciseCard = {
   readonly sameMeaning?: readonly string[] | undefined
   /** The author says capitals don't matter for this word, even in strict spelling (#147). */
   readonly ignoreCase?: boolean | undefined
+  /** A choice card's options in the order shown, the answer among them (`choiceOptions`, #137). */
+  readonly options?: readonly string[] | undefined
 }
 
 /**
@@ -111,7 +119,24 @@ export type ExerciseMaterials = {
   readonly meaningPicture: boolean
   /** The learner spells strictly and the word's spelling track is due (`spellingDue`, #147). */
   readonly spellingDue?: boolean | undefined
+  /** Enough other meanings in the course to pick this word's from (`hasChoice`, #137). */
+  readonly meaningChoice?: boolean | undefined
+  /** Enough other words in the course to pick this one from, by its meaning (#137). */
+  readonly termChoice?: boolean | undefined
 }
+
+/**
+ * How often each exercise comes up against the others. Picking from a few is easier than
+ * recalling and can be a lucky guess, so the two choice exercises together count as one (#137).
+ */
+const WEIGHT = {
+  "meaning-typed": 1,
+  "listening-flip": 1,
+  "term-typed": 1,
+  "picture-flip": 1,
+  "meaning-choice": 0.5,
+  "term-choice": 0.5,
+} as const satisfies Record<Exercise, number>
 
 /**
  * Whether a word's spelling should be tested now, under strict spelling (#147): its spelling
@@ -127,8 +152,8 @@ export function spellingDue(
 }
 
 /**
- * How to test a word this session: packages/core/README.md, "Exercises". A word
- * in review gets any exercise it has at random, or is typed when its spelling is due.
+ * How to test a word this session: packages/core/README.md, "Exercises". A word in review
+ * gets any exercise it has at random, by `WEIGHT`, or is typed when its spelling is due.
  */
 export function pickExercise(
   progress: CardProgress,
@@ -147,11 +172,18 @@ export function pickExercise(
         return materials.audio
       case "picture-flip":
         return materials.meaningPicture
+      case "meaning-choice":
+        return materials.meaningChoice === true
+      case "term-choice":
+        return materials.termChoice === true
     }
   })
-  const index = Math.min(
-    Math.floor(random() * offered.length),
-    offered.length - 1
-  )
-  return offered[index] ?? "meaning-typed"
+  const total = offered.reduce((sum, exercise) => sum + WEIGHT[exercise], 0)
+  const drawn = random() * total
+  let reached = 0
+  for (const exercise of offered) {
+    reached += WEIGHT[exercise]
+    if (drawn < reached) return exercise
+  }
+  return offered.at(-1) ?? "meaning-typed"
 }

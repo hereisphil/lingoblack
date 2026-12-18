@@ -22,7 +22,7 @@ const sizes = [
   { width: 1440, height: 900, fold: true },
 ] as const
 
-/** Study screens with the most text: a prompt, a revealed answer, a mnemonic with its arrows, and both sides of a listening and a picture card. */
+/** Study screens with the most text: a prompt, a revealed answer, a mnemonic with its arrows, a listening, a picture and a choice card. */
 const study = "/study/spanish-core-1000?mode=learn"
 const studyPaths = [
   study,
@@ -41,6 +41,9 @@ const studyPaths = [
   // A picture card (#248): the picture with its question, then the word.
   `${study}&preview=picture`,
   `${study}&preview=picture-flipped`,
+  // A choice card (#137): four short options two to a row, and four long phrases that wrap.
+  `${study}&preview=choice`,
+  `${study}&preview=choice-long`,
   // The summary's Learn 5 more, with its line under the buttons (#258).
   `${study}&preview=complete-learn-more`,
   // Focus mode's header (#290): Sound and Leave focus, with a long title beside them.

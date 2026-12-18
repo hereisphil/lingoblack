@@ -17,6 +17,9 @@ export type StudyModeData = z.infer<typeof studyModeSchema>
  */
 export const MAX_SESSION_CARDS = 100
 
+/** Wrong options sent per word for a choice card (#137): more than it shows, so they vary. */
+export const CHOICE_DISTRACTOR_POOL = 6
+
 /** The most new words one "learn more" may ask for past today's limit. */
 export const MAX_EXTRA_NEW_CARDS = 100
 
@@ -60,6 +63,20 @@ export const studyCardSchema = cardSchema.extend({
    * Absent until the learner has spelled it strictly once.
    */
   spelling: cardProgressSchema.optional(),
+  /**
+   * Wrong options for testing the word by choice (#137), from core's `choiceDistractors`: other
+   * words' meanings and other words, nearest in the course first. Only for a word in review.
+   */
+  distractors: z
+    .object({
+      meanings: z
+        .array(z.string().min(1).max(CARD_TEXT_LIMITS.answer))
+        .max(CHOICE_DISTRACTOR_POOL),
+      terms: z
+        .array(z.string().min(1).max(CARD_TEXT_LIMITS.term))
+        .max(CHOICE_DISTRACTOR_POOL),
+    })
+    .optional(),
 })
 
 export type StudyCardData = z.infer<typeof studyCardSchema>

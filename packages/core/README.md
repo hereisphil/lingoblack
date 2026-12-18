@@ -8,7 +8,7 @@ The web app, the Hono API (`apps/api`, #106) and the future mobile app call the 
 
 LingoBlack is for everyday learners and schools. Beginners shouldn't have to pick among cryptic `Again / Hard / Good / Easy` buttons. The default is **assistive grading**: the app checks typed answers, tells a typo from a struggle, and nudges (never punishes) based on response time. FSRS does the scheduling math; this package is the **human interface** to it.
 
-The grading modes (#133), and Speed Review and Classroom mode (#134), are built. More exercise types (#137) and the school pack (#136) are still Going Beyond work. Strict spelling (#147) is opt-in, one language at a time: see "Strict spelling" below.
+The grading modes (#133), Speed Review and Classroom mode (#134), and multiple choice (#137) are built. Speech scoring (#137) and the school pack (#136) are still Going Beyond work. Strict spelling (#147) is opt-in, one language at a time: see "Strict spelling" below.
 
 ## Pipeline
 
@@ -42,15 +42,16 @@ The session reducer runs the whole loop for a queue of cards.
 | `@workspace/core/keyboard/answer-field-reducer` | `answerFieldReducer`, `startAnswerField`, `AnswerFieldState`, `AnswerFieldEvent`: the answer field with its on-screen keys (#147) |
 | `@workspace/core/keyboard/hangul`           | `typeJamo`, `deleteJamo`: the on-screen keyboard's Korean syllable composition (#147)                                                                                                  |
 | `@workspace/core/answer/same-meaning`       | `sameMeaningTerms`: each word's other words in the course with the same shown meaning (ser and estar)                                                                                  |
-| `@workspace/core/srs/outcome`               | `ReviewOutcome`, `GradingMode`, `Grading`, `outcomeChoices`, `applyOutcome`, `previewOutcomeDue`, `spellingOutcome`                                                                    |
+| `@workspace/core/srs/outcome`               | `ReviewOutcome`, `GradingMode`, `Grading`, `outcomeChoices`, `recognitionChoices`, `applyOutcome`, `previewOutcomeDue`, `spellingOutcome`                                              |
 | `@workspace/core/srs/progress`              | `CardProgress`, `createProgress`, `isDue`, plus rating-level `applyRating` / `previewDue`                                                                                              |
-| `@workspace/core/study/timing`              | `capElapsedMs`, `suggestOutcome`, `suggestFlipOutcome`, `defaultOutcome`, `attemptChoices`, `Attempt`, `speedReviewMs`, `TIME_UP_CHOICES`, `MAX_INFORMATIVE_MS`, `MAX_SPEED_REVIEW_MS` |
+| `@workspace/core/study/timing`              | `capElapsedMs`, `suggestOutcome`, `suggestFlipOutcome`, `suggestChoiceOutcome`, `defaultOutcome`, `attemptChoices`, `Attempt`, `speedReviewMs`, `TIME_UP_CHOICES`, `MAX_INFORMATIVE_MS`, `MAX_SPEED_REVIEW_MS` |
 | `@workspace/core/study/exercise`            | `Exercise`, `EXERCISES`, `exerciseKind`, `exerciseAsks`, `exerciseAnswers`, `exerciseOtherWords`, `exerciseLanguage`, `pickExercise`, `spellingDue`, `checksSpelling`, `ExerciseMaterials`                                               |
+| `@workspace/core/study/choice`              | `choiceDistractors`, `choiceOptions`, `hasChoice`, `CHOICE_OPTIONS`, `MIN_CHOICE_OPTIONS`, `ChoiceDistractors`: a choice card's options (#137) |
 | `@workspace/core/random/seeded-random`      | `seededRandom`: a repeatable `Math.random` for tests and previews                                                                                                                      |
 | `@workspace/core/study/course-progress`     | `summarizeCourseProgress`, `sessionCards`, `extraNewCards`, `StudyMode`, `isSeen`, `isMastered`, `isTricky` and their thresholds                                                       |
 | `@workspace/core/study/spelling-stats`      | `summarizeSpelling`, `SpellingStats`, `SpellingCheckCount` |
 | `@workspace/core/study/history`             | `summarizeHistory`, `historyWindows`, `daysOfStudy`, `newWordsStartedOn`, `todayWindowStart`, `retentionStart`, `localDate`, `shiftDate`, `DAILY_GOAL_WORDS`                           |
-| `@workspace/core/study/session-reducer`     | `startSession`, `startLearnSession`, `sessionReducer`, `sessionCounts`, `LEARN_BATCH_SIZE`, `SessionCard`, `SessionState`, `PausableState`, `SessionEvent`, `SessionReview`            |
+| `@workspace/core/study/session-reducer`     | `startSession`, `startLearnSession`, `sessionReducer`, `sessionCounts`, `sessionAttempt`, `LEARN_BATCH_SIZE`, `SessionCard`, `SessionState`, `PausableState`, `SessionEvent`, `SessionReview`            |
 | `@workspace/core/study/summary`             | `summarizeSession`: what a finished session adds up to, for the summary screen                                                                                                         |
 | `@workspace/core/form/form-reducer`         | `createFormReducer`, `startForm`, `FormState`, `FormEvent`, `FieldErrors`, `Validate`                                                                                                  |
 | `@workspace/core/form/sign-in-method-reducer` | `signInMethodReducer`, `startSignInMethod`, `idleSignInMethod`, `SignInMethod`, `SignInMethodState`: a sign-in without the form, Google or a passkey, one at a time (#107) |
@@ -156,7 +157,7 @@ Fixtures for Spanish, French, English, German, Korean, Japanese, Chinese, Arabic
 
 ### Choice and dictation — `answer/choice`, `answer/listening`
 
-Tasks other than typing the answer give the same `Evaluation`, so `outcomeChoices`, the timing nudges and the dock need nothing new. No exercise uses them yet; they are ready for one.
+Tasks other than typing the answer give the same `Evaluation`, so `outcomeChoices`, the timing nudges and the dock need nothing new. The choice exercises (#137) use `evaluateChoice`; no exercise uses `evaluateDictation` yet.
 
 - **`evaluateChoice(expected, picked, options?)`**: the learner picked one of the options shown. `exact` for an accepted answer, `near` with `reason: "other-word"` for one of `otherWords`, `wrong` otherwise. Never `near` for an accent or a typo: a pick is not a slip of the keyboard. The language's policy decides when two options are the same (`o'clock` and `oclock` in English).
 - **`evaluateDictation(term, typed, options?)`**: the learner heard the word and typed it in its own language. Checked as a typed answer with the learning language's policy; a homophone in `homophones` (verre or vers for vert) is `near` with `reason: "other-word"`, since the ear can't tell it from the word.
@@ -191,6 +192,8 @@ Outcomes are stable codes; `apps/web` maps them to localized labels.
 - **`full`** always offers all four, even after a wrong answer. It is for learners who want to grade every card themselves.
 
 `Grading` is a mode with a desired retention, as a session uses them; `DEFAULT_GRADING` is `assistive` at 0.9.
+
+`recognitionChoices(evaluation, mode)` is the same after a pick from a few options (#137), with one change: a right pick in `assistive` offers `tough` ("No, I guessed") and `got_it` ("Yes, I knew it"), never `easy`. Recognizing a word is easier than recalling it, and one pick in four is right by luck.
 
 `known` is never one of these choices: it comes from the prompt, before any answer, and only for a word the learner has never reviewed (`canMarkKnown(progress)`). It schedules like `easy`, about 54 days out, so a word the learner knows comes back once as a check. It is logged as its own outcome, so history can tell "knew it on sight" from "typed it easily" (#158). The dock's four are typed `AnswerOutcome`; `ReviewOutcome` adds `known`.
 
@@ -227,10 +230,11 @@ The scheduler is ts-fsrs v6's **FSRS-7** preset with 90% desired retention, buil
 - `capElapsedMs(ms)` drops broken measurements (negative, `NaN`, infinite) and caps long gaps at 30 s. Store the result as a review's `durationMs`.
 - `suggestOutcome({ evaluation, elapsedMs, progress })` returns an outcome to pre-highlight, or `null`. A quick exact answer suggests `easy` (never on a first review); a quick near answer suggests `got_it`, a slow one `tough`. "Quick" is 2 s plus 0.3 s per character. Timing never lowers a grade on its own.
 - `suggestFlipOutcome({ answer, elapsedMs })` does the same for a flip card, where nothing was typed. It uses the same "quick" for the answer the learner had to think of. From twice that it suggests `tough` ("I think so"), from four times `missed` ("No, I didn't"). Otherwise it returns `null` and the default, `got_it`, stands. An everyday session has no visible countdown: that is Speed Review, below.
+- `suggestChoiceOutcome({ options, elapsedMs })` does the same for a right pick (#137). "Quick" is 2 s plus 0.1 s per letter of every option, the time to read them. From twice that it suggests `tough`, a soft miss: a slow pick was likely a search or a guess. Otherwise `null`, and the default is `got_it`.
 - `defaultOutcome(attempt, elapsedMs, progress, mode)` is the outcome Enter confirms. The timing nudge when there is one, else `got_it` for a right answer or a flip (never `easy`) and `missed` for a wrong answer, a reveal or a time-up. `null` on a near answer with no nudge: only the learner knows which it was. In `simple` mode a nudge to `tough` or `easy` becomes `got_it`, the only pass it offers.
-- `attemptChoices(attempt, mode)` is the outcomes the learner may pick: `outcomeChoices(evaluation, mode)` for a typed answer, `outcomeChoices(null, mode)` for a flip, and only `missed` (`TIME_UP_CHOICES`) for a time-up, in any mode.
+- `attemptChoices(attempt, mode)` is the outcomes the learner may pick: `outcomeChoices(evaluation, mode)` for a typed answer, `recognitionChoices(evaluation, mode)` for a pick, `outcomeChoices(null, mode)` for a flip, and only `missed` (`TIME_UP_CHOICES`) for a time-up, in any mode.
 
-**Speed Review (#134)** is the opt-in session with a countdown. `speedReviewMs(card)` is a card's time: 5 s plus 0.4 s a letter of `exerciseAnswers(card)[0]` for a typed card, 4 s plus 0.15 s a letter for a flip card, and 2 s more for `listening-flip`, rounded up to whole seconds and never over `MAX_SPEED_REVIEW_MS` (20 s, under the 30 s past which a time says nothing). When it runs out, the app sends `TIME_UP` (below).
+**Speed Review (#134)** is the opt-in session with a countdown. `speedReviewMs(card)` is a card's time: 5 s plus 0.4 s a letter of `exerciseAnswers(card)[0]` for a typed card, 4 s plus 0.15 s a letter for a flip card, 2 s more for `listening-flip`, and 3 s plus 0.1 s a letter of every option for a choice card, rounded up to whole seconds and never over `MAX_SPEED_REVIEW_MS` (20 s, under the 30 s past which a time says nothing). When it runs out, the app sends `TIME_UP` (below).
 
 Measuring the time, and stopping it while the tab is hidden or the session paused, are app concerns.
 
@@ -244,18 +248,23 @@ A session can test one word in more than one way (#245). Every exercise ends in 
 | `listening-flip` | flip  | hears the word, thinks of its meaning, flips (#246)             | `answers`                  |
 | `term-typed`     | typed | sees the meaning, types the word (#247)                         | `[term]`                   |
 | `picture-flip`   | flip  | sees a picture of the meaning, thinks of the word, flips (#248) | `[term]`                   |
+| `meaning-choice` | choice | sees the word, picks its meaning from up to four (#137)        | `answers`                  |
+| `term-choice`    | choice | sees the meaning, picks the word from up to four (#137)        | `[term]`                   |
 
 - **Typed**: `SUBMIT` checks the answer with the Evaluator, or `REVEAL` skips it, as before.
 - **Flip**: `FLIP` turns the card over with nothing to check (`evaluation: null`), so the learner may pick any of the four outcomes. `suggestFlipOutcome` moves the default down after a slow flip.
+- **Choice**: `CHOOSE` checks the option picked with `evaluateChoice` against `exerciseAnswers(card)`, or `REVEAL` skips it. Its outcomes are `recognitionChoices`, and `suggestChoiceOutcome` moves the default to `tough` after a slow pick.
 
-The reducer ignores `SUBMIT` and `REVEAL` on a flip card and `FLIP` on a typed card. A missed card comes back as the same exercise.
+The reducer ignores `SUBMIT` on a flip or choice card, `CHOOSE` on any other card or for a pick that isn't one of the card's `options`, `REVEAL` on a flip card and `FLIP` on any other. A missed card comes back as the same exercise, with the same options in the same places.
+
+A choice card's options come from the course (#137). `choiceDistractors(cards, cardIds, pool)` gives each card up to `pool` wrong meanings and wrong words, nearest in course order first, since words learned together are likely mix-ups. It never gives one that is also right: another card's meaning for the same word (bank and bench for banco), or a word that accepts the card's shown meaning (estar for ser). The API runs it and sends the result (`distractors`). `choiceOptions(card, distractors, random)` draws `CHOICE_OPTIONS - 1` (3) of them at random and shuffles the answer in. `hasChoice(distractors)` says whether there are enough for at least `MIN_CHOICE_OPTIONS` (3).
 
 When the meaning is the prompt, another word can be right too: "to be" is ser and estar. `exerciseOtherWords` gives `term-typed` and `picture-flip` cards their `sameMeaning` words, which the reducer passes to the Evaluator as `otherWords`, so estar on ser's card is `near` (`reason: "other-word"`), never wrong.
 
 `pickExercise(progress, materials, random)` says how to test a word, before the session starts:
 
 - A word not in `review` is tested as `meaning-typed`, as it always was. That is a new word, and one in learning or relearning: the learner has not answered it right since they last missed it.
-- A word in `review` gets any exercise it has, each as likely: `meaning-typed` and `term-typed` always, `listening-flip` with `audio`, `picture-flip` with `meaningPicture`, which the web app sets for a card with a `meaningImage`.
+- A word in `review` gets any exercise it has: `meaning-typed` and `term-typed` always, `listening-flip` with `audio`, `picture-flip` with `meaningPicture`, which the web app sets for a card with a `meaningImage`, and `meaning-choice` or `term-choice` with `meaningChoice` or `termChoice` (`hasChoice`, #137). Each is as likely, except that the two choices together count as one: picking is easier than recalling, and can be a lucky guess.
 - Under strict spelling, a word in `review` whose spelling is due is `term-typed`: the only exercise that checks spelling. `spellingDue(progress, spelling, now)` says so when the spelling track is due, or the word has none yet (#147).
 - `random` is like `Math.random`. Pass `seededRandom(seed)` so tests and previews pick the same way every time.
 
@@ -271,7 +280,7 @@ meet ──NEXT / KNOW──▶ meet (next new word), or prompt (practice the ba
                       ▲
                       └──── the batch's last word settled, more batches left
 
-prompt ──SUBMIT / REVEAL / FLIP / TIME_UP──▶ answered ──RESOLVE──▶ prompt (next card)
+prompt ──SUBMIT / CHOOSE / REVEAL / FLIP / TIME_UP──▶ answered ──RESOLVE──▶ prompt (next card)
    │                                                    └──▶ complete ──RESTART──▶ prompt
    └──KNOW (new word only)──▶ prompt (next card) or complete
 
@@ -285,9 +294,9 @@ meet / prompt / answered ──PAUSE──▶ paused ──RESUME──▶ the s
 - `sessionCounts(state)` gives `{ settled, total }` for the progress bar. A word being met counts once, in its practice.
 
 - Cards are generic: core needs `progress`, `exercise`, `term` and `answers`; apps add the mnemonic, audio and so on.
-- `SUBMIT` evaluates the typed answer against `exerciseAnswers(card)`; `REVEAL` skips evaluation. `FLIP` does the same for a flip card. All three cap `elapsedMs`.
+- `SUBMIT` evaluates the typed answer against `exerciseAnswers(card)`, and `CHOOSE` the option picked; `REVEAL` skips evaluation. `FLIP` does the same for a flip card. All four cap `elapsedMs`.
 - `KNOW` is "I already know it": it settles the card on screen as `known` with no answer and moves on. It is ignored unless `canMarkKnown` allows the card, so a word already in review, or missed earlier in the session, never takes it.
-- `RESOLVE` and `KNOW` take the learner's `grading`, `DEFAULT_GRADING` if left out. `RESOLVE` ignores outcomes `outcomeChoices` doesn't allow in its mode. A `missed` card goes to the back of the queue until it is no longer missed.
+- `RESOLVE` and `KNOW` take the learner's `grading`, `DEFAULT_GRADING` if left out. `RESOLVE` ignores outcomes `attemptChoices(sessionAttempt(state), mode)` doesn't allow. `sessionAttempt` names what turned the card over (typed, choice, flip or time up), so the app's dock offers exactly what the reducer accepts. A `missed` card goes to the back of the queue until it is no longer missed.
 - `TIME_UP` is Speed Review's countdown running out (#134). It turns the card over like `REVEAL` (`answer` and `evaluation` are `null`), with `timeUp: true`, so `RESOLVE` takes only `missed` and the card comes back. It works on a flip card too. Its `elapsedMs` is capped like the others.
 - `PAUSE` (#134) hides the card from `meet`, `prompt` or `answered`: `{ status: "paused", resume }` keeps that state whole, and `RESUME` returns it unchanged, the same object. Paused, every other event is ignored, so nothing can be answered, and `sessionCounts` counts the paused state's words. The app renders `resume` under a blur while paused.
 - `reviews` keeps every review (including each miss) with its `durationMs` and `exercise`, ready for `POST /api/reviews`.

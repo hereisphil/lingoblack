@@ -88,6 +88,21 @@ export function outcomeChoices(
   }
 }
 
+/**
+ * The outcomes after a pick from a few options (#137). As `outcomeChoices`, but a right pick in
+ * `assistive` is got it or a guess, never easy: recognizing a word is easier than recalling it.
+ */
+export function recognitionChoices(
+  evaluation: Evaluation | null,
+  mode: GradingMode = "assistive"
+): readonly AnswerOutcome[] {
+  return mode === "assistive" &&
+    evaluation !== null &&
+    recallVerdict(evaluation) === "exact"
+    ? ["tough", "got_it"]
+    : outcomeChoices(evaluation, mode)
+}
+
 /** On a near answer the learner says typo or struggle. */
 function assistiveChoices(
   evaluation: Evaluation | null

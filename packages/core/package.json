@@ -35,6 +35,7 @@
     "./srs/outcome": "./src/srs/outcome.ts",
     "./srs/progress": "./src/srs/progress.ts",
     "./study/course-progress": "./src/study/course-progress.ts",
+    "./study/choice": "./src/study/choice.ts",
     "./study/exercise": "./src/study/exercise.ts",
     "./study/history": "./src/study/history.ts",
     "./study/spelling-stats": "./src/study/spelling-stats.ts",

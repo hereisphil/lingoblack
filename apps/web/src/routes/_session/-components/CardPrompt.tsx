@@ -1,7 +1,11 @@
 import { useEffect, useEffectEvent, useState, type JSX, type Ref } from "react"
 import { Volume2 } from "lucide-react"
 import type { StudyMode } from "@workspace/core/study/course-progress"
-import { exerciseAsks, type Exercise } from "@workspace/core/study/exercise"
+import {
+  exerciseAsks,
+  exerciseKind,
+  type Exercise,
+} from "@workspace/core/study/exercise"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { cn } from "@workspace/ui/lib/utils"
@@ -79,8 +83,10 @@ type Face = "term" | "meaning" | "listening" | "picture"
 function frontOf(exercise: Exercise): Face {
   switch (exercise) {
     case "meaning-typed":
+    case "meaning-choice":
       return "term"
     case "term-typed":
+    case "term-choice":
       return "meaning"
     case "listening-flip":
       return "listening"
@@ -170,7 +176,11 @@ export function CardPrompt({
               text={card.term}
               lang={learningLanguage}
               grammar={grammar}
-              compact={revealed && card.term.length > LONG_TERM_CHARS}
+              // A choice card's options need the room as much as an answer does (#137).
+              compact={
+                (revealed || exerciseKind(card.exercise) === "choice") &&
+                card.term.length > LONG_TERM_CHARS
+              }
             />
             {canPronounce ? (
               // Keyed so a new card starts with a fresh button, never a leftover spinner.
@@ -263,7 +273,7 @@ function Headline({
   /** BCP 47 tag of `text`, so screen readers and speech pick the right voice. */
   lang: string
   grammar: string
-  /** A long revealed term, a size down beside its answer on a wide screen. */
+  /** A long term, a size down on a wide screen: beside its answer, or above choices (#137). */
   compact?: boolean
 }): JSX.Element {
   return (

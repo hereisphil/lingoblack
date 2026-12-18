@@ -5,6 +5,7 @@ import {
   canMarkKnown,
   outcomeChoices,
   previewOutcomeDue,
+  recognitionChoices,
   spellingOutcome,
   type AnswerOutcome,
 } from "./outcome"
@@ -108,6 +109,30 @@ describe("outcomeChoices by grading mode (#133)", () => {
         "got_it",
         "easy",
       ])
+    }
+  })
+})
+
+describe("recognitionChoices (#137)", () => {
+  const right = { verdict: "exact", matched: "house" } as const
+  const wrong = { verdict: "wrong" } as const
+
+  it("offers got it or a guess for a right pick, never easy", () => {
+    expect(recognitionChoices(right)).toEqual(["tough", "got_it"])
+  })
+
+  it("is missed for a wrong pick, and anything for a reveal", () => {
+    expect(recognitionChoices(wrong)).toEqual(["missed"])
+    expect(recognitionChoices(null)).toEqual(outcomeChoices(null))
+  })
+
+  it("follows simple and full as typed answers do", () => {
+    for (const mode of ["simple", "full"] as const) {
+      for (const evaluation of [right, wrong, null]) {
+        expect(recognitionChoices(evaluation, mode)).toEqual(
+          outcomeChoices(evaluation, mode)
+        )
+      }
     }
   })
 })

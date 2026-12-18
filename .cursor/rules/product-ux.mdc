@@ -85,6 +85,14 @@ Detail: `docs/product-ux.md`, "On-screen keyboard".
 - **Character data lives in `@workspace/schemas`** (`accentCharacters`, `heldVariants`, `keyboardLayout`); the field's state in core (`answerFieldReducer`); only the components are web.
 - **Every key has an accessible name:** a learning-language letter is read in its language (`lang`), an icon key is named in the interface language.
 
+## Multiple choice (#137)
+
+A word in review can be tested by picking its meaning, or the word, from four. Detail: `docs/product-ux.md`, "Multiple choice".
+
+- **Same pipeline.** A pick is checked by `evaluateChoice` and rated with the same outcomes and FSRS. Never a second schedule.
+- **A right pick is "No, I guessed" or "Yes, I knew it"**, never easy (`recognitionChoices`). A slow pick defaults to the guess, a soft miss.
+- **Wrong options are never also right** (`choiceDistractors`): no other meaning of the same word, no word with the same meaning.
+
 ## Course settings (#315)
 
 A course can change new words a day, auto-play and the review goal for itself. Detail: `docs/product-ux.md`, "Course settings".

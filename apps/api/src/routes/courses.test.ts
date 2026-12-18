@@ -504,6 +504,57 @@ describe("GET /api/courses/:courseId/study", () => {
   })
 })
 
+describe("choice exercises (#137)", () => {
+  it("sends a word in review wrong options from the nearest other words", async () => {
+    const ids = await addPublishedCourse(api.db, "spanish", 5)
+    const words = [
+      { term: "ser", answers: ["to be"] },
+      { term: "estar", answers: ["to be"] },
+      { term: "casa", answers: ["house"] },
+      { term: "agua", answers: ["water"] },
+      { term: "libro", answers: ["book"] },
+    ] as const
+    for (const [index, word] of words.entries()) {
+      await api.db
+        .update(cardsTable)
+        .set({ term: word.term, answers: [...word.answers] })
+        .where(eq(cardsTable.id, String(ids[index])))
+    }
+    const [ser = "", , , , libro = ""] = ids
+    await addProgress(api.db, [reviewed(ser, 300), reviewed(libro, 300)])
+
+    const { cards } = await getStudy("spanish/study?mode=review")
+
+    expect(
+      cards.map(({ term, distractors }) => ({ term, distractors }))
+    ).toEqual([
+      // estar also means "to be": never a wrong option for ser, either way.
+      {
+        term: "ser",
+        distractors: {
+          meanings: ["house", "water", "book"],
+          terms: ["casa", "agua", "libro"],
+        },
+      },
+      {
+        term: "libro",
+        distractors: {
+          meanings: ["water", "house", "to be"],
+          terms: ["agua", "casa", "estar", "ser"],
+        },
+      },
+    ])
+  })
+
+  it("sends none for a new word, which is always typed", async () => {
+    await addPublishedCourse(api.db, "spanish", 5)
+
+    const { cards } = await getStudy("spanish/study?mode=learn")
+
+    expect(cards.every((card) => card.distractors === undefined)).toBe(true)
+  })
+})
+
 describe("strict spelling (#147)", () => {
   it("sends a word in review its spelling track, and a card's ignoreCase", async () => {
     const cardIds = await addPublishedCourse(api.db, "spanish", 3)

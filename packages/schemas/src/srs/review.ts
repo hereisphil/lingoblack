@@ -26,6 +26,8 @@ export const exerciseSchema = z.enum([
   "listening-flip",
   "term-typed",
   "picture-flip",
+  "meaning-choice",
+  "term-choice",
 ])
 
 export type ExerciseData = z.infer<typeof exerciseSchema>

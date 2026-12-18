@@ -1,3 +1,4 @@
+import { choiceOptions, hasChoice } from "@workspace/core/study/choice"
 import {
   pickExercise,
   spellingDue,
@@ -23,9 +24,14 @@ export type ProgressCard = StudyCardData
 
 /**
  * A card in a study session: what `@workspace/core`'s session reducer
- * schedules, tested by its `exercise` (#245).
+ * schedules, tested by its `exercise` (#245), with a choice card's `options` (#137).
  */
-export type SessionStudyCard = ProgressCard & { readonly exercise: Exercise }
+export type SessionStudyCard = ProgressCard & {
+  readonly exercise: Exercise
+  readonly options?: readonly string[] | undefined
+}
+
+const NO_DISTRACTORS = { meanings: [], terms: [] } as const
 
 type WithExercisesOptions = {
   /** A number in [0, 1), like `Math.random`. */
@@ -38,21 +44,42 @@ type WithExercisesOptions = {
   now?: Date
 }
 
-/** Gives each card the exercise it is tested by this session (`pickExercise`). */
+/** Gives each card the exercise it is tested by this session (`pickExercise`), and a choice card its options. */
 export function withExercises(
   cards: readonly ProgressCard[],
   { random, audio, strict = false, now = new Date() }: WithExercisesOptions
 ): SessionStudyCard[] {
-  return cards.map((card) => ({
-    ...card,
-    exercise: pickExercise(
-      card.progress,
+  return cards.map((card) =>
+    withOptions(
       {
-        audio,
-        meaningPicture: card.meaningImage !== undefined,
-        spellingDue: strict && spellingDue(card.progress, card.spelling, now),
+        ...card,
+        exercise: pickExercise(
+          card.progress,
+          {
+            audio,
+            meaningPicture: card.meaningImage !== undefined,
+            spellingDue:
+              strict && spellingDue(card.progress, card.spelling, now),
+            meaningChoice: hasChoice(card.distractors?.meanings),
+            termChoice: hasChoice(card.distractors?.terms),
+          },
+          random
+        ),
       },
       random
-    ),
-  }))
+    )
+  )
+}
+
+/** A choice card's options, drawn once so they stay put when a missed card comes back (#137). */
+export function withOptions(
+  card: SessionStudyCard,
+  random: () => number
+): SessionStudyCard {
+  const options = choiceOptions(
+    card,
+    card.distractors ?? NO_DISTRACTORS,
+    random
+  )
+  return options.length === 0 ? card : { ...card, options }
 }
