@@ -38,6 +38,7 @@ The session reducer runs the whole loop for a queue of cards.
 | `@workspace/core/answer/spelling`           | `spellingDifferences`, `markDifferences`, `strictForm` and the `SpellingDifferenceKind` codes (#147)                                                                                    |
 | `@workspace/core/answer/choice`             | `evaluateChoice`: a multiple-choice pick, as an `Evaluation` (#135) |
 | `@workspace/core/answer/listening`          | `evaluateDictation`: a heard word typed back, homophones near (#135) |
+| `@workspace/core/answer/speech`             | `evaluateSpeech`, `SpeechAlternative`, `MIN_SPEECH_CONFIDENCE`: a hook for scoring a spoken word later (#137) |
 | `@workspace/core/answer/policy`             | `answerPolicy`, `AnswerPolicy`, `DEFAULT_POLICY`, `typosAllowed`: per-language leniency (#135)                                                                                         |
 | `@workspace/core/keyboard/answer-field-reducer` | `answerFieldReducer`, `startAnswerField`, `AnswerFieldState`, `AnswerFieldEvent`: the answer field with its on-screen keys (#147) |
 | `@workspace/core/keyboard/hangul`           | `typeJamo`, `deleteJamo`: the on-screen keyboard's Korean syllable composition (#147)                                                                                                  |
@@ -161,6 +162,20 @@ Tasks other than typing the answer give the same `Evaluation`, so `outcomeChoice
 
 - **`evaluateChoice(expected, picked, options?)`**: the learner picked one of the options shown. `exact` for an accepted answer, `near` with `reason: "other-word"` for one of `otherWords`, `wrong` otherwise. Never `near` for an accent or a typo: a pick is not a slip of the keyboard. The language's policy decides when two options are the same (`o'clock` and `oclock` in English).
 - **`evaluateDictation(term, typed, options?)`**: the learner heard the word and typed it in its own language. Checked as a typed answer with the learning language's policy; a homophone in `homophones` (verre or vers for vert) is `near` with `reason: "other-word"`, since the ear can't tell it from the word.
+
+### Speech, later — `answer/speech`
+
+LingoBlack doesn't listen to the learner yet, and this module recognizes no speech. It is the hook a speaking exercise will use, so scoring stays in core.
+
+- **`evaluateSpeech(term, alternatives, options?)`**: takes the guesses a recognizer returns, like the Web Speech API's alternatives, and checks each as dictation. The best wins: `exact`, then `near` with the fewest typos, ties in the recognizer's order. A guess below `minConfidence` (`MIN_SPEECH_CONFIDENCE`, 0.4) is skipped; a missing or 0 confidence counts, since Safari gives 0. No guess heard is `wrong`.
+- It returns the same `Evaluation`, so `outcomeChoices` and the dock grade a spoken word as they do a typed one.
+
+What a spoken exercise would add, when it is built:
+
+1. `term-spoken` in `EXERCISES` with a `spoken` kind, offered only with a `speech` material the app sets when the device can listen.
+2. A `SPEAK` event in the session reducer carrying the alternatives, and a `spoken` attempt in `study/timing` with its own quick time.
+3. A migration widening the `reviews` exercise CHECK, as 0027 did for the choices.
+4. Sound stays on the device: send the transcript, never the recording.
 
 ### Same meaning — `answer/same-meaning`
 

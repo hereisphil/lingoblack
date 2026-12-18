@@ -24,6 +24,7 @@
     "./answer/listening": "./src/answer/listening.ts",
     "./answer/policy": "./src/answer/policy.ts",
     "./answer/same-meaning": "./src/answer/same-meaning.ts",
+    "./answer/speech": "./src/answer/speech.ts",
     "./answer/spelling": "./src/answer/spelling.ts",
     "./form/form-reducer": "./src/form/form-reducer.ts",
     "./keyboard/answer-field-reducer": "./src/keyboard/answer-field-reducer.ts",
