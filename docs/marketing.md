@@ -145,7 +145,7 @@ Costs are in USD. "Time" is the owner's time each week unless it says otherwise.
 
 ### LinkedIn
 
-- **Profile first.** One post a week from the owner's profile: what was built, what went wrong, what the research found. The R-notes in this repository are a ready supply.
+- **Profile first.** One post a week from the owner's profile: what was built, what went wrong, what the research found. The research notes at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone/research) and the decisions in `docs/` are a ready supply.
 - **A free Page.** A LinkedIn Page costs nothing to create (LinkedIn, n.d.-a). It gives the product a home that the profile can point to. It is made once the handle is checked and the rename has shipped (#215).
 - **Cadence.** Weekly, which is the point where LinkedIn's guidance reports the engagement lift (LinkedIn, n.d.-b).
 - **Rules.** LinkedIn's policies forbid artificially increasing engagement, which includes agreeing in advance to like or share each other's posts (LinkedIn, n.d.-d).
@@ -404,7 +404,7 @@ Four stages. Each waits on the gate named in its heading.
 
 - **The brand is decided: LingoBlack** (2026-11-28, #215). The trademark search found no exact match, and the handle is `lingoblackapp` on every network, because `LingoBlack` is taken on X ([rebranding/decision.md](./rebranding/decision.md)).
 - **Tidy the owner's X and LinkedIn profiles:** one line on what LingoBlack is, and the link.
-- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from the R-notes.
+- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from the research notes and `docs/`.
 - **Request a SCORE mentor** and send this plan.
 - **Start the weekly log** (see Measuring results).
 - **Start posting posts that carry no link.** They need no gate.
@@ -490,7 +490,7 @@ Small on purpose. LingoBlack is invite-only, and the first goal is to learn whic
 | 90 days into Stage 1 | 100 visits with a known source. 25 sign-ups. 10 learners who finished a session. One channel named as the best by learners per hour |
 | 30 days into Stage 2 | 100 cards given out and at least 10 scans. One class pack accepted. The AlternativeTo listing submitted |
 
-Followers are not a target. A follower who never opens LingoBlack is a vanity number, the same kind [R8](./capstone/research/R8-Notes.md) set aside.
+Followers are not a target. A follower who never opens LingoBlack is a vanity number, the same kind [R8](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R8-Notes.md) set aside.
 
 ### Review
 

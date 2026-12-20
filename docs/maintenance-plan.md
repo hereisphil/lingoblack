@@ -557,7 +557,7 @@ The code is the small part. These accounts are the site. Each needs a new owner,
 - [ ] They practice one restore ([6.4](#64-restore-the-database))
 - [ ] The old owner's access is removed, and the passwords and keys are changed ([6.6](#66-change-a-password-or-a-key))
 
-**Where everything else is:** the decisions and designs are in [`docs/`](./README.md), the project plan, change orders and course deliverables are in [`docs/capstone/`](./capstone/README.md), and the history is in [CHANGELOG.md](../CHANGELOG.md).
+**Where everything else is:** the decisions and designs are in [`docs/`](./README.md), the project plan, change orders and course deliverables are in `docs/capstone/` at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone), and the history is in [CHANGELOG.md](../CHANGELOG.md).
 
 ---
 

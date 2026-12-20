@@ -1,6 +1,6 @@
 # Security & compliance
 
-What LingoBlack enforces today, where each rule lives in the code, and what is still open. The first audit was the Module 3 compliance and security audit (#111, November 2026). The research behind it is in [`docs/capstone/research/R9-Notes.md`](./capstone/research/R9-Notes.md) at the repository root.
+What LingoBlack enforces today, where each rule lives in the code, and what is still open. The first audit was the Module 3 compliance and security audit (#111, November 2026). The research behind it is in [R9](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R9-Notes.md), at the tag `capstone-final` at the repository root.
 
 Update this file when a rule changes. A rule listed here should have a test or a CI check behind it.
 

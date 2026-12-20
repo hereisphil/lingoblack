@@ -44,7 +44,6 @@ For product and architecture work:
 | Folder | What it holds |
 | --- | --- |
 | [designs/](./designs/README.md) | The identity (the mark, the palette, Klopo's brief), the wireframes, the Figma prototype, and the mockups and research behind each redesign. [REDESIGN.md](./designs/REDESIGN.md) is the dashboard's plan |
-| [capstone/](./capstone/README.md) | The Full Sail course record: the project proposal and tech stack with their change orders, the postmortem, the beta release checks, the weekly research notes, and the marketing, release and launch documents. Dated, and kept as written |
 
 The dated record of what shipped is [CHANGELOG.md](../CHANGELOG.md), at the repository root.
 

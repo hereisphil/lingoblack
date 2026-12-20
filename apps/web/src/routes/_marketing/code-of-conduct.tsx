@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_marketing/code-of-conduct")({
 })
 
 /**
- * What is fine because it is memorable, and what is not (#170, R9-Notes).
+ * What is fine because it is memorable, and what is not (#170, research note R9).
  * Examples tag their Spanish and French words, so screen readers say them.
  */
 const messages = {
