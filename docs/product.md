@@ -47,6 +47,28 @@ Three pain points follow from it:
 
 **Write a mnemonic (planned, #187).** On a word that isn't sticking, the learner writes their own hook ("A *gong* sounds in the *hangar* when you arrive at the airport" for 공항, airport), adds a picture if they want, and keeps it for themselves or shares it with everyone studying the course. Other learners can pick it and upvote it.
 
+## Days of study
+
+The dashboard counts days of study, not a streak. Decided on 2026-11-14 in #151.
+
+1. **Any study counts.** A day counts when the learner reviewed or learned at least one word. Reaching the daily goal is not required: the goal is about today's effort, the count is about showing up.
+2. **Never miss twice.** One day with no study does not reset the count. A second day off in a row starts a new count. Missing once is an accident, missing twice is the start of a new habit (James Clear, *Atomic Habits*).
+3. **Only study days are counted.** A forgiven day off is not added to the number.
+4. **Today is never a miss yet.** Today becomes a day off only once it ends with no study.
+
+The line reads "{count} days of study", never "in a row", because a forgiven gap makes "in a row" untrue. It hides at zero, and it is never red. `daysOfStudy` in `packages/core` implements the count.
+
+Each day in the week shows how much work it saw, so a partial day looks different from a day off:
+
+| Mark | Meaning | Screen reader |
+| --- | --- | --- |
+| Filled check | The goal was reached, or everything to review was cleared | `{day}, goal reached` |
+| Partly filled ring | Some words studied, goal not reached. The ring fills by words over the goal | `{day}, {count} of {target} words` |
+| Empty circle, solid line | No study, on a past day or today | `{day}, no study` |
+| Empty circle, dashed line | A day still to come | `{day}` |
+
+Today adds ", today" to its label, and its day name is in the strongest text color.
+
 ## Competition
 
 | Product | Where it is strong | Where LingoBlack differs |

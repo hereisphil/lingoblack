@@ -60,7 +60,7 @@ const wideStudyPreviews = [
 const MIN_TEXT_PX = 14
 const MIN_TARGET_PX = 44
 
-/** Words the product no longer says, and what it says now (REDESIGN.md section 6.1). */
+/** Words the product no longer says, and what it says now (ui-design.mdc, Copy). */
 const retiredWords = {
   deck: "course",
   decks: "courses",

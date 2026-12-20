@@ -1,6 +1,6 @@
 # LingoBlack identity
 
-**Related:** [the rebranding decision](../../rebranding/decision.md) · [the rebranding plan](../../rebranding/plan.md) · [REDESIGN.md](../REDESIGN.md) · [klopo.md](./klopo.md) · issue #215
+**Related:** [the rebranding decision](../../rebranding/decision.md) · [the rebranding plan](../../rebranding/plan.md) · [design-system.md](../design-system.md) · [klopo.md](./klopo.md) · issue #215
 
 **Status:** drawn and built on 2026-11-28 (#215, Stage 2). Klopo has a brief and no art yet.
 
@@ -63,7 +63,7 @@ In the app the mark is the `BrandMark` component (`apps/web/src/components/brand
 
 ## Colors
 
-The app's tokens come in three tiers, described at the top of `globals.css` and in [REDESIGN.md](../REDESIGN.md), section 7. The rebrand added one ramp and repointed some roles. No component changed.
+The app's tokens come in three tiers, described at the top of `globals.css` and in [design-system.md](../design-system.md). The rebrand added one ramp and repointed some roles. No component changed.
 
 ### The ink ramp
 

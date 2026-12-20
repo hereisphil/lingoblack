@@ -16,7 +16,7 @@ const messages = {
   heading: "This week",
   weekLabel: "Days you reached your goal this week",
   // Counts days with any study and forgives one day off ("never miss twice"),
-  // so it says "days of study", not "in a row". Rule: REDESIGN.md section 5.7.
+  // so it says "days of study", not "in a row". Rule: docs/product.md, "Days of study".
   daysOfStudy: {
     one: "{count} day of study",
     other: "{count} days of study",

@@ -110,7 +110,7 @@ lingoblack/
 │                      #   asks for staging's password, passes /api/* to the API
 ├── scripts/           # Dependency updates, the advisory check, the workflow check
 ├── docs/              # The maintenance and installation plans, and the product and architecture decisions
-│   └── designs/       # The identity, wireframes, prototypes and mockups
+│   └── designs/       # The design system and the identity
 ├── .github/           # CI, the two deploys, the weekly dependency update, the templates
 ├── .cursor/           # Rules and skills for the AI agents (Cursor and Claude Code share them)
 ├── wrangler.jsonc     # The gate Worker's Cloudflare config (the API has its own in apps/api/)

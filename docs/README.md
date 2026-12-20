@@ -43,7 +43,7 @@ For product and architecture work:
 
 | Folder | What it holds |
 | --- | --- |
-| [designs/](./designs/README.md) | The identity (the mark, the palette, Klopo's brief), the wireframes, the Figma prototype, and the mockups and research behind each redesign. [REDESIGN.md](./designs/REDESIGN.md) is the dashboard's plan |
+| [designs/](./designs/README.md) | The design system (tokens, contrast, type, spacing, dark mode) and the identity (the mark, the ink ramp, Klopo's brief) |
 
 The dated record of what shipped is [CHANGELOG.md](../CHANGELOG.md), at the repository root.
 

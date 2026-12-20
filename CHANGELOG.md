@@ -163,7 +163,7 @@ Replaced the `359 MS 3` plan with a summary of what landed. Both items that slip
 * **Plain words.** Course, words, to review, learned and Dashboard replace deck, cards, due, mastered and Decks. The greeting is one line. About 84 words in the main area, down from 217.
 * **Calmer page.** This week shows seven day marks (a check for a goal day, a ring for a partial day, an empty circle for no study) and "12 days of study", which forgives one day off ("never miss twice"). Other courses are compact rows with one status line and a 44 px Review or Learn link, five at a time; a Studying menu filters them when there are many. One warm tip card offers to practice the tricky words. "Your progress" is a closed disclosure with a table.
 * **Built for everyone.** Links are links, every target is 44 px, a skip link comes first, the page title is "Dashboard · Memli", the hero fits a phone's first screen, and a DEV-only `?pseudo=long|cjk|rtl` switch checks layouts for translation. axe runs on every preview state in both themes at desktop and 375 px.
-* Plan and research: [`docs/designs/REDESIGN.md`](./docs/designs/REDESIGN.md) and [`docs/designs/redesign-research/`](./docs/designs/redesign-research/README.md). See merged **[PR #152](https://github.com/hereisphil/lingoblack/pull/152)** — Refs [#151](https://github.com/hereisphil/lingoblack/issues/151)
+* Plan and research: [`docs/designs/REDESIGN.md`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/designs/REDESIGN.md) and [`docs/designs/redesign-research/`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/designs/redesign-research). See merged **[PR #152](https://github.com/hereisphil/lingoblack/pull/152)** — Refs [#151](https://github.com/hereisphil/lingoblack/issues/151)
 
 ***
 
@@ -176,7 +176,7 @@ Replaced the `359 MS 3` plan with a summary of what landed. Both items that slip
 * The daily goal counts new cards as well as reviews, and finishing everything scheduled counts as meeting it, so a learner who remembers well isn't penalized when FSRS schedules fewer reviews. A caught-up learner can opt into 10 more new words or tricky-word practice.
 * Strings are whole-sentence templates formatted through `Intl` (numbers, plurals, durations, relative times, weekday names), ready for an i18n library.
 * Checked with axe in light and dark themes, a keyboard walk, 320 px and 200% zoom, and reduced motion. Dark muted text and the Pro badge now meet 4.5:1 contrast.
-* The plan and a DEV-only `?preview=` switcher for each edge state live in [`docs/designs/dashboards/PLAN.md`](./docs/designs/dashboards/PLAN.md). The data stays a typed prototype seed until the API lands (#112).
+* The plan and a DEV-only `?preview=` switcher for each edge state live in [`docs/designs/dashboards/PLAN.md`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/designs/dashboards/PLAN.md). The data stays a typed prototype seed until the API lands (#112).
 * See merged **[PR #140](https://github.com/hereisphil/lingoblack/pull/140)** — Refs [#47](https://github.com/hereisphil/lingoblack/issues/47)
 
 ### `DOCUMENTATION` Week 2 milestone progress
