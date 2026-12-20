@@ -193,7 +193,7 @@ A scheduled dependency update pull request touches paths under the app folder. M
 
 Staging goes first and proves every step, the database move included.
 
-**Done 2026-11-29: steps 1 to 17.** Step 18 is the owner's. **Step 19 done 2026-12-10** (#223), earlier than the 30 days: the app was never promoted and the owner was the only learner on the old addresses, so no rollback was needed.
+**Done 2026-11-29: steps 1 to 17.** Step 18 is the owner's. **Step 19 done 2026-12-10** (#223), earlier than the 30 days: the app was never promoted, and the only learners besides the owner were instructors and classmates testing it for course assignments, so nobody needed the old addresses and no rollback was needed. Checked again on 2026-12-20: Cloudflare has none of the six old Workers, and D1 holds only `lingoblack-production`, `lingoblack-staging` and the unrelated project's database.
 
 | What | Result |
 | --- | --- |
