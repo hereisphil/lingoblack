@@ -124,6 +124,7 @@ lingoblack/
 - **[CHANGELOG.md](./CHANGELOG.md)** is the dated record of what shipped.
 - **[`docs/designs/`](./docs/designs/README.md)** holds the identity (the mark, the palette, Klopo's brief), the wireframes, the Figma prototype and the mockups behind each redesign.
 - **[`docs/capstone/`](./docs/capstone/README.md)** holds the course material: the project proposal and tech stack with their change orders, the postmortem, the beta release checks, fifteen research notes, and the marketing, release and launch documents.
+- **The tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final)** keeps the repository as it stood when the Full Sail capstone ended, on 2026-12-20. Course documents and design mockups removed after that date are still there.
 
 ## How it ships
 
