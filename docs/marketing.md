@@ -46,7 +46,7 @@ So marketing starts quietly. Posts that stand on their own can begin now. Posts 
 
 ### A. Learners (primary)
 
-The [Project Proposal](./capstone/ProjectProposal.md) names them: motivated, independent adult language learners, polyglots and exam students, 18 to 35, tech-literate, many of them students or young professionals in tech and international business. Its persona, Alex, is a 26 year old junior software engineer who loved old Memrise's mems, finds Duolingo too slow and Anki complicated and boring.
+[product.md](./product.md) names them: motivated, independent adult language learners, polyglots and exam students, 18 to 35, tech-literate, many of them students or young professionals in tech and international business. Its persona, Alex, is a 26 year old junior software engineer who loved old Memrise's mems, finds Duolingo too slow and Anki complicated and boring.
 
 Why LingoBlack appeals to them: it puts a mnemonic on every word and schedules reviews with FSRS, in a browser, with nothing to set up. [seo.md](./seo.md) found that people still search for exactly this ("app like old memrise", "anki alternative for language learning").
 
@@ -293,6 +293,86 @@ Budget:        Fixed price. One milestone.
 Done when:     Both documents are delivered and one round of questions
                is answered.
 ```
+
+---
+
+## Launch copy
+
+Written for the beta launch on 2026-12-14: an email to the waitlist, a Reddit post and a press release. Reuse them for the next launch (open sign-up, a new language, Show HN), and update the facts first: course and word counts from the catalog, how many words have a mnemonic, what is not built yet, and the offer's dates. They follow the one set of facts in [aeo.md](./aeo.md#one-set-of-facts).
+
+**The Founding Member offer.** Everyone who makes an account from 2026-12-14 through 2027-01-12 gets every Premium feature free for life, if LingoBlack ever adds an optional paid plan. It is a promise to real people: [maintenance-plan.md](./maintenance-plan.md#fixed-dates) says how they are counted. Don't repeat the offer after it ends.
+
+### Email to the waitlist
+
+- **From:** Phil at LingoBlack, `hello@lingoblack.com` (#333)
+- **Subject:** You're in. The LingoBlack beta is open.
+- **Preview:** Join by January 12 and keep Premium free for life.
+
+> **The forge is open. Come on in.**
+>
+> Hi {first name}! You asked to hear the moment LingoBlack was ready. Today's the day: the beta is open, and your spot is waiting.
+>
+> LingoBlack is a vocabulary trainer for people who are serious about a new language. It pairs spaced repetition with short memory stories, so a new word sticks the first time you meet it. Here's what you get today:
+>
+> - Spanish and French starter courses, 258 words between them
+> - Five new words at a time, with audio and a memory story
+> - Smart reviews: FSRS brings each word back just in time
+> - Four ways to test a word: type it, define it, hear it or see it
+>
+> **Founding Member offer.** LingoBlack is free. Join by January 12, 2027 and you're a Founding Member: if we ever add an optional paid plan, you get every Premium feature free, for life.
+>
+> **[Claim my spot]({invite link})** Your invite code is in the link. It's yours and works once.
+>
+> It's a beta, so some things will break. There's a Send feedback button on every page, and I read every message.
+>
+> See you at the forge,
+> Phil
+>
+> You're getting this because you joined the beta waitlist at lingoblack.com. Unsubscribe · LingoBlack · {postal address}
+
+The postal address and the unsubscribe link are required by CAN-SPAM before anything is sent.
+
+### Reddit post
+
+For r/languagelearning, from the owner's own account, after checking the community's self-promotion rules. Flair: Resources.
+
+> **I missed old Memrise's "mems," so I built a free spaced repetition app around memory stories. It's in beta, and I'd love honest feedback.**
+>
+> Hi everyone. I'm Phil, and full disclosure up front: I made the thing I'm about to talk about. It's the app I actually study with.
+>
+> What made vocab stick for me was old Memrise, where people shared goofy little stories for each word. When those went away I bounced between Anki (powerful, but I spent more time tweaking settings than studying) and Duolingo (fun, but too slow for what I wanted). So I built the middle ground I was looking for.
+>
+> **What it does today:** Spanish and French starter courses, 258 words in total. Learn 5 words at a time with audio, an example and a memory story, then practice them. Reviews scheduled with FSRS, the same open-source scheduler Anki offers. Type the word, type the meaning, listening and picture cards. Runs in any browser, phone included.
+>
+> **What it doesn't do yet:** two languages, beginner level only. Memory stories cover the first 70 words of each course, and the rest are coming. You can't write and share your own stories yet: that's the next big feature, and honestly the whole point. No native app and no offline mode.
+>
+> **Why invite codes?** I'm running this on free hosting so it can stay free, which means I have to cap how many people join. If you want in, leave a comment with the language you're learning and I'll DM you a code.
+>
+> **About money:** there's no subscription and nothing to pay. If I ever add an optional paid tier, everyone who joins by January 12 gets Premium free for life. No card, no trial, no catch.
+>
+> **What I'd love to hear:** do the memory stories help or make you cringe? Does the review pace feel right? What language should come next? Tell me what's broken. I'm one person and I'd rather hear it from you.
+>
+> Mods, I think this fits the self-promotion rules, but please pull it if not. Happy to answer anything, including "why not just use Anki?"
+
+### Press release
+
+> **For immediate release.** Media contact: Phillip Cantu, Founder, `press@lingoblack.com`
+>
+> **LingoBlack Opens Free Beta of a Vocabulary App That Pairs Spaced Repetition With Memory Stories**
+>
+> *Learners who join by January 12, 2027 become Founding Members, with any future Premium features free for life.*
+>
+> WINTER PARK, Fla., Dec. 14, 2026: LingoBlack, a web app for adult language learners who want a serious daily habit, today opened its free beta at lingoblack.com. The app pairs FSRS, an open-source spaced repetition scheduler, with short memory stories that tie each new word to something the learner already knows. The beta launches with Spanish and French starter courses.
+>
+> Many popular language apps now center on streaks and short games, while flashcard tools ask new users to build and tune their own decks. LingoBlack offers a demanding routine with nothing to set up.
+>
+> "I built LingoBlack for the learner who wants the black diamond run, not the bunny slope," said Phillip Cantu, founder of LingoBlack. "Ten focused minutes a day, a scheduler that knows when you're about to forget, and a story that makes the word stick. That's the whole idea."
+>
+> **Available at launch:** two starter courses, 258 words (Spanish Starter, 130, and French Starter, 128). Learn sessions of five new words with audio, an example and a memory story; 140 stories are written, and one for every word is the plan. Four review formats: type the word, type its meaning, listen, or name a picture. Any modern browser on phone or desktop, with an accent bar for á, ñ, ç and œ.
+>
+> **About LingoBlack.** LingoBlack is a vocabulary app for adult learners who treat a new language as a daily discipline. It combines FSRS spaced repetition with memory stories, so new words stick with less rote drilling. The name comes from the black diamond, the trail sign for an expert ski run. Phillip Cantu founded LingoBlack in 2026.
+>
+> \###
 
 ---
 

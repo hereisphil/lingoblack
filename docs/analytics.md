@@ -20,7 +20,7 @@ How LingoBlack measures whether its marketing reaches the right people, without 
 | Who a visitor is | Unknown, on purpose. We never call `identify()` |
 | Cost | 0 USD. No card on file |
 
-This is the vendor's and the common reading of the GDPR and ePrivacy rules, not legal advice.
+This is the vendor's and the common reading of the GDPR and ePrivacy rules, not legal advice. The banner rule comes mostly from the ePrivacy Directive, not the GDPR ([GDPR.eu](https://gdpr.eu/cookies/)), and it is about the whole site: PostHog's cookieless mode needs no banner only while nothing else on LingoBlack sets a cookie that isn't strictly necessary. **Any new cookie, from any tool, brings the banner question back.**
 
 ---
 

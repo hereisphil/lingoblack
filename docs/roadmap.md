@@ -52,6 +52,28 @@ These are non-negotiable unless an ADR explicitly overturns them. Details live i
 
 ---
 
+## After the beta
+
+The beta went live on 2026-11-22. Most of what was cut to ship it has shipped since: Google sign-in and passkeys (#107), security headers and a CSP (#168), pinned Actions (#171), power-user grading (#133) and a settings page. What is left, in order:
+
+1. **Open sign-up.** Sign-up stays invite-only until Workers Paid is on and account emails (verification, password reset, welcome) work in production (#175). Hashing a password costs about 120 ms of CPU, far over the free plan's 10 ms (#176), and without verification the sign-up form reveals who has an account. Register a DMCA agent first ([security.md](./security.md)).
+2. **Latin American Spanish** (Phase 2 below). The strings are already whole sentences formatted through `Intl`, and a lint rule blocks hard-coded text, so this is splitting messages by language, not a rewrite.
+3. **Static public pages** (Phase 3, decided in #178).
+4. **Community mnemonics with pictures** (#187), the original idea. It needs storage, moderation and the DMCA agent, and the starter mnemonics should show they help first.
+5. **The Expo app** (Phase 4).
+
+**The question that matters most is still open:** do the mnemonics help people remember, or do they only look nice? The data is already there: half the starter words have no mnemonic yet, and the `reviews` table in D1 logs every review ([`apps/api/README.md`](../apps/api/README.md#review-log)), so retention on words with a mnemonic can be compared with retention on words without one. Nobody has run it yet, and it needs more learners first.
+
+### What the beta taught
+
+- **Measure the platform's limits before a phase starts, not in its last week.** One CPU number changed the whole sign-up plan. Before picture uploads or the Expo app, measure the expensive thing first: CPU, storage, bandwidth, D1's reads and writes.
+- **Budget CI time like a feature.** The browser suite reached 881 tests and hit `validate`'s 15-minute limit (#190). A new test suite says how long it adds.
+- **Automation that closes or deletes things gets tested like code that deletes data.** The board sync once closed four issues because a pull request only mentioned them (#199).
+- **Cut on purpose, and say so.** Every cut feature gets an issue, so "not finished" reads as "chosen to wait" and nothing is lost.
+- **Merge methods are decided before the first release:** squash into `dev`, merge commits between `dev`, `stage` and `main` ([CONTRIBUTING.md](../CONTRIBUTING.md)). A squash into `main` once cost a conflict in four files (#203).
+
+---
+
 ## Phase overview
 
 ```text
@@ -196,7 +218,7 @@ Deep dive: [i18n.md](./i18n.md).
 
 **Goal:** Every page a visitor can open without signing in arrives as real HTML, in each language, **without** changing the consumer URL mental model and without a second frontend.
 
-**Decided in #178 (2026-12-11).** `apps/web` moves to TanStack Start and builds every public page to a static file. Until then this phase planned a second app in Astro; Astro is now the fallback. The decision, its reasons and what would change it are in [architecture.md](./architecture.md), "What gets server-rendered". The research is [R15-Notes.md](./capstone/research/R15-Notes.md).
+**Decided in #178 (2026-12-11).** `apps/web` moves to TanStack Start and builds every public page to a static file. Until then this phase planned a second app in Astro; Astro is now the fallback. The decision, its reasons and what would change it are in [architecture.md](./architecture.md), "What gets server-rendered". Its sources are listed there too.
 
 ### Target UX (unchanged from Phase 1)
 
@@ -318,7 +340,7 @@ Today `apps/web` and `apps/api` exist among the apps; that is expected.
 | Marketing vs app URLs | Same hostname, path-based | `app.{brand}.com` for humans | Non-technical users should not manage subdomains |
 | API hostname | `api.{brand}.com` OK | Forcing everything same-origin forever | API subdomain is invisible to learners; fine for CORS/cookies design |
 | Homepage when logged in | `/` remains marketing (or soft welcome + CTA) | Hard redirect `/` → dashboard always | Avoid Vercel-style “can’t see marketing without logout” |
-| Public page rendering | Static HTML built from the one React app, through TanStack Start. Nothing rendered per request on the free plan (#178, 2026-12-11) | A second app in Astro (the plan until then, now the fallback), React rendering wired by hand, HTML from the API, keeping a heavy SPA forever for marketing | A course page is read by a visitor and used by a learner, so two apps would draw it twice in every language. One app keeps the i18n lint rule, the formatters and the pseudo-locale checks on public pages, and has no seam at sign-up. It starts with a trial. Detail: [architecture.md](./architecture.md), [R15](./capstone/research/R15-Notes.md) |
+| Public page rendering | Static HTML built from the one React app, through TanStack Start. Nothing rendered per request on the free plan (#178, 2026-12-11) | A second app in Astro (the plan until then, now the fallback), React rendering wired by hand, HTML from the API, keeping a heavy SPA forever for marketing | A course page is read by a visitor and used by a learner, so two apps would draw it twice in every language. One app keeps the i18n lint rule, the formatters and the pseudo-locale checks on public pages, and has no seam at sign-up. It starts with a trial. Detail: [architecture.md](./architecture.md) |
 | Course catalog access | Public: anyone can browse courses and read an overview (#174) | Catalog only after sign-in | A visitor should see what they can learn before making an account. Adding and studying still need a session |
 | Way into sign-up | Only from a course: `/signup` without one goes to the catalog welcome, and sign-up adds the course (#198, 2026-11-22) | Sign-up from anywhere, then pick a course on the dashboard | A new learner should land in a session, never on an empty dashboard |
 | Which pages are static | Every public page, the catalog and course overviews included. The web app starts at sign-in and stays client-rendered (#178, 2026-12-11) | Marketing pages only; rendering the catalog per request | A shared course link should show the course. Server rendering typically needs 10 to 20 ms of CPU where the free plan allows 10, and a static file is free. The catalog is rebuilt when a course is imported |

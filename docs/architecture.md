@@ -15,6 +15,29 @@ This document describes the **target system shape** and the rules for evolving t
 
 ---
 
+## The stack, and why
+
+Chosen in June 2026, and each choice has held. The versions live in the `package.json` files; this is the reasoning.
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Runtime and packages | [Bun](https://bun.com/) | Fast installs, TypeScript without a build step, one tool for scripts and packages. Tests run on Vitest, not Bun's runner, so the API can test against a local D1 |
+| Monorepo | [Turborepo](https://turborepo.dev/) | The web app and the API live apart but share types, Zod schemas and the domain package, with cached tasks across workspaces |
+| Web app | [React](https://react.dev/) and [Vite](https://vite.dev/) | Full control of client state and a lean build, without an opinionated meta-framework. Phase 3 may add TanStack Start for static public pages only ([below](#what-gets-server-rendered-decided-178)) |
+| Routing | [TanStack Router](https://tanstack.com/router/latest) | Type-safe routes and validated search params, so state such as a course id can live in the URL |
+| Server state | [TanStack Query](https://tanstack.com/query/latest) | Caching, background refetching and mutations, in place of a global store such as Redux. Everything else follows [state-management.md](./state-management.md) |
+| Styling and components | [Tailwind CSS](https://tailwindcss.com/) and [shadcn/ui](https://ui.shadcn.com/) on [Base UI](https://base-ui.com/) | Accessible primitives (dialogs, menus, forms) that are fully restyled, so the cards can look like LingoBlack and not like a kit |
+| API | [Hono](https://hono.dev/) on Cloudflare Workers | Express-style routing and middleware built on web standards (`Request`, `Response`, `fetch`), so it runs on Workers with no cold start to speak of |
+| Database | [Cloudflare D1](https://developers.cloudflare.com/d1/) | SQLite next to the Worker, on the free plan, with no server to run. Its limits are in [security.md](./security.md#the-databases-limits-182) |
+| ORM and migrations | [Drizzle](https://orm.drizzle.team/) and drizzle-kit | TypeScript-first and close to SQL, small enough for a Worker bundle. drizzle-kit writes the SQL migration from each schema change |
+| Validation | [Zod](https://zod.dev/), in `packages/schemas` | One contract checked at the API boundary and parsed in the client |
+| Auth | [Better Auth](https://better-auth.com/) | Email and password, Google and passkeys in one library that runs on Workers with D1 |
+| Scheduling | [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) through `ts-fsrs` | The open scheduler Anki ships, instead of a hand-rolled SM-2. Wrapped in `packages/core` |
+
+Not chosen: Express and Node (Hono and Bun do the same on Workers), Sequelize and Prisma (Drizzle is lighter at the edge), Redux (server state belongs to TanStack Query), Next.js (more framework than one site needs). Backblaze B2 was the first plan for learners' pictures. #187 now plans a separate host such as an R2 bucket on its own domain ([security.md](./security.md), "Community content").
+
+---
+
 ## Target topology
 
 ```text
@@ -129,7 +152,7 @@ Until then, keep route groups and invest in the product.
 
 ## What gets server-rendered (decided, #178)
 
-**Decided 2026-12-11**, as if LingoBlack were popular worldwide with its interface in several major languages. Research, measurements and sources: [R15-Notes.md](./capstone/research/R15-Notes.md).
+**Decided 2026-12-11**, as if LingoBlack were popular worldwide with its interface in several major languages. The research behind it, with its measurements, is R15 in [`docs/capstone/` at the tag `capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone/research). Its sources are under [Sources for this decision](#sources-for-this-decision) below.
 
 Every page a visitor can open without signing in arrives as real HTML. From the sign-in page on, it is the client-rendered web app.
 
@@ -176,6 +199,11 @@ Converting the live app is the risk, so the first build issue is a trial with a 
 
 If it fails, the plan is Astro for the public pages, as before.
 
+The budget is tighter than it looks: TanStack's own minimal app is about 109 KB gzipped, so React and the router alone use more than half of it. Two cautions for the trial, because loaders run on the server at build time and in the browser:
+
+- **Guard browser-only code.** About 22 files in `apps/web` touch `window`, `document` or storage, half of them in the study session.
+- **A fresh data cache per build or request, never a shared one.** A shared TanStack Query client would leak one visitor's data into the next page.
+
 ### What would change this
 
 1. **The trial fails.**
@@ -187,6 +215,14 @@ If it fails, the plan is Astro for the public pages, as before.
 - Whether a static TanStack Start page can run under a policy with no inline scripts. Start has nonce support for pages rendered per request; a static file has no request. The trial settles this first.
 - Whether a `_headers` file applies to a file the Worker fetches itself through its assets binding. **Answered in #302 (2026-12-11): it does,** and to the app's fallback page too. Found in the local Workers runtime and confirmed on production the same day ([security.md](./security.md), "Security headers on every answer").
 - Whether Workers Cache hits count against the free plan's 100,000 requests a day.
+
+### Sources for this decision
+
+Read in December 2026.
+
+- TanStack: [static prerendering](https://tanstack.com/start/latest/docs/framework/react/guide/static-prerendering), [SPA mode](https://tanstack.com/start/latest/docs/framework/react/guide/spa-mode), [selective SSR](https://tanstack.com/start/latest/docs/framework/react/guide/selective-ssr), [the router's i18n guide](https://tanstack.com/router/latest/docs/framework/react/guide/internationalization-i18n) (the optional locale segment), [Start on Cloudflare](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/)
+- Cloudflare: [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) (the 10 ms of CPU behind "nothing per request"), [static assets billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) (static files are free), [static asset headers](https://developers.cloudflare.com/workers/static-assets/headers/) and [`run_worker_first`](https://developers.cloudflare.com/changelog/post/2025-06-17-advanced-routing/) (#302), [deploy hooks](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/) (one way for a course import to start the rebuild)
+- Google: [managing multi-regional sites](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) and [localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions) (a folder per language, no redirect, complete `hreflang`), [JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
 
 This section decides how, not when. The conditions under "When the work is justified" above, and `.cursor/rules/architecture-guardrails.mdc`, still decide when. The build order and its issues (#299 to #303) are Phase 3 in [roadmap.md](./roadmap.md).
 

@@ -67,7 +67,7 @@ Google can see LingoBlack today. Almost nothing else can. A link to a course pas
 
 ### 1. Start from the learner, not the product
 
-The [Project Proposal](./capstone/ProjectProposal.md) names the audience: motivated, independent adult learners, polyglots and exam students, 18 to 35, on Reddit and Discord. Its persona used to love old Memrise for the community "mems", finds Duolingo too slow and Anki "complicated and boring".
+[product.md](./product.md) names the audience: motivated, independent adult learners, polyglots and exam students, 18 to 35, on Reddit and Discord. Its persona used to love old Memrise for the community "mems", finds Duolingo too slow and Anki "complicated and boring".
 
 That gives four kinds of searcher, each with a different intent:
 

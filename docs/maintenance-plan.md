@@ -400,6 +400,20 @@ Merge it when `validate` is green. Wait for the [production deploy](https://gith
 
 Always use **merge commits**, never squash. `stage` and `main` refuse unsigned commits.
 
+**A release with new features gets a longer check.** The weekly updates need only step 2's few words. When a release adds pages, routes or a change to the study loop, check these before step 3. They come from the checks before the beta (#113, #114), and most of them run in CI already:
+
+| Check | Automatic | By hand |
+| --- | --- | --- |
+| No development code ships: router devtools, previews, fixtures | `apps/web/dev-only-guard.ts` fails `vite build` if any of it is in the bundle | |
+| A new page is reachable by keyboard: every Tab stop named, with the focus outline, never hidden under the header or the outcome dock | `keyboard-walk.spec.ts` and the axe specs, once the page is added to them | Add the new page to those specs |
+| Who can open what | `viewer.test.ts` fails a new API route that skips `requireViewer`. `auth.spec.ts` checks which pages need a session | Add a new page to `auth.spec.ts`, public or signed-in |
+| The security headers hold | `src/index.test.ts` and `security-headers.test.ts` | On staging, with the browser console open: no Content Security Policy errors on a new page. The browser tests run on the Vite server, which never sends the policy |
+| The way in works | | On staging, signed out: home, Courses, a course, **Start learning**, sign up with an invite, land in that course |
+| The study loop works | | Study five words with one miss on purpose. The missed word comes back in the session, a mnemonic and its picture show, and after a refresh the progress is still there and the dashboard counts it |
+| The courses are there | | If a course file changed, import it on staging first (`bun run db:import-course <file> --target staging --yes`, from `apps/api`), then on production |
+
+Keep the staging test account's details out of the repository, in the git-ignored `.staging-test-learners.local` at the root.
+
 **If the release changes the database,** it has a new file in `apps/api/drizzle/migrations/`. Make a backup first, and write down the time. The deploy changes the database before it changes the code.
 
 **When the advisory check fails,** a package that ships has a serious known flaw. Fix it that day: [dependencies.md](./dependencies.md#advisories).

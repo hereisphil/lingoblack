@@ -23,6 +23,7 @@ For product and architecture work:
 | Doc | Purpose |
 | --- | --- |
 | [roadmap.md](./roadmap.md) | Phases, sequencing, what *not* to do yet, links outward |
+| [product.md](./product.md) | Who LingoBlack is for, the problem it solves, the persona, how it is used, and the competition |
 | [architecture.md](./architecture.md) | Target system shape: marketing, web app, API, mobile, domains |
 | [product-ux.md](./product-ux.md) | Consumer UX rules: `/`, auth redirects, logged-in marketing access |
 | [i18n.md](./i18n.md) | Localization strategy (LATAM-first: `en` + `es-419`) |
