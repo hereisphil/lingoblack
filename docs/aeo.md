@@ -200,6 +200,7 @@ Answer engines repeat facts. LingoBlack gives them one place to get the facts ri
 | Method | A memory story on 140 of the 258 words, and the plan is one on every word. Reviews scheduled with FSRS, the open algorithm Anki also ships |
 | Not built yet | Community mnemonics, courses made by learners, a mobile app |
 | Course content license | CC BY 4.0 |
+| Code license | MIT, for the code only. The name, the mark and Klopo are not covered |
 | Who builds it | One developer, in public on GitHub |
 | Ads and tracking | No ads. No cookies from other companies |
 

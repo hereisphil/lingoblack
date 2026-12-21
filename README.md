@@ -123,6 +123,7 @@ lingoblack/
 ├── .github/           # CI, the two deploys, the weekly dependency update, the templates
 ├── .cursor/           # The detailed rules and the skills for AI agents (Cursor and Claude Code share them)
 ├── AGENTS.md          # Where any AI agent starts: what this is, how to run it, what never to do
+├── LICENSE            # MIT, for the code. NOTICE.md says what it does not cover
 ├── wrangler.jsonc     # The gate Worker's Cloudflare config (the API has its own in apps/api/)
 └── package.json       # The workspace root: Bun and Turborepo
 ```
@@ -151,7 +152,7 @@ Every pull request runs [verify.yml](./.github/workflows/verify.yml): the checks
 
 ## What you may reuse
 
-No license has been chosen yet, so for now all rights are reserved. The decision is tracked in [#335](https://github.com/hereisphil/lingoblack/issues/335). The name LingoBlack, the black diamond mark, Klopo and the documents here are not open for reuse either way. Two parts have a license of their own already: the two starter courses are CC BY 4.0, as each course file says, and the [meaning pictures](./apps/web/public/meaning-pictures/README.md) are Google's Noto Emoji, under Apache 2.0.
+The code is under the [MIT License](./LICENSE): use it, change it and ship it, as long as the copyright notice stays. The license covers the code only. The name LingoBlack, the black diamond mark, Klopo, the mnemonic pictures and the documents are not under it, and two parts have a license of their own: the two starter courses are CC BY 4.0, as each course file says, and the [meaning pictures](./apps/web/public/meaning-pictures/README.md) are Google's Noto Emoji, under Apache 2.0. [NOTICE.md](./NOTICE.md) has the full list.
 
 ## Author
 

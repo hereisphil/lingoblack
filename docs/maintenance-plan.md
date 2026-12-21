@@ -519,7 +519,6 @@ What is missing today, so nobody is surprised.
 | **Logs are not stored** | You can only see an error while you watch | Not planned yet |
 | **No "Delete my account" button** | Deletions are done by hand | Not planned yet |
 | **No DMCA agent is registered** | The Terms accept copyright notices, but the law's protection needs a registration: 6 USD, every 3 years | [security.md](./security.md#compliance), before learners can publish stories |
-| **No license is chosen** | All rights are reserved for now | [#335](https://github.com/hereisphil/lingoblack/issues/335) |
 | **Google sign-in may be limited to a test list** | It was in Google's Testing mode when it was set up on 2026-12-14. Check **Audience** in Google Cloud | [The API's README](../apps/api/README.md#google-sign-in-107) |
 
 ---

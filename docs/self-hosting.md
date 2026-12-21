@@ -4,6 +4,8 @@ How to run your own copy of LingoBlack on your own Cloudflare account. It assume
 
 Your copy is separate from lingoblack.com: its own Workers, its own database, its own accounts. Nobody's data comes with it.
 
+The code is MIT, so you may run, change and ship it. The name LingoBlack, the black diamond mark and Klopo are not included: a public copy needs its own. [NOTICE.md](../NOTICE.md) lists what is under which license.
+
 ## What it runs on
 
 LingoBlack is Cloudflare-only. Nothing here is a static site or a Node server you can put elsewhere without porting it.

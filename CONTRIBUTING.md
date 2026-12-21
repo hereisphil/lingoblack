@@ -59,7 +59,9 @@ Before you change an area, read its page in [`docs/`](./docs/README.md). Those p
 
 By opening a pull request you confirm that you wrote the change, or have the right to send it.
 
-The code has no license yet: [#335](https://github.com/hereisphil/lingoblack/issues/335) decides it, and the leaning is MIT for the code only. Until then, a pull request is offered under the license #335 settles on, the way [GitHub's Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (section D.6) treat contributions to a licensed repository. If that doesn't work for you, say so in the pull request before it merges. The name LingoBlack, the black diamond mark, Klopo, the course content and the documents are not covered by any license the code gets.
+The code is under the [MIT License](./LICENSE), and a pull request is offered under the same license, the way [GitHub's Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (section D.6) treat contributions to a licensed repository. There is no contributor agreement to sign. You keep the copyright in what you wrote.
+
+MIT was chosen because the code is meant to be read, learned from and reused, and because it is what a visitor expects from a public repository ([#335](https://github.com/hereisphil/lingoblack/issues/335)). The license covers the code only. The name LingoBlack, the black diamond mark, Klopo, the course content and the documents are not under it: [NOTICE.md](./NOTICE.md) says what each is under.
 
 ## Reference
 

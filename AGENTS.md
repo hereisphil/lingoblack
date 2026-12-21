@@ -8,7 +8,7 @@ LingoBlack is a free web app for learning vocabulary with mnemonics and spaced r
 
 - **Status:** live, in an invite-only beta. Sign-up needs an invite code. Not built yet: learners writing and sharing their own mnemonics (#187), courses made by learners, a mobile app.
 - **Who makes it:** one developer, Phillip Cantu, in public. It is a product, not a template, a starter kit or a course exercise. It began as a university capstone in 2026, and that history stays in [CHANGELOG.md](./CHANGELOG.md) and at the tag `capstone-final`.
-- **What may be reused:** no license has been chosen yet ([#335](https://github.com/hereisphil/lingoblack/issues/335)), so the code is all rights reserved: it can be read, not copied. The two starter courses are CC BY 4.0, and the meaning pictures are Noto Emoji under Apache 2.0. The name, the mark, Klopo and the documents are not open for reuse.
+- **What may be reused:** the code is MIT ([LICENSE](./LICENSE)), and the license covers the code only. The two starter courses are CC BY 4.0, and the meaning pictures are Noto Emoji under Apache 2.0. The name, the mark, Klopo, the mnemonic pictures and the documents are not open for reuse ([NOTICE.md](./NOTICE.md)).
 - **The names:** **LingoBlack**, one word, never "Lingo Black". The mascot is **Klopodo**, a blacksmith, **Klopo** for short. Names are never translated. It was called Memli until 2026-11-28. A study set is a **course**, never a deck. Details: [docs/rebranding/decision.md](./docs/rebranding/decision.md).
 
 The facts above are kept in one table in [docs/aeo.md](./docs/aeo.md), "One set of facts". Use them rather than guessing.
