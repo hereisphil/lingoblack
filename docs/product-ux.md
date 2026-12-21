@@ -4,7 +4,7 @@
 
 UX is the **highest priority** for consumer-facing decisions. This document locks the navigation and session behaviors that prevent “clever” architecture from harming non-technical learners.
 
-**Brand note:** Copy says LingoBlack (#215, [rebranding/](./rebranding/README.md)); the rules are brand-agnostic.
+**Brand note:** Copy says LingoBlack (#215, [rebranding/decision.md](./rebranding/decision.md)); the rules are brand-agnostic.
 
 ---
 

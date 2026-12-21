@@ -27,7 +27,7 @@ The monorepo is the repository root now. It sat two folders down, in `dev/lingob
 
 The product has a new name: **LingoBlack**, with **Klopodo** ("Klopo"), a blacksmith, as its mascot. "Black" is the black diamond, the sign for an expert run on a ski trail. FluentVine, the earlier planned name, is dropped. Nothing in the app has changed yet: the beta still says Memli until the rename ships.
 
-* The research, the decision record and the six-stage plan are in [`docs/rebranding/`](./docs/rebranding/README.md)
+* The research, the decision record and the six-stage plan are in [`docs/rebranding/`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/rebranding)
 * Not checked yet: trademarks and social handles. The domain is not bought
 * Refs [#215](https://github.com/hereisphil/lingoblack/issues/215)
 

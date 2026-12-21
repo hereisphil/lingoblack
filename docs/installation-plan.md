@@ -216,7 +216,7 @@ This puts **your own copy** on **your own** Cloudflare account, at an address su
 - **LingoBlack runs on Cloudflare only.** It is not a set of files for an ordinary web host, and it cannot run on shared hosting with PHP or Apache. It needs Cloudflare Workers (the server) and D1 (the database).
 - **The free plan is enough.** It allows 100,000 requests a day.
 - **Finish Part 1 first.** Part 2 uses the same folder and the same programs. Stop LingoBlack before you start.
-- **What was checked.** The edits below were built and packed for Cloudflare on 2026-12-16, without uploading them. The order comes from the day lingoblack.com itself was set up ([the record](./rebranding/plan.md)). Nobody has yet done all of Part 2 on a second account.
+- **What was checked.** The edits below were built and packed for Cloudflare on 2026-12-16, without uploading them. The order comes from the day lingoblack.com itself was set up ([the record](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/plan.md)). Nobody has yet done all of Part 2 on a second account.
 
 ### Step 1. Open a Cloudflare account and connect to it
 

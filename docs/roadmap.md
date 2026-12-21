@@ -1,7 +1,7 @@
 # Roadmap
 
 **Status:** living plan (not a sprint board).  
-**Brand:** LingoBlack, with Klopo the blacksmith as mascot. Called Memli until 2026-11-28 (#215, [rebranding/](./rebranding/README.md)). Domain examples below use `{brand}.com`, which is `lingoblack.com`.  
+**Brand:** LingoBlack, with Klopo the blacksmith as mascot. Called Memli until 2026-11-28 (#215, [rebranding/decision.md](./rebranding/decision.md)). Domain examples below use `{brand}.com`, which is `lingoblack.com`.  
 **Last aligned with product discussion:** 2026-10.
 
 This document is the **hub**. It sequences work and points at deeper docs. It does not replace GitHub milestones/issues for tracking execution.
@@ -95,7 +95,7 @@ Phases can **overlap lightly** (e.g. i18n schema habits during Phase 1), but **d
 
 ### Do
 
-- **LingoBlack** is the decided public brand (2026-11-28), and FluentVine is dropped. Follow [rebranding/plan.md](./rebranding/plan.md): six stages, one coordinated pass per layer.
+- **LingoBlack** is the decided public brand (2026-11-28), and FluentVine is dropped. The rename ran in six stages, one pass per layer, and was live on 2026-11-29 ([the plan](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/plan.md)).
 - Keep code, package and Worker names stable until their stage (Stage 4 and Stage 5 of the plan).
 - Update user-visible strings, meta titles, logos, and Cursor brand rules in one coordinated pass (Stage 2 and Stage 3 of the plan).
 - Keep this `docs/` tree as the decision log; link GitHub epics here when they exist.
@@ -353,7 +353,7 @@ Today `apps/web` and `apps/api` exist among the apps; that is expected.
 | SEO | 14 specific keywords, one page each, with metadata in one table and no keywords meta tag. Google, the Bing family and Brave (#212, 2026-11-27) | Generic keywords ("learn Spanish"), Google only, paid keyword tools | A new site can't win generic terms, Bing's index also feeds Yahoo, DuckDuckGo and Copilot, and the budget is 0 USD. Rendering stays with #178. Detail: [seo.md](./seo.md) |
 | Marketing | X and LinkedIn first, posted by the owner. Reddit and Discord in a small dose. Offline: meetups, mnemonic cards with a QR code, class packs. Experts hired to advise, not to post (#213, 2026-11-27) | Facebook and Instagram, paid ads, ad pixels, a hired social media manager | The owner will keep those two channels up, a pixel would break the no-cookies promise, and the budget starts at 0 USD. Detail: [marketing.md](./marketing.md) |
 | AEO (answer engines) | 20 prompts on five assistants, run by hand each month, with mentioned, cited and recommended tracked apart. One description and one facts table everywhere. AI crawlers allowed. Cloudflare Search for Agents when the domain exists (#214, 2026-11-28) | A paid AEO tracker (144 USD a month), `llms.txt`, Cloudflare Markdown for Agents (Pro plan), seeded mentions | Google calls it "still SEO", so it builds on #212. The budget is 0 USD, and Search for Agents is on the Free plan but needs a zone, so it waits on #175. Detail: [aeo.md](./aeo.md) |
-| Brand | LingoBlack, with Klopo the blacksmith as mascot. The mark is a black diamond, the sign for an expert ski run (#215, 2026-11-28) | FluentVine (the earlier plan), IronLingo, Klopodo as the product name, keeping Memli | It says premium and difficult, which is who the product is for, and `memli.com` is taken. Detail: [rebranding/](./rebranding/README.md) |
+| Brand | LingoBlack, with Klopo the blacksmith as mascot. The mark is a black diamond, the sign for an expert ski run (#215, 2026-11-28) | FluentVine (the earlier plan), IronLingo, Klopodo as the product name, keeping Memli | It says premium and difficult, which is who the product is for, and `memli.com` is taken. Detail: [rebranding/decision.md](./rebranding/decision.md) |
 
 When a major decision flips, update this table and the relevant deep-dive in the same PR.
 

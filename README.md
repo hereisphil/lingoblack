@@ -2,7 +2,7 @@
 
 **LingoBlack** is a free web app for learning vocabulary with mnemonics and spaced repetition. Learners write and share their own memory hooks (pictures, stories and jokes) instead of drilling a fixed set of cards, and a spaced-repetition system (FSRS) decides what comes back up and when.
 
-It began as my Full Sail University Web Development capstone and is live at [lingoblack.com](https://lingoblack.com/). Until 2026-11-28 it was called Memli. The research, the decision and the plan for the new name are in [`docs/rebranding/`](./docs/rebranding/README.md).
+It began as my Full Sail University Web Development capstone and is live at [lingoblack.com](https://lingoblack.com/). Until 2026-11-28 it was called Memli. Why the name, and how it is written, are in [`docs/rebranding/decision.md`](./docs/rebranding/decision.md).
 
 | Environment | Address |
 | --- | --- |

@@ -35,7 +35,7 @@ Four facts shape the order of this plan. Each one is a gate.
 | --- | --- | --- |
 | Nothing is measured. There is no analytics yet | Any campaign. A post that can't be measured can't be judged | #211 |
 | A shared link shows a blank card. Link previews read the first HTML, and LingoBlack's has no title, description or image ([seo.md](./seo.md)) | Any post that carries a link | #212, Stage 1 for a default card, Stage 2 for one per page |
-| The address is `lingoblack.com` from the move in Stage 5 of [rebranding/](./rebranding/plan.md); the old `workers.dev` one redirects for 30 days | Anything printed, any listing, any handle that is hard to rename | #175 and the rename in #215 |
+| The address is `lingoblack.com` since the move on 2026-11-29 ([rebranding/decision.md](./rebranding/decision.md#how-the-move-was-done)); the old `workers.dev` one is gone | Anything printed, any listing, any handle that is hard to rename | #175 and the rename in #215 |
 | Sign-up is invite-only (#191) | Launch sites that expect anyone to be able to try the product | Opening sign-up, or #193 |
 
 So marketing starts quietly. Posts that stand on their own can begin now. Posts that send people to LingoBlack wait for the first two gates. Print and listings wait for the third. Launch sites wait for the fourth.
@@ -519,7 +519,7 @@ Monthly, with the analytics and SEO reviews.
 
 | Question | How it gets answered |
 | --- | --- |
-| Memli or FluentVine? | Answered 2026-11-28: neither. The product becomes LingoBlack (#215, [rebranding/](./rebranding/README.md)) |
+| Memli or FluentVine? | Answered 2026-11-28: neither. The product becomes LingoBlack (#215, [rebranding/decision.md](./rebranding/decision.md)) |
 | Are language learners on X responsive to mnemonic posts? | Stage 0 and Stage 1 posts, judged in the weekly log |
 | Do X and LinkedIn previews read LingoBlack's tags? | Paste a link into a draft on each, after #212 Stage 1 |
 | Is CC BY 4.0 content compatible with AnkiWeb's shared deck license? | AnkiWeb's default license is personal use, and authors may grant more rights but not add restrictions. Read the terms in full, and ask on the Anki forum, before publishing |

@@ -1,8 +1,8 @@
 # Rebranding decision
 
-**Related:** [README.md](./README.md) · [research.md](./research.md) · [plan.md](./plan.md) · issue #215
+**Related:** [the identity](../designs/identity/README.md) · [Klopo's brief](../designs/identity/klopo.md) · issue #215
 
-**Status:** decided by the owner on 2026-11-28. `lingoblack.com` was bought the same day, and the owner ran the trademark and social checks (see Checks done on 2026-11-28). Nothing found stops the name. Still open: the read-aloud test.
+**Status:** decided by the owner on 2026-11-28, and live on `lingoblack.com` since 2026-11-29. Until 2026-11-28 the product was called Memli. The name research and the six-stage plan that carried the rename through the app, the code and Cloudflare were removed once it was done; they are at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/rebranding). `lingoblack.com` was bought the same day, and the owner ran the trademark and social checks (see Checks done on 2026-11-28). Nothing found stops the name. Still open: the read-aloud test.
 
 ---
 
@@ -28,7 +28,7 @@ The brief was a brand for serious language learners: people who have, or want, a
 3. **The mark is simple.** A black diamond can be drawn in one shape, works at favicon size, and needs no illustrator.
 4. **It leaves room to grow.** Trail ratings are a ready-made difficulty scale for courses and, later, for ranks.
 5. **It abbreviates.** "LB" works as a short form in text.
-6. **The owner kept coming back to it.** It survived four rounds of alternatives and every objection in [research.md](./research.md). A name has to be said for years, so that counts.
+6. **The owner kept coming back to it.** It survived four rounds of alternatives and every objection in [the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md). A name has to be said for years, so that counts.
 
 "Black" also reads as black coffee: nothing added to make it easier. That is a line for copy, not the meaning of the name.
 
@@ -48,7 +48,7 @@ L. L. Zamenhof, who created Esperanto, published a collection of proverbs in it.
 - **"Forĝu feron dum ĝi estas varmega."** Forge the iron while it is hot.
 - **"Ripetado estas plej bona lernado."** Repetition is the best learning.
 
-The first is the easter egg. The second is spare, and free to use in copy. Both were confirmed in the *Zamenhofa proverbaro* on Esperanto Wikiquote ([research.md](./research.md)).
+The first is the easter egg. The second is spare, and free to use in copy. Both were confirmed in the *Zamenhofa proverbaro* on Esperanto Wikiquote ([the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md)).
 
 ---
 
@@ -64,7 +64,7 @@ The first is the easter egg. The second is spare, and free to use in copy. Both 
 
 Rules:
 
-1. **One word, always.** Written as two words, a search engine returns products in a colour called "Lingo Black" ([research.md](./research.md)). One word is the only form that can become ours.
+1. **One word, always.** Written as two words, a search engine returns products in a colour called "Lingo Black" ([the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md)). One word is the only form that can become ours.
 2. **Never translated.** LingoBlack, LB, Klopodo and Klopo stay as they are in every language. `BrandMark` already sets `translate="no"`, and the same goes for Klopo's name.
 3. **The proverb is shown in Esperanto.** Its translation comes from the message catalog in each language. Mark the Esperanto text `lang="eo"` so a screen reader pronounces it correctly.
 4. **No em dashes in customer-facing copy,** as everywhere else in the product.
@@ -98,7 +98,7 @@ The full character brief is [`docs/designs/identity/klopo.md`](../designs/identi
 | Names from other languages | GrintaLingo, Tanren, Hardita and others. The owner did not take to them, apart from the Esperanto idea |
 | "-lang" names | Read as programming languages, and most were taken |
 
-The full list, with availability, is in [research.md](./research.md).
+The full list, with availability, is in [the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md).
 
 ---
 
@@ -177,12 +177,27 @@ USPTO Trademark Search (`tmsearch.uspto.gov`), filtered to classes 009 (software
 | Where is the proverb? | On the 404 page, with a link to its source |
 | Who are the starter mnemonics credited to? | Klopo, and the author's id becomes `usr_klopo` |
 | Where does "Memli" remain when this is done? | Only in git history and a few dated documents that record how the product evolved. Not in the app, the code, the data or Cloudflare. The owner: the domain is bought, the name is settled, and there are no plans to pivot |
-| The handle | `lingoblackapp`, on every network. `LingoBlack` is taken on X, and the musician uses `lingoblack_official`. GitHub had `lingoblackapp` free on 2026-11-28. The other networks are confirmed as each one is claimed (Stage 6) |
+| The handle | `lingoblackapp`, on every network. `LingoBlack` is taken on X, and the musician uses `lingoblack_official`. GitHub had `lingoblackapp` free on 2026-11-28. The other networks are confirmed as each one is claimed (#224) |
 | "LB" | Shorthand in text only, never a logo (naming rule 6) |
 
-The rest of the owner's answers are engineering decisions and live in [plan.md](./plan.md).
+The rest of the owner's answers were engineering decisions, recorded in [the rename plan](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/plan.md).
 
 ---
+
+## How the move was done
+
+Cloudflare can't rename a Worker or a D1 database: deploying under a new name makes a new Worker, and secrets stay with the old one. So the rename made new Workers (`lingoblack`, `lingoblack-staging`, `lingoblack-api-production`, `lingoblack-api-staging`) and new databases (`lingoblack-production`, `lingoblack-staging`), and copied the data across. Staging went first, on 2026-11-28, and production followed on 2026-11-29, with writes stopped for about four minutes.
+
+For each environment:
+
+1. **Stop writes** on the old address with a "moving" page.
+2. **Export** the old database with `wrangler d1 export`, to a folder outside the repository, because the file holds accounts.
+3. **Reorder** the export with `bun run db:order-export`, then **import** it into the new, empty database with `wrangler d1 execute --file`. A raw export won't load. It writes each table's rows right after that table, so `cards` rows arrive before `courses` exists, and D1 doesn't keep the export's `defer_foreign_keys` across the file. `db:order-export` puts every table first, then the rows parents first, read from the export's own `REFERENCES`, and keeps the indexes and triggers as written. The import is one transaction: if it fails, the database is empty again.
+4. **Compare** both databases: the row count of every table, a checksum of each learner table, `PRAGMA foreign_key_check`, and the indexes and triggers. `d1_migrations` must come across, or CI runs every migration from `0000` on top of the data.
+5. **Then merge,** so CI applies new migrations and deploys the new Workers. The data goes in first, into a database CI has never touched.
+6. **Redirect** the old address to the same path on the new one, and delete the export files.
+
+Accounts kept their passwords: Better Auth stores `salt:scrypt(password, salt)`, with no part for `BETTER_AUTH_SECRET`. The old Workers and databases were deleted on 2026-12-10 (#223), and nothing on Cloudflare says Memli. The commands to export, reorder and load a database are in [the maintenance plan](../maintenance-plan.md#64-restore-the-database), section 6.4.
 
 ## History of the name
 
