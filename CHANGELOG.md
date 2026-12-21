@@ -1,12 +1,10 @@
-# Changelog 🚀
+# Changelog
 
-## Project & Portfolio
+What changed in [LingoBlack](https://lingoblack.com/), newest first.
 
-### Phillip Cantu
+From 21 December 2026 every entry is about the product: what a learner sees, or how the site is built, run and kept safe. Earlier entries also record the Full Sail University capstone LingoBlack began as, so some describe course milestones and deliverables. The course material they link to is kept at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone).
 
-![Degree Program](https://img.shields.io/badge/degree-web%20development-blue.svg) 
-
-Each week, and/or each major change, I will update this file by summarizing activity and progress made. This changelog is the source of truth for all changes to the app.
+**Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
 ## 15 December 2026
 
