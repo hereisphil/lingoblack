@@ -102,7 +102,7 @@ Single deployable web app with **logical** boundaries:
 
 **The course catalog is public (#174).** `/courses` and `/courses/$courseId` open without a session, so they cannot sit behind the `_app` guard. A visitor sees them with the marketing header; a signed-in learner sees them with the app sidebar. They are the first pages that are both public and built from the database, which is why they lead the rendering question below.
 
-This is the correct interim architecture. Do not split the frontend into two apps because another monorepo (e.g. Hgraph-style `services/marketing` + `services/app`) uses separate hosts.
+This is the correct interim architecture. Do not split the frontend into two apps because multi-product monorepos often put `marketing` and `app` on separate hosts.
 
 ### Target (Phase 3+)
 
@@ -337,9 +337,9 @@ Env validation belongs in `packages/schemas` (see existing `schemas` env pattern
 
 ---
 
-## Comparison: Hgraph-style vs LingoBlack
+## Comparison: a multi-product monorepo vs LingoBlack
 
-| Hgraph-style (multi-product) | This product (consumer learning) |
+| A multi-product monorepo | This product (consumer learning) |
 | --- | --- |
 | `marketing`, `app`, `api`, `agent` as separate hosts/brands | One learner-facing site + API host |
 | Audiences include developers / multiple products | Non-technical language learners |
