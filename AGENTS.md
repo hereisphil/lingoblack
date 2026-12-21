@@ -81,4 +81,5 @@ Lint already catches long comments, a second `useState`, literal UI text, em das
 
 ### Rules and skills
 
-Every rule in [`.cursor/rules/`](./.cursor/rules/) is always on. The skills in `.cursor/skills/` (`/issue`, `/pr`, `/pr-watch`, `/pr-merge`) are the owner's own workflow.
+- **How the project is written, for everyone:** every rule in [`.cursor/rules/`](./.cursor/rules/) except the one below. They are always on.
+- **How the owner works, not a convention to copy:** [`owner-workflow.mdc`](./.cursor/rules/owner-workflow.mdc) and the skills in `.cursor/skills/` (`/issue`, `/pr`, `/pr-watch`, `/pr-merge`). They assume push access to this repository and the owner's `gh` login. In a fork, [CONTRIBUTING.md](./CONTRIBUTING.md) is the path instead.

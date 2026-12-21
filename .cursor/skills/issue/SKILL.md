@@ -13,6 +13,8 @@ description: >-
 Start work on one GitHub issue: land on a clean feature branch, then immediately
 implement **only the first remaining unchecked task**.
 
+This skill is the owner's own workflow (`owner-workflow.mdc`): it assumes push access to `hereisphil/lingoblack`. A contributor's path is in `CONTRIBUTING.md`.
+
 ## Triggers
 
 | Invocation | Behavior |

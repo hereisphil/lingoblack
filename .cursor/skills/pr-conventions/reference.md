@@ -2,6 +2,8 @@
 
 Shared by the `pr`, `pr-watch`, and `pr-merge` skills. Read this before opening or merging a PR.
 
+These skills are the owner's own workflow (`owner-workflow.mdc`): they assume push access to `hereisphil/lingoblack`. A contributor's path is in `CONTRIBUTING.md`.
+
 ## Repo & auth
 
 - Repo: `hereisphil/lingoblack`
@@ -23,7 +25,7 @@ Default for these skills: **feature → `dev`**. Do not open or merge a `dev →
 
 ## Before opening
 
-1. Confirm the user asked to open/push a PR (`no-auto-commit.mdc`).
+1. Confirm the user asked to open/push a PR (`owner-workflow.mdc`).
 2. Working tree clean (or only intentional uncommitted files the user knows about).
 3. Branch pushed: `git push -u origin HEAD` if needed.
 4. Base is `dev` unless the user names another base.
