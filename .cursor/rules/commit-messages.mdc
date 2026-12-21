@@ -12,7 +12,7 @@ Lead with a **bracketed area tag** so `git log --oneline` readers know the domai
 ```
 [area] Short summary of what changed and why.
 
-Optional body for context. Link the issue with `Refs #N`. The project board closes it when the work merges to `stage`.
+Optional body for context. Link the issue with `Refs #N`. `close-finished-issues.yml` closes it when the work merges to `stage` and every box is checked.
 ```
 
 ## Area tags (pick the best fit)
@@ -43,7 +43,7 @@ Use `[area:subarea]` when it helps (e.g. `[DX:web]`, `[web:marketing]`).
 - Add `Refs #N` in the commit or pull request body. Issues stay open through Review and close when they merge to `stage`
 - Keep `Closes #N` off pull requests into `dev`. GitHub only auto-closes on the default branch, `main`, which would skip the staging review
 - When a commit completes one or more tasks on a linked issue, check those boxes in the issue body in the same turn (`- [ ]` → `- [x]`). Check only the tasks that commit finishes. Leave the issue open and leave every other task unchecked
-- Apply issue, issue type, label, and project edits with the `gh` CLI in the same turn. Do not ask for review or approval first, and do not use a GitHub tool that waits on an approval card. These edits are reversible
+- Apply issue, issue type and label edits with the `gh` CLI in the same turn. Do not ask for review or approval first, and do not use a GitHub tool that waits on an approval card. These edits are reversible
 
 ## GitHub edits
 
