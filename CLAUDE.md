@@ -1,6 +1,12 @@
-# LingoBlack — Claude Code instructions
+# CLAUDE.md
 
-The rules for this project live in `.cursor/rules/` so Cursor and Claude Code share one source of truth. Edit the `.mdc` files there, not copies here. Each one is always-on: follow all of them.
+Claude Code reads this file. What the project is, how to run it and what never to do are in `AGENTS.md`, which every agent reads. It is imported here, not repeated.
+
+@AGENTS.md
+
+## The detailed rules
+
+The rules live in `.cursor/rules/` so Cursor and Claude Code share one source. Claude Code loads them through these imports. Edit the `.mdc` files there, not copies here.
 
 @.cursor/rules/lingoblack-stack.mdc
 @.cursor/rules/architecture-guardrails.mdc
@@ -14,13 +20,8 @@ The rules for this project live in `.cursor/rules/` so Cursor and Claude Code sh
 @.cursor/rules/browser-verification.mdc
 @.cursor/rules/shadcn-components.mdc
 
-## Skills
-
-`.claude/skills` links to `.cursor/skills`, so `/issue`, `/pr`, `/pr-watch`, and `/pr-merge` work in both tools. `pr-conventions/reference.md` is shared reference for the PR skills, not a skill of its own.
-
 ## Claude Code notes
 
-- Paths in the rules (`docs/…`, `apps/web/…`, `packages/…`) are relative to the repository root, which is the monorepo.
-- `docs/` holds the product and architecture decisions, with the designs in `docs/designs/`. The changelog is `CHANGELOG.md` at the root. Older planning and research that is no longer in the tree is kept at the git tag `capstone-final`, in `docs/capstone/` and `docs/designs/`.
-- When a new rule file is added to `.cursor/rules/`, add an `@` import for it above.
-- The product is LingoBlack, with Klopo the blacksmith as mascot. It was called Memli until #215. `docs/rebranding/decision.md` holds the decision and how the move was done, live on `lingoblack.com` since 2026-11-29. Write the names as `docs/rebranding/decision.md` says.
+- Paths in the rules (`docs/…`, `apps/web/…`, `packages/…`) are relative to the repository root.
+- `.claude/skills` links to `.cursor/skills`, so `/issue`, `/pr`, `/pr-watch` and `/pr-merge` work in both tools. `pr-conventions/reference.md` is shared reference for the PR skills, not a skill of its own.
+- When a rule file is added to `.cursor/rules/`, add an `@` import for it above. Cursor picks it up by itself.
