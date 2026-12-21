@@ -175,13 +175,15 @@ GitHub's secret scanning and push protection are on as well. They know each prov
 2. **If it is a made-up value in a test,** prefer a value that doesn't look like a secret. If it must keep a secret's shape, add the exact value and its file to `.gitleaks.toml`, as the two above are. Never allow a whole rule or a whole folder.
 3. `--no-verify` skips the hook, not the CI job.
 
+**History is left as it is** (decided 2026-12-20, #345). A review of every commit on every branch found no secret, so nothing has to be removed. A rewrite would change every commit hash, break the links in `CHANGELOG.md`, the issues and about 190 pull requests, and need force pushes to three protected branches. GitHub would keep serving the old commits through `refs/pull/*` anyway. Three things that are not credentials stay readable in old commits: a personal email address as the author of commits before 2026-12-21 (new ones carry GitHub's no-reply address), a deleted research note that quoted private messages, and a file path from the owner's computer. If a real secret is ever found in history, rule 1 above applies: rotate it, and do not count on a rewrite.
+
 ### GitHub settings
 
 These live in the repository's settings, not in a file, so the answers are written here. Read through the API on 2026-12-09 (#183). Check them again after changing a setting.
 
 - **Default branch: `main`.** GitHub runs schedules and reads Dependabot's config from it, so the weekly dependency update has run every Monday since it reached `main` (last on 2026-12-08). A clone made before `main` became the default can still say `origin/HEAD → dev`: that is a stale local ref, fixed with `git remote set-head origin --auto`.
 - **Environments.** `staging` deploys only from `stage`, and `production` only from `main` (a branch rule on each, no other protection rules). A job naming either environment on another branch is refused before its first step.
-- **Where the secrets are.** `CLOUDFLARE_API_TOKEN` is an environment secret in `staging` and in `production`, a separate Cloudflare token in each, since 2026-12-09. There are no repository secrets, which any workflow on any branch could read: the project board's `PROJECT_TOKEN` was deleted on 2026-12-21 (#345). `production` also has one environment variable, `VITE_POSTHOG_KEY`.
+- **Where the secrets are.** `CLOUDFLARE_API_TOKEN` is an environment secret in `staging` and in `production`, a separate Cloudflare token in each, since 2026-12-09. There are no repository secrets, which any workflow on any branch could read. The one there was, a personal token for a GitHub project, was deleted on 2026-12-21 (#345). `production` also has one environment variable, `VITE_POSTHOG_KEY`.
 - **Branch protection.** No rulesets, only classic branch protection:
 
   | Branch | Protection |
@@ -207,7 +209,7 @@ Only the owner can do these: they need a new Cloudflare token and GitHub's secre
   5. Delete the repository secret (`gh secret delete CLOUDFLARE_API_TOKEN`), let the next promotion deploy both environments, then delete the old token in Cloudflare.
 
   Cloudflare can't scope a token to one Worker or one database, so both tokens can still change every Worker and D1 database on the account. What the split buys: only `stage` and `main` runs can read a token, staging's can't touch `lingoblack.com`, and either can be replaced alone.
-- [x] **No `PROJECT_TOKEN`.** The project board's token was narrowed to the `project` scope on 2026-12-09 (#183), and deleted with the board on 2026-12-21 (#345). Issues are closed with the workflow's own `GITHUB_TOKEN` (`close-finished-issues.yml`). The owner revokes the token itself in GitHub's developer settings.
+- [x] **No personal token in the repository.** The one stored for a GitHub project was narrowed to the `project` scope on 2026-12-09 (#183), and deleted with that project on 2026-12-21 (#345). Issues are closed with the workflow's own `GITHUB_TOKEN` (`close-finished-issues.yml`).
 
 ## Compliance
 
