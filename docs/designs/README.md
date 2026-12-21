@@ -9,4 +9,4 @@ How LingoBlack looks, and why.
 
 The floors every learner-facing screen must meet, and what enforces each, are in [`.cursor/rules/ui-design.mdc`](../../.cursor/rules/ui-design.mdc).
 
-The design history (the first wireframes, the Figma prototype, the style tile, the dashboard redesign plan and its research, and the mockups for the homepage, sign-up and the wide study session) was removed after the capstone. It is in `docs/designs/` at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/designs).
+The design history (the first wireframes, the Figma prototype, the style tile, the dashboard redesign plan and its research, and the mockups for the homepage, sign-up and the wide study session) was removed in December 2026 (#345). It is in `docs/designs/` at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/designs).

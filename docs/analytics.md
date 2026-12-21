@@ -61,7 +61,7 @@ Every link we share carries UTM tags, so each channel shows up by name.
 
 | Tag | Use | Example |
 | --- | --- | --- |
-| `utm_source` | Where the link is posted | `reddit`, `linkedin`, `fullsail-slack` |
+| `utm_source` | Where the link is posted | `reddit`, `linkedin`, `discord` |
 | `utm_medium` | What kind of post | `social`, `community`, `email` |
 | `utm_campaign` | Which push | `beta-launch` |
 

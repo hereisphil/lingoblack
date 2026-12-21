@@ -456,7 +456,7 @@ This extends the table in [analytics.md](./analytics.md).
 
 | Tag | Values |
 | --- | --- |
-| `utm_source` | `x`, `linkedin`, `reddit`, `discord`, `dev`, `ankiweb`, `alternativeto`, `hackernews`, `producthunt`, `fullsail-slack`, `card`, `flyer`, `talk`, `classpack` |
+| `utm_source` | `x`, `linkedin`, `reddit`, `discord`, `dev`, `ankiweb`, `alternativeto`, `hackernews`, `producthunt`, `card`, `flyer`, `talk`, `classpack` |
 | `utm_medium` | `social`, `community`, `listing`, `email`, `print`, `event` |
 | `utm_campaign` | `word-of-the-week`, `build-in-public`, `mnemonic-challenge`, `beta-launch`, or the event's name and month |
 

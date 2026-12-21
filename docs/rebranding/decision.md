@@ -203,7 +203,7 @@ Accounts kept their passwords: Better Auth stores `salt:scrypt(password, salt)`,
 
 | When | Name | What happened |
 | --- | --- | --- |
-| 2026, proposal | Mnemno | The capstone proposal's name. Dropped: hard to pronounce |
+| 2026, proposal | Mnemno | The first proposal's name. Dropped: hard to pronounce |
 | 2026, build | Memli | The name in the code, the beta and the Cloudflare Workers |
 | 2026-10 | FluentVine | Recorded in the roadmap as the planned public brand. Never used |
 | 2026-11-28 | LingoBlack | Decided, with Klopo as mascot (#215) |

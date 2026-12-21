@@ -18,7 +18,7 @@ Who LingoBlack's mascot is, how he talks, where he appears, and what an illustra
 | His job | The name LingoBlack sets a hard standard. Klopo is the welcome |
 | His relation to the learner | A master to an apprentice: demanding, and on their side |
 | How often he appears | Rarely. At most once on a screen, and never during a study session |
-| Art | Later, by the owner's decision. This brief is the handoff |
+| Art | Later, by the owner's decision. This brief is what the artist starts from |
 
 ---
 
