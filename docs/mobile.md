@@ -24,7 +24,7 @@ Start `apps/mobile` when:
 2. FSRS behavior in `packages/core` (`ts-fsrs` wrapper) is tested and used by the API/web
 3. You can dedicate focus without abandoning web quality
 
-Do **not** start mobile in parallel with green-field API + first study UI unless staffing suddenly appears — for a solo/Full Sail pace, sequence wins.
+Do **not** start mobile in parallel with green-field API + first study UI unless staffing suddenly appears. For a solo developer, sequence wins.
 
 ---
 

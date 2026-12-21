@@ -52,9 +52,9 @@ Why LingoBlack appeals to them: it puts a mnemonic on every word and schedules r
 
 ### B. Developers and employers (secondary)
 
-LingoBlack is also the owner's capstone and the strongest piece in his portfolio. The people it appeals to on that side are developers, engineering managers and product teams that build with TypeScript, React and edge platforms such as Cloudflare Workers. They don't want a vocabulary app. They want to see how one person planned, built, secured and shipped one.
+LingoBlack is also the owner's strongest piece of work, built in public. The people it appeals to on that side are developers, engineering managers and product teams that build with TypeScript, React and edge platforms such as Cloudflare Workers. They don't want a vocabulary app. They want to see how one person planned, built, secured and shipped one.
 
-This audience matters for channel choice. Writing about how LingoBlack is built reaches audience B directly and audience A indirectly, because the proposal's learner is a developer too.
+This audience matters for channel choice. Writing about how LingoBlack is built reaches audience B directly and audience A indirectly, because the persona in [product.md](./product.md), Alex, is a developer too.
 
 ### Where they are
 
@@ -108,7 +108,7 @@ Two questions decide a channel: is the audience there, and will the owner keep s
 - **X is the smallest and is shrinking, and it is still worth it.** Short text posts suit a mnemonic, which is a few sentences. The owner will post there every week, which rule 3 puts above raw size. Whether language learners on X respond is an assumption to test, not a finding.
 - **Reddit is where the proposal says the audience is.** It also reaches 40% of 18 to 29 year olds (Pew Research Center, 2026), and [seo.md](./seo.md) found learners add "reddit" to their searches. The owner likes it least. The answer is a small, rule-bound dose, not zero.
 - **Links are a weak post on every platform.** X's head of product said in 2025 that links are not pushed down but do draw less engagement (Bier, 2025), and outside analyses still report fewer views for link posts (Rijo, 2026). So the content has to be worth reading without a click.
-- **People trust people.** In Nielsen's (2021) study, 88% of respondents trusted recommendations from people they know more than any other channel. That is the case for meetups, classmates and invites.
+- **People trust people.** In Nielsen's (2021) study, 88% of respondents trusted recommendations from people they know more than any other channel. That is the case for meetups, class packs and invites.
 - **Most "launch" sites assume anyone can try the product.** Hacker News asks that a Show HN be something people can play with, ideally with no sign-up in the way (Y Combinator, n.d.). LingoBlack is invite-only, so those wait.
 
 ---
@@ -131,7 +131,7 @@ Costs are in USD. "Time" is the owner's time each week unless it says otherwise.
 | Mnemonic cards with a QR code | Offline, out of the box | About 22 for 100 | 2 hours to design, once | A handout a learner keeps, because it teaches a word |
 | Class packs for teachers | Offline and email | 0 | 2 hours to write, then 15 minutes each | Exam students and university learners |
 | A short talk | Offline | 0 locally | 1 day to prepare | Polyglots at a language event, developers at a local meetup |
-| Classmates and the Full Sail community | Offline and Slack | 0 | Already there | Word of mouth, and audience B |
+| Developers who find the repository on GitHub | Online | 0 | Already there | Word of mouth, and audience B |
 | Free mentoring (SCORE) | Expert | 0 | 1 hour a month | Fixes the real gap: the owner is not a marketer |
 | Paid consultation and plan review | Expert | About 64 to 330, once | See Hiring an expert | The same |
 
@@ -414,7 +414,7 @@ Four stages. Each waits on the gate named in its heading.
 - **Confirm a shared link shows a card.** Paste a LingoBlack link into an X draft and a LinkedIn draft and look at the preview.
 - **Add UTM tags to every link,** from the table below.
 - **Start the weekly rhythm in full:** X, LinkedIn, and the small dose of Reddit and Discord.
-- **Make invite codes in labeled batches** and hand the first batch to classmates. This needs the small change under Measuring results.
+- **Make invite codes in labeled batches** and hand the first batch to the people who have already asked for one. This needs the small change under Measuring results.
 - **Start the mnemonic challenge** on X.
 
 ### Stage 2: print and listings (waits on the domain, #175)

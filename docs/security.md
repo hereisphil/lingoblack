@@ -1,6 +1,6 @@
 # Security & compliance
 
-What LingoBlack enforces today, where each rule lives in the code, and what is still open. The first audit was the Module 3 compliance and security audit (#111, November 2026). The research behind it is in [R9](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R9-Notes.md), at the tag `capstone-final` at the repository root.
+What LingoBlack enforces today, where each rule lives in the code, and what is still open. The first audit was #111, in November 2026. The research behind it is in [R9](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R9-Notes.md), at the tag `capstone-final` at the repository root.
 
 Update this file when a rule changes. A rule listed here should have a test or a CI check behind it.
 
@@ -221,9 +221,9 @@ Only the owner can do these: they need a new Cloudflare token and GitHub's secre
 - [ ] **Register a DMCA designated agent before #114 opens sign-up.** The Terms describe DMCA notices, but the safe harbor only protects LingoBlack once an agent is registered in the Copyright Office's [DMCA Designated Agent Directory](https://copyright.gov/dmca-directory/). Online only, $6, and it expires 3 years after it was filed or last changed (a reminder email comes first). The directory is public: a P.O. box is allowed for the agent's address. Afterwards, name the agent in the "Copyright complaints" section of `terms.tsx`, exactly as registered.
 - **Deleting an account** keeps the author's mnemonics with `author: null`.
 
-## Sign-in checklist (Week 4: #108, #107)
+## Sign-in checklist (#108, #107)
 
-Real sign-in replaces `usr_prototype_01`. Better Auth already does much of this by default. The job is to keep those defaults on, set the few that don't fit Cloudflare Workers, and prove each one with a test. #108 and #107 aren't done until every box here is checked or has a written reason.
+Real sign-in replaced the prototype's seeded learner. Better Auth already does much of this by default. The job is to keep those defaults on, set the few that don't fit Cloudflare Workers, and prove each one with a test. #108 and #107 aren't done until every box here is checked or has a written reason.
 
 ### Secrets and config
 
@@ -349,7 +349,7 @@ Ruled out: a cheaper hash. OWASP's minimum settings for scrypt, Argon2id and PBK
 
 ### Google OAuth (#107)
 
-Built 2026-12-14 (Going Beyond). The code is `apps/api/src/lib/auth.ts`; the tests are `apps/api/src/lib/google-sign-in.test.ts`, which run the real redirect and callback against a stand-in for Google's token endpoint.
+Built 2026-12-14. The code is `apps/api/src/lib/auth.ts`; the tests are `apps/api/src/lib/google-sign-in.test.ts`, which run the real redirect and callback against a stand-in for Google's token endpoint.
 
 - [x] Keep Better Auth's OAuth `state` and PKCE. Both are on by default, and Google's provider refuses to start without a PKCE verifier. A test checks the redirect to Google carries a `state` and an `S256` `code_challenge`.
 - [x] Register the exact redirect URI for each environment in Google Cloud. No wildcards. Done 2026-12-14 in the project `lingoblack`: one Web client per environment, each with its one URI (`apps/api/README.md`, "Google sign-in"). The consent screen is in Testing, so only listed test users can sign in until it's published. Each environment's ID and secret are Cloudflare secrets on its Worker, and locally in `.dev.vars`.

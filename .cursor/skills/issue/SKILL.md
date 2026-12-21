@@ -40,14 +40,14 @@ finished in `dev`. Treat an issue as **done for picking / starting** when:
 
 Skip those when auto-picking. If the user named one with `/issue N` and it looks finished, say so and stop — do not open a branch unless they insist.
 
-Also skip: closed issues, issues on **Going Beyond** unless the user named them, and issues with no remaining actionable work.
+Also skip: closed issues, issues on a later phase's milestone unless the user named them, and issues with no remaining actionable work.
 
 ## Pick order (`/issue` with no number)
 
-1. Load open milestones and their descriptions (note any "Do first" / carryover lines).
-2. List open issues on the **current / nearest-due course milestone** first (e.g. `359 MS 2`, then `359 MS 3`).
+1. Load open milestones and their descriptions (note any "Do first" lines). Each milestone is a step of "The plan" in `docs/roadmap.md`.
+2. List open issues on the **earliest open milestone in the plan's order** first.
 3. Filter to **incomplete** issues (unchecked Tasks remain).
-4. Prefer milestone "do first" / blocker issues over later ones; then lower issue numbers that unblock others; then docs/DX only when they are the milestone's remaining work (e.g. only #109 left on MS 2).
+4. Prefer "do first" / blocker issues over later ones; then lower issue numbers that unblock others; then docs/DX only when they are the milestone's remaining work.
 5. State the pick in one short sentence (why this issue, what was skipped as already done).
 
 ## Begin the issue

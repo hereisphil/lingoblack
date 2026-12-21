@@ -8,7 +8,7 @@ The web app, the Hono API (`apps/api`, #106) and the future mobile app call the 
 
 LingoBlack is for everyday learners and schools. Beginners shouldn't have to pick among cryptic `Again / Hard / Good / Easy` buttons. The default is **assistive grading**: the app checks typed answers, tells a typo from a struggle, and nudges (never punishes) based on response time. FSRS does the scheduling math; this package is the **human interface** to it.
 
-The grading modes (#133), and Speed Review and Classroom mode (#134), are built. More exercise types (#137) and the school pack (#136) are still Going Beyond work. Strict spelling (#147) is opt-in, one language at a time: see "Strict spelling" below.
+The grading modes (#133), and Speed Review and Classroom mode (#134), are built. More exercise types (#137) and the school pack (#136) are still planned. Strict spelling (#147) is opt-in, one language at a time: see "Strict spelling" below.
 
 ## Pipeline
 
