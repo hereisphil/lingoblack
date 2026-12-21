@@ -6,6 +6,8 @@
 
 It began in June 2026 as my Full Sail University capstone, under the name Memli; the course material is kept at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone), and [`docs/rebranding/decision.md`](./docs/rebranding/decision.md) explains the name.
 
+An AI agent reading this repository should start at [AGENTS.md](./AGENTS.md).
+
 ## Status
 
 **Live, in an invite-only beta.** Anyone can browse the two starter courses at [lingoblack.com/courses](https://lingoblack.com/courses) without an account. Studying needs an account, and sign-up needs an invite code: ask me for one through the links at the [bottom](#author).
