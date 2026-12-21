@@ -152,8 +152,28 @@ So the limits that matter are the account's daily ones on Free, not the size of 
 | Scripts, git hooks, CI and the docs' commands run tools with `bun run <tool>`, never `bunx`. `bun run` only runs a binary the lockfile installed and fails if it's missing; `bunx` would download the newest package of that name instead (`bunx tsc` fetches an unrelated `tsc` package). The shadcn CLI runs from `packages/ui`, at its pinned version, not `bunx shadcn@latest` (#183) | `package.json` scripts, `lefthook.yml`, `verify.yml`, `apps/api/src/scripts/d1.ts`, `apps/web/playwright.config.ts` |
 | The deploys download Bun every time (`no-cache: true`), so a cache another job saved can't put a binary next to `CLOUDFLARE_API_TOKEN` (#183) | `staging.yml`, `production.yml`, `dependency-update.yml` |
 | Secrets live in Cloudflare and GitHub Actions only; `.env*`, `.dev.vars*` and `.cf` are ignored | `.gitignore` |
+| No secret reaches a commit: gitleaks scans every staged change before it is committed, and the whole history on every pull request. GitHub's secret scanning and push protection catch known providers' tokens on push (#345) | `lefthook.yml`, `verify.yml`, [below](#secrets-in-the-repository) |
 | The dev server answers on `localhost` only, and refuses to serve `.env*`, `.dev.vars*`, `.wrangler` and `.cf` under `/@fs/`. It listened on every network address until #185, and Vite's own deny list doesn't cover the Worker's vars or the invite lists, so anyone on the same Wi-Fi could read them. `bun run dev:lan` in `apps/web` opens the network on purpose | `server.host` and `server.fs.deny` in `apps/web/vite.config.ts` |
 | Node 26 LTS everywhere | `.nvmrc`, `engines`, workflows |
+
+### Secrets in the repository
+
+Two checks, at two moments (#345):
+
+| When | What | Scans |
+| --- | --- | --- |
+| Before each commit | The `secrets` command in `lefthook.yml` | The staged changes only. Ignored files such as `apps/api/.dev.vars` and `.env` hold real local secrets, so the hook never scans the folder |
+| On every pull request | The `secrets` job in `verify.yml`, required by `validate` | Every commit in the history, the pull request's included |
+
+Both run gitleaks through [`scripts/gitleaks.sh`](../scripts/gitleaks.sh), which pins its version and checksum ([dependencies.md](./dependencies.md#gitleaks)), with gitleaks' default rules plus [`.gitleaks.toml`](../.gitleaks.toml). `bun run secrets` runs the full-history scan locally. On 2026-12-21 it scanned all of the history (about 10 MB) and found only the two made-up values in `packages/schemas/src/env/api.test.ts`, which `.gitleaks.toml` allows in that file and nowhere else.
+
+GitHub's secret scanning and push protection are on as well. They know each provider's token format and can check whether one is live, but they run only once a commit reaches GitHub. gitleaks runs before that, and catches generic keys too.
+
+**When it finds something:**
+
+1. **If it is real, rotate it first,** in Cloudflare, Google or wherever it came from. A commit that never left the machine can be amended. One that was pushed stays in history, so the rotation is what makes it safe.
+2. **If it is a made-up value in a test,** prefer a value that doesn't look like a secret. If it must keep a secret's shape, add the exact value and its file to `.gitleaks.toml`, as the two above are. Never allow a whole rule or a whole folder.
+3. `--no-verify` skips the hook, not the CI job.
 
 ### GitHub settings
 

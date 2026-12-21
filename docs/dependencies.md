@@ -116,6 +116,19 @@ The `playwright image` job fails, naming what to change, when:
 
 **Locally** nothing changes: `bun run playwright install chromium` in `apps/web` gets the browser, and `bash scripts/playwright-image.sh` prints the image CI will use.
 
+### gitleaks
+
+gitleaks is a Go binary, not an npm package, so neither `bun.lock` nor Dependabot covers it. [`scripts/gitleaks.sh`](../scripts/gitleaks.sh) pins it: one version, and the SHA-256 of each platform's release archive. It uses a `gitleaks` on `PATH` if that is exactly the pinned version (Homebrew's, say). Otherwise it downloads the release once into `node_modules/.cache/gitleaks/`, refuses it if the checksum differs, and runs it. CI always downloads. On Windows outside WSL it prints a notice and skips, and CI still scans.
+
+**Moving the pin.** Read the [release notes](https://github.com/gitleaks/gitleaks/releases) for changed rules or flags. Then put the new version and the four digests in the script. GitHub's API lists each archive's digest, so nothing needs downloading by hand:
+
+```bash
+gh api repos/gitleaks/gitleaks/releases/tags/v<version> \
+  --jq '.assets[] | select(.name | test("(darwin|linux)_(x64|arm64)\\.tar\\.gz$")) | "\(.name) \(.digest)"'
+```
+
+Run `bun run secrets`. A new rule can flag something old: handle it as [security.md](./security.md#secrets-in-the-repository) says, never by loosening `.gitleaks.toml`.
+
 ### A major version or an exact pin
 
 One package per commit, so each can be reverted alone.
