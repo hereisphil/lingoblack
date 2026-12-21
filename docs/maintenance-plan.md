@@ -95,7 +95,7 @@ If you only do five things:
 | Compare the Privacy Policy with what the site really stores and who it sends data to | Content | [5.6](#56-the-legal-pages) |
 | Review who has access to GitHub, Cloudflare, PostHog and Google, and remove anyone who shouldn't | Technical | [9](#9-accounts-and-secrets) |
 | Look at major versions and the packages held back on purpose | Technical | [dependencies.md](./dependencies.md#deliberate-holds) |
-| Close or re-sort stale issues on the [board](https://github.com/users/hereisphil/projects/1/views/1) | Content | On GitHub |
+| Close stale [issues](https://github.com/hereisphil/lingoblack/issues), and check that `up-next` still marks the few to do next | Content | On GitHub |
 
 ### Every year
 
@@ -113,7 +113,6 @@ If you only do five things:
 | **2027-01-12** | The Founding Member offer ends. Everyone who joined from 2026-12-14 through this day was promised every Premium feature free for life. Count them and save the number ([5.3](#53-invites)) |
 | **About 2027-10-29** | Cloudflare first tries to renew the domain, about 30 days early. It emails the owner if the card fails |
 | **2027-11-28** | `lingoblack.com` expires if it was not renewed |
-| **Expiry of `PROJECT_TOKEN`** | Set when the token was made. Look it up in GitHub, Settings, Developer settings, and write it here: `____-__-__`. When it expires, the project board stops moving cards. Nothing else breaks |
 | **Expiry of the two Cloudflare deploy tokens** | Look them up in Cloudflare, My Profile, API Tokens, and write it here: `____-__-__`. When one expires, its deploys fail |
 
 ---
@@ -426,7 +425,6 @@ Change one at once if it may have leaked, or when someone who knew it leaves. A 
 | The key that signs sessions on production | `bun run --cwd apps/api wrangler secret put BETTER_AUTH_SECRET --env production` | **Signs every learner out.** Their passwords still work |
 | The same for staging. Never reuse production's | `bun run --cwd apps/api wrangler secret put BETTER_AUTH_SECRET --env staging` | Signs testers out |
 | The Cloudflare deploy tokens, one for each environment | Make a new one in Cloudflare, then `gh secret set CLOUDFLARE_API_TOKEN --env production` (or `staging`) | Deploys use it from the next run. Delete the old one after a good deploy. The permissions are in [security.md](./security.md#still-to-do-in-the-settings-183) |
-| The project board's token. Only the `project` scope | `gh secret set PROJECT_TOKEN` | Cards move again |
 | Google's client secret | Google Cloud, then the API Worker's **Settings**, **Variables and secrets** | Steps in [the API's README](../apps/api/README.md#google-sign-in-107) |
 
 For a new signing key or a new password:
@@ -548,7 +546,6 @@ The code is the small part: these accounts are the site. Every value stays out o
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, one pair for each environment | Cloudflare, the same two API Workers. Made in Google Cloud | Continue with Google |
 | `CLOUDFLARE_API_TOKEN` | GitHub, the `production` and `staging` environments, one token each | The deploys |
 | `VITE_POSTHOG_KEY` | GitHub, a variable on the `production` environment. A public key, built into the page | Analytics |
-| `PROJECT_TOKEN` | GitHub, a repository secret | The project board |
 
 **Kept outside every account:** the unused invite codes, shown once when they are made ([5.3](#53-invites)), and the database backups, on an encrypted disk ([6.3](#63-back-up-the-database)).
 

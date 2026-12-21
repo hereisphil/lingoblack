@@ -181,7 +181,7 @@ These live in the repository's settings, not in a file, so the answers are writt
 
 - **Default branch: `main`.** GitHub runs schedules and reads Dependabot's config from it, so the weekly dependency update has run every Monday since it reached `main` (last on 2026-12-08). A clone made before `main` became the default can still say `origin/HEAD → dev`: that is a stale local ref, fixed with `git remote set-head origin --auto`.
 - **Environments.** `staging` deploys only from `stage`, and `production` only from `main` (a branch rule on each, no other protection rules). A job naming either environment on another branch is refused before its first step.
-- **Where the secrets are.** `CLOUDFLARE_API_TOKEN` is an environment secret in `staging` and in `production`, a separate Cloudflare token in each, since 2026-12-09. `PROJECT_TOKEN` is a repository secret, so any workflow on any branch can read it; since 2026-12-09 it is a classic token with only the `project` scope. `production` also has one environment variable, `VITE_POSTHOG_KEY`.
+- **Where the secrets are.** `CLOUDFLARE_API_TOKEN` is an environment secret in `staging` and in `production`, a separate Cloudflare token in each, since 2026-12-09. There are no repository secrets, which any workflow on any branch could read: the project board's `PROJECT_TOKEN` was deleted on 2026-12-21 (#345). `production` also has one environment variable, `VITE_POSTHOG_KEY`.
 - **Branch protection.** No rulesets, only classic branch protection:
 
   | Branch | Protection |
@@ -207,10 +207,7 @@ Only the owner can do these: they need a new Cloudflare token and GitHub's secre
   5. Delete the repository secret (`gh secret delete CLOUDFLARE_API_TOKEN`), let the next promotion deploy both environments, then delete the old token in Cloudflare.
 
   Cloudflare can't scope a token to one Worker or one database, so both tokens can still change every Worker and D1 database on the account. What the split buys: only `stage` and `main` runs can read a token, staging's can't touch `lingoblack.com`, and either can be replaced alone.
-- [x] **A `PROJECT_TOKEN` that can only touch projects.** Swapped by the owner on 2026-12-09. The old one was a classic PAT with `repo`, which could push to every repository the owner has. Until #183 is on `dev`, the old board sync closes issues with this token and fails to, so merge #183 before the next promotion. Since #183 the board sync uses it only for the board; reading and closing issues uses the workflow's own `GITHUB_TOKEN` (`issues: write`).
-  1. In GitHub (Settings → Developer settings → Personal access tokens → Tokens (classic)), create a token with only the `project` scope, and an expiry.
-  2. `gh secret set PROJECT_TOKEN` with it, then delete the old token.
-  3. On the next pull request into `dev`, check the "Sync PR to project board" run moved its card. It reads issues through the board without `repo` because this repository is public: if it ever goes private, the token needs `repo` again.
+- [x] **No `PROJECT_TOKEN`.** The project board's token was narrowed to the `project` scope on 2026-12-09 (#183), and deleted with the board on 2026-12-21 (#345). Issues are closed with the workflow's own `GITHUB_TOKEN` (`close-finished-issues.yml`). The owner revokes the token itself in GitHub's developer settings.
 
 ## Compliance
 

@@ -69,7 +69,7 @@ Phases 0 and 1 are done: the beta went live on 2026-11-22, and most of what was 
 
 - **Measure the platform's limits before a phase starts, not in its last week.** One CPU number changed the whole sign-up plan. Before picture uploads or the Expo app, measure the expensive thing first: CPU, storage, bandwidth, D1's reads and writes.
 - **Budget CI time like a feature.** The browser suite reached 881 tests and hit `validate`'s 15-minute limit (#190). A new test suite says how long it adds.
-- **Automation that closes or deletes things gets tested like code that deletes data.** The board sync once closed four issues because a pull request only mentioned them (#199).
+- **Automation that closes or deletes things gets tested like code that deletes data.** The workflow that closed issues once closed four because a pull request only mentioned them (#199).
 - **Cut on purpose, and say so.** Every cut feature gets an issue, so "not finished" reads as "chosen to wait" and nothing is lost.
 - **Merge methods are decided before the first release:** merge commits everywhere, and squash is turned off ([CONTRIBUTING.md](../CONTRIBUTING.md)). A squash into `main` once cost a conflict in four files (#203).
 
