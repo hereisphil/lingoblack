@@ -119,7 +119,8 @@ lingoblack/
 ├── docs/              # The maintenance plan, self-hosting, and the product and architecture decisions
 │   └── designs/       # The design system and the identity
 ├── .github/           # CI, the two deploys, the weekly dependency update, the templates
-├── .cursor/           # Rules and skills for the AI agents (Cursor and Claude Code share them)
+├── .cursor/           # The detailed rules and the skills for AI agents (Cursor and Claude Code share them)
+├── AGENTS.md          # Where any AI agent starts: what this is, how to run it, what never to do
 ├── wrangler.jsonc     # The gate Worker's Cloudflare config (the API has its own in apps/api/)
 └── package.json       # The workspace root: Bun and Turborepo
 ```
@@ -132,6 +133,7 @@ lingoblack/
 - **[`docs/designs/`](./docs/designs/README.md)** holds the design system (tokens, contrast, type, spacing, dark mode) and the identity (the mark, the ink ramp, Klopo's brief).
 - **[CHANGELOG.md](./CHANGELOG.md)** is the dated record of what shipped.
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** covers branches, commits, the git hooks and the checks.
+- **[AGENTS.md](./AGENTS.md)** is the same ground for an AI agent, in one page: what LingoBlack is, the commands, the conventions lint can't check, and what never to do.
 
 ## How it ships
 

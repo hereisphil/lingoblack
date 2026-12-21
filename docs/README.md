@@ -50,7 +50,8 @@ Start with the [roadmap](./roadmap.md): where LingoBlack stands, the plan, and t
 | Concern | Where it is |
 | --- | --- |
 | Getting the app running | The root [README.md](../README.md#getting-started) |
-| Branches, commits, checks and deploys | [CONTRIBUTING.md](../CONTRIBUTING.md), and `.cursor/rules/` for the agents |
+| Branches, commits, checks and deploys | [CONTRIBUTING.md](../CONTRIBUTING.md) |
+| Where an AI agent starts | [AGENTS.md](../AGENTS.md), then the detailed rules in `.cursor/rules/` |
 | Stack conventions (TanStack Router, shadcn, Bun) | `.cursor/rules/lingoblack-stack.mdc` |
 | The API's routes, errors, tables and scripts | [apps/api/README.md](../apps/api/README.md) |
 | Reporting a vulnerability | [SECURITY.md](../SECURITY.md) |
