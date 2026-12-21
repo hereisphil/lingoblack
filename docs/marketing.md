@@ -404,7 +404,7 @@ Four stages. Each waits on the gate named in its heading.
 
 - **The brand is decided: LingoBlack** (2026-11-28, #215). The trademark search found no exact match, and the handle is `lingoblackapp` on every network, because `LingoBlack` is taken on X ([rebranding/decision.md](./rebranding/decision.md)).
 - **Tidy the owner's X and LinkedIn profiles:** one line on what LingoBlack is, and the link.
-- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from the research notes and `docs/`.
+- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from `docs/` and the changelog.
 - **Request a SCORE mentor** and send this plan.
 - **Start the weekly log** (see Measuring results).
 - **Start posting posts that carry no link.** They need no gate.

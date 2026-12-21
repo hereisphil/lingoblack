@@ -86,7 +86,7 @@ Drafts, to show the voice. Real copy goes through the `messages` objects and the
 
 One Klopo moment on a screen, at most. He is never the main action: the amber button is.
 
-Klopo is also the credited author of the starter mnemonics (the rebranding plan, decision 2). That is a name on a line, not an appearance.
+Klopo is also the credited author of the starter mnemonics ([decision.md](../../rebranding/decision.md#answered-on-2026-11-28)). That is a name on a line, not an appearance.
 
 ---
 

@@ -109,7 +109,7 @@ lingoblack/
 ├── src/               # The gate Worker: serves the web app, sets the security headers,
 │                      #   asks for staging's password, passes /api/* to the API
 ├── scripts/           # Dependency updates, the advisory check, the workflow check
-├── docs/              # The maintenance and installation plans, and the product and architecture decisions
+├── docs/              # The maintenance plan, self-hosting, and the product and architecture decisions
 │   └── designs/       # The design system and the identity
 ├── .github/           # CI, the two deploys, the weekly dependency update, the templates
 ├── .cursor/           # Rules and skills for the AI agents (Cursor and Claude Code share them)
@@ -121,7 +121,7 @@ lingoblack/
 
 - **[`docs/`](./docs/README.md)** is the source of truth for product and architecture decisions. Start with the [roadmap](./docs/roadmap.md). A maintainer needs the [maintenance plan](./docs/maintenance-plan.md) first, then the [architecture](./docs/architecture.md), [security](./docs/security.md) and [dependencies](./docs/dependencies.md) pages.
 - **[CHANGELOG.md](./CHANGELOG.md)** is the dated record of what shipped.
-- **[`docs/designs/`](./docs/designs/README.md)** holds the identity (the mark, the palette, Klopo's brief), the wireframes, the Figma prototype and the mockups behind each redesign.
+- **[`docs/designs/`](./docs/designs/README.md)** holds the design system (tokens, contrast, type, spacing, dark mode) and the identity (the mark, the ink ramp, Klopo's brief).
 - **The tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final)** keeps the repository as it stood when the Full Sail capstone ended, on 2026-12-20. The course material removed after that date is there: the project proposal and tech stack with their change orders, the postmortem, the beta release checks, fifteen research notes, and the marketing, release and launch documents in [`docs/capstone/`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone), and the design mockups.
 
 ## How it ships
