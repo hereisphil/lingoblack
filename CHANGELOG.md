@@ -6,6 +6,16 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 **Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
+## 21 December 2026
+
+### `DOCUMENTATION` The code is MIT, and the Terms allow sharing the starter courses
+
+Anyone may use, change and ship LingoBlack's code under the [MIT License](./LICENSE). The Terms of Service said no course could be copied or republished, while both starter courses were already CC BY 4.0. The Terms now say an open license wins, and that the starter courses can be shared and changed with credit.
+
+* [NOTICE.md](./NOTICE.md) lists what MIT does not cover: the name, the mark, Klopo, course content, the mnemonic pictures and the documents
+* The Terms are dated 21 December 2026. New learners accept that version, and learners who already signed up are not asked again
+* Refs [#335](https://github.com/hereisphil/lingoblack/issues/335), [#345](https://github.com/hereisphil/lingoblack/issues/345)
+
 ## 15 December 2026
 
 ### `DX` The repository is reorganized for the handoff, and renamed `lingoblack`
