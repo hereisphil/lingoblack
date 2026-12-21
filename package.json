@@ -2,6 +2,7 @@
   "name": "lingoblack",
   "version": "0.0.1",
   "private": true,
+  "license": "MIT",
   "description": "LingoBlack: learn vocabulary with mnemonics and spaced repetition.",
   "homepage": "https://lingoblack.com",
   "repository": {
