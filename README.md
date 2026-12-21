@@ -1,38 +1,45 @@
 # LingoBlack
 
-**LingoBlack** is a free web app for learning vocabulary with mnemonics and spaced repetition. Learners write and share their own memory hooks (pictures, stories and jokes) instead of drilling a fixed set of cards, and a spaced-repetition system (FSRS) decides what comes back up and when.
+**LingoBlack** is a free web app for learning vocabulary with mnemonics and spaced repetition. Each word comes with a memory story, and [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) decides when it comes back. Live at **[lingoblack.com](https://lingoblack.com/)**.
 
-It began as my Full Sail University Web Development capstone and is live at [lingoblack.com](https://lingoblack.com/). Until 2026-11-28 it was called Memli. Why the name, and how it is written, are in [`docs/rebranding/decision.md`](./docs/rebranding/decision.md).
+![The LingoBlack homepage: the headline "Stop Brute-Forcing Your Vocabulary." beside a card that asks what the Spanish word "gato" means](./docs/images/home.png)
+
+It began in June 2026 as my Full Sail University capstone, under the name Memli; the course material is kept at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone), and [`docs/rebranding/decision.md`](./docs/rebranding/decision.md) explains the name.
+
+## Status
+
+**Live, in an invite-only beta.** Anyone can browse the two starter courses at [lingoblack.com/courses](https://lingoblack.com/courses) without an account. Studying needs an account, and sign-up needs an invite code: ask me for one through the links at the [bottom](#author).
+
+| Works today | Not built yet |
+| --- | --- |
+| Spanish Starter (130 words) and French Starter (128), each with IPA, an example sentence and a part of speech, read aloud by the browser's own voices | Learners writing and sharing their own mnemonics ([#187](https://github.com/hereisphil/lingoblack/issues/187)) |
+| A memory story on 140 of the 258 words, and the plan is one on every word | Recorded audio for the words, and courses made by learners |
+| Learn and review sessions: type the meaning, typos told apart from misses, FSRS-7 scheduling | Open sign-up, and the interface in other languages |
+| Email and password, Google and passkeys, a dashboard with progress and the days studied this week | A mobile app |
+
+What comes next is in the [roadmap](./docs/roadmap.md) and the [open issues](https://github.com/hereisphil/lingoblack/issues).
 
 | Environment | Address |
 | --- | --- |
 | **Production** | [lingoblack.com](https://lingoblack.com/) |
-| **Staging** | [lingoblack-staging.thereisphil.workers.dev](https://lingoblack-staging.thereisphil.workers.dev/) |
+| **Staging** | [lingoblack-staging.thereisphil.workers.dev](https://lingoblack-staging.thereisphil.workers.dev/), behind a password |
 
-Staging asks for a password before it serves anything. Its credentials are Cloudflare secrets, not files in this repository. Production is public.
+## Stack
 
-## Try it
+A Bun and Turborepo monorepo, all TypeScript, running on Cloudflare's free plan.
 
-Open [Courses](https://lingoblack.com/courses) to browse Spanish Starter and French Starter, no account needed. To study, pick a course, tap **Start learning**, and create an account. The beta is invite-only, so sign-up asks for an invite code. Ask me for one.
+| Part | Built with |
+| --- | --- |
+| Web app | React 19, Vite, TanStack Router and Query, Tailwind CSS 4, shadcn/ui on Base UI |
+| API | Hono on a Cloudflare Worker, Drizzle ORM, D1 (SQLite), Better Auth |
+| Shared domain | `ts-fsrs` for scheduling, Zod for the contracts between the web app and the API |
+| Hosting | A gate Worker serves the web app and passes `/api/*` to the API through a service binding |
+| Checks | Vitest, Playwright with axe-core, ESLint, Prettier, knip, gitleaks |
+| Analytics | PostHog, cookieless |
 
-In a session you see a word, type what it means, and press Enter. LingoBlack tells a typo apart from a miss, shows a community mnemonic when you need one, and asks how it went in plain words. FSRS decides when each word comes back, and your progress waits on the dashboard.
-
-## Handoff
-
-For whoever keeps LingoBlack running after me. Start with the first two.
-
-| Document | Written for | Where |
-| --- | --- | --- |
-| **Maintenance plan** | The person who keeps the site healthy: what to do every week, month and year, for the content and the technology, what to do when something breaks, and how to hand over the accounts | **[docs/maintenance-plan.md](./docs/maintenance-plan.md)** |
-| **Self-hosting** | Developers who want their own copy on their own Cloudflare account: the database, the secrets, the deploy | **[docs/self-hosting.md](./docs/self-hosting.md)** |
-| Getting started | Developers | [Below](#getting-started) |
-| How the work is done | Developers: branches, commits, checks and deploys | [CONTRIBUTING.md](./CONTRIBUTING.md) |
-| Why it is built this way | Anyone changing the product or the architecture | [`docs/`](./docs/README.md) |
-| The capstone record | The proposal, change orders, research and weekly deliverables | The tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone) |
+Why each piece was picked is in [docs/architecture.md](./docs/architecture.md).
 
 ## Getting started
-
-To put your own copy on your own Cloudflare account, see [docs/self-hosting.md](./docs/self-hosting.md) once this runs.
 
 **You need:** [Bun](https://bun.com/) 1.3 or newer and Node.js 26. The exact Node version is in [`.nvmrc`](./.nvmrc), which CI reads and nvm picks up.
 
@@ -119,10 +126,12 @@ lingoblack/
 
 ## Documentation
 
-- **[`docs/`](./docs/README.md)** is the source of truth for product and architecture decisions. Start with the [roadmap](./docs/roadmap.md). A maintainer needs the [maintenance plan](./docs/maintenance-plan.md) first, then the [architecture](./docs/architecture.md), [security](./docs/security.md) and [dependencies](./docs/dependencies.md) pages.
-- **[CHANGELOG.md](./CHANGELOG.md)** is the dated record of what shipped.
+- **[`docs/`](./docs/README.md)** holds the product and architecture decisions. Start with [architecture](./docs/architecture.md) and the [roadmap](./docs/roadmap.md).
+- **[docs/self-hosting.md](./docs/self-hosting.md)** puts your own copy on your own Cloudflare account.
+- **[docs/maintenance-plan.md](./docs/maintenance-plan.md)** is how the live site is run: the weekly, monthly and yearly tasks, and what to do when something breaks.
 - **[`docs/designs/`](./docs/designs/README.md)** holds the design system (tokens, contrast, type, spacing, dark mode) and the identity (the mark, the ink ramp, Klopo's brief).
-- **The tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final)** keeps the repository as it stood when the Full Sail capstone ended, on 2026-12-20. The course material removed after that date is there: the project proposal and tech stack with their change orders, the postmortem, the beta release checks, fifteen research notes, and the marketing, release and launch documents in [`docs/capstone/`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone), and the design mockups.
+- **[CHANGELOG.md](./CHANGELOG.md)** is the dated record of what shipped.
+- **[CONTRIBUTING.md](./CONTRIBUTING.md)** covers branches, commits, the git hooks and the checks.
 
 ## How it ships
 
@@ -136,11 +145,7 @@ Work goes from a feature branch to `dev`, then `stage`, then `main`, through pul
 
 Every pull request runs [verify.yml](./.github/workflows/verify.yml): the checks above, an accessibility pass and the browser tests, behind one required check named `validate`. `stage` and `main` take only pull requests whose `validate` passed, so a deploy never runs code that was not checked. The two deploys ([staging.yml](./.github/workflows/staging.yml), [production.yml](./.github/workflows/production.yml)) apply database migrations, then deploy the API, then the gate Worker with the web app. [CONTRIBUTING.md](./CONTRIBUTING.md) has the details.
 
-## Follow along
-
-Work is tracked on the public [project board](https://github.com/users/hereisphil/projects/1/views/1), titled Capstone on GitHub. Its default view is the issue board: the backlog, what is ready to pick up, what is in progress and what is in review. The Roadmap view on the same project is the estimated timeline.
-
-## License
+## What you may reuse
 
 No license has been chosen yet, so for now all rights are reserved. The decision is tracked in [#335](https://github.com/hereisphil/lingoblack/issues/335). The name LingoBlack, the black diamond mark, Klopo and the documents here are not open for reuse either way. Two parts have a license of their own already: the two starter courses are CC BY 4.0, as each course file says, and the [meaning pictures](./apps/web/public/meaning-pictures/README.md) are Google's Noto Emoji, under Apache 2.0.
 
