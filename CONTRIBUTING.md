@@ -119,6 +119,7 @@ Other workflows:
 | [staging.yml](./.github/workflows/staging.yml) | A push to `stage` | Migrates the staging database, deploys the API, then the gate Worker with the web app |
 | [production.yml](./.github/workflows/production.yml) | A push to `main` | The same, for production |
 | [dependency-update.yml](./.github/workflows/dependency-update.yml) | Mondays, 13:00 UTC | Opens or refreshes one pull request with in-range dependency updates |
+| [close-finished-issues.yml](./.github/workflows/close-finished-issues.yml) | A pull request merges into `stage` | Closes each issue its commits name with `Refs #N`, once every box in it is checked |
 | [project-board-sync.yml](./.github/workflows/project-board-sync.yml) | A pull request opens or closes | Moves cards on the board and closes finished issues |
 | [delete-merged-branch.yml](./.github/workflows/delete-merged-branch.yml) | A pull request merges | Deletes the feature branch |
 
