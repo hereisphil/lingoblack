@@ -128,19 +128,13 @@ Other workflows:
 
 ### Adding a shadcn/ui component
 
-Use the shadcn CLI pinned in `packages/ui`, never `bunx shadcn@latest`, which runs whatever was published that day:
-
-```bash
-cd packages/ui && bun run shadcn add button -c ../../apps/web
-```
-
-Components land in `packages/ui/src/components`, and are imported like this:
+Copy it in by hand, never with the shadcn CLI: the registry makes every component depend on an unrelated npm package named `cn`. Open the component's page under Base UI, choose **Installation → Manual**, paste it into `packages/ui/src/components/`, and import `cn` from `@workspace/ui/lib/utils`. Lint refuses an import from `cn`. Components are imported like this:
 
 ```tsx
 import { Button } from "@workspace/ui/components/button"
 ```
 
-[`shadcn-components.mdc`](./.cursor/rules/shadcn-components.mdc) has the rest: what to check after adding one, and what to keep out.
+[`shadcn-components.mdc`](./.cursor/rules/shadcn-components.mdc) has the rest: what to adapt, and what to keep out.
 
 ### Dependencies
 
