@@ -9,7 +9,7 @@ GitHub milestones and issues track *when* and *what* to build next. These docs t
 | Doc | Purpose |
 | --- | --- |
 | [maintenance-plan.md](./maintenance-plan.md) | What keeps lingoblack.com healthy: the weekly, monthly and yearly tasks for content and technology, backups, releases, what to do when something breaks, the known gaps, and the handover checklist |
-| [installation-plan.md](./installation-plan.md) | Installing LingoBlack with no developer experience: on your own computer, then on your own Cloudflare account |
+| [self-hosting.md](./self-hosting.md) | Your own copy on your own Cloudflare account: the Workers, the database, the secrets, the deploy order and the CI settings |
 
 ## Start here
 
@@ -59,7 +59,7 @@ The dated record of what shipped is [CHANGELOG.md](../CHANGELOG.md), at the repo
 
 | Concern | Where it lives instead |
 | --- | --- |
-| Getting the app running, for developers | The root [README.md](../README.md#getting-started). Without a developer: [installation-plan.md](./installation-plan.md) |
+| Getting the app running | The root [README.md](../README.md#getting-started). On your own Cloudflare account: [self-hosting.md](./self-hosting.md) |
 | Day-to-day stack conventions (TanStack Router, shadcn, Bun) | `.cursor/rules/lingoblack-stack.mdc` |
 | Branches, commits, checks and deploys | [CONTRIBUTING.md](../CONTRIBUTING.md), and `.cursor/rules/*` for the agents |
 | Reporting a vulnerability | [SECURITY.md](../SECURITY.md) |

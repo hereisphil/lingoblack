@@ -534,7 +534,7 @@ The code is the small part. These accounts are the site. Each needs a new owner,
 
 | Account | What it controls | How to hand it over |
 | --- | --- | --- |
-| **Cloudflare** | The site, both databases, the domain, DNS | Add the person as a member of the account. It also holds another project of Phillip's, so moving LingoBlack out completely means a new account: [installation plan, Part 2](./installation-plan.md#part-2-put-it-on-the-internet), then the backup, then a domain transfer |
+| **Cloudflare** | The site, both databases, the domain, DNS | Add the person as a member of the account. It also holds another project of Phillip's, so moving LingoBlack out completely means a new account: [self-hosting](./self-hosting.md), then the backup, then a domain transfer |
 | **GitHub** | The code, the issues, the board, the deploys | Add a collaborator, or transfer the repository. The project board belongs to the person, not to the repository, so it moves separately. After a transfer, set the secrets again |
 | **PostHog** | The analytics | Invite them to the project |
 | **Google Cloud**, project `lingoblack` | Continue with Google | Add them as an owner |
@@ -551,7 +551,7 @@ The code is the small part. These accounts are the site. Each needs a new owner,
 
 **On the day**
 
-- [ ] The new person runs the [installation plan](./installation-plan.md) on their own computer
+- [ ] The new person runs LingoBlack on their own computer ([Getting started](../README.md#getting-started))
 - [ ] They do one full week of [the schedule](#3-the-schedule), with the old owner watching
 - [ ] They make one small release by themselves, through staging to production
 - [ ] They practice one restore ([6.4](#64-restore-the-database))

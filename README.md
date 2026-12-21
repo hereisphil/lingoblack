@@ -24,7 +24,7 @@ For whoever keeps LingoBlack running after me. Start with the first two.
 | Document | Written for | Where |
 | --- | --- | --- |
 | **Maintenance plan** | The person who keeps the site healthy: what to do every week, month and year, for the content and the technology, what to do when something breaks, and how to hand over the accounts | **[docs/maintenance-plan.md](./docs/maintenance-plan.md)** |
-| **Installation plan** | Someone who is not a developer. Run LingoBlack on your own computer, or put your own copy on the internet, one step at a time | **[docs/installation-plan.md](./docs/installation-plan.md)** |
+| **Self-hosting** | Developers who want their own copy on their own Cloudflare account: the database, the secrets, the deploy | **[docs/self-hosting.md](./docs/self-hosting.md)** |
 | Getting started | Developers | [Below](#getting-started) |
 | How the work is done | Developers: branches, commits, checks and deploys | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 | Why it is built this way | Anyone changing the product or the architecture | [`docs/`](./docs/README.md) |
@@ -32,7 +32,7 @@ For whoever keeps LingoBlack running after me. Start with the first two.
 
 ## Getting started
 
-This is the short version, for developers. The [installation plan](./docs/installation-plan.md) covers the same ground step by step, needs no git, and also shows how to host your own copy.
+To put your own copy on your own Cloudflare account, see [docs/self-hosting.md](./docs/self-hosting.md) once this runs.
 
 **You need:** [Bun](https://bun.com/) 1.3 or newer and Node.js 26. The exact Node version is in [`.nvmrc`](./.nvmrc), which CI reads and nvm picks up.
 
