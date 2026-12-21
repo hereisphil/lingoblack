@@ -36,18 +36,18 @@ finished in `dev`. Treat an issue as **done for picking / starting** when:
 
 1. Every checkbox under `## Tasks` (and `## Side Work`, if present) is `[x]`, **or**
 2. There is no Tasks list, but every `## Done when` checkbox is `[x]`, **or**
-3. Milestone / PR evidence shows the work already shipped and only board-close is pending (e.g. all tasks checked, merged PR into `dev`).
+3. A merged pull request shows the work already shipped and only board-close is pending (e.g. all tasks checked, merged PR into `dev`).
 
 Skip those when auto-picking. If the user named one with `/issue N` and it looks finished, say so and stop — do not open a branch unless they insist.
 
-Also skip: closed issues, issues on a later phase's milestone unless the user named them, and issues with no remaining actionable work.
+Also skip: closed issues, issues labeled `backlog` when an `up-next` one is left, unless the user named them, and issues with no remaining actionable work.
 
 ## Pick order (`/issue` with no number)
 
-1. Load open milestones and their descriptions (note any "Do first" lines). Each milestone is a step of "The plan" in `docs/roadmap.md`.
-2. List open issues on the **earliest open milestone in the plan's order** first.
-3. Filter to **incomplete** issues (unchecked Tasks remain).
-4. Prefer "do first" / blocker issues over later ones; then lower issue numbers that unblock others; then docs/DX only when they are the milestone's remaining work.
+1. List open issues labeled **`up-next`** first. The repository has no milestones: an issue's type (Bug, Feature, Task) says what kind of work it is, its labels say the area, and `up-next` or `backlog` say when.
+2. Filter to **incomplete** issues (unchecked Tasks remain).
+3. Prefer a Bug over a Feature or Task; then the one earliest in "The plan" in `docs/roadmap.md`; then a lower issue number that unblocks others.
+4. With no `up-next` issue left, take the `backlog` issue the plan puts first, and say so.
 5. State the pick in one short sentence (why this issue, what was skipped as already done).
 
 ## Begin the issue
@@ -75,7 +75,7 @@ Also skip: closed issues, issues on a later phase's milestone unless the user na
 ## Report
 
 - Issue number, title, URL
-- Milestone
+- Type and labels
 - Branch name
 - Board status (moved to In progress)
 - First task started (and remaining unchecked tasks)

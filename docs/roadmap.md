@@ -4,7 +4,7 @@
 **Brand:** LingoBlack, with Klopo the blacksmith as mascot. Called Memli until 2026-11-28 (#215, [rebranding/decision.md](./rebranding/decision.md)). Domain examples below use `{brand}.com`, which is `lingoblack.com`.  
 **Last checked:** 2026-12-21.
 
-This document is the **hub**. It sequences work and points at deeper docs. It does not replace GitHub milestones/issues for tracking execution.
+This document is the **hub**. It sequences work and points at deeper docs. It does not replace GitHub issues for tracking execution.
 
 ---
 
@@ -321,7 +321,7 @@ When a major decision flips, update this table and the relevant deep-dive in the
 
 ## Tracking on GitHub
 
-- **Milestones** follow the phases above, one for each phase that has work open.
+- **No milestones.** Each issue has a type (Bug, Feature or Task) and labels for its area. `up-next` marks the few issues to do next, in the order of [the plan](#the-plan), and `backlog` marks the rest.
 - **Issues** only for near-term work. A later idea gets one issue, not a tree of them.
 - An issue that changes this plan links back here, and this file is updated in the same pull request.
 

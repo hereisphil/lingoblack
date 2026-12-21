@@ -128,7 +128,7 @@ A later iteration may queue review grades offline — domain logic in `packages/
 
 ---
 
-## Suggested milestone breakdown (when Phase 4 starts)
+## Suggested order of work (when Phase 4 starts)
 
 1. Expo app boots in monorepo; talks to staging API health endpoint  
 2. Sign-in + session persistence  

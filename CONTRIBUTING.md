@@ -120,7 +120,6 @@ Other workflows:
 | [production.yml](./.github/workflows/production.yml) | A push to `main` | The same, for production |
 | [dependency-update.yml](./.github/workflows/dependency-update.yml) | Mondays, 13:00 UTC | Opens or refreshes one pull request with in-range dependency updates |
 | [project-board-sync.yml](./.github/workflows/project-board-sync.yml) | A pull request opens or closes | Moves cards on the board and closes finished issues |
-| [milestone-auto-close.yml](./.github/workflows/milestone-auto-close.yml) | An issue closes | Closes a milestone once it is empty |
 | [delete-merged-branch.yml](./.github/workflows/delete-merged-branch.yml) | A pull request merges | Deletes the feature branch |
 
 ### Tests
@@ -159,6 +158,7 @@ How the owner works day to day. A contributor needs none of it: a pull request i
 
 - A release is two more pull requests: `dev` into `stage`, then `stage` into `main`. Every merge is a merge commit: squash is off, so the three branches keep the same history.
 - A change that touches only documentation (Markdown and rule files, with no code, config or workflows) is committed straight to `dev`.
+- Issues have no milestones. Each has a type (Bug, Feature or Task), labels for its area, and `up-next` or `backlog` for when.
 - When a commit finishes a task on an issue, that box is checked on the issue. An issue closes when its work reaches `stage` and every box is checked.
 - A deploy is skipped when the pushed commit's message contains `[skip deploy]`, and when the push changes only `docs/`, Markdown at the root, `.cursor/` or `.claude/`.
 - Running the live site, backups and releases included, is in [docs/maintenance-plan.md](./docs/maintenance-plan.md).
