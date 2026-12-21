@@ -62,7 +62,7 @@ A tag such as `v4` can be moved to point at other code, so a hijacked action wou
 
 **Keeping them current.** [`.github/dependabot.yml`](../.github/dependabot.yml) checks for newer releases every Monday at 13:00 UTC and opens PRs into `dev`, labelled `dx`, that move the SHA and its comment together. Minor and patch releases share one PR. Each new major gets its own, since it can change an action's inputs or the Node it runs on. It covers GitHub Actions only: `bun.lock` stays with the weekly update above. Like that workflow, it starts once the file is on `main`, because Dependabot reads its config from the default branch.
 
-**Reviewing a Dependabot PR.** Read the action's release notes for changed inputs or a new Node runtime, and merge once `validate` is green. These PRs skip the project board: they link no issue, and the runs Dependabot starts get no `PROJECT_TOKEN` (`project-board-sync.yml`).
+**Reviewing a Dependabot PR.** Read the action's release notes for changed inputs or a new Node runtime, and merge once `validate` is green.
 
 **Adding an action.** Pin the commit its release tag points at, never the tag:
 
