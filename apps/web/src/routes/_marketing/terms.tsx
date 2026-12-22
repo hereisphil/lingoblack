@@ -3,8 +3,10 @@ import { createFileRoute } from "@tanstack/react-router"
 import { TERMS_VERSION } from "@workspace/schemas/auth/sign-up"
 import { LegalPage } from "./-components/LegalPage"
 import { BRAND } from "@workspace/schemas/brand"
+import { pageHead } from "@/lib/seo"
 
 export const Route = createFileRoute("/_marketing/terms")({
+  head: () => pageHead("/terms"),
   component: Terms,
 })
 

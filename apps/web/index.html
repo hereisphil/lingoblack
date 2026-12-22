@@ -16,7 +16,21 @@
       data-light="#f1f3f9"
       data-dark="#101319"
     />
-    <title>LingoBlack</title>
+    <!-- The same on every page (#212). A page's own title, description and canonical come from src/lib/seo.ts. -->
+    <meta property="og:site_name" content="LingoBlack" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://lingoblack.com/og/default.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="LingoBlack: learn vocabulary with mnemonics and spaced repetition"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- The home page's title, until a route sets its own. src/lib/seo.test.ts keeps the two the same. -->
+    <title>
+      Learn Vocab with Mnemonics &amp; Spaced Repetition · LingoBlack
+    </title>
     <!--
       Sets the theme class before the first paint, so a dark-mode visitor never
       sees a flash of the light page. Same storage key and rules as
