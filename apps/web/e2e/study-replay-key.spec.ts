@@ -4,7 +4,7 @@ import { openPractice } from "./study"
 
 /**
  * R plays the card's word again (#313), and Alt+R does from the answer field, where R is a letter.
- * The key is the speaker button's: it plays with Sound off, as a press does, and never while paused.
+ * With Sound off the key plays nothing and says why. Paused, it does nothing at all.
  */
 const study = "/study/spanish-core-1000?mode=learn"
 
@@ -122,17 +122,61 @@ test.describe("the key that plays the word again", () => {
     ).toBeVisible()
   })
 
-  test("With Sound off the key still plays, as the speaker does", async ({
+  test("With Sound off the key plays nothing and says why, once", async ({
     page,
   }) => {
     const played = await openGato(page)
     const sound = page.getByRole("button", { name: "Sound" })
+    const notice = page.getByRole("status").filter({ hasText: "Sound is off" })
     await sound.click()
     await expect(sound).toHaveAttribute("aria-pressed", "false")
+    await expect(notice).toHaveCount(0)
 
+    // From the answer field: nothing plays, nothing is typed, and focus stays.
+    await answerField(page).focus()
+    await page.keyboard.press("Alt+KeyR")
+    await expect(notice).toHaveText(
+      "Sound is off. Turn on Sound to play words with R."
+    )
+    await expect(answerField(page)).toHaveValue("")
+    await expect(answerField(page)).toBeFocused()
+
+    // Again, off the field: still one notice, and still quiet.
+    await page.keyboard.press("Tab")
     await page.keyboard.press("r")
-    await expect.poll(() => heard(page)).toHaveLength(played + 1)
+    await page.keyboard.press("Alt+KeyR")
+    await expect(page.getByText("Sound is off.")).toHaveCount(1)
+    expect(await heard(page)).toHaveLength(played)
     await expect(sound).toHaveAttribute("aria-pressed", "false")
+
+    // A press on the speaker still plays (#269).
+    await speaker(page).click()
+    await expect.poll(() => heard(page)).toHaveLength(played + 1)
+
+    // Sound back on: the notice goes, and the key plays.
+    await sound.click()
+    await expect(notice).toHaveCount(0)
+    await expect.poll(() => heard(page)).toHaveLength(played + 2)
+    await ready(speaker(page))
+    await page.keyboard.press("r")
+    await expect.poll(() => heard(page)).toHaveLength(played + 3)
+  })
+
+  test("The Sound off notice doesn't follow to the next card", async ({
+    page,
+  }) => {
+    await openGato(page)
+    await page.getByRole("button", { name: "Sound" }).click()
+    await page.keyboard.press("Alt+KeyR")
+    await expect(page.getByText("Sound is off.")).toBeVisible()
+
+    await page.getByRole("button", { name: "Reveal answer" }).click()
+    await expect(page.getByText("Sound is off.")).toBeVisible()
+    await page.keyboard.press("3")
+    await expect(
+      page.getByRole("button", { name: "Reveal answer" })
+    ).toBeVisible()
+    await expect(page.getByText("Sound is off.")).toHaveCount(0)
   })
 
   test("Paused, neither key plays, and R plays again after Resume", async ({
@@ -152,6 +196,23 @@ test.describe("the key that plays the word again", () => {
     await expect(paused).toHaveCount(0)
     await page.keyboard.press("Alt+KeyR")
     await expect.poll(() => heard(page)).toHaveLength(played + 1)
+  })
+
+  test("Paused with Sound off, the key doesn't even say why", async ({
+    page,
+  }) => {
+    const played = await openGato(page)
+    await page.getByRole("button", { name: "Sound" }).click()
+    await page.getByRole("button", { name: "Pause", exact: true }).click()
+    const paused = page.getByRole("region", { name: "Paused" })
+    await expect(paused).toBeVisible()
+
+    await page.keyboard.press("r")
+    await page.keyboard.press("Alt+KeyR")
+    await paused.getByRole("button", { name: "Resume", exact: true }).click()
+    await expect(paused).toHaveCount(0)
+    await expect(page.getByText("Sound is off.")).toHaveCount(0)
+    expect(await heard(page)).toHaveLength(played)
   })
 
   test("A card that asks for the word has no key to give it away", async ({

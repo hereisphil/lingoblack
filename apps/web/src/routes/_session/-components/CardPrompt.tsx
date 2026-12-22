@@ -6,7 +6,7 @@ import {
   type JSX,
   type Ref,
 } from "react"
-import { Volume2 } from "lucide-react"
+import { Volume2, VolumeX } from "lucide-react"
 import type { StudyMode } from "@workspace/core/study/course-progress"
 import { exerciseAsks, type Exercise } from "@workspace/core/study/exercise"
 import { Button } from "@workspace/ui/components/button"
@@ -50,6 +50,8 @@ const messages = {
   grammarWithGender: "{partOfSpeech} · {gender}",
   pronounce: "Play pronunciation",
   playKey: "R",
+  // Shown when the key is pressed with Sound off (#313): the learner may have forgotten it.
+  soundOff: "Sound is off. Turn on Sound to play words with R.",
 } as const
 
 /** Where the card on screen is: a new word being met (#241) and its place in the batch, asked, or answered. */
@@ -123,6 +125,12 @@ export function CardPrompt({
   // answer, the sound would give it away, so it waits for the reveal.
   const playable =
     soundOn && (revealed || exerciseAsks(card.exercise) === "meaning")
+  // The showing whose key was pressed with Sound off (#313). The next card starts without the notice.
+  const [mutedKeyAt, setMutedKeyAt] = useState<number | null>(null)
+  const soundOffNotice = !soundOn && mutedKeyAt === showing
+  const onMutedKey = (): void => {
+    setMutedKeyAt(showing)
+  }
   const onPlayUnasked = useEffectEvent(() => {
     if (face === "listening") onPlay()
   })
@@ -188,8 +196,11 @@ export function CardPrompt({
                 key={showing}
                 text={card.term}
                 lang={learningLanguage}
+                soundOn={soundOn}
+                onMutedKey={onMutedKey}
               />
             ) : null}
+            <SoundOffNotice shown={soundOffNotice} />
           </>
         ) : face === "meaning" ? (
           <>
@@ -234,7 +245,10 @@ export function CardPrompt({
               label={messages.listen}
               large
               onPlay={onPlay}
+              soundOn={soundOn}
+              onMutedKey={onMutedKey}
             />
+            <SoundOffNotice shown={soundOffNotice} />
           </>
         ) : (
           <>
@@ -313,12 +327,29 @@ function wait(ms: number): Promise<void> {
   })
 }
 
+/** Why the key played nothing. Always on the card, so a screen reader announces it when it fills. */
+function SoundOffNotice({ shown }: { shown: boolean }): JSX.Element {
+  return (
+    // The top margin leaves room for the key's hint under the speaker.
+    <div role="status" className="mt-4 empty:hidden">
+      {shown ? (
+        <p className="flex items-start gap-2 text-start text-sm text-muted-foreground">
+          <VolumeX aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          {messages.soundOff}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 function PronounceButton({
   text,
   lang,
   label = messages.pronounce,
   large = false,
   onPlay,
+  soundOn,
+  onMutedKey,
 }: {
   text: string
   /** BCP 47 tag of `text`. */
@@ -327,6 +358,10 @@ function PronounceButton({
   /** The listening card's front, where the sound is the whole prompt. */
   large?: boolean
   onPlay?: (() => void) | undefined
+  /** Whether words play on their own this session. Off, the key plays nothing; a press still plays (#269). */
+  soundOn: boolean
+  /** Called when the key is pressed with Sound off. */
+  onMutedKey: () => void
 }): JSX.Element {
   const [isStarting, setIsStarting] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -344,11 +379,13 @@ function PronounceButton({
     }
   }
 
-  // The button's key (#313) does what a press does, with Sound off too (#269). A paused card is
-  // inert (#134): its button can't be pressed, so its key plays nothing either.
+  // The button's key (#313). A paused card is inert (#134): its button can't be pressed, and its key does nothing.
   function pressByKey(): void {
     const inert = buttonRef.current?.closest("[inert]") ?? null
-    if (inert === null) press()
+    if (inert !== null) return
+    // Sound off stays off: the key says why instead of playing.
+    if (soundOn) press()
+    else onMutedKey()
   }
   // R types in the answer field, so Alt+R plays from there.
   useShortcutKeys({ r: pressByKey, R: pressByKey, "Alt+KeyR": pressByKey })
