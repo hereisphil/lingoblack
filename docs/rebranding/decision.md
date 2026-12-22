@@ -169,18 +169,22 @@ USPTO Trademark Search (`tmsearch.uspto.gov`), filtered to classes 009 (software
 
 ## The handle, network by network
 
-Checked on 2026-12-22 from each network's public address, signed out (#224). A free address is not a claim: a network can still refuse a name at sign-up, so a row counts only once it says claimed.
+Three networks carry `lingoblackapp` since 2026-12-22 (#224). The other three are free or unchecked, and wait on the owner.
 
-| Network | Handle | Status on 2026-12-22 | Address |
+| Network | Handle | Status | Address |
 | --- | --- | --- | --- |
-| X | `lingoblackapp` | Free, not claimed yet. X answers "This account doesn't exist" | `https://x.com/lingoblackapp` |
-| LinkedIn | `lingoblackapp`, a Page named LingoBlack | Free, not claimed yet. The address answers 404 | `https://www.linkedin.com/company/lingoblackapp` |
-| YouTube | `@lingoblackapp` | Free, not claimed yet. The address answers 404 | `https://www.youtube.com/@lingoblackapp` |
-| GitHub | `lingoblackapp` | Free, not claimed yet. The address answers 404. The code stays at `hereisphil/lingoblack` | `https://github.com/lingoblackapp` |
+| LinkedIn | `lingoblackapp`, a Page named LingoBlack | Claimed on 2026-12-22 | [linkedin.com/company/lingoblackapp](https://www.linkedin.com/company/lingoblackapp) |
+| YouTube | `@lingoblackapp`, a channel named LingoBlack | Claimed on 2026-12-22 | [youtube.com/@lingoblackapp](https://www.youtube.com/@lingoblackapp) |
+| GitHub | `lingoblackapp`, an organization named LingoBlack | Claimed on 2026-12-22. The owner owns it, and it has no repositories. The code stays at `hereisphil/lingoblack` | [github.com/lingoblackapp](https://github.com/lingoblackapp) |
+| X | `lingoblackapp` | Not claimed yet, owner's call. The handle looked free on 2026-12-22: X answered "This account doesn't exist" | |
 | Instagram | `lingoblackapp` | Not claimed yet, owner's call. Not checked | |
 | Facebook | `lingoblackapp` | Not claimed yet, owner's call. Not checked | |
 
-Every profile carries the short description from [aeo.md](../aeo.md), "One description, everywhere", word for word, and links to `https://lingoblack.com/`. No fallback handle has been needed so far. If a network refuses `lingoblackapp`, the fallback and the reason go in this table.
+No network refused the handle, so no fallback has been needed. If one does, the fallback and the reason go in this table. A free address is not a claim: a network can still refuse a name at sign-up.
+
+**What each profile says.** The display name is LingoBlack, the link is `https://lingoblack.com/`, and the description is the short one from [aeo.md](../aeo.md), "One description, everywhere", word for word. On LinkedIn it is both the tagline and the overview.
+
+**The picture.** A profile picture is the app icon, the backlit diamond on a black ground (`apps/web/public/apple-touch-icon.png`, drawn in [`app-icon.svg`](../designs/identity/app-icon.svg)). It holds up in a round frame and in a square one. The link-preview image (`og/default.png`) is too wide for a profile picture: a square frame shrinks it and adds bars above and below. On 2026-12-22 YouTube shows the app icon, LinkedIn shows the link-preview image, and GitHub shows its generated default picture. The last two are the owner's to change.
 
 ---
 

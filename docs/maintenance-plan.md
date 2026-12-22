@@ -534,7 +534,7 @@ The code is the small part: these accounts are the site. Every value stays out o
 | **PostHog**, EU region | The analytics | Production only ([analytics.md](./analytics.md)) |
 | **Google Cloud**, project `lingoblack` | Continue with Google | One OAuth client for each environment |
 | **The contact inbox**, `hello@phillipcantu.com` | Legal, privacy and account requests | [5.2](#52-answer-the-contact-inbox) |
-| **Social accounts** | `lingoblackapp`, on each network where it has been claimed | [#224](https://github.com/hereisphil/lingoblack/issues/224) |
+| **Social accounts** | `lingoblackapp` on LinkedIn, YouTube and GitHub. X, Instagram and Facebook are not claimed yet | [The handle, network by network](./rebranding/decision.md#the-handle-network-by-network) |
 
 **Secrets, and where each is kept.** Cloudflare and GitHub never show a secret again, so each also has a copy in a password manager. [6.6](#66-change-a-password-or-a-key) changes them.
 
