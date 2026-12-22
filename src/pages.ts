@@ -44,10 +44,6 @@ function escapeHtml(text: string): string {
 }
 
 /** JSON that can sit in a `<script>`: no `<`, so nothing in it can close the tag. */
-function scriptJson(data: unknown): string {
-  return JSON.stringify(data).replaceAll("<", "\\u003c")
-}
-
 /** An entry's tags as HTML, the same ones `seoHead` gives the page's route. */
 export function headTags(entry: SeoEntry): { title: string; html: string } {
   const head = seoHead(entry)
@@ -56,11 +52,7 @@ export function headTags(entry: SeoEntry): { title: string; html: string } {
   const tags: string[] = []
   for (const tag of head.meta) {
     if ("title" in tag) title = tag.title
-    else if ("script:ld+json" in tag) {
-      tags.push(
-        `<script type="application/ld+json" ${mark}>${scriptJson(tag["script:ld+json"])}</script>`
-      )
-    } else if ("name" in tag) {
+    else if ("name" in tag) {
       tags.push(
         `<meta name="${escapeHtml(tag.name)}" content="${escapeHtml(tag.content)}" ${mark}>`
       )
@@ -73,6 +65,11 @@ export function headTags(entry: SeoEntry): { title: string; html: string } {
   for (const link of head.links ?? []) {
     tags.push(
       `<link rel="${escapeHtml(link.rel)}" href="${escapeHtml(link.href)}" ${mark}>`
+    )
+  }
+  for (const script of head.scripts ?? []) {
+    tags.push(
+      `<script type="${script.type}" ${mark}>${script.children}</script>`
     )
   }
   return { title, html: tags.join("") }

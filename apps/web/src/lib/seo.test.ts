@@ -311,8 +311,8 @@ describe("the head", () => {
 
   it("carries the home page's site name and organization as JSON-LD, and no other page's", () => {
     const scripts = (path: "/" | "/courses"): unknown[] =>
-      pageHead(path).meta.flatMap((tag) =>
-        "script:ld+json" in tag ? [tag["script:ld+json"]] : []
+      (pageHead(path).scripts ?? []).map(
+        (script) => JSON.parse(script.children) as unknown
       )
 
     expect(scripts("/")).toEqual([

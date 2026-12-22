@@ -35,9 +35,10 @@ type SeoHead = {
     | { title: string }
     | { name: string; content: string }
     | { property: string; content: string }
-    | { "script:ld+json": StructuredData }
   >
   links?: Array<{ rel: string; href: string }>
+  /** JSON-LD, one script for each thing the page describes. */
+  scripts?: Array<{ type: "application/ld+json"; children: string }>
 }
 
 const comingSoon = "This page is coming soon."
@@ -370,12 +371,18 @@ export function seoHead(entry: SeoEntry): SeoHead {
     meta.push({ property: "og:url", content: canonical })
   }
   if (!entry.indexable) meta.push({ name: "robots", content: "noindex" })
-  for (const data of entry.structuredData ?? []) {
-    meta.push({ "script:ld+json": data })
+  const head: SeoHead = { meta }
+  if (canonical !== undefined) {
+    head.links = [{ rel: "canonical", href: canonical }]
   }
-  return canonical === undefined
-    ? { meta }
-    : { meta, links: [{ rel: "canonical", href: canonical }] }
+  if (entry.structuredData !== undefined) {
+    head.scripts = entry.structuredData.map((data) => ({
+      type: "application/ld+json",
+      // A "<" written as it is could end the script early.
+      children: JSON.stringify(data).replaceAll("<", "\\u003c"),
+    }))
+  }
+  return head
 }
 
 /** The `head` of a page with a fixed address. */
