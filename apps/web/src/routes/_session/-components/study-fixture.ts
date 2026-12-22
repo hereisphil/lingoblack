@@ -121,7 +121,7 @@ const spanishCards: Card[] = [
     cardId: "es-comer",
     term: "comer",
     partOfSpeech: "verb",
-    answers: ["to eat", "eat"],
+    answers: ["to eat"],
     phonetic: "/koˈmeɾ/",
     example: {
       text: "Vamos a comer a las dos.",
