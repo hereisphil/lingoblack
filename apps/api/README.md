@@ -257,7 +257,7 @@ What the dashboard's "This week" and "Your progress" show, worked out by `summar
 | Field               | Rule                                                                                                                                |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `days`              | Today and the six days before it. Different words per day: a missed word answered again counts once                                 |
-| `daysOfStudy`       | REDESIGN.md section 5.7: any study counts, one day off is forgiven, today is never a miss yet                                       |
+| `daysOfStudy`       | docs/product.md, Days of study: any study counts, one day off is forgiven, today is never a miss yet                                       |
 | `retentionPercent`  | Reviews of words already met that were not missed, last 30 days. A first sighting is not a test of memory. `null` before any        |
 | `newWordsThisMonth` | Different words met for the first time this calendar month                                                                          |
 | `reviewBudget`      | Reviews the learner may still save before `resetsAt`, out of `REVIEW_BUDGET` (#182, #231). `resetsAt` is `null` while none is spent |

@@ -67,7 +67,7 @@ Google can see LingoBlack today. Almost nothing else can. A link to a course pas
 
 ### 1. Start from the learner, not the product
 
-The [Project Proposal](./capstone/ProjectProposal.md) names the audience: motivated, independent adult learners, polyglots and exam students, 18 to 35, on Reddit and Discord. Its persona used to love old Memrise for the community "mems", finds Duolingo too slow and Anki "complicated and boring".
+[product.md](./product.md) names the audience: motivated, independent adult learners, polyglots and exam students, 18 to 35, on Reddit and Discord. Its persona used to love old Memrise for the community "mems", finds Duolingo too slow and Anki "complicated and boring".
 
 That gives four kinds of searcher, each with a different intent:
 
@@ -448,7 +448,7 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 
 - **Phase 3 (rendering, decided in #178).** Until public pages arrive as HTML, only Google reads LingoBlack's content. Stage 2 gets the metadata out, not the page.
 - **The domain (#175).** `lingoblack.com` is the address to promote, once the move in #215 is live.
-- **The brand.** Decided on 2026-11-28: LingoBlack (#215). Google answers "lingoblack" with "Did you mean" today and lists unrelated products, so the brand search is not ours yet ([rebranding/research.md](./rebranding/research.md)). The rename ships before Stage 4's off-site work.
+- **The brand.** Decided on 2026-11-28: LingoBlack (#215). Google answers "lingoblack" with "Did you mean" today and lists unrelated products, so the brand search is not ours yet ([the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md)). The rename ships before Stage 4's off-site work.
 - **Invite-only sign-up (#191).** Search visitors can browse but not join. During the beta, the goal of SEO is to be indexed and to learn which keywords work, not sign-ups. #193 (study a course's first words before signing up) would give a search visitor something to do.
 - **No volumes yet.** The keyword list is built on autocomplete, not numbers. The first monthly review may change it.
 - **Third-party facts.** That AI crawlers don't run JavaScript comes from one 2024 study, not from the crawlers' own docs. The subreddit rules come from aggregator sites, because Reddit blocked the fetch.

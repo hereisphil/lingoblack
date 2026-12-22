@@ -35,7 +35,7 @@ Four facts shape the order of this plan. Each one is a gate.
 | --- | --- | --- |
 | Nothing is measured. There is no analytics yet | Any campaign. A post that can't be measured can't be judged | #211 |
 | A shared link shows a blank card. Link previews read the first HTML, and LingoBlack's has no title, description or image ([seo.md](./seo.md)) | Any post that carries a link | #212, Stage 1 for a default card, Stage 2 for one per page |
-| The address is `lingoblack.com` from the move in Stage 5 of [rebranding/](./rebranding/plan.md); the old `workers.dev` one redirects for 30 days | Anything printed, any listing, any handle that is hard to rename | #175 and the rename in #215 |
+| The address is `lingoblack.com` since the move on 2026-11-29 ([rebranding/decision.md](./rebranding/decision.md#how-the-move-was-done)); the old `workers.dev` one is gone | Anything printed, any listing, any handle that is hard to rename | #175 and the rename in #215 |
 | Sign-up is invite-only (#191) | Launch sites that expect anyone to be able to try the product | Opening sign-up, or #193 |
 
 So marketing starts quietly. Posts that stand on their own can begin now. Posts that send people to LingoBlack wait for the first two gates. Print and listings wait for the third. Launch sites wait for the fourth.
@@ -46,15 +46,15 @@ So marketing starts quietly. Posts that stand on their own can begin now. Posts 
 
 ### A. Learners (primary)
 
-The [Project Proposal](./capstone/ProjectProposal.md) names them: motivated, independent adult language learners, polyglots and exam students, 18 to 35, tech-literate, many of them students or young professionals in tech and international business. Its persona, Alex, is a 26 year old junior software engineer who loved old Memrise's mems, finds Duolingo too slow and Anki complicated and boring.
+[product.md](./product.md) names them: motivated, independent adult language learners, polyglots and exam students, 18 to 35, tech-literate, many of them students or young professionals in tech and international business. Its persona, Alex, is a 26 year old junior software engineer who loved old Memrise's mems, finds Duolingo too slow and Anki complicated and boring.
 
 Why LingoBlack appeals to them: it puts a mnemonic on every word and schedules reviews with FSRS, in a browser, with nothing to set up. [seo.md](./seo.md) found that people still search for exactly this ("app like old memrise", "anki alternative for language learning").
 
 ### B. Developers and employers (secondary)
 
-LingoBlack is also the owner's capstone and the strongest piece in his portfolio. The people it appeals to on that side are developers, engineering managers and product teams that build with TypeScript, React and edge platforms such as Cloudflare Workers. They don't want a vocabulary app. They want to see how one person planned, built, secured and shipped one.
+LingoBlack is also the owner's strongest piece of work, built in public. The people it appeals to on that side are developers, engineering managers and product teams that build with TypeScript, React and edge platforms such as Cloudflare Workers. They don't want a vocabulary app. They want to see how one person planned, built, secured and shipped one.
 
-This audience matters for channel choice. Writing about how LingoBlack is built reaches audience B directly and audience A indirectly, because the proposal's learner is a developer too.
+This audience matters for channel choice. Writing about how LingoBlack is built reaches audience B directly and audience A indirectly, because the persona in [product.md](./product.md), Alex, is a developer too.
 
 ### Where they are
 
@@ -108,7 +108,7 @@ Two questions decide a channel: is the audience there, and will the owner keep s
 - **X is the smallest and is shrinking, and it is still worth it.** Short text posts suit a mnemonic, which is a few sentences. The owner will post there every week, which rule 3 puts above raw size. Whether language learners on X respond is an assumption to test, not a finding.
 - **Reddit is where the proposal says the audience is.** It also reaches 40% of 18 to 29 year olds (Pew Research Center, 2026), and [seo.md](./seo.md) found learners add "reddit" to their searches. The owner likes it least. The answer is a small, rule-bound dose, not zero.
 - **Links are a weak post on every platform.** X's head of product said in 2025 that links are not pushed down but do draw less engagement (Bier, 2025), and outside analyses still report fewer views for link posts (Rijo, 2026). So the content has to be worth reading without a click.
-- **People trust people.** In Nielsen's (2021) study, 88% of respondents trusted recommendations from people they know more than any other channel. That is the case for meetups, classmates and invites.
+- **People trust people.** In Nielsen's (2021) study, 88% of respondents trusted recommendations from people they know more than any other channel. That is the case for meetups, class packs and invites.
 - **Most "launch" sites assume anyone can try the product.** Hacker News asks that a Show HN be something people can play with, ideally with no sign-up in the way (Y Combinator, n.d.). LingoBlack is invite-only, so those wait.
 
 ---
@@ -131,7 +131,7 @@ Costs are in USD. "Time" is the owner's time each week unless it says otherwise.
 | Mnemonic cards with a QR code | Offline, out of the box | About 22 for 100 | 2 hours to design, once | A handout a learner keeps, because it teaches a word |
 | Class packs for teachers | Offline and email | 0 | 2 hours to write, then 15 minutes each | Exam students and university learners |
 | A short talk | Offline | 0 locally | 1 day to prepare | Polyglots at a language event, developers at a local meetup |
-| Classmates and the Full Sail community | Offline and Slack | 0 | Already there | Word of mouth, and audience B |
+| Developers who find the repository on GitHub | Online | 0 | Already there | Word of mouth, and audience B |
 | Free mentoring (SCORE) | Expert | 0 | 1 hour a month | Fixes the real gap: the owner is not a marketer |
 | Paid consultation and plan review | Expert | About 64 to 330, once | See Hiring an expert | The same |
 
@@ -145,7 +145,7 @@ Costs are in USD. "Time" is the owner's time each week unless it says otherwise.
 
 ### LinkedIn
 
-- **Profile first.** One post a week from the owner's profile: what was built, what went wrong, what the research found. The R-notes in this repository are a ready supply.
+- **Profile first.** One post a week from the owner's profile: what was built, what went wrong, what the research found. The research notes at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone/research) and the decisions in `docs/` are a ready supply.
 - **A free Page.** A LinkedIn Page costs nothing to create (LinkedIn, n.d.-a). It gives the product a home that the profile can point to. It is made once the handle is checked and the rename has shipped (#215).
 - **Cadence.** Weekly, which is the point where LinkedIn's guidance reports the engagement lift (LinkedIn, n.d.-b).
 - **Rules.** LinkedIn's policies forbid artificially increasing engagement, which includes agreeing in advance to like or share each other's posts (LinkedIn, n.d.-d).
@@ -296,6 +296,86 @@ Done when:     Both documents are delivered and one round of questions
 
 ---
 
+## Launch copy
+
+Written for the beta launch on 2026-12-14: an email to the waitlist, a Reddit post and a press release. Reuse them for the next launch (open sign-up, a new language, Show HN), and update the facts first: course and word counts from the catalog, how many words have a mnemonic, what is not built yet, and the offer's dates. They follow the one set of facts in [aeo.md](./aeo.md#one-set-of-facts).
+
+**The Founding Member offer.** Everyone who makes an account from 2026-12-14 through 2027-01-12 gets every Premium feature free for life, if LingoBlack ever adds an optional paid plan. It is a promise to real people: [maintenance-plan.md](./maintenance-plan.md#fixed-dates) says how they are counted. Don't repeat the offer after it ends.
+
+### Email to the waitlist
+
+- **From:** Phil at LingoBlack, `hello@lingoblack.com` (#333)
+- **Subject:** You're in. The LingoBlack beta is open.
+- **Preview:** Join by January 12 and keep Premium free for life.
+
+> **The forge is open. Come on in.**
+>
+> Hi {first name}! You asked to hear the moment LingoBlack was ready. Today's the day: the beta is open, and your spot is waiting.
+>
+> LingoBlack is a vocabulary trainer for people who are serious about a new language. It pairs spaced repetition with short memory stories, so a new word sticks the first time you meet it. Here's what you get today:
+>
+> - Spanish and French starter courses, 258 words between them
+> - Five new words at a time, with audio and a memory story
+> - Smart reviews: FSRS brings each word back just in time
+> - Four ways to test a word: type it, define it, hear it or see it
+>
+> **Founding Member offer.** LingoBlack is free. Join by January 12, 2027 and you're a Founding Member: if we ever add an optional paid plan, you get every Premium feature free, for life.
+>
+> **[Claim my spot]({invite link})** Your invite code is in the link. It's yours and works once.
+>
+> It's a beta, so some things will break. There's a Send feedback button on every page, and I read every message.
+>
+> See you at the forge,
+> Phil
+>
+> You're getting this because you joined the beta waitlist at lingoblack.com. Unsubscribe · LingoBlack · {postal address}
+
+The postal address and the unsubscribe link are required by CAN-SPAM before anything is sent.
+
+### Reddit post
+
+For r/languagelearning, from the owner's own account, after checking the community's self-promotion rules. Flair: Resources.
+
+> **I missed old Memrise's "mems," so I built a free spaced repetition app around memory stories. It's in beta, and I'd love honest feedback.**
+>
+> Hi everyone. I'm Phil, and full disclosure up front: I made the thing I'm about to talk about. It's the app I actually study with.
+>
+> What made vocab stick for me was old Memrise, where people shared goofy little stories for each word. When those went away I bounced between Anki (powerful, but I spent more time tweaking settings than studying) and Duolingo (fun, but too slow for what I wanted). So I built the middle ground I was looking for.
+>
+> **What it does today:** Spanish and French starter courses, 258 words in total. Learn 5 words at a time with audio, an example and a memory story, then practice them. Reviews scheduled with FSRS, the same open-source scheduler Anki offers. Type the word, type the meaning, listening and picture cards. Runs in any browser, phone included.
+>
+> **What it doesn't do yet:** two languages, beginner level only. Memory stories cover the first 70 words of each course, and the rest are coming. You can't write and share your own stories yet: that's the next big feature, and honestly the whole point. No native app and no offline mode.
+>
+> **Why invite codes?** I'm running this on free hosting so it can stay free, which means I have to cap how many people join. If you want in, leave a comment with the language you're learning and I'll DM you a code.
+>
+> **About money:** there's no subscription and nothing to pay. If I ever add an optional paid tier, everyone who joins by January 12 gets Premium free for life. No card, no trial, no catch.
+>
+> **What I'd love to hear:** do the memory stories help or make you cringe? Does the review pace feel right? What language should come next? Tell me what's broken. I'm one person and I'd rather hear it from you.
+>
+> Mods, I think this fits the self-promotion rules, but please pull it if not. Happy to answer anything, including "why not just use Anki?"
+
+### Press release
+
+> **For immediate release.** Media contact: Phillip Cantu, Founder, `press@lingoblack.com`
+>
+> **LingoBlack Opens Free Beta of a Vocabulary App That Pairs Spaced Repetition With Memory Stories**
+>
+> *Learners who join by January 12, 2027 become Founding Members, with any future Premium features free for life.*
+>
+> WINTER PARK, Fla., Dec. 14, 2026: LingoBlack, a web app for adult language learners who want a serious daily habit, today opened its free beta at lingoblack.com. The app pairs FSRS, an open-source spaced repetition scheduler, with short memory stories that tie each new word to something the learner already knows. The beta launches with Spanish and French starter courses.
+>
+> Many popular language apps now center on streaks and short games, while flashcard tools ask new users to build and tune their own decks. LingoBlack offers a demanding routine with nothing to set up.
+>
+> "I built LingoBlack for the learner who wants the black diamond run, not the bunny slope," said Phillip Cantu, founder of LingoBlack. "Ten focused minutes a day, a scheduler that knows when you're about to forget, and a story that makes the word stick. That's the whole idea."
+>
+> **Available at launch:** two starter courses, 258 words (Spanish Starter, 130, and French Starter, 128). Learn sessions of five new words with audio, an example and a memory story; 140 stories are written, and one for every word is the plan. Four review formats: type the word, type its meaning, listen, or name a picture. Any modern browser on phone or desktop, with an accent bar for á, ñ, ç and œ.
+>
+> **About LingoBlack.** LingoBlack is a vocabulary app for adult learners who treat a new language as a daily discipline. It combines FSRS spaced repetition with memory stories, so new words stick with less rote drilling. The name comes from the black diamond, the trail sign for an expert ski run. Phillip Cantu founded LingoBlack in 2026.
+>
+> \###
+
+---
+
 ## Budget
 
 | Stage | Item | Cost (USD) |
@@ -324,7 +404,7 @@ Four stages. Each waits on the gate named in its heading.
 
 - **The brand is decided: LingoBlack** (2026-11-28, #215). The trademark search found no exact match, and the handle is `lingoblackapp` on every network, because `LingoBlack` is taken on X ([rebranding/decision.md](./rebranding/decision.md)).
 - **Tidy the owner's X and LinkedIn profiles:** one line on what LingoBlack is, and the link.
-- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from the R-notes.
+- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from `docs/` and the changelog.
 - **Request a SCORE mentor** and send this plan.
 - **Start the weekly log** (see Measuring results).
 - **Start posting posts that carry no link.** They need no gate.
@@ -334,7 +414,7 @@ Four stages. Each waits on the gate named in its heading.
 - **Confirm a shared link shows a card.** Paste a LingoBlack link into an X draft and a LinkedIn draft and look at the preview.
 - **Add UTM tags to every link,** from the table below.
 - **Start the weekly rhythm in full:** X, LinkedIn, and the small dose of Reddit and Discord.
-- **Make invite codes in labeled batches** and hand the first batch to classmates. This needs the small change under Measuring results.
+- **Make invite codes in labeled batches** and hand the first batch to the people who have already asked for one. This needs the small change under Measuring results.
 - **Start the mnemonic challenge** on X.
 
 ### Stage 2: print and listings (waits on the domain, #175)
@@ -376,7 +456,7 @@ This extends the table in [analytics.md](./analytics.md).
 
 | Tag | Values |
 | --- | --- |
-| `utm_source` | `x`, `linkedin`, `reddit`, `discord`, `dev`, `ankiweb`, `alternativeto`, `hackernews`, `producthunt`, `fullsail-slack`, `card`, `flyer`, `talk`, `classpack` |
+| `utm_source` | `x`, `linkedin`, `reddit`, `discord`, `dev`, `ankiweb`, `alternativeto`, `hackernews`, `producthunt`, `card`, `flyer`, `talk`, `classpack` |
 | `utm_medium` | `social`, `community`, `listing`, `email`, `print`, `event` |
 | `utm_campaign` | `word-of-the-week`, `build-in-public`, `mnemonic-challenge`, `beta-launch`, or the event's name and month |
 
@@ -410,7 +490,7 @@ Small on purpose. LingoBlack is invite-only, and the first goal is to learn whic
 | 90 days into Stage 1 | 100 visits with a known source. 25 sign-ups. 10 learners who finished a session. One channel named as the best by learners per hour |
 | 30 days into Stage 2 | 100 cards given out and at least 10 scans. One class pack accepted. The AlternativeTo listing submitted |
 
-Followers are not a target. A follower who never opens LingoBlack is a vanity number, the same kind [R8](./capstone/research/R8-Notes.md) set aside.
+Followers are not a target. A follower who never opens LingoBlack is a vanity number, the same kind [R8](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R8-Notes.md) set aside.
 
 ### Review
 
@@ -439,7 +519,7 @@ Monthly, with the analytics and SEO reviews.
 
 | Question | How it gets answered |
 | --- | --- |
-| Memli or FluentVine? | Answered 2026-11-28: neither. The product becomes LingoBlack (#215, [rebranding/](./rebranding/README.md)) |
+| Memli or FluentVine? | Answered 2026-11-28: neither. The product becomes LingoBlack (#215, [rebranding/decision.md](./rebranding/decision.md)) |
 | Are language learners on X responsive to mnemonic posts? | Stage 0 and Stage 1 posts, judged in the weekly log |
 | Do X and LinkedIn previews read LingoBlack's tags? | Paste a link into a draft on each, after #212 Stage 1 |
 | Is CC BY 4.0 content compatible with AnkiWeb's shared deck license? | AnkiWeb's default license is personal use, and authors may grant more rights but not add restrictions. Read the terms in full, and ask on the Anki forum, before publishing |

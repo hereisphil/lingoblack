@@ -4,7 +4,7 @@
 
 UX is the **highest priority** for consumer-facing decisions. This document locks the navigation and session behaviors that prevent “clever” architecture from harming non-technical learners.
 
-**Brand note:** Copy says LingoBlack (#215, [rebranding/](./rebranding/README.md)); the rules are brand-agnostic.
+**Brand note:** Copy says LingoBlack (#215, [rebranding/decision.md](./rebranding/decision.md)); the rules are brand-agnostic.
 
 ---
 
@@ -74,9 +74,9 @@ Products that steal the homepage after login train users to fight their tools (�
 - Send the user to the **canonical app home**: `/dashboard` (active study sessions live at `/study/$courseId`).
 - Deep-link return URLs are fine (`?redirect=/study/korean-101`) when safe and same-origin.
 
-### Prototype Mode (`359 MS 1`–`359 MS 3`) and real sign-in (`359 MS 4`)
+### Prototype Mode and real sign-in
 
-- During the prototype milestones (`359 MS 1`–`359 MS 3`, #110), `/signin` had its inputs disabled and a "Skip & Continue to Prototype" button into `/dashboard`, so the study loop could be built before sign-in.
+- While the prototype was built (#110), `/signin` had its inputs disabled and a "Skip & Continue to Prototype" button into `/dashboard`, so the study loop could be built before sign-in.
 - Since #108, `/signin` and `/signup` are real forms on Better Auth, and the bypass is removed. A good sign-in lands on `/dashboard`. A good sign-up adds its course to the dashboard (`PUT /api/courses/:courseId/enrollment`), then opens that course's first words. If the add fails, the session still opens, and the first saved review adds the course (#174, #198).
 - `/dashboard` and `/study/$courseId` need a session. A signed-out visitor is sent to `/signin?redirect=…` and returns to that page after signing in, or after signing up when the page is a course's session.
 - The course catalog is public (#174). `/courses` and `/courses/$courseId` open signed out, with the marketing header. A visitor's only button on a course is **Start learning**, which goes to `/signup?redirect=/study/$courseId?mode=learn`, so they land in that course after signing up, not on the dashboard. **Add to my courses**, **Continue** and **Remove from my courses** show only to a signed-in learner, who sees the same pages with the app sidebar. A signed-in learner who opens `/signin` or `/signup` goes straight to `/dashboard`. The guards are `requireViewer` and `redirectViewer` in `apps/web/src/lib/session.ts`.

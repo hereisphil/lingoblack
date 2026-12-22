@@ -1,8 +1,8 @@
 # Maintenance plan
 
-What it takes to keep [lingoblack.com](https://lingoblack.com/) healthy after the project is handed over: what to do, how often, and how. It covers the content and the technology.
+How [lingoblack.com](https://lingoblack.com/) is kept running: what to do, how often, and how. It covers the content and the technology.
 
-Last checked: 2026-12-16. Maintained by Phillip Cantu until it is handed over.
+Last checked: 2026-12-21.
 
 **Sections**
 
@@ -14,7 +14,7 @@ Last checked: 2026-12-16. Maintained by Phillip Cantu until it is handed over.
 6. [Technical: how to do each task](#6-technical-how-to-do-each-task)
 7. [When something breaks](#7-when-something-breaks)
 8. [Known gaps](#8-known-gaps)
-9. [Handing it over](#9-handing-it-over)
+9. [Accounts and secrets](#9-accounts-and-secrets)
 10. [The maintenance log](#10-the-maintenance-log)
 
 ---
@@ -28,8 +28,6 @@ If you only do five things:
 3. **Every week, merge the dependency update** once its checks are green, then release it.
 4. **Every week, look at Cloudflare's usage numbers.** Past the free plan's daily limits, the site stops until midnight UTC.
 5. **Keep the domain paid.** `lingoblack.com` renews on 2027-11-28. Automatic renewal is on, so the card on file has to work.
-
-You do not need to be a developer for the content tasks that use only a browser. Tasks marked **Dev** need a terminal and someone comfortable with git.
 
 ---
 
@@ -66,47 +64,47 @@ You do not need to be a developer for the content tasks that use only a browser.
 
 ### Every week
 
-| Task | Type | Who | How |
-| --- | --- | --- | --- |
-| Open the site and check that it works | Technical | Anyone | [6.1](#61-check-that-the-site-is-healthy) |
-| Look at Cloudflare's usage and errors | Technical | Anyone with the account | [6.2](#62-check-the-limits-and-the-errors) |
-| Back up the production database | Technical | Dev | [6.3](#63-back-up-the-database) |
-| Merge the dependency update, then release it | Technical | Dev | [6.5](#65-install-updates-and-release-them) |
-| Read new feedback, and turn what matters into issues | Content | Dev, or anyone given the results | [5.1](#51-read-the-feedback) |
-| Answer the contact inbox | Content | Owner | [5.2](#52-answer-the-contact-inbox) |
-| Check how many invites are left, and send new ones | Content | Dev | [5.3](#53-invites) |
-| Read the analytics | Content | Anyone with the account | [5.7](#57-analytics-and-marketing) |
+| Task | Type | How |
+| --- | --- | --- |
+| Open the site and check that it works | Technical | [6.1](#61-check-that-the-site-is-healthy) |
+| Look at Cloudflare's usage and errors | Technical | [6.2](#62-check-the-limits-and-the-errors) |
+| Back up the production database | Technical | [6.3](#63-back-up-the-database) |
+| Merge the dependency update, then release it | Technical | [6.5](#65-install-updates-and-release-them) |
+| Read new feedback, and turn what matters into issues | Content | [5.1](#51-read-the-feedback) |
+| Answer the contact inbox | Content | [5.2](#52-answer-the-contact-inbox) |
+| Check how many invites are left, and send new ones | Content | [5.3](#53-invites) |
+| Read the analytics | Content | [5.7](#57-analytics-and-marketing) |
 
 ### Every month
 
-| Task | Type | Who | How |
-| --- | --- | --- | --- |
-| Fix words people reported, and add new words or stories | Content | Editor and Dev | [5.4](#54-courses-words-and-stories) |
-| Read the homepage, the FAQ and the pricing page as a visitor. Is every line still true? | Content | Owner | [5.5](#55-the-text-on-the-site) |
-| Test sign-up, a study session and sign-in on staging, on a phone and a computer | Technical | Anyone with the staging password | [6.1](#61-check-that-the-site-is-healthy) |
-| Delete backups older than 30 days | Technical | Dev | [6.3](#63-back-up-the-database) |
-| Check GitHub's [security tab](https://github.com/hereisphil/lingoblack/security) for alerts and reports | Technical | Owner | [SECURITY.md](../SECURITY.md) |
-| Review analytics, search, answer engines and marketing together | Content | Owner | [5.7](#57-analytics-and-marketing) |
-| Add what changed to [CHANGELOG.md](../CHANGELOG.md) | Content | Dev | One dated entry |
+| Task | Type | How |
+| --- | --- | --- |
+| Fix words people reported, and add new words or stories | Content | [5.4](#54-courses-words-and-stories) |
+| Read the homepage, the FAQ and the pricing page as a visitor. Is every line still true? | Content | [5.5](#55-the-text-on-the-site) |
+| Test sign-up, a study session and sign-in on staging, on a phone and a computer | Technical | [6.1](#61-check-that-the-site-is-healthy) |
+| Delete backups older than 30 days | Technical | [6.3](#63-back-up-the-database) |
+| Check GitHub's [security tab](https://github.com/hereisphil/lingoblack/security) for alerts and reports | Technical | [SECURITY.md](../SECURITY.md) |
+| Review analytics, search, answer engines and marketing together | Content | [5.7](#57-analytics-and-marketing) |
+| Add what changed to [CHANGELOG.md](../CHANGELOG.md) | Content | One dated entry |
 
 ### Every three months
 
-| Task | Type | Who | How |
-| --- | --- | --- | --- |
-| Practice a restore on your own computer. A backup nobody has restored is a guess | Technical | Dev | [6.4](#64-restore-the-database) |
-| Compare the Privacy Policy with what the site really stores and who it sends data to | Content | Owner | [5.6](#56-the-legal-pages) |
-| Review who has access to GitHub, Cloudflare, PostHog and Google, and remove anyone who left | Technical | Owner | [9](#9-handing-it-over) |
-| Look at major versions and the packages held back on purpose | Technical | Dev | [dependencies.md](./dependencies.md#deliberate-holds) |
-| Close or re-sort stale issues on the [board](https://github.com/users/hereisphil/projects/1/views/1) | Content | Owner | On GitHub |
+| Task | Type | How |
+| --- | --- | --- |
+| Practice a restore on your own computer. A backup nobody has restored is a guess | Technical | [6.4](#64-restore-the-database) |
+| Compare the Privacy Policy with what the site really stores and who it sends data to | Content | [5.6](#56-the-legal-pages) |
+| Review who has access to GitHub, Cloudflare, PostHog and Google, and remove anyone who shouldn't | Technical | [9](#9-accounts-and-secrets) |
+| Look at major versions and the packages held back on purpose | Technical | [dependencies.md](./dependencies.md#deliberate-holds) |
+| Close stale [issues](https://github.com/hereisphil/lingoblack/issues), and check that `up-next` still marks the few to do next | Content | On GitHub |
 
 ### Every year
 
-| Task | Type | Who | How |
-| --- | --- | --- | --- |
-| Confirm the domain renewed and the card is current | Technical | Owner | Cloudflare, Domain Registration. Check the card in early October, and the renewal in November |
-| Replace the deploy tokens, and the staging password if people have left | Technical | Owner | [6.6](#66-change-a-password-or-a-key) |
-| Read the Terms, the Privacy Policy and the Code of Conduct from top to bottom | Content | Owner | [5.6](#56-the-legal-pages) |
-| Check that Node.js 26 is still supported, and plan the next version | Technical | Dev | [nodejs.org](https://nodejs.org/en/about/previous-releases), then `.nvmrc` |
+| Task | Type | How |
+| --- | --- | --- |
+| Confirm the domain renewed and the card is current | Technical | Cloudflare, Domain Registration. Check the card in early October, and the renewal in November |
+| Replace the deploy tokens, and the staging password if people have left | Technical | [6.6](#66-change-a-password-or-a-key) |
+| Read the Terms, the Privacy Policy and the Code of Conduct from top to bottom | Content | [5.6](#56-the-legal-pages) |
+| Check that Node.js 26 is still supported, and plan the next version | Technical | [nodejs.org](https://nodejs.org/en/about/previous-releases), then `.nvmrc` |
 
 ### Fixed dates
 
@@ -115,17 +113,16 @@ You do not need to be a developer for the content tasks that use only a browser.
 | **2027-01-12** | The Founding Member offer ends. Everyone who joined from 2026-12-14 through this day was promised every Premium feature free for life. Count them and save the number ([5.3](#53-invites)) |
 | **About 2027-10-29** | Cloudflare first tries to renew the domain, about 30 days early. It emails the owner if the card fails |
 | **2027-11-28** | `lingoblack.com` expires if it was not renewed |
-| **Expiry of `PROJECT_TOKEN`** | Set when the token was made. Look it up in GitHub, Settings, Developer settings, and write it here: `____-__-__`. When it expires, the project board stops moving cards. Nothing else breaks |
 | **Expiry of the two Cloudflare deploy tokens** | Look them up in Cloudflare, My Profile, API Tokens, and write it here: `____-__-__`. When one expires, its deploys fail |
 
 ---
 
 ## 4. Getting set up
 
-For the tasks marked **Dev**. Do this once on each computer.
+Once on each computer you run these tasks from.
 
 1. Install LingoBlack for development: [Getting started](../README.md#getting-started).
-2. Ask the owner to add you to the Cloudflare account. Then sign in:
+2. Sign in to Cloudflare:
 
    ```bash
    bun run wrangler login
@@ -164,7 +161,7 @@ The Privacy Policy, the Terms and the Code of Conduct all give `hello@phillipcan
 
 Before deleting an account or sending data, make sure the request comes from the email address on that account.
 
-**If someone else takes over the site,** change the address in `apps/web/src/routes/_marketing/-components/LegalPage.tsx`.
+**To change the address,** edit `apps/web/src/routes/_marketing/-components/LegalPage.tsx`, and forward the old one for a year.
 
 ### 5.3 Invites
 
@@ -400,6 +397,20 @@ Merge it when `validate` is green. Wait for the [production deploy](https://gith
 
 Always use **merge commits**, never squash. `stage` and `main` refuse unsigned commits.
 
+**A release with new features gets a longer check.** The weekly updates need only step 2's few words. When a release adds pages, routes or a change to the study loop, check these before step 3. They come from the checks before the beta (#113, #114), and most of them run in CI already:
+
+| Check | Automatic | By hand |
+| --- | --- | --- |
+| No development code ships: router devtools, previews, fixtures | `apps/web/dev-only-guard.ts` fails `vite build` if any of it is in the bundle | |
+| A new page is reachable by keyboard: every Tab stop named, with the focus outline, never hidden under the header or the outcome dock | `keyboard-walk.spec.ts` and the axe specs, once the page is added to them | Add the new page to those specs |
+| Who can open what | `viewer.test.ts` fails a new API route that skips `requireViewer`. `auth.spec.ts` checks which pages need a session | Add a new page to `auth.spec.ts`, public or signed-in |
+| The security headers hold | `src/index.test.ts` and `security-headers.test.ts` | On staging, with the browser console open: no Content Security Policy errors on a new page. The browser tests run on the Vite server, which never sends the policy |
+| The way in works | | On staging, signed out: home, Courses, a course, **Start learning**, sign up with an invite, land in that course |
+| The study loop works | | Study five words with one miss on purpose. The missed word comes back in the session, a mnemonic and its picture show, and after a refresh the progress is still there and the dashboard counts it |
+| The courses are there | | If a course file changed, import it on staging first (`bun run db:import-course <file> --target staging --yes`, from `apps/api`), then on production |
+
+Keep the staging test account's details out of the repository, in the git-ignored `.staging-test-learners.local` at the root.
+
 **If the release changes the database,** it has a new file in `apps/api/drizzle/migrations/`. Make a backup first, and write down the time. The deploy changes the database before it changes the code.
 
 **When the advisory check fails,** a package that ships has a serious known flaw. Fix it that day: [dependencies.md](./dependencies.md#advisories).
@@ -414,7 +425,6 @@ Change one at once if it may have leaked, or when someone who knew it leaves. A 
 | The key that signs sessions on production | `bun run --cwd apps/api wrangler secret put BETTER_AUTH_SECRET --env production` | **Signs every learner out.** Their passwords still work |
 | The same for staging. Never reuse production's | `bun run --cwd apps/api wrangler secret put BETTER_AUTH_SECRET --env staging` | Signs testers out |
 | The Cloudflare deploy tokens, one for each environment | Make a new one in Cloudflare, then `gh secret set CLOUDFLARE_API_TOKEN --env production` (or `staging`) | Deploys use it from the next run. Delete the old one after a good deploy. The permissions are in [security.md](./security.md#still-to-do-in-the-settings-183) |
-| The project board's token. Only the `project` scope | `gh secret set PROJECT_TOKEN` | Cards move again |
 | Google's client secret | Google Cloud, then the API Worker's **Settings**, **Variables and secrets** | Steps in [the API's README](../apps/api/README.md#google-sign-in-107) |
 
 For a new signing key or a new password:
@@ -509,41 +519,36 @@ What is missing today, so nobody is surprised.
 | **Logs are not stored** | You can only see an error while you watch | Not planned yet |
 | **No "Delete my account" button** | Deletions are done by hand | Not planned yet |
 | **No DMCA agent is registered** | The Terms accept copyright notices, but the law's protection needs a registration: 6 USD, every 3 years | [security.md](./security.md#compliance), before learners can publish stories |
-| **No license is chosen** | All rights are reserved for now | [#335](https://github.com/hereisphil/lingoblack/issues/335) |
 | **Google sign-in may be limited to a test list** | It was in Google's Testing mode when it was set up on 2026-12-14. Check **Audience** in Google Cloud | [The API's README](../apps/api/README.md#google-sign-in-107) |
 
 ---
 
-## 9. Handing it over
+## 9. Accounts and secrets
 
-The code is the small part. These accounts are the site. Each needs a new owner, or access for one.
+The code is the small part: these accounts are the site. Every value stays out of this repository.
 
-| Account | What it controls | How to hand it over |
+| Account | What it controls | Notes |
 | --- | --- | --- |
-| **Cloudflare** | The site, both databases, the domain, DNS | Add the person as a member of the account. It also holds another project of Phillip's, so moving LingoBlack out completely means a new account: [installation plan, Part 2](./installation-plan.md#part-2-put-it-on-the-internet), then the backup, then a domain transfer |
-| **GitHub** | The code, the issues, the board, the deploys | Add a collaborator, or transfer the repository. The project board belongs to the person, not to the repository, so it moves separately. After a transfer, set the secrets again |
-| **PostHog** | The analytics | Invite them to the project |
-| **Google Cloud**, project `lingoblack` | Continue with Google | Add them as an owner |
-| **The contact inbox** | Legal, privacy and account requests | Change the address on the site ([5.2](#52-answer-the-contact-inbox)), and forward the old one for a year |
-| **Social accounts** | `lingoblackapp`, on each network where it has been claimed | Share through a password manager. [#224](https://github.com/hereisphil/lingoblack/issues/224) |
+| **Cloudflare** | The Workers, both D1 databases, the domain and its DNS | The deploy tokens are made here, one for each environment |
+| **GitHub**, [hereisphil/lingoblack](https://github.com/hereisphil/lingoblack) | The code, the issues, the checks and the deploys | The Actions secrets are below |
+| **PostHog**, EU region | The analytics | Production only ([analytics.md](./analytics.md)) |
+| **Google Cloud**, project `lingoblack` | Continue with Google | One OAuth client for each environment |
+| **The contact inbox**, `hello@phillipcantu.com` | Legal, privacy and account requests | [5.2](#52-answer-the-contact-inbox) |
+| **Social accounts** | `lingoblackapp`, on each network where it has been claimed | [#224](https://github.com/hereisphil/lingoblack/issues/224) |
 
-**Secrets to pass on.** Share them in a password manager, never by email or chat, and never in this repository:
+**Secrets, and where each is kept.** Cloudflare and GitHub never show a secret again, so each also has a copy in a password manager. [6.6](#66-change-a-password-or-a-key) changes them.
 
-- [ ] The staging username and password (`BASIC_AUTH_USER`, `BASIC_AUTH_PASS`)
-- [ ] `BETTER_AUTH_SECRET` for production, and the one for staging
-- [ ] Google's client ID and secret for each environment
-- [ ] The unused invite codes for production and staging
-- [ ] The newest database backup
+| Secret | Set on | Used for |
+| --- | --- | --- |
+| `BASIC_AUTH_USER`, `BASIC_AUTH_PASS` | Cloudflare, the gate Worker `lingoblack-staging` | The staging password |
+| `BETTER_AUTH_SECRET`, one for each environment | Cloudflare, `lingoblack-api-production` and `lingoblack-api-staging` | Signs sessions |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, one pair for each environment | Cloudflare, the same two API Workers. Made in Google Cloud | Continue with Google |
+| `CLOUDFLARE_API_TOKEN` | GitHub, the `production` and `staging` environments, one token each | The deploys |
+| `VITE_POSTHOG_KEY` | GitHub, a variable on the `production` environment. A public key, built into the page | Analytics |
 
-**On the day**
+**Kept outside every account:** the unused invite codes, shown once when they are made ([5.3](#53-invites)), and the database backups, on an encrypted disk ([6.3](#63-back-up-the-database)).
 
-- [ ] The new person runs the [installation plan](./installation-plan.md) on their own computer
-- [ ] They do one full week of [the schedule](#3-the-schedule), with the old owner watching
-- [ ] They make one small release by themselves, through staging to production
-- [ ] They practice one restore ([6.4](#64-restore-the-database))
-- [ ] The old owner's access is removed, and the passwords and keys are changed ([6.6](#66-change-a-password-or-a-key))
-
-**Where everything else is:** the decisions and designs are in [`docs/`](./README.md), the project plan, change orders and course deliverables are in [`docs/capstone/`](./capstone/README.md), and the history is in [CHANGELOG.md](../CHANGELOG.md).
+**To give LingoBlack to someone else,** add them to each account above, or move it to accounts of its own: [self-hosting](./self-hosting.md), then the newest backup, then a domain transfer. Change every secret afterward.
 
 ---
 

@@ -11,6 +11,9 @@ test-results/
 playwright-report/
 blob-report/
 
+# Claude Code's worktrees: other checkouts of this repository, each with its own checks
+.claude/worktrees/
+
 # Locks & generated
 # drizzle-kit owns these; CI regenerates and diffs them byte for byte
 apps/api/drizzle/

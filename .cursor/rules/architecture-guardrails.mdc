@@ -47,5 +47,5 @@ Decided, not built yet. Detail: `docs/architecture.md`, "What gets server-render
 
 ## Brand
 
-- The product is being renamed **LingoBlack** (#215). Keep renames out of unrelated PRs: rename only as a stage of `docs/rebranding/plan.md`.
+- The product was renamed from Memli to **LingoBlack** in #215, live since 2026-11-29. Write the names as `docs/rebranding/decision.md` says.
 - User-facing copy/logo updates belong in a coordinated branding change.

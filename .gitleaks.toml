@@ -1,0 +1,18 @@
+# gitleaks config (docs/security.md, "Secrets in the repository"). gitleaks reads this
+# file from the repository root; scripts/gitleaks.sh pins the version that runs it.
+title = "LingoBlack"
+
+[extend]
+useDefault = true
+
+# Made-up values in the env schema's tests. They prove the schema accepts a
+# secret's shape, and match a real secret's shape on purpose. Allowed only in
+# that file (at any path it has had), and only these exact values.
+[[allowlists]]
+description = "Fake secrets in the env schema's tests"
+condition = "AND"
+paths = ['''(^|/)packages/schemas/src/env/api\.test\.ts$''']
+regexes = [
+  '''^0123456789abcdef0123456789abcdef$''',
+  '''^GOCSPX-0123456789abcdef$''',
+]

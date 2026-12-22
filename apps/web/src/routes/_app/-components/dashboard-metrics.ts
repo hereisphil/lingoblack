@@ -36,7 +36,7 @@ export type DashboardMetrics = {
     /** The last 7 days including today, oldest first. Missing days had no study. */
     days: readonly DailyStudy[]
   }
-  /** Days of study, REDESIGN.md section 5.7. */
+  /** Days of study, docs/product.md, "Days of study". */
   daysOfStudy: number
   progressTrends: ProgressTrendsData
   /** Reviews left today out of the API's daily budget (#231). */

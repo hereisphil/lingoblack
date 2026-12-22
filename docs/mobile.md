@@ -24,7 +24,7 @@ Start `apps/mobile` when:
 2. FSRS behavior in `packages/core` (`ts-fsrs` wrapper) is tested and used by the API/web
 3. You can dedicate focus without abandoning web quality
 
-Do **not** start mobile in parallel with green-field API + first study UI unless staffing suddenly appears — for a solo/Full Sail pace, sequence wins.
+Do **not** start mobile in parallel with green-field API + first study UI unless staffing suddenly appears. For a solo developer, sequence wins.
 
 ---
 
@@ -128,7 +128,7 @@ A later iteration may queue review grades offline — domain logic in `packages/
 
 ---
 
-## Suggested milestone breakdown (when Phase 4 starts)
+## Suggested order of work (when Phase 4 starts)
 
 1. Expo app boots in monorepo; talks to staging API health endpoint  
 2. Sign-in + session persistence  

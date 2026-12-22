@@ -1,12 +1,20 @@
-# Changelog 🚀
+# Changelog
 
-## Project & Portfolio
+What changed in [LingoBlack](https://lingoblack.com/), newest first.
 
-### Phillip Cantu
+From 21 December 2026 every entry is about the product: what a learner sees, or how the site is built, run and kept safe. Earlier entries also record the Full Sail University capstone LingoBlack began as, so some describe course milestones and deliverables. The course material they link to is kept at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone).
 
-![Degree Program](https://img.shields.io/badge/degree-web%20development-blue.svg) 
+**Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
-Each week, and/or each major change, I will update this file by summarizing activity and progress made. This changelog is the source of truth for all changes to the app.
+## 21 December 2026
+
+### `DOCUMENTATION` The code is MIT, and the Terms allow sharing the starter courses
+
+Anyone may use, change and ship LingoBlack's code under the [MIT License](./LICENSE). The Terms of Service said no course could be copied or republished, while both starter courses were already CC BY 4.0. The Terms now say an open license wins, and that the starter courses can be shared and changed with credit.
+
+* [NOTICE.md](./NOTICE.md) lists what MIT does not cover: the name, the mark, Klopo, course content, the mnemonic pictures and the documents
+* The Terms are dated 21 December 2026. New learners accept that version, and learners who already signed up are not asked again
+* Refs [#335](https://github.com/hereisphil/lingoblack/issues/335), [#345](https://github.com/hereisphil/lingoblack/issues/345)
 
 ## 15 December 2026
 
@@ -14,7 +22,7 @@ Each week, and/or each major change, I will update this file by summarizing acti
 
 The monorepo is the repository root now. It sat two folders down, in `dev/lingoblack/`, beside a second `docs/` that held the course material. The repository is `hereisphil/lingoblack`, where it was `2606-WDV349-CantuPhillip`, and the old address redirects. Nothing in the app changed, and nothing on Cloudflare changed: the Workers, the databases and the domain are as they were.
 
-* One `docs/` folder: the product and architecture docs, with `docs/designs/` where it was and the course material in [`docs/capstone/`](./docs/capstone/README.md). This file moved from `docs/changelog.md` to the root
+* One `docs/` folder: the product and architecture docs, with `docs/designs/` where it was and the course material in [`docs/capstone/`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/README.md). This file moved from `docs/changelog.md` to the root
 * One [README](./README.md), with [CONTRIBUTING.md](./CONTRIBUTING.md), [SECURITY.md](./SECURITY.md), and issue and pull request templates. No license yet ([#335](https://github.com/hereisphil/lingoblack/issues/335))
 * Every file moved with its history, and every relative link in every Markdown file resolves, the six that were already broken included
 * The deploys run on every push except docs, where they listed the old folder, so a new root file can never be left out
@@ -27,7 +35,7 @@ The monorepo is the repository root now. It sat two folders down, in `dev/lingob
 
 The product has a new name: **LingoBlack**, with **Klopodo** ("Klopo"), a blacksmith, as its mascot. "Black" is the black diamond, the sign for an expert run on a ski trail. FluentVine, the earlier planned name, is dropped. Nothing in the app has changed yet: the beta still says Memli until the rename ships.
 
-* The research, the decision record and the six-stage plan are in [`docs/rebranding/`](./docs/rebranding/README.md)
+* The research, the decision record and the six-stage plan are in [`docs/rebranding/`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/rebranding)
 * Not checked yet: trademarks and social handles. The domain is not bought
 * Refs [#215](https://github.com/hereisphil/lingoblack/issues/215)
 
@@ -63,15 +71,15 @@ The product has a new name: **LingoBlack**, with **Klopodo** ("Klopo"), a blacks
 
 ### `DX` Beta Release audit and staging verification
 
-* **Audit.** A dev-only guard fails `vite build` if preview fixtures or the router devtools reach the production bundle, a keyboard walk Tabs through every page, and a test fails CI if an API route is added without the session guard. Written up in [`docs/BetaReleaseAudit.md`](./docs/capstone/BetaReleaseAudit.md). See merged **[PR #194](https://github.com/hereisphil/lingoblack/pull/194)** — Refs [#113](https://github.com/hereisphil/lingoblack/issues/113)
-* **Staging verification.** The signed-in loop and the signed-out catalog → sign-up → course path both pass on staging. One wording bug fixed: "1 of 50 words today". Written up in [`docs/StagingVerification.md`](./docs/capstone/StagingVerification.md). See merged **[PR #196](https://github.com/hereisphil/lingoblack/pull/196)** — Refs [#114](https://github.com/hereisphil/lingoblack/issues/114)
+* **Audit.** A dev-only guard fails `vite build` if preview fixtures or the router devtools reach the production bundle, a keyboard walk Tabs through every page, and a test fails CI if an API route is added without the session guard. Written up in [`docs/BetaReleaseAudit.md`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/BetaReleaseAudit.md). See merged **[PR #194](https://github.com/hereisphil/lingoblack/pull/194)** — Refs [#113](https://github.com/hereisphil/lingoblack/issues/113)
+* **Staging verification.** The signed-in loop and the signed-out catalog → sign-up → course path both pass on staging. One wording bug fixed: "1 of 50 words today". Written up in [`docs/StagingVerification.md`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/StagingVerification.md). See merged **[PR #196](https://github.com/hereisphil/lingoblack/pull/196)** — Refs [#114](https://github.com/hereisphil/lingoblack/issues/114)
 * **CI under its cap.** `validate` ran past 15 minutes once the browser suite reached 881 tests. It now runs 4 Playwright workers. See merged **[PR #190](https://github.com/hereisphil/lingoblack/pull/190)**
 * **Board sync.** A `stage` merge no longer closes an issue with unchecked boxes. It had closed #187 and three others by mistake. See merged **[PR #199](https://github.com/hereisphil/lingoblack/pull/199)**
 
 ### `DOCUMENTATION` Research, postmortem and milestone summary
 
-* [R10: Beta Release, Staging & Clean Code](./docs/capstone/research/R10-Notes.md): the four screen states, comments and CSS organization, linters, READMEs, and how Memli really ships.
-* [Postmortem](./docs/capstone/Postmortem.md): what held up, what was tight, what was cut on purpose, and what comes after the beta.
+* [R10: Beta Release, Staging & Clean Code](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R10-Notes.md): the four screen states, comments and CSS organization, linters, READMEs, and how Memli really ships.
+* [Postmortem](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/Postmortem.md): what held up, what was tight, what was cut on purpose, and what comes after the beta.
 * The `359 MS 4` description now says what shipped. Refs [#115](https://github.com/hereisphil/lingoblack/issues/115)
 
 ### `MONTH IN REVIEW` Project & Portfolio V (28 October to 23 November 2026)
@@ -85,7 +93,7 @@ The month started with a Change Order that put the learning loop first and pushe
 | 3 | `359 MS 3` | The full study loop, FSRS-7 in `@workspace/core`, the Hono API on D1, saved reviews, the dashboard redesign and the API on staging |
 | 4 | `359 MS 4` | Real sign-in, the course catalog, the legal pages, the Beta Release audit, staging verification and the production release |
 
-35 pull requests merged into `dev` this month, and `validate` grew to over 1,000 unit tests and more than 900 browser checks, run on every pull request and before every deploy. Next steps are in the [Postmortem](./docs/capstone/Postmortem.md#4-change-order-and-next-steps-elevate).
+35 pull requests merged into `dev` this month, and `validate` grew to over 1,000 unit tests and more than 900 browser checks, run on every pull request and before every deploy. Next steps are in the [Postmortem](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/Postmortem.md#4-change-order-and-next-steps-elevate).
 
 ***
 
@@ -136,7 +144,7 @@ Progress now survives a refresh. `apps/api` is a Hono app on a Cloudflare Worker
 
 ### `SECURITY` Module 3 compliance and security audit
 
-Audited the API against the OWASP Top 10 and wrote down what it enforces in [`docs/security.md`](./docs/security.md). Research notes: [`docs/research/R9-Notes.md`](./docs/capstone/research/R9-Notes.md).
+Audited the API against the OWASP Top 10 and wrote down what it enforces in [`docs/security.md`](./docs/security.md). Research notes: [`docs/research/R9-Notes.md`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R9-Notes.md).
 
 * **Tighter input checks.** JSON bodies must be sent as `application/json`, which a cross-site form can't do. The `:courseId` path param goes through a schema too, and every id is capped at 64 characters.
 * **Safer mnemonics.** Story parts, alt text and names have max lengths, and a picture must be a path on Memli's own origin, so `javascript:`, `data:` and other hosts are refused.
@@ -163,7 +171,7 @@ Replaced the `359 MS 3` plan with a summary of what landed. Both items that slip
 * **Plain words.** Course, words, to review, learned and Dashboard replace deck, cards, due, mastered and Decks. The greeting is one line. About 84 words in the main area, down from 217.
 * **Calmer page.** This week shows seven day marks (a check for a goal day, a ring for a partial day, an empty circle for no study) and "12 days of study", which forgives one day off ("never miss twice"). Other courses are compact rows with one status line and a 44 px Review or Learn link, five at a time; a Studying menu filters them when there are many. One warm tip card offers to practice the tricky words. "Your progress" is a closed disclosure with a table.
 * **Built for everyone.** Links are links, every target is 44 px, a skip link comes first, the page title is "Dashboard · Memli", the hero fits a phone's first screen, and a DEV-only `?pseudo=long|cjk|rtl` switch checks layouts for translation. axe runs on every preview state in both themes at desktop and 375 px.
-* Plan and research: [`docs/designs/REDESIGN.md`](./docs/designs/REDESIGN.md) and [`docs/designs/redesign-research/`](./docs/designs/redesign-research/README.md). See merged **[PR #152](https://github.com/hereisphil/lingoblack/pull/152)** — Refs [#151](https://github.com/hereisphil/lingoblack/issues/151)
+* Plan and research: [`docs/designs/REDESIGN.md`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/designs/REDESIGN.md) and [`docs/designs/redesign-research/`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/designs/redesign-research). See merged **[PR #152](https://github.com/hereisphil/lingoblack/pull/152)** — Refs [#151](https://github.com/hereisphil/lingoblack/issues/151)
 
 ***
 
@@ -176,7 +184,7 @@ Replaced the `359 MS 3` plan with a summary of what landed. Both items that slip
 * The daily goal counts new cards as well as reviews, and finishing everything scheduled counts as meeting it, so a learner who remembers well isn't penalized when FSRS schedules fewer reviews. A caught-up learner can opt into 10 more new words or tricky-word practice.
 * Strings are whole-sentence templates formatted through `Intl` (numbers, plurals, durations, relative times, weekday names), ready for an i18n library.
 * Checked with axe in light and dark themes, a keyboard walk, 320 px and 200% zoom, and reduced motion. Dark muted text and the Pro badge now meet 4.5:1 contrast.
-* The plan and a DEV-only `?preview=` switcher for each edge state live in [`docs/designs/dashboards/PLAN.md`](./docs/designs/dashboards/PLAN.md). The data stays a typed prototype seed until the API lands (#112).
+* The plan and a DEV-only `?preview=` switcher for each edge state live in [`docs/designs/dashboards/PLAN.md`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/designs/dashboards/PLAN.md). The data stays a typed prototype seed until the API lands (#112).
 * See merged **[PR #140](https://github.com/hereisphil/lingoblack/pull/140)** — Refs [#47](https://github.com/hereisphil/lingoblack/issues/47)
 
 ### `DOCUMENTATION` Week 2 milestone progress
@@ -217,7 +225,7 @@ Cleared premature hand-rolled SM-2 scaffolding from `packages/core` (nothing in 
 
 ### `DOCUMENTATION` WDV359 Change Order & Prototype-First Roadmap
 
-Added `## Change Order` sections to [`docs/ProjectProposal.md`](./docs/capstone/ProjectProposal.md) and [`docs/TechStack.md`](./docs/capstone/TechStack.md) for Project & Portfolio V (`1.4 Requirements - Change Order`), and aligned the 4 weekly milestones (`359 MS 1`–`359 MS 4`) around a **Prototype-First** sequence:
+Added `## Change Order` sections to [`docs/ProjectProposal.md`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/ProjectProposal.md) and [`docs/TechStack.md`](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/TechStack.md) for Project & Portfolio V (`1.4 Requirements - Change Order`), and aligned the 4 weekly milestones (`359 MS 1`–`359 MS 4`) around a **Prototype-First** sequence:
 
 * **Weeks 1–3 (`359 MS 1`–`359 MS 3`)** focus entirely on the core language-learning prototype: reusable `<Section>`, `<Heading>`, and `<Text>` primitives in `@workspace/ui` (#105), a temporary `/signin` Prototype Mode bypass with a seeded test user (`usr_prototype_01`) via `useViewer()` (#110), the `/dashboard` shell and deck grid (#45–#47), the `/study/$courseId` flashcard & mnemonic session UI (#48–#51), and persistent FSRS review tracking via Hono + Drizzle + Cloudflare D1 (#106, #112) — SRS scheduler decision later recorded as `ts-fsrs` in `@workspace/core` (#130).
 * **Week 4 (`359 MS 4`)** replaces the prototype bypass with real Better Auth Email/Password (#108) and Google OAuth / Passkeys (#107), gates `TanStackRouterDevtools` to development only (#113), and promotes the verified Beta release (`dev → stage → main`, #114–#115).
@@ -512,11 +520,11 @@ Updated our repository file tree map to preserve strict tracking with the newly 
   * `filetree`: Tracking the entire ecosystem of the repo's file direcotry (`docs/file.tree`).
 * **Docs: Tech Stack Defined:** formally outlined the modern, edge-native technical architecture for Mnemno
   * See closed [PR #6](https://github.com/hereisphil/lingoblack/pull/6)
-  * See [docs/TechStack.md](./docs/capstone/TechStack.md) for full details.
+  * See [docs/TechStack.md](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/TechStack.md) for full details.
 * **Docs: Project Proposal Published:** formalized the directional scope, user metrics, and baseline requirements for the community-driven mnemonic language platform.
   * See closed [PR #6](https://github.com/hereisphil/lingoblack/pull/6)
-  * See [docs/TechStack.md](./docs/capstone/TechStack.md) for full details.
+  * See [docs/TechStack.md](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/TechStack.md) for full details.
 * **Docs: Assigned and Personal Research Completed:** documented reserach on Feature Branch Workflow (FBWF) and Minimum Release Age in Bun Runtime.
-  * See [docs/research/R1-Notes.md](./docs/capstone/research/R1-Notes.md) for full details, on the `research` and `dev` branches.
+  * See [docs/research/R1-Notes.md](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R1-Notes.md) for full details, on the `research` and `dev` branches.
 * **Docs: Changelog created:** formulally documented weekly changes.
   * See [docs/changelog.md](./CHANGELOG.md) for full details, on the `changelog` branch and `dev` branches.

@@ -9,7 +9,7 @@ import { demoSteps, openHomeAt } from "./home"
 
 /**
  * With long, CJK and RTL text, nothing scrolls sideways and the dashboard's
- * main button stays on the first screen (REDESIGN.md section 12).
+ * main button stays on the first screen (docs/i18n.md, section 8).
  */
 const modes = ["long", "cjk", "rtl"] as const
 const themes = ["light", "dark"] as const

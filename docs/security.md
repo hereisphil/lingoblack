@@ -1,6 +1,6 @@
 # Security & compliance
 
-What LingoBlack enforces today, where each rule lives in the code, and what is still open. The first audit was the Module 3 compliance and security audit (#111, November 2026). The research behind it is in [`docs/capstone/research/R9-Notes.md`](./capstone/research/R9-Notes.md) at the repository root.
+What LingoBlack enforces today, where each rule lives in the code, and what is still open. The first audit was #111, in November 2026. The research behind it is in [R9](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R9-Notes.md), at the tag `capstone-final` at the repository root.
 
 Update this file when a rule changes. A rule listed here should have a test or a CI check behind it.
 
@@ -145,15 +145,37 @@ So the limits that matter are the account's daily ones on Free, not the size of 
 | Every GitHub Action is pinned to a full commit SHA, so a moved tag can't change what CI and the deploys run. CI fails an action used by tag or branch, and Dependabot proposes updates weekly (#171) | `.github/workflows/`, `.github/dependabot.yml`, [dependencies.md](./dependencies.md#github-actions) |
 | Read-only `GITHUB_TOKEN` on verify and deploy jobs | `permissions: contents: read` |
 | A job that can write runs no package code: no `bun`, `bunx`, `npm`, `npx`, `pnpm` or `yarn`, no `setup-bun` or `setup-node`, and no checkout of the repository, whose scripts and hooks would then be on disk. Every workflow names its permissions, so the repository default can't widen them. CI fails otherwise; it would have failed the weekly update before #183 split it | `scripts/check-workflows.ts`, "Write Jobs Run No Package Code" in `verify.yml` |
-| The project board sync reads and closes issues with its own `GITHUB_TOKEN` (`issues: write`) and uses `PROJECT_TOKEN` only for the board, so that token needs only the `project` scope (#183). It also closes a milestone it empties, since a close made with `GITHUB_TOKEN` doesn't start `milestone-auto-close.yml` | `.github/workflows/project-board-sync.yml` |
+| Finished issues are closed with `GITHUB_TOKEN` alone (`issues: write`, and read access to the code and pull requests). No personal token is stored for it (#345) | `.github/workflows/close-finished-issues.yml` |
 | `stage` and `main` take only pull requests, admins included, with `validate` passed on an up-to-date branch, signed commits and no force pushes. The deploys rely on this and don't run `validate` again (#215) | Branch protection |
 | Only `stage` deploys to staging and only `main` to production. The `staging` and `production` environments allow only that branch, and each deploy job also checks `github.ref`, so a dispatch on another branch is skipped before it reaches the environment (#183). Checked on 2026-12-09: `staging.yml` dispatched on `dev` was skipped, its job running no step | Settings → Environments, `if:` in `staging.yml` and `production.yml` |
 | The build never sees `CLOUDFLARE_API_TOKEN`, only Wrangler does. `turbo build` runs in strict mode, which passes a task only the variables it declares, plus `VITE_*` for the web app's Vite build. Strict was already Turbo 2's default, and is now set on purpose: a task printing its environment saw `token=absent posthog=phc` in strict mode and the token in loose mode (#183). Don't switch to loose, and don't add the token to `env`, `globalEnv` or `passThroughEnv` | `envMode` in `turbo.json` |
 | Scripts, git hooks, CI and the docs' commands run tools with `bun run <tool>`, never `bunx`. `bun run` only runs a binary the lockfile installed and fails if it's missing; `bunx` would download the newest package of that name instead (`bunx tsc` fetches an unrelated `tsc` package). The shadcn CLI runs from `packages/ui`, at its pinned version, not `bunx shadcn@latest` (#183) | `package.json` scripts, `lefthook.yml`, `verify.yml`, `apps/api/src/scripts/d1.ts`, `apps/web/playwright.config.ts` |
 | The deploys download Bun every time (`no-cache: true`), so a cache another job saved can't put a binary next to `CLOUDFLARE_API_TOKEN` (#183) | `staging.yml`, `production.yml`, `dependency-update.yml` |
 | Secrets live in Cloudflare and GitHub Actions only; `.env*`, `.dev.vars*` and `.cf` are ignored | `.gitignore` |
+| No secret reaches a commit: gitleaks scans every staged change before it is committed, and the whole history on every pull request. GitHub's secret scanning and push protection catch known providers' tokens on push (#345) | `lefthook.yml`, `verify.yml`, [below](#secrets-in-the-repository) |
 | The dev server answers on `localhost` only, and refuses to serve `.env*`, `.dev.vars*`, `.wrangler` and `.cf` under `/@fs/`. It listened on every network address until #185, and Vite's own deny list doesn't cover the Worker's vars or the invite lists, so anyone on the same Wi-Fi could read them. `bun run dev:lan` in `apps/web` opens the network on purpose | `server.host` and `server.fs.deny` in `apps/web/vite.config.ts` |
 | Node 26 LTS everywhere | `.nvmrc`, `engines`, workflows |
+
+### Secrets in the repository
+
+Two checks, at two moments (#345):
+
+| When | What | Scans |
+| --- | --- | --- |
+| Before each commit | The `secrets` command in `lefthook.yml` | The staged changes only. Ignored files such as `apps/api/.dev.vars` and `.env` hold real local secrets, so the hook never scans the folder |
+| On every pull request | The `secrets` job in `verify.yml`, required by `validate` | Every commit in the history, the pull request's included |
+
+Both run gitleaks through [`scripts/gitleaks.sh`](../scripts/gitleaks.sh), which pins its version and checksum ([dependencies.md](./dependencies.md#gitleaks)), with gitleaks' default rules plus [`.gitleaks.toml`](../.gitleaks.toml). `bun run secrets` runs the full-history scan locally. On 2026-12-21 it scanned all of the history (about 10 MB) and found only the two made-up values in `packages/schemas/src/env/api.test.ts`, which `.gitleaks.toml` allows in that file and nowhere else.
+
+GitHub's secret scanning and push protection are on as well. They know each provider's token format and can check whether one is live, but they run only once a commit reaches GitHub. gitleaks runs before that, and catches generic keys too.
+
+**When it finds something:**
+
+1. **If it is real, rotate it first,** in Cloudflare, Google or wherever it came from. A commit that never left the machine can be amended. One that was pushed stays in history, so the rotation is what makes it safe.
+2. **If it is a made-up value in a test,** prefer a value that doesn't look like a secret. If it must keep a secret's shape, add the exact value and its file to `.gitleaks.toml`, as the two above are. Never allow a whole rule or a whole folder.
+3. `--no-verify` skips the hook, not the CI job.
+
+**History is left as it is** (decided 2026-12-20, #345). A review of every commit on every branch found no secret, so nothing has to be removed. A rewrite would change every commit hash, break the links in `CHANGELOG.md`, the issues and about 190 pull requests, and need force pushes to three protected branches. GitHub would keep serving the old commits through `refs/pull/*` anyway. Three things that are not credentials stay readable in old commits: a personal email address as the author of commits before 2026-12-21 (new ones carry GitHub's no-reply address), a deleted research note that quoted private messages, and a file path from the owner's computer. If a real secret is ever found in history, rule 1 above applies: rotate it, and do not count on a rewrite.
 
 ### GitHub settings
 
@@ -161,7 +183,7 @@ These live in the repository's settings, not in a file, so the answers are writt
 
 - **Default branch: `main`.** GitHub runs schedules and reads Dependabot's config from it, so the weekly dependency update has run every Monday since it reached `main` (last on 2026-12-08). A clone made before `main` became the default can still say `origin/HEAD → dev`: that is a stale local ref, fixed with `git remote set-head origin --auto`.
 - **Environments.** `staging` deploys only from `stage`, and `production` only from `main` (a branch rule on each, no other protection rules). A job naming either environment on another branch is refused before its first step.
-- **Where the secrets are.** `CLOUDFLARE_API_TOKEN` is an environment secret in `staging` and in `production`, a separate Cloudflare token in each, since 2026-12-09. `PROJECT_TOKEN` is a repository secret, so any workflow on any branch can read it; since 2026-12-09 it is a classic token with only the `project` scope. `production` also has one environment variable, `VITE_POSTHOG_KEY`.
+- **Where the secrets are.** `CLOUDFLARE_API_TOKEN` is an environment secret in `staging` and in `production`, a separate Cloudflare token in each, since 2026-12-09. There are no repository secrets, which any workflow on any branch could read. The one there was, a personal token for a GitHub project, was deleted on 2026-12-21 (#345). `production` also has one environment variable, `VITE_POSTHOG_KEY`.
 - **Branch protection.** No rulesets, only classic branch protection:
 
   | Branch | Protection |
@@ -171,6 +193,7 @@ These live in the repository's settings, not in a file, so the answers are writt
 
   Since `dev` takes pushes from any token that can write, no job holding a write token may run code nobody has reviewed. #183 enforces that.
 - **Can `github-actions[bot]` approve its own pull requests?** "Allow GitHub Actions to create and approve pull requests" is on, because the weekly update opens its PR with `GITHUB_TOKEN`. GitHub never lets an author approve its own pull request, and no branch requires an approval, so a bot approval satisfies no rule today. If `stage` or `main` ever requires one, that one setting also lets the bot approve a pull request someone else opened, and it can't be split from "create": the weekly update would then need its own app or token instead.
+- **Secret scanning.** Read through the API on 2026-12-21 (#345). On: secret scanning, push protection, and private vulnerability reporting. Off, and not available here: non-provider patterns (private keys, connection strings) and validity checks. GitHub answers a request to turn either on with `200 OK` and leaves it off, on a public repository owned by a personal account. gitleaks covers the generic patterns instead ([above](#secrets-in-the-repository)). Dependabot security updates are off too, which fits [dependencies.md](./dependencies.md): `bun.lock` moves through the weekly update, and `bun run deps:audit` fails CI on a high or critical advisory.
 - **Workflow token.** `GITHUB_TOKEN` is read-only unless a workflow asks for more (Settings → Actions → General, "Workflow permissions").
 - **Not set, worth turning on:** "Require actions to be pinned to a full-length commit SHA" (Settings → Actions → General) would back up #171's CI step from GitHub's side. Every action is already pinned, so it would break nothing.
 
@@ -186,10 +209,7 @@ Only the owner can do these: they need a new Cloudflare token and GitHub's secre
   5. Delete the repository secret (`gh secret delete CLOUDFLARE_API_TOKEN`), let the next promotion deploy both environments, then delete the old token in Cloudflare.
 
   Cloudflare can't scope a token to one Worker or one database, so both tokens can still change every Worker and D1 database on the account. What the split buys: only `stage` and `main` runs can read a token, staging's can't touch `lingoblack.com`, and either can be replaced alone.
-- [x] **A `PROJECT_TOKEN` that can only touch projects.** Swapped by the owner on 2026-12-09. The old one was a classic PAT with `repo`, which could push to every repository the owner has. Until #183 is on `dev`, the old board sync closes issues with this token and fails to, so merge #183 before the next promotion. Since #183 the board sync uses it only for the board; reading and closing issues uses the workflow's own `GITHUB_TOKEN` (`issues: write`).
-  1. In GitHub (Settings → Developer settings → Personal access tokens → Tokens (classic)), create a token with only the `project` scope, and an expiry.
-  2. `gh secret set PROJECT_TOKEN` with it, then delete the old token.
-  3. On the next pull request into `dev`, check the "Sync PR to project board" run moved its card. It reads issues through the board without `repo` because this repository is public: if it ever goes private, the token needs `repo` again.
+- [x] **No personal token in the repository.** The one stored for a GitHub project was narrowed to the `project` scope on 2026-12-09 (#183), and deleted with that project on 2026-12-21 (#345). Issues are closed with the workflow's own `GITHUB_TOKEN` (`close-finished-issues.yml`).
 
 ## Compliance
 
@@ -200,9 +220,9 @@ Only the owner can do these: they need a new Cloudflare token and GitHub's secre
 - [ ] **Register a DMCA designated agent before #114 opens sign-up.** The Terms describe DMCA notices, but the safe harbor only protects LingoBlack once an agent is registered in the Copyright Office's [DMCA Designated Agent Directory](https://copyright.gov/dmca-directory/). Online only, $6, and it expires 3 years after it was filed or last changed (a reminder email comes first). The directory is public: a P.O. box is allowed for the agent's address. Afterwards, name the agent in the "Copyright complaints" section of `terms.tsx`, exactly as registered.
 - **Deleting an account** keeps the author's mnemonics with `author: null`.
 
-## Sign-in checklist (Week 4: #108, #107)
+## Sign-in checklist (#108, #107)
 
-Real sign-in replaces `usr_prototype_01`. Better Auth already does much of this by default. The job is to keep those defaults on, set the few that don't fit Cloudflare Workers, and prove each one with a test. #108 and #107 aren't done until every box here is checked or has a written reason.
+Real sign-in replaced the prototype's seeded learner. Better Auth already does much of this by default. The job is to keep those defaults on, set the few that don't fit Cloudflare Workers, and prove each one with a test. #108 and #107 aren't done until every box here is checked or has a written reason.
 
 ### Secrets and config
 
@@ -328,7 +348,7 @@ Ruled out: a cheaper hash. OWASP's minimum settings for scrypt, Argon2id and PBK
 
 ### Google OAuth (#107)
 
-Built 2026-12-14 (Going Beyond). The code is `apps/api/src/lib/auth.ts`; the tests are `apps/api/src/lib/google-sign-in.test.ts`, which run the real redirect and callback against a stand-in for Google's token endpoint.
+Built 2026-12-14. The code is `apps/api/src/lib/auth.ts`; the tests are `apps/api/src/lib/google-sign-in.test.ts`, which run the real redirect and callback against a stand-in for Google's token endpoint.
 
 - [x] Keep Better Auth's OAuth `state` and PKCE. Both are on by default, and Google's provider refuses to start without a PKCE verifier. A test checks the redirect to Google carries a `state` and an `S256` `code_challenge`.
 - [x] Register the exact redirect URI for each environment in Google Cloud. No wildcards. Done 2026-12-14 in the project `lingoblack`: one Web client per environment, each with its one URI (`apps/api/README.md`, "Google sign-in"). The consent screen is in Testing, so only listed test users can sign in until it's published. Each environment's ID and secret are Cloudflare secrets on its Worker, and locally in `.dev.vars`.
