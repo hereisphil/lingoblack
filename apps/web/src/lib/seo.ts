@@ -6,6 +6,12 @@ import { BRAND } from "@workspace/schemas/brand"
 /** The one address that serves pages. `http://` and `www.` redirect to it. */
 export const SITE_ORIGIN = "https://lingoblack.com"
 
+/**
+ * Marks a tag the gate Worker wrote into the first response (src/pages.ts).
+ * The app removes those as it starts: each route's `head` writes the same ones.
+ */
+export const FIRST_RESPONSE_ATTRIBUTE = "data-first-response"
+
 /** How much of each a search result shows. Rules of thumb, not limits. */
 export const TITLE_MAX = 60
 export const DESCRIPTION_MAX = 155
@@ -17,7 +23,11 @@ export type SeoEntry = {
   description: string
   /** `false` adds `noindex`. */
   indexable: boolean
+  /** JSON-LD for search engines, one object per script. docs/seo.md, "Structured data". */
+  structuredData?: readonly StructuredData[]
 }
+
+type StructuredData = Readonly<Record<string, unknown>>
 
 /** What a TanStack Router route's `head` returns. */
 type SeoHead = {
@@ -25,11 +35,14 @@ type SeoHead = {
     | { title: string }
     | { name: string; content: string }
     | { property: string; content: string }
+    | { "script:ld+json": StructuredData }
   >
   links?: Array<{ rel: string; href: string }>
 }
 
 const comingSoon = "This page is coming soon."
+
+const SCHEMA_ORG = "https://schema.org"
 
 /**
  * Every page with a fixed address. A course's pages come from the functions
@@ -41,6 +54,23 @@ export const SEO_PAGES = {
     title: `Learn Vocab with Mnemonics & Spaced Repetition · ${BRAND.name}`,
     description: `${BRAND.name} pairs every new word with a memory hook, then brings it back with spaced repetition before you forget. Browse courses, no account needed.`,
     indexable: true,
+    structuredData: [
+      // Tells a search engine the site's name, so results don't show the hostname.
+      {
+        "@context": SCHEMA_ORG,
+        "@type": "WebSite",
+        name: BRAND.name,
+        url: `${SITE_ORIGIN}/`,
+      },
+      {
+        "@context": SCHEMA_ORG,
+        "@type": "Organization",
+        name: BRAND.name,
+        url: `${SITE_ORIGIN}/`,
+        // 180 by 180. Google asks for 112 or more.
+        logo: `${SITE_ORIGIN}/apple-touch-icon.png`,
+      },
+    ],
   },
   "/courses": {
     path: "/courses",
@@ -191,6 +221,8 @@ const messages = {
   studyDescription: `A ${BRAND.name} study session.`,
   courseSettingsTitle: `Course settings: {course} · ${BRAND.name}`,
   courseSettingsDescription: `How ${BRAND.name} teaches and reviews one course.`,
+  coursesCrumb: "Courses",
+  courseSubject: "{language} vocabulary",
 } as const
 
 function fill(template: string, values: Record<string, string>): string {
@@ -208,6 +240,8 @@ export type CourseSeoInput = {
   learningLanguage: string
   description: string
   wordCount: number
+  /** The public "First words" sample. Each becomes a flashcard in the page's JSON-LD. */
+  sampleWords?: readonly { term: string; answers: readonly string[] }[]
 }
 
 /**
@@ -233,18 +267,62 @@ function shortened(text: string, max: number): string {
 export function courseSeo(course: CourseSeoInput): SeoEntry {
   const words = fill(messages.courseWords, { count: String(course.wordCount) })
   const full = `${course.description} ${words}`
+  const path = `/courses/${course.courseId}`
+  const language = languageLabel(course.learningLanguage)
   return {
-    path: `/courses/${course.courseId}`,
-    title: fill(messages.courseTitle, {
-      course: course.title,
-      language: languageLabel(course.learningLanguage),
-    }),
+    path,
+    title: fill(messages.courseTitle, { course: course.title, language }),
     description:
       full.length <= DESCRIPTION_MAX
         ? full
         : shortened(course.description, DESCRIPTION_MAX),
     indexable: true,
+    structuredData: [
+      {
+        "@context": SCHEMA_ORG,
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: messages.coursesCrumb,
+            item: `${SITE_ORIGIN}/courses`,
+          },
+          // The last crumb is the page itself, so it carries no address.
+          { "@type": "ListItem", position: 2, name: course.title },
+        ],
+      },
+      ...flashcards(course.sampleWords ?? [], language),
+    ],
   }
+}
+
+/** Google's "Education Q&A" markup for the sample words: one flashcard each. None for no words. */
+function flashcards(
+  words: NonNullable<CourseSeoInput["sampleWords"]>,
+  language: string
+): StructuredData[] {
+  const cards = words.flatMap((word) => {
+    const [answer] = word.answers
+    return answer === undefined ? [] : [{ term: word.term, answer }]
+  })
+  if (cards.length === 0) return []
+  return [
+    {
+      "@context": SCHEMA_ORG,
+      "@type": "Quiz",
+      about: {
+        "@type": "Thing",
+        name: fill(messages.courseSubject, { language }),
+      },
+      hasPart: cards.map(({ term, answer }) => ({
+        "@type": "Question",
+        eduQuestionType: "Flashcard",
+        text: term,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    },
+  ]
 }
 
 /** A study session. Signed-in, so never indexed. */
@@ -292,6 +370,9 @@ export function seoHead(entry: SeoEntry): SeoHead {
     meta.push({ property: "og:url", content: canonical })
   }
   if (!entry.indexable) meta.push({ name: "robots", content: "noindex" })
+  for (const data of entry.structuredData ?? []) {
+    meta.push({ "script:ld+json": data })
+  }
   return canonical === undefined
     ? { meta }
     : { meta, links: [{ rel: "canonical", href: canonical }] }
@@ -300,4 +381,42 @@ export function seoHead(entry: SeoEntry): SeoHead {
 /** The `head` of a page with a fixed address. */
 export function pageHead(path: SeoPath): SeoHead {
   return seoHead(SEO_PAGES[path])
+}
+
+/** What an address is, as far as its metadata goes. */
+export type SeoMatch =
+  | { kind: "page"; entry: SeoEntry }
+  /** A course's public page. Its entry needs the course: `courseSeo`. */
+  | { kind: "course"; courseId: string }
+  | { kind: "notFound" }
+
+/**
+ * The page at a path, the way the router matches one: any letter case, with or
+ * without a slash at the end. `seo.test.ts` checks it against the route files.
+ */
+export function seoForPath(pathname: string): SeoMatch {
+  const path = pathname.replace(/\/+$/, "") || "/"
+  const fixed = Object.values(SEO_PAGES).find(
+    (entry) => entry.path === path.toLowerCase()
+  )
+  if (fixed !== undefined) return { kind: "page", entry: fixed }
+
+  const [, section, id, ...rest] = path.split("/")
+  if (id === undefined || id === "" || rest.length > 0) {
+    return { kind: "notFound" }
+  }
+  switch (section?.toLowerCase()) {
+    case "courses":
+      return { kind: "course", courseId: id }
+    case "study":
+      return { kind: "page", entry: studySeo(id) }
+    case "settings":
+      // The course's name needs a session to read, so the page's own head adds it.
+      return {
+        kind: "page",
+        entry: { ...SEO_PAGES["/settings"], path: `/settings/${id}` },
+      }
+    default:
+      return { kind: "notFound" }
+  }
 }
