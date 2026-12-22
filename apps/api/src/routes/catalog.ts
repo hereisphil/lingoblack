@@ -13,7 +13,6 @@ import {
   firstWords,
   listPublishedCourses,
   publishedCardCounts,
-  topStory,
   type PublishedCourse,
 } from "../db/content"
 import { addedCourseIds, hasAdded } from "../db/enrollments"
@@ -104,9 +103,12 @@ catalogRoutes.get(
       firstWords(db, courseId, SAMPLE_WORD_COUNT),
       learner === null ? false : hasAdded(db, learner, courseId),
     ])
+    // Sign-up shows the first word's story beside the form (#293).
     const firstWord = sampleWords[0]
     const firstStory =
-      firstWord === undefined ? null : await topStory(db, firstWord.cardId)
+      firstWord === undefined || firstWord.mnemonic === null
+        ? null
+        : { cardId: firstWord.cardId, ...firstWord.mnemonic }
 
     const body: CatalogCourseDetail = {
       ...listed(course, wordCount, added),
