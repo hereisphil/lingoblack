@@ -43,7 +43,7 @@ type Lockfile = {
 const accepted: Record<string, string> = {}
 
 // The workspaces whose run-time dependencies are deployed. The gate Worker
-// (src/) has no dependencies of its own.
+// (apps/gate) has no dependencies of its own.
 const shippedWorkspaces = ["apps/web", "apps/api"]
 const failingSeverities = new Set(["high", "critical"])
 

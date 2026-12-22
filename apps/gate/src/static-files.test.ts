@@ -32,7 +32,7 @@ function gate(name: string, environment: string): TestHarness {
           compatibility_date: production.compatibility_date,
           vars: { ENVIRONMENT: environment },
           assets: {
-            directory: "./apps/web/public",
+            directory: "../web/public",
             binding: "ASSETS",
             not_found_handling: production.assets.not_found_handling,
             run_worker_first: production.assets.run_worker_first,
