@@ -2,7 +2,7 @@
 
 **Related:** [analytics.md](./analytics.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · [i18n.md](./i18n.md) · [product-ux.md](./product-ux.md) · issue #212 · issue #178 · issue #213 · issue #214
 
-**Status:** decided 2026-11-27, not built yet. The work is tracked in #212.
+**Status:** decided 2026-11-27. Stage 1 is built (2026-12-22): the metadata table, a `head` on every route, `robots.txt` and the site-wide tags. Stages 2 and 4 are tracked in #212.
 
 How LingoBlack gets found by the people it is built for: serious adult language learners who want mnemonics and spaced repetition. Covers the keywords, the metadata, the content changes, and how results are measured, on more than one search engine.
 
@@ -160,11 +160,12 @@ Bing suggests "how to memorize japanese vocabulary" and "how to memorize korean 
 
 1. **One table.** A typed map in the web app (`apps/web/src/lib/seo.ts`) holds every public page's title and description. Routes read it in `head`. Nothing types a title into a component.
 2. **Every public page has its own title and description.** No two are the same.
-3. **Title:** the page's main keyword first, the brand last, joined by " · " (the separator the app already uses). 60 characters or fewer.
+3. **Title:** the page's main keyword first, the brand last, joined by " · " (the separator the app already uses). 60 characters or fewer, so "Vocabulary" is "Vocab" in the two titles it would push over.
 4. **Description:** one or two plain sentences that say what the page gives the visitor. 155 characters or fewer.
 5. **No em dashes, and no claims LingoBlack can't back.** Titles and descriptions are customer-facing copy.
 6. **No keywords meta tag.**
 7. **The brand is one constant,** `BRAND` in `@workspace/schemas/brand` (#215). A name in a title or description reads it, never a literal.
+8. **A test holds the table to these rules** (`apps/web/src/lib/seo.test.ts`): every route file takes its `head` from the table, every page with a fixed address has an entry, no two titles or descriptions match, and each fits its length. It also fails if `index.html` ships a different title than the home page's, or a `noindex`.
 
 The 60 and 155 are display rules of thumb, not limits. Google says "there's no limit" on either and cuts them to fit the screen. Google also rewrites titles and snippets when it thinks it can do better, so these are requests, not guarantees.
 
@@ -197,10 +198,10 @@ Set per route: `<title>`, `<meta name="description">`, `<link rel="canonical">`,
 
 | Page | Title | Description |
 | --- | --- | --- |
-| `/` | LingoBlack: Learn Vocabulary with Mnemonics and Spaced Repetition | LingoBlack pairs every new word with a memory hook, then brings it back with spaced repetition right before you forget. Browse the courses, no account needed. |
+| `/` | Learn Vocab with Mnemonics & Spaced Repetition · LingoBlack | LingoBlack pairs every new word with a memory hook, then brings it back with spaced repetition before you forget. Browse courses, no account needed. |
 | `/courses` | Vocabulary Courses with Mnemonics · LingoBlack | Pick a vocabulary course and see its first words before you sign up. Every word comes with a mnemonic story and spaced repetition reviews. |
-| `/courses/french-starter` | French Starter: French Vocabulary with Mnemonics · LingoBlack | Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, each with a mnemonic and spaced repetition reviews. |
-| `/courses/spanish-starter` | Spanish Starter: Spanish Vocabulary with Mnemonics · LingoBlack | Your first Spanish words: people, food, home, getting around, and the verbs to use them. 130 words, each with a mnemonic and spaced repetition reviews. |
+| `/courses/french-starter` | French Starter: French Vocab with Mnemonics · LingoBlack | Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, each with a mnemonic and spaced repetition reviews. |
+| `/courses/spanish-starter` | Spanish Starter: Spanish Vocab with Mnemonics · LingoBlack | Your first Spanish words: people, food, home, getting around, and the verbs to use them. 130 words, each with a mnemonic and spaced repetition reviews. |
 | `/signin` | Sign In · LingoBlack | Sign in to LingoBlack to pick up your reviews where you left off. |
 | `/privacy` | Privacy Policy · LingoBlack | What LingoBlack collects, why, who else sees it, and how to delete it. Written in plain language. |
 | `/terms` | Terms of Service · LingoBlack | The rules for using LingoBlack, in plain language. |
@@ -209,13 +210,19 @@ Set per route: `<title>`, `<meta name="description">`, `<link rel="canonical">`,
 Course pages come from a template, because courses come from the database:
 
 ```text
-Title:        {course title}: {language} Vocabulary with Mnemonics · LingoBlack
+Title:        {course title}: {language} Vocab with Mnemonics · LingoBlack
 Description:  {course description} {word count} words, each with a mnemonic and spaced repetition reviews.
 ```
 
-If a course's own description is long, the template drops the second sentence before it cuts the first.
+If a course's own description is long, the template drops the second sentence before it cuts the first, and it cuts at a word. The language is named in English until the site has a second UI language ([i18n.md](./i18n.md)).
+
+The home title and description were first written longer ("LingoBlack: Learn Vocabulary with Mnemonics and Spaced Repetition", 65 characters). The table ships the forms above, which fit rule 3 and rule 4.
+
+Pages that stay out of the index have an entry too, so no route types its own title: `/signup`, the four email steps (`/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password`), `/dashboard`, `/profile`, `/settings`, a course's settings, a study session, the five placeholders, and the two not-found screens.
 
 **Pages this plan adds**
+
+None has an entry in the table yet. A page gets its entry in the pull request that builds it, so the table never describes a page that answers "Page not found". Three of these titles and one description run past rule 3 and rule 4, and get trimmed when their page is written.
 
 | Page | Title | Description |
 | --- | --- | --- |
@@ -237,8 +244,10 @@ If a course's own description is long, the template drops the second sentence be
 | --- | --- | --- |
 | `/dashboard`, `/settings`, `/study/*` | `noindex`, set in the route's `head` | Signed-in pages. A crawler only ever sees the sign-in redirect |
 | `/signup` | `noindex` | The only way in is a course's **Start learning** (#198) |
+| `/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password` | `noindex` | Steps of an email link. Nobody should land on one from a search |
+| `/profile`, `/settings/{course}` | `noindex` | Signed-in pages, like the dashboard |
 | `/about`, `/pricing`, `/blog`, `/community`, `/contact` | `noindex` until each has real content | One-line placeholders are thin pages |
-| "Page not found" and "We couldn't find that course" | `noindex` now, a real 404 status in Stage 2 | Google's documented fix for soft 404s in a single-page app |
+| "Page not found" and "We couldn't find that course" | `noindex` now, a real 404 status in Stage 2. Neither has a canonical: the screen has no address of its own | Google's documented fix for soft 404s in a single-page app |
 | `/api/*` | `X-Robots-Tag: noindex` response header | JSON should never be a search result |
 | Staging | Already behind basic auth (401) | Nothing to do |
 
@@ -281,6 +290,8 @@ Google says a small, well-linked site may not need a sitemap, but that one helps
 
 ### The landing page
 
+> **Update 2026-12-22 (#212, Stage 1):** the hero's subhead now names keywords 1 and 2: "Mnemonic stories make new words stick. Spaced repetition brings each word back before you would forget it." The rest of the table below stays history.
+>
 > **Update 2026-12-11 (#292):** the homepage redesign replaced most of what this table rewrites. The H1 is kept. The subhead is now "Short stories make new words stick. Each word comes back right before you would forget it." It doesn't name keywords 1 and 2, so Stage 1 should fold "mnemonics" and "spaced repetition" back in, in the subhead or the How it works lede. "The Mnemonic Magic" and the three feature cards are gone. In their place: a stats strip, How it works, four ways to practice, a memory story, Learn and Review, a band on studying anywhere, six questions and a closing band. None of the untrue claims below are left. The section headings are listed in #212. `FAQPage` stays skipped, as the Structured data table says.
 
 | Now | Proposed | Why |
@@ -297,8 +308,8 @@ Half of these are SEO and half are honesty, and they are the same job. Google's 
 
 ### Course pages
 
-- Add one sentence under the H1 that uses the course's keywords: "128 first French words for beginners, each with a mnemonic."
-- The "First words" sample is the most valuable content LingoBlack has: real words with real mnemonic stories that exist nowhere else. Show the mnemonic story for each sample word, not only the word and its meaning. That is what "french visual mnemonics" is looking for.
+- Add one sentence under the H1 that uses the course's keywords. Built as "128 first French words for beginners, with mnemonic stories." It says "with", not "each with": 140 of the 258 words have a story today.
+- The "First words" sample is the most valuable content LingoBlack has: real words with real mnemonic stories that exist nowhere else. Show the mnemonic story for each sample word, not only the word and its meaning. That is what "french visual mnemonics" is looking for. Built: `GET /api/catalog/:courseId` sends each sample word's most upvoted story as text, and the page shows it under the word.
 - Link each course to the matching guide (below), and each guide back to its course.
 
 ### New pages
@@ -379,6 +390,8 @@ Four stages. Stage 1 needs nothing new. Stages 2 to 4 each wait on something nam
 - **Landing page copy** from Content updates.
 
 After Stage 1, Google sees a correct title and description on every page once it renders. Everyone else sees a correct home title, a favicon and a link-preview image.
+
+Built on 2026-12-22. Two things differ from the list above. The landing page copy had already been replaced by the redesign (#292), so only the hero's subhead changed. And unknown addresses got a route of their own (`routes/$.tsx`), because the root route's not-found screen can't set a `head`.
 
 ### Stage 2: metadata in the first response (gate Worker)
 

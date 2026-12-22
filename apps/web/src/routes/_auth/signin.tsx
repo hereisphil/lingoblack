@@ -29,6 +29,7 @@ import { isPreviewName } from "@/lib/preview-name"
 import { signInMethodsQuery } from "@/lib/queries"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 import { BRAND } from "@workspace/schemas/brand"
+import { pageHead } from "@/lib/seo"
 
 type AuthSearch = {
   /** Where to go once signed in: a path on this site, checked by `safeReturnPath`. */
@@ -47,6 +48,7 @@ function signInPath(redirect: string | undefined): string {
 }
 
 export const Route = createFileRoute("/_auth/signin")({
+  head: () => pageHead("/signin"),
   validateSearch: (search: Record<string, unknown>): AuthSearch => ({
     redirect: safeReturnPath(search.redirect),
     preview:

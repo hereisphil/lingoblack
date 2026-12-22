@@ -1,8 +1,10 @@
 import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { ComingSoon } from "./-components/ComingSoon"
+import { pageHead } from "@/lib/seo"
 
 export const Route = createFileRoute("/_marketing/community")({
+  head: () => pageHead("/community"),
   component: Community,
 })
 

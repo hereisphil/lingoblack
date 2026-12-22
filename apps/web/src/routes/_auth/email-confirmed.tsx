@@ -20,6 +20,7 @@ import {
 } from "@/lib/session"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 import { AuthFrame } from "./-components/AuthFrame"
+import { pageHead } from "@/lib/seo"
 
 type ConfirmedSearch = {
   /** Where the learner was going when they signed up: a path on this site. */
@@ -33,6 +34,7 @@ type ConfirmedSearch = {
  * opened a session, so this goes straight on, to the course sign-up started from.
  */
 export const Route = createFileRoute("/_auth/email-confirmed")({
+  head: () => pageHead("/email-confirmed"),
   validateSearch: (search: Record<string, unknown>): ConfirmedSearch => ({
     redirect: safeReturnPath(search.redirect),
     error: typeof search.error === "string" ? search.error : undefined,

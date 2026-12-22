@@ -9,8 +9,10 @@ import { PracticeWays } from "./-components/PracticeWays"
 import { StatsStrip } from "./-components/StatsStrip"
 import { StoryQuote } from "./-components/StoryQuote"
 import { StudyModes } from "./-components/StudyModes"
+import { pageHead } from "@/lib/seo"
 
 export const Route = createFileRoute("/_marketing/")({
+  head: () => pageHead("/"),
   component: Index,
 })
 
