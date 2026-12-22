@@ -167,6 +167,23 @@ USPTO Trademark Search (`tmsearch.uspto.gov`), filtered to classes 009 (software
 
 ---
 
+## The handle, network by network
+
+Checked on 2026-12-22 from each network's public address, signed out (#224). A free address is not a claim: a network can still refuse a name at sign-up, so a row counts only once it says claimed.
+
+| Network | Handle | Status on 2026-12-22 | Address |
+| --- | --- | --- | --- |
+| X | `lingoblackapp` | Free, not claimed yet. X answers "This account doesn't exist" | `https://x.com/lingoblackapp` |
+| LinkedIn | `lingoblackapp`, a Page named LingoBlack | Free, not claimed yet. The address answers 404 | `https://www.linkedin.com/company/lingoblackapp` |
+| YouTube | `@lingoblackapp` | Free, not claimed yet. The address answers 404 | `https://www.youtube.com/@lingoblackapp` |
+| GitHub | `lingoblackapp` | Free, not claimed yet. The address answers 404. The code stays at `hereisphil/lingoblack` | `https://github.com/lingoblackapp` |
+| Instagram | `lingoblackapp` | Not claimed yet, owner's call. Not checked | |
+| Facebook | `lingoblackapp` | Not claimed yet, owner's call. Not checked | |
+
+Every profile carries the short description from [aeo.md](../aeo.md), "One description, everywhere", word for word, and links to `https://lingoblack.com/`. No fallback handle has been needed so far. If a network refuses `lingoblackapp`, the fallback and the reason go in this table.
+
+---
+
 ## Answered on 2026-11-28
 
 | Question | Answer |
@@ -177,7 +194,7 @@ USPTO Trademark Search (`tmsearch.uspto.gov`), filtered to classes 009 (software
 | Where is the proverb? | On the 404 page, with a link to its source |
 | Who are the starter mnemonics credited to? | Klopo, and the author's id becomes `usr_klopo` |
 | Where does "Memli" remain when this is done? | Only in git history and a few dated documents that record how the product evolved. Not in the app, the code, the data or Cloudflare. The owner: the domain is bought, the name is settled, and there are no plans to pivot |
-| The handle | `lingoblackapp`, on every network. `LingoBlack` is taken on X, and the musician uses `lingoblack_official`. GitHub had `lingoblackapp` free on 2026-11-28. The other networks are confirmed as each one is claimed (#224) |
+| The handle | `lingoblackapp`, on every network. `LingoBlack` is taken on X, and the musician uses `lingoblack_official`. Each network is confirmed when it is claimed (see The handle, network by network) |
 | "LB" | Shorthand in text only, never a logo (naming rule 6) |
 
 The rest of the owner's answers were engineering decisions, recorded in [the rename plan](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/plan.md).
