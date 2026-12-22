@@ -12,12 +12,12 @@ const pictureComingSoon = "Picture coming soon"
 async function openMnemonic(page: Page, preview: string): Promise<void> {
   await page.goto(`${study}&preview=${preview}`, { waitUntil: "networkidle" })
   await expect(
-    page.getByRole("region", { name: "Community mnemonic" })
+    page.getByRole("region", { name: "Mnemonic", exact: true })
   ).toBeVisible()
 }
 
 function mnemonic(page: Page): ReturnType<Page["getByRole"]> {
-  return page.getByRole("region", { name: "Community mnemonic" })
+  return page.getByRole("region", { name: "Mnemonic", exact: true })
 }
 
 test.describe("mnemonic placeholders", () => {

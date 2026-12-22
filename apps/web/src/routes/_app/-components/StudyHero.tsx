@@ -102,7 +102,7 @@ const messages = {
   },
   empty: {
     heading: "Pick your first course",
-    detail: "Courses are word lists with memory tricks from other learners.",
+    detail: "Courses are word lists with memory tricks.",
     find: "Find a course",
   },
   progress: {

@@ -8,6 +8,12 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ## 22 December 2026
 
+### `FIX` The app no longer says its mnemonics come from other learners
+
+Learners can't write or share mnemonics yet, but two screens said they could. The study card's heading is **Mnemonic**, not "Community mnemonic", and a new learner's dashboard says "Courses are word lists with memory tricks."
+
+* Refs [#187](https://github.com/hereisphil/lingoblack/issues/187), [#214](https://github.com/hereisphil/lingoblack/issues/214)
+
 ### `FIX` The marketing header keeps its place while the page loads
 
 Refreshing the homepage showed the links centered with no Sign in, and about half a second later Sign in appeared and everything jumped left: up to 130 px for the links and 260 px for Theme. Now nothing moves. The header draws Sign in at once for a visitor, and holds the avatar's space for a learner, from the first paint.

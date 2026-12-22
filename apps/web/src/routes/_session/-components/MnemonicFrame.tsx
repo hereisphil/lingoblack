@@ -11,7 +11,7 @@ import { MnemonicImage } from "@/components/mnemonic-image"
 import type { StudyCard } from "./study-cards"
 
 const messages = {
-  heading: "Community mnemonic",
+  heading: "Mnemonic",
   byline: "By <author>{author}</author>",
   // Only when the story isn't in the course's answer language.
   bylineWithLanguage: "By <author>{author}</author>, written in {language}",
