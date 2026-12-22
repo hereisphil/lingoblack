@@ -107,16 +107,16 @@ bun run build          # Production build
 lingoblack/
 ├── apps/
 │   ├── web/           # The web app: Vite, React, TanStack Router and Query
-│   └── api/           # The API: Hono on a Cloudflare Worker, Drizzle and D1.
+│   ├── api/           # The API: Hono on a Cloudflare Worker, Drizzle and D1.
 │                      #   Migrations in drizzle/, the two starter courses in courses/
+│   └── gate/          # The gate Worker: serves the web app, sets the security headers,
+│                      #   asks for staging's password, passes /api/* to the API
 ├── packages/
 │   ├── core/          # The domain, with no React: answer checking, FSRS-7 scheduling, the session reducer
 │   ├── schemas/       # Zod contracts shared by the web app and the API
 │   ├── ui/            # Shared components (shadcn/ui on Base UI) and the color tokens
 │   ├── eslint-config/ # Shared ESLint config and LingoBlack's own lint rules
 │   └── typescript-config/
-├── src/               # The gate Worker: serves the web app, sets the security headers,
-│                      #   asks for staging's password, passes /api/* to the API
 ├── scripts/           # Dependency updates, the advisory check, the workflow check
 ├── docs/              # The maintenance plan, self-hosting, and the product and architecture decisions
 │   └── designs/       # The design system and the identity
@@ -124,7 +124,6 @@ lingoblack/
 ├── .cursor/           # The detailed rules and the skills for AI agents (Cursor and Claude Code share them)
 ├── AGENTS.md          # Where any AI agent starts: what this is, how to run it, what never to do
 ├── LICENSE            # MIT, for the code. NOTICE.md says what it does not cover
-├── wrangler.jsonc     # The gate Worker's Cloudflare config (the API has its own in apps/api/)
 └── package.json       # The workspace root: Bun and Turborepo
 ```
 

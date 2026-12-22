@@ -278,6 +278,7 @@ lingoblack/       # the repository root since #336
   apps/
     web/           # React app (exists today; builds public pages to static HTML in Phase 3, #178)
     api/           # Phase 1 — Hono
+    gate/          # The gate Worker in front of both (#334)
     mobile/        # Phase 4 — Expo / RN
   packages/
     core/          # pure domain (FSRS via ts-fsrs + reducers) — share everywhere
@@ -289,7 +290,7 @@ lingoblack/       # the repository root since #336
   docs/            # you are here
 ```
 
-Today `apps/web` and `apps/api` exist among the apps; that is expected.
+Today `apps/web`, `apps/api` and `apps/gate` exist among the apps; that is expected.
 
 ---
 

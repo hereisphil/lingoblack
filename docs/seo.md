@@ -37,7 +37,7 @@ Measured on production (`memli.thereisphil.workers.dev`) on 2026-11-27 with `cur
 | `/vite.svg` (the favicon) | 200, `text/html`, the same shell | The icon file does not exist |
 | `/this-page-does-not-exist` | 200, the same shell | A "soft 404": a missing page that says it is fine |
 
-The cause is one line in `wrangler.jsonc`: `"not_found_handling": "single-page-application"` answers every unknown path with `index.html` and status 200.
+The cause is one line in `apps/gate/wrangler.jsonc`: `"not_found_handling": "single-page-application"` answers every unknown path with `index.html` and status 200.
 
 In the app itself:
 
@@ -382,7 +382,7 @@ After Stage 1, Google sees a correct title and description on every page once it
 
 ### Stage 2: metadata in the first response (gate Worker)
 
-The gate Worker (`src/index.ts`) already sits in front of every request. Run it first for page requests too, and have it:
+The gate Worker (`apps/gate/src/index.ts`) already sits in front of every request. Run it first for page requests too, and have it:
 
 - **Write the page's own tags into the shell** with `HTMLRewriter` before it leaves: title, description, canonical, `og:title`, `og:description`, `og:url`, and the JSON-LD. It reads the same table the web app does, so the two can't disagree. For a course page it asks the API (the `API` binding it already has) for the title, description and word count.
 - **Answer a real 404** for a path that matches no route, and for a course that doesn't exist. The body is still the app, so the visitor sees the same "Page not found" screen.

@@ -12,7 +12,7 @@ LingoBlack is Cloudflare-only. Nothing here is a static site or a Node server yo
 
 | Piece | Cloudflare product | Name in this repository |
 | --- | --- | --- |
-| The gate: serves the web app's assets, sets security headers, forwards `/api/*` | Workers, with static assets | `lingoblack` (root `wrangler.jsonc`, `src/`) |
+| The gate: serves the web app's assets, sets security headers, forwards `/api/*` | Workers, with static assets | `lingoblack` (`apps/gate/wrangler.jsonc`) |
 | The API: Hono, Better Auth, the nightly cleanup cron | Workers | `lingoblack-api-production` (`apps/api/wrangler.jsonc`, env `production`) |
 | The database | D1 | `lingoblack-production` |
 
@@ -39,7 +39,7 @@ Decline the offer to add the database to your config, and copy the `database_id`
 | `d1_databases[0].database_id` | Your id from step 1 |
 | `send_email` | Delete the block. It sends from `no-reply@lingoblack.com`, which your account can't use. `ACCOUNT_EMAILS` is already `"off"` in production, so nothing sends mail |
 
-**`wrangler.jsonc`** at the root (the gate):
+**`apps/gate/wrangler.jsonc`** (the gate):
 
 | Key | Change |
 | --- | --- |
