@@ -95,7 +95,7 @@ From the repository root:
 bun run deps:update
 ```
 
-It refuses to run with uncommitted `package.json` or `bun.lock` changes, since step 2 restores those files. Then run the same gate as CI: `format:check`, `typecheck`, `typecheck:worker`, `lint`, `test`, `knip`, `build`, and in `apps/web` both `bun run test:a11y` and `bun run test:e2e` (or `bun run test:browser` for both).
+It refuses to run with uncommitted `package.json` or `bun.lock` changes, since step 2 restores those files. Then run the same gate as CI: `format:check`, `typecheck`, `lint`, `test`, `knip`, `build`, and in `apps/web` both `bun run test:a11y` and `bun run test:e2e` (or `bun run test:browser` for both).
 
 **Playwright after a lockfile change.** The first run re-optimizes Vite's dependencies, and on that cold start the retry-timing tests in `api-sync.spec.ts` can fail. Run the suite again before blaming the upgrade. Don't edit `vite.config.ts` mid-run either: Vite restarts its server.
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import indexHtml from "../apps/web/index.html?raw"
-import headersFile from "../apps/web/public/_headers?raw"
+import indexHtml from "../../web/index.html?raw"
+import headersFile from "../../web/public/_headers?raw"
 import {
   CONTENT_SECURITY_POLICY,
   SECURITY_HEADERS,

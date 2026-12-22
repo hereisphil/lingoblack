@@ -10,7 +10,7 @@ import {
   SEO_PAGES,
   SITE_ORIGIN,
   courseSeo,
-} from "../apps/web/src/lib/seo"
+} from "../../web/src/lib/seo"
 import wranglerConfig from "../wrangler.jsonc?raw"
 import { headTags } from "./pages"
 import { SECURITY_HEADERS } from "./security-headers"
@@ -29,8 +29,8 @@ const production = JSON.parse(wranglerConfig.replace(/^\s*\/\/.*$/gm, "")) as {
 }
 
 const site = mkdtempSync(join(tmpdir(), "lingoblack-gate-pages-"))
-cpSync("./apps/web/public", site, { recursive: true })
-cpSync("./apps/web/index.html", join(site, "index.html"))
+cpSync("../web/public", site, { recursive: true })
+cpSync("../web/index.html", join(site, "index.html"))
 // What a search engine's ownership file is: a small HTML file of its own.
 cpSync("./src/fixtures/ownership.html", join(site, "ownership-check.html"))
 

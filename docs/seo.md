@@ -37,7 +37,7 @@ Measured on production (`memli.thereisphil.workers.dev`) on 2026-11-27 with `cur
 | `/vite.svg` (the favicon) | 200, `text/html`, the same shell | The icon file does not exist |
 | `/this-page-does-not-exist` | 200, the same shell | A "soft 404": a missing page that says it is fine |
 
-The cause is one line in `wrangler.jsonc`: `"not_found_handling": "single-page-application"` answers every unknown path with `index.html` and status 200.
+The cause is one line in `apps/gate/wrangler.jsonc`: `"not_found_handling": "single-page-application"` answers every unknown path with `index.html` and status 200.
 
 In the app itself:
 
@@ -399,7 +399,7 @@ Built on 2026-12-22. Two things differ from the list above. The landing page cop
 
 ### Stage 2: metadata in the first response (gate Worker)
 
-The gate Worker (`src/index.ts`) already sits in front of every request. Run it first for page requests too, and have it:
+The gate Worker (`apps/gate/src/index.ts`) already sits in front of every request. Run it first for page requests too, and have it:
 
 - **Write the page's own tags into the shell** with `HTMLRewriter` before it leaves: title, description, canonical, `og:title`, `og:description`, `og:url`, and the JSON-LD. It reads the same table the web app does, so the two can't disagree. For a course page it asks the API (the `API` binding it already has) for the title, description and word count.
 - **Answer a real 404** for a path that matches no route, and for a course that doesn't exist. The body is still the app, so the visitor sees the same "Page not found" screen.
@@ -410,14 +410,14 @@ This is a small step on purpose. It doesn't render page content. If Phase 3 (#17
 
 Costs to check when building: a page request the Worker handles counts toward the Workers Free allowance (100,000 requests a day), where a plain static asset request does not. Each course page also costs one API call, which can be cached at the edge.
 
-Built on 2026-12-22, in `src/pages.ts`. What it does, and where it differs from the list above:
+Built on 2026-12-22, in `apps/gate/src/pages.ts`. What it does, and where it differs from the list above:
 
 - **The table decides.** `seoForPath` in `apps/web/src/lib/seo.ts` matches an address the way the router does (any case, with or without a last slash). The gate writes that entry's tags into `index.html` and marks each with `data-first-response`. The app removes the marked tags as it starts, because each route's `head` writes the same ones and keeps them right as the visitor moves between pages.
 - **Status.** A page is 200. An address with no page is 404 with the "Page Not Found" tags. A course the API says doesn't exist is 404 with the "Course Not Found" tags. A course the API can't answer for is 503 with `Retry-After: 60`, so a search engine comes back instead of dropping the page. Each still sends the app, and each carries `X-Robots-Tag: noindex` and `Cache-Control: no-store`.
 - **The course lookup** goes through the `API` binding as a visitor: it sends the caller's address for the rate limit, and no cookie or password. A found course is kept for 5 minutes and a missing one for 1, in the Worker's own Cache API. That is not Workers Cache, the product that sits in front of a Worker and that [architecture.md](./architecture.md) keeps off the gate. A course imported or removed shows in the tags within those minutes. The page itself always reads the API fresh.
 - **A file of its own stays a file.** A search engine's ownership check is an HTML file in `apps/web/public`. The gate sends it as it is, at its exact address, and answers 404 for an HTML file that isn't there.
 - **The allowance.** Nothing changed in where the Worker runs, so a page view costs what it did: one gate request for the page, plus the session check (2 for the home page, [security.md](./security.md)). A course page adds one call to the API through the binding when the course isn't in the cache. Cloudflare's pricing page says a request made through a service binding has no extra request fee. It doesn't say in so many words whether one counts toward the Free plan's daily 100,000, so the cache is there either way: at most one lookup per course every 5 minutes per data center. `/sitemap.xml` is one gate request and one binding call, and crawlers are told to keep it an hour.
-- **Tested** in `src/pages.test.ts`, in the real Workers runtime with a stand-in API: each page's tags, the three statuses, the sitemap, the cache, the ownership file, and staging answering 401 for all of it without its password.
+- **Tested** in `apps/gate/src/pages.test.ts`, in the real Workers runtime with a stand-in API: each page's tags, the three statuses, the sitemap, the cache, the ownership file, and staging answering 401 for all of it without its password.
 
 ### Stage 3: content in the first response (Phase 3, decided in #178)
 

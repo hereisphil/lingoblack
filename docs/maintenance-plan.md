@@ -404,7 +404,7 @@ Always use **merge commits**, never squash. `stage` and `main` refuse unsigned c
 | No development code ships: router devtools, previews, fixtures | `apps/web/dev-only-guard.ts` fails `vite build` if any of it is in the bundle | |
 | A new page is reachable by keyboard: every Tab stop named, with the focus outline, never hidden under the header or the outcome dock | `keyboard-walk.spec.ts` and the axe specs, once the page is added to them | Add the new page to those specs |
 | Who can open what | `viewer.test.ts` fails a new API route that skips `requireViewer`. `auth.spec.ts` checks which pages need a session | Add a new page to `auth.spec.ts`, public or signed-in |
-| The security headers hold | `src/index.test.ts` and `security-headers.test.ts` | On staging, with the browser console open: no Content Security Policy errors on a new page. The browser tests run on the Vite server, which never sends the policy |
+| The security headers hold | `apps/gate/src/index.test.ts` and `security-headers.test.ts` | On staging, with the browser console open: no Content Security Policy errors on a new page. The browser tests run on the Vite server, which never sends the policy |
 | The way in works | | On staging, signed out: home, Courses, a course, **Start learning**, sign up with an invite, land in that course |
 | The study loop works | | Study five words with one miss on purpose. The missed word comes back in the session, a mnemonic and its picture show, and after a refresh the progress is still there and the dashboard counts it |
 | The courses are there | | If a course file changed, import it on staging first (`bun run db:import-course <file> --target staging --yes`, from `apps/api`), then on production |

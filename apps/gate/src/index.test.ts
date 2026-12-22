@@ -16,8 +16,8 @@ function wrangler(): {
 
 /** Every file in apps/web/public, as a path from that folder. `_headers` is never served. */
 function publicFiles(): string[] {
-  const prefix = "../apps/web/public/"
-  return Object.keys(import.meta.glob("../apps/web/public/**/*"))
+  const prefix = "../../web/public/"
+  return Object.keys(import.meta.glob("../../web/public/**/*"))
     .map((path) => path.slice(prefix.length))
     .filter((file) => file !== "_headers")
 }

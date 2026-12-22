@@ -7,7 +7,7 @@ import { BRAND } from "@workspace/schemas/brand"
 export const SITE_ORIGIN = "https://lingoblack.com"
 
 /**
- * Marks a tag the gate Worker wrote into the first response (src/pages.ts).
+ * Marks a tag the gate Worker wrote into the first response (apps/gate/src/pages.ts).
  * The app removes those as it starts: each route's `head` writes the same ones.
  */
 export const FIRST_RESPONSE_ATTRIBUTE = "data-first-response"

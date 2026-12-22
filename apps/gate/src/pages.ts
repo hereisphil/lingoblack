@@ -10,7 +10,7 @@ import {
   seoHead,
   type CourseSeoInput,
   type SeoEntry,
-} from "../apps/web/src/lib/seo"
+} from "../../web/src/lib/seo"
 
 /**
  * Pages, as the gate serves them (#212, docs/seo.md "Stage 2"). The body is

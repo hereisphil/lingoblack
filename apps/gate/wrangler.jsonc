@@ -3,7 +3,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-06-27",
   "assets": {
-    "directory": "./apps/web/dist",
+    "directory": "../web/dist",
     "not_found_handling": "single-page-application",
     "binding": "ASSETS",
     // The Worker runs for every page and for /api/*, never for the static
@@ -57,7 +57,7 @@
       // /api/* goes to apps/api after the gate, so the browser stays on one origin (#165).
       "services": [{ "binding": "API", "service": "lingoblack-api-staging" }],
       "assets": {
-        "directory": "./apps/web/dist",
+        "directory": "../web/dist",
         "not_found_handling": "single-page-application",
         "binding": "ASSETS",
         // Every path, so nothing on staging is served without the password.
