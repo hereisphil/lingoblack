@@ -1,6 +1,6 @@
 # Klopo: character brief
 
-**Related:** [README.md](./README.md) · [the rebranding decision](../../rebranding/decision.md) · [REDESIGN.md](../REDESIGN.md) · issue #215
+**Related:** [README.md](./README.md) · [the rebranding decision](../../rebranding/decision.md) · [design-system.md](../design-system.md) · issue #215
 
 **Status:** brief written 2026-11-28. No art exists. Until it does, Klopo is not on any screen: nothing ships with a placeholder character.
 
@@ -18,7 +18,7 @@ Who LingoBlack's mascot is, how he talks, where he appears, and what an illustra
 | His job | The name LingoBlack sets a hard standard. Klopo is the welcome |
 | His relation to the learner | A master to an apprentice: demanding, and on their side |
 | How often he appears | Rarely. At most once on a screen, and never during a study session |
-| Art | Later, by the owner's decision. This brief is the handoff |
+| Art | Later, by the owner's decision. This brief is what the artist starts from |
 
 ---
 
@@ -66,7 +66,7 @@ Drafts, to show the voice. Real copy goes through the `messages` objects and the
 | No course yet | No course yet. Pick one and start. | Aún no tienes curso. Elige uno y empieza. |
 | Page not found | Nothing here. Your words are waiting. | Aquí no hay nada. Tus palabras te esperan. |
 
-"One day was missed" follows the days of study rule in [REDESIGN.md](../REDESIGN.md), section 5.7: one day off is forgiven. Klopo never announces a lost streak.
+"One day was missed" follows [the days of study rule](../../product.md#days-of-study): one day off is forgiven. Klopo never announces a lost streak.
 
 ## Where he appears
 
@@ -86,7 +86,7 @@ Drafts, to show the voice. Real copy goes through the `messages` objects and the
 
 One Klopo moment on a screen, at most. He is never the main action: the amber button is.
 
-Klopo is also the credited author of the starter mnemonics (the rebranding plan, decision 2). That is a name on a line, not an appearance.
+Klopo is also the credited author of the starter mnemonics ([decision.md](../../rebranding/decision.md#answered-on-2026-11-28)). That is a name on a line, not an appearance.
 
 ---
 

@@ -2,6 +2,7 @@
   "name": "lingoblack",
   "version": "0.0.1",
   "private": true,
+  "license": "MIT",
   "description": "LingoBlack: learn vocabulary with mnemonics and spaced repetition.",
   "homepage": "https://lingoblack.com",
   "repository": {
@@ -23,6 +24,7 @@
     "deps:update": "bash scripts/update-deps.sh",
     "deps:audit": "bun scripts/audit.ts",
     "check:workflows": "bun scripts/check-workflows.ts",
+    "secrets": "bash scripts/gitleaks.sh git --redact --no-banner .",
     "headers:write": "bun scripts/write-static-headers.ts",
     "cf-typegen": "wrangler types && bun run --cwd apps/api cf-typegen",
     "prepare": "lefthook install",

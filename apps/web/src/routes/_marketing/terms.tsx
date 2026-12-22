@@ -80,7 +80,8 @@ const messages = {
       title: `${BRAND.name}’s content`,
       body: [
         `Courses, words and ${BRAND.name}’s own mnemonics belong to us or our partners.`,
-        "You may use them to learn for yourself. Do not copy, sell or republish them without our permission.",
+        "You may use them to learn for yourself. Do not copy, sell or republish them without our permission, unless the course has an open license.",
+        "Each course’s page shows its license. Our starter courses use CC BY 4.0. You may share and change their words, examples and stories if you give credit.",
         `Do not use the ${BRAND.name} name or logo to pose as us.`,
       ],
     },

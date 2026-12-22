@@ -15,7 +15,7 @@ export const PASSWORD_TOO_LONG_MESSAGE = `Use ${String(PASSWORD_MAX_LENGTH)} cha
  * The Terms of Service a learner accepts at sign-up: their "last updated"
  * date. Change it whenever the Terms change in a way that matters (#170).
  */
-export const TERMS_VERSION = "2026-11-28"
+export const TERMS_VERSION = "2026-12-21"
 
 /**
  * What a password needs besides its length. Unicode classes, so "É" is a

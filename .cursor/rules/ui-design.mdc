@@ -5,7 +5,7 @@ alwaysApply: true
 
 # UI design floors (always-on)
 
-Applies to learner-facing screens: `apps/web/src/routes/_app`, `_session`, `_catalog` (the public course catalog, #174), `_auth` (sign-up and sign-in, since their design pass in #293), the homepage (`_marketing/index.tsx` and its `-components`, with the marketing header and footer, since #292) and `src/components`. The other marketing pages join when they get a design pass. Reasons and evidence: `docs/designs/REDESIGN.md` in the repository root (sections 6 to 11).
+Applies to learner-facing screens: `apps/web/src/routes/_app`, `_session`, `_catalog` (the public course catalog, #174), `_auth` (sign-up and sign-in, since their design pass in #293), the homepage (`_marketing/index.tsx` and its `-components`, with the marketing header and footer, since #292) and `src/components`. The other marketing pages join when they get a design pass. The reasons behind them: `docs/designs/design-system.md` in the repository root.
 
 These are floors, not a style guide. Each one exists because a real screen broke it.
 

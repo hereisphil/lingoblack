@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_marketing/")({
   component: Index,
 })
 
-/** The homepage (#292): the hero and its demo, then the proof, in the order of the approved fuller mockup. */
+/** The homepage (#292): the hero and its demo, then the proof, in the order of the approved mockup. */
 function Index(): JSX.Element {
   return (
     <>

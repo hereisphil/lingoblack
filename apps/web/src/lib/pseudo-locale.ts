@@ -1,5 +1,5 @@
 /**
- * Dev-only `?pseudo=long|cjk|rtl|off` (REDESIGN.md section 12). It rewrites DOM
+ * Dev-only `?pseudo=long|cjk|rtl|off` (docs/i18n.md, section 8). It rewrites DOM
  * text, and sessionStorage keeps the mode since the router drops unknown params.
  */
 

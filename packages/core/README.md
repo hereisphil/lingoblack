@@ -8,7 +8,7 @@ The web app, the Hono API (`apps/api`, #106) and the future mobile app call the 
 
 LingoBlack is for everyday learners and schools. Beginners shouldn't have to pick among cryptic `Again / Hard / Good / Easy` buttons. The default is **assistive grading**: the app checks typed answers, tells a typo from a struggle, and nudges (never punishes) based on response time. FSRS does the scheduling math; this package is the **human interface** to it.
 
-The grading modes (#133), and Speed Review and Classroom mode (#134), are built. More exercise types (#137) and the school pack (#136) are still Going Beyond work. Strict spelling (#147) is opt-in, one language at a time: see "Strict spelling" below.
+The grading modes (#133), and Speed Review and Classroom mode (#134), are built. More exercise types (#137) and the school pack (#136) are still planned. Strict spelling (#147) is opt-in, one language at a time: see "Strict spelling" below.
 
 ## Pipeline
 
@@ -360,7 +360,7 @@ Both take `daily`: the learner's new words a day (`dailyLimit`, 5 to 20 from Lea
 What the dashboard shows about past study, from the review log. Days are calendar days in the learner's time zone, so every function that needs a day takes `timeZone` as well as `now`.
 
 - `localDate(instant, timeZone)` is the date there, `"YYYY-MM-DD"`. It builds one `Intl.DateTimeFormat` per zone and keeps it (#182): building one per call made 3,000 dates take 262 ms instead of 4 (measured in Bun on 2026-12-02), against Workers Free's 10 ms of CPU. `shiftDate(date, days)` moves along the calendar.
-- `daysOfStudy(studyDates, today)` follows REDESIGN.md section 5.7: any study counts, one day off is forgiven and not counted, two in a row end the count, and today is never a miss before it ends.
+- `daysOfStudy(studyDates, today)` follows [the days of study rule](../../docs/product.md#days-of-study): any study counts, one day off is forgiven and not counted, two in a row end the count, and today is never a miss before it ends.
 - `summarizeHistory({ seen, firstSightings, recalls, studyDates, now, timeZone })` gives the last 7 days (different words per day, from `seen`), days of study, retention (from `recalls`: reviews of words already met that were not missed, since `retentionStart(now)`, 30 days; `null` before any) and new words this month (from `firstSightings`). The API sends each card once per quarter hour, never once per review (#182). `historyWindows(now)` says where each of the three inputs must start.
 - `newWordsStartedOn(firstSightings, date, timeZone)` counts first sightings on a date, by course, for the daily limit. Its first sightings start at `todayWindowStart(now)`.
 - `DAILY_GOAL_WORDS` is 50, one goal for everyone until learners can set their own.

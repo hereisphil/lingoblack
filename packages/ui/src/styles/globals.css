@@ -7,7 +7,7 @@
 @source "../**/*.{ts,tsx}";
 
 /*
-  Color tokens come in three tiers (docs/designs/REDESIGN.md, section 7):
+  Color tokens come in three tiers (docs/designs/design-system.md):
   1. Primitives: OKLCH ramps in :root. No utility class exists for them, so
      components reach colors only through roles.
   2. Roles: what a color is for (--card, --hero, --cta). One set for light,
