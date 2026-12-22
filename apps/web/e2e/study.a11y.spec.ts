@@ -112,6 +112,19 @@ test.describe("study session axe (WCAG 2.2 AA)", () => {
     }
   })
 
+  test.describe("the Sound off notice (#313)", () => {
+    test.skip(({ isMobile }) => isMobile, "Keys are for a keyboard.")
+    for (const theme of themes) {
+      test(theme, async ({ page }) => {
+        await openSession(page, base, theme)
+        await page.getByRole("button", { name: "Sound" }).click()
+        await page.keyboard.press("Alt+KeyR")
+        await expect(page.getByText("Sound is off.")).toBeVisible()
+        await expectNoViolations(page)
+      })
+    }
+  })
+
   test.describe("phone smoke", () => {
     test.skip(({ isMobile }) => !isMobile, "Desktop covers the full matrix.")
 

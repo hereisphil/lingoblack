@@ -178,6 +178,7 @@ When UX copy is written:
 - **Meeting a word saves nothing.** Its first practice is its first review, so the first FSRS rating comes from real recall, not from reading the answer. Leaving mid-batch loses only the meeting: the words are still new next time.
 - **I already know it** sits on the meet card. It settles the word as known and skips both the teaching and the practice for it.
 - Review and practice sessions don't meet anything. Those words were taught already.
+- **R plays the word again** (#313), on any card with a speaker button: a word being met, a card that shows the word, a turned-over card and a listening card. In the answer field R is a letter, so **Alt+R** (Option+R on a Mac) plays from there too, and types nothing. With Sound off the key plays nothing: a learner who muted the session may have forgotten, so the card says "Sound is off. Turn on Sound to play words with R." in a `status` line, or "with Alt+R." on a card with an answer field, under the speaker, once, until the next card or until Sound is on. Focus stays where it was. A press on the speaker itself still plays (#269). Paused, the key does nothing at all, and a card that asks for the word has no speaker and no key. Not a toast: the app has none, and the line belongs to the card. Rejected: a bare letter alone, which the answer field takes, and Ctrl+Space, which switches the input source on macOS. Screen readers in browse mode keep single letters for themselves, so R reaches the page only in focus mode, and the speaker button stays the way in for them.
 
 ### Focus mode (#290)
 
