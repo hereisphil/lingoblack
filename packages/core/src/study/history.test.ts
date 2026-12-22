@@ -61,7 +61,7 @@ describe("shiftDate", () => {
   })
 })
 
-describe("daysOfStudy (REDESIGN.md 5.7)", () => {
+describe("daysOfStudy (docs/product.md, Days of study)", () => {
   const today = "2026-11-15"
   const days = (...ago: number[]): string[] =>
     ago.map((n) => shiftDate(today, -n))

@@ -10,7 +10,7 @@ const toneClasses = {
 } as const
 
 const sizeClasses = {
-  // Language codes are labels: 14 px semibold, never smaller (REDESIGN.md 9.1).
+  // Language codes are labels: 14 px semibold, never smaller (docs/designs/design-system.md, Type).
   default: "h-8 min-w-8 rounded-md px-1.5 text-sm",
   lg: "h-10 min-w-10 rounded-lg px-2 text-sm",
   // Inside the hero (a size container): small on a phone, large from 520 px.

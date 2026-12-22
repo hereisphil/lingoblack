@@ -7,7 +7,7 @@ import { fail } from "./d1"
 
 /**
  * `bun run db:order-export <export.sql> <ordered.sql>`: makes a D1 export load
- * into an empty database. Used when moving databases (docs/rebranding/plan.md).
+ * into an empty database. Used to restore a backup (docs/maintenance-plan.md, 6.4).
  */
 
 const [input, output] = process.argv.slice(2)

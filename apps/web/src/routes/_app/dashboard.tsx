@@ -61,7 +61,7 @@ const messages = {
   },
 } as const
 
-// Phones: 16 px gutter and a tighter top, so both hero buttons fit the first screen (REDESIGN.md 5.2).
+// Phones: 16 px gutter and a tighter top, so both hero buttons fit the first screen.
 // Shared with the error screen, so the greeting never moves between them.
 const pageClass = "flex flex-col gap-4 px-4 pt-4 sm:gap-8 sm:px-6 sm:pt-8"
 
@@ -188,7 +188,7 @@ function DashboardView({
       : null
 
   // The hero, the week and the tip cover every course. The Studying menu
-  // narrows only the list of other courses (REDESIGN.md 5.4).
+  // narrows only the list of other courses.
   const today = todayState(allCourses)
   const next =
     today.status === "no-courses"

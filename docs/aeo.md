@@ -101,7 +101,7 @@ The cost, stated plainly: CC BY asks for credit, and a model's answer usually gi
 
 ### 1. Start from the same four searchers
 
-[seo.md](./seo.md) found four kinds of searcher from the [Project Proposal](./capstone/ProjectProposal.md): the old-Memrise learner, the frustrated Anki user, the method seeker and the beginner. The same four people ask assistants. What changes is how they ask: a keyword is three or four words, and a prompt is a sentence or two with the reason in it.
+[seo.md](./seo.md) found four kinds of searcher from the [product description](./product.md): the old-Memrise learner, the frustrated Anki user, the method seeker and the beginner. The same four people ask assistants. What changes is how they ask: a keyword is three or four words, and a prompt is a sentence or two with the reason in it.
 
 ### 2. Write prompts the way a learner talks
 
@@ -197,10 +197,11 @@ Answer engines repeat facts. LingoBlack gives them one place to get the facts ri
 | Where it runs | In a web browser. No mobile app yet |
 | Status | Beta. Sign-up needs an invite code |
 | Courses | French Starter (128 words) and Spanish Starter (130 words), for English speakers |
-| Method | A mnemonic on every word. Reviews scheduled with FSRS, the open algorithm Anki also ships |
+| Method | A memory story on 140 of the 258 words, and the plan is one on every word. Reviews scheduled with FSRS, the open algorithm Anki also ships |
 | Not built yet | Community mnemonics, courses made by learners, a mobile app |
 | Course content license | CC BY 4.0 |
-| Who builds it | One developer, as a Full Sail University capstone |
+| Code license | MIT, for the code only. The name, the mark and Klopo are not covered |
+| Who builds it | One developer, in public on GitHub |
 | Ads and tracking | No ads. No cookies from other companies |
 
 Rules:

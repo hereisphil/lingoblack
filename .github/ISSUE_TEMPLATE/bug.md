@@ -2,7 +2,7 @@
 name: Bug
 about: Something LingoBlack does wrong
 title: "[Area] What goes wrong, in one line"
-labels: bug
+type: Bug
 ---
 
 ## What happens

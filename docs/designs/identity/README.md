@@ -1,6 +1,6 @@
 # LingoBlack identity
 
-**Related:** [the rebranding decision](../../rebranding/decision.md) · [the rebranding plan](../../rebranding/plan.md) · [REDESIGN.md](../REDESIGN.md) · [klopo.md](./klopo.md) · issue #215
+**Related:** [the rebranding decision](../../rebranding/decision.md) · [design-system.md](../design-system.md) · [klopo.md](./klopo.md) · issue #215
 
 **Status:** drawn and built on 2026-11-28 (#215, Stage 2). Klopo has a brief and no art yet.
 
@@ -63,7 +63,7 @@ In the app the mark is the `BrandMark` component (`apps/web/src/components/brand
 
 ## Colors
 
-The app's tokens come in three tiers, described at the top of `globals.css` and in [REDESIGN.md](../REDESIGN.md), section 7. The rebrand added one ramp and repointed some roles. No component changed.
+The app's tokens come in three tiers, described at the top of `globals.css` and in [design-system.md](../design-system.md). The rebrand added one ramp and repointed some roles. No component changed.
 
 ### The ink ramp
 
@@ -97,7 +97,7 @@ Near-black with a trace of the navy hue (hue 266), so it sits with the blues and
 
 ### Proof
 
-Every text and control pairing is measured in both themes by `packages/ui/src/styles/tokens.test.ts`: a WCAG 2.2 ratio and an APCA target for each. After the change all 319 tests pass, and so do the 994 browser specs, which include an axe check of every preview state in both themes. Body text needs 7:1 there, secondary text 4.5:1 and control borders 3:1, which is stricter than the 4.5:1 and 3:1 the rebranding plan asked for.
+Every text and control pairing is measured in both themes by `packages/ui/src/styles/tokens.test.ts`: a WCAG 2.2 ratio and an APCA target for each. After the change all 319 tests pass, and so do the 994 browser specs, which include an axe check of every preview state in both themes. Body text needs 7:1 there, secondary text 4.5:1 and control borders 3:1, which is stricter than the 4.5:1 and 3:1 [the rebranding plan](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/plan.md) asked for.
 
 ---
 

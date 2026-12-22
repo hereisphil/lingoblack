@@ -113,7 +113,7 @@ function FirstWord({
 
 /**
  * The black side: a band with the mark and one line on a phone; from 64 rem a
- * panel beside the form, with the first word and why to join (docs/designs/signup-split).
+ * panel beside the form, with the first word and why to join (#293).
  */
 function AuthHero(props: AuthHeroContent): JSX.Element {
   const { rich, plural, languageName } = useFormatters()

@@ -1,0 +1,37 @@
+---
+description: The owner's own workflow. Commit and push only when asked, docs straight to dev, issue upkeep with gh. Not a project convention
+alwaysApply: true
+---
+
+# The owner's workflow
+
+How Phillip works with his own agents in his own checkout. The other rules in this folder say how the project is written, and they apply to everyone. This one does not. If you are working in a fork, or for anyone else, follow `AGENTS.md` and `CONTRIBUTING.md` and skip this file: nothing here is a project convention to copy.
+
+## Commit and push only when asked
+
+- **Never** create a git commit unless the user explicitly asks to commit in that message (or a clear follow-up like "commit this").
+- **Never** `git push`, force-push, or open a PR unless the user explicitly asks.
+- Uncommitted work is the default after implementing changes. Leave it for the user to review.
+- "Ship it", "looks good", or finishing a task is **not** permission to commit or push.
+- When a commit or push is asked for, follow the repo's git safety rules (no config changes, no `--no-verify`, no amend unless its conditions are met) and `commit-messages.mdc`.
+
+## Docs-only changes skip the branch
+
+When a change touches only documentation (Markdown and rule files, no code, config or workflows), pull `dev`, commit on it and push it directly: no branch and no pull request (owner, 2026-11-29). Pushing still needs the user's ask. Everyone else opens a pull request, as `CONTRIBUTING.md` says.
+
+## Issues
+
+- When a commit completes one or more tasks on a linked issue, check those boxes in the issue body in the same turn (`- [ ]` → `- [x]`). Check only the tasks that commit finishes. Leave the issue open and leave every other task unchecked.
+- Apply issue, issue type and label edits with the `gh` CLI in the same turn. Do not ask for review or approval first, and do not use a GitHub tool that waits on an approval card. These edits are reversible, and the user does not review them before they land.
+
+## The `gh` login
+
+The repository is `hereisphil/lingoblack`. A `GITHUB_TOKEN` or `GH_TOKEN` in the environment can force a different GitHub login, one that can't change anything here. Unset both, so `gh` uses the login from `gh auth login`:
+
+```bash
+env -u GITHUB_TOKEN -u GH_TOKEN gh issue view 46 --repo hereisphil/lingoblack
+```
+
+## Skills
+
+`/issue`, `/pr`, `/pr-watch` and `/pr-merge` in `.cursor/skills/` belong to this workflow. They assume push access to `hereisphil/lingoblack` and the owner's `gh` login.

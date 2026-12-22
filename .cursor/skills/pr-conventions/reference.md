@@ -2,6 +2,8 @@
 
 Shared by the `pr`, `pr-watch`, and `pr-merge` skills. Read this before opening or merging a PR.
 
+These skills are the owner's own workflow (`owner-workflow.mdc`): they assume push access to `hereisphil/lingoblack`. A contributor's path is in `CONTRIBUTING.md`.
+
 ## Repo & auth
 
 - Repo: `hereisphil/lingoblack`
@@ -13,17 +15,17 @@ env -u GITHUB_TOKEN -u GH_TOKEN gh <command> --repo hereisphil/lingoblack
 
 ## Branch flow
 
-| PR | Base ← head | Issue link keyword | Board effect |
-|----|-------------|--------------------|--------------|
-| Feature | `dev` ← feature branch | `Refs #N` | In progress → Review on merge |
-| Promote | `stage` ← `dev` | (none; sweep) | Review → Staging; **issues close** |
-| Release | `main` ← `stage` | (none; sweep) | Staging → Done |
+| PR | Base ← head | Issue link keyword | Effect on issues |
+|----|-------------|--------------------|------------------|
+| Feature | `dev` ← feature branch | `Refs #N` | None |
+| Promote | `stage` ← `dev` | (none; read from the commits) | **Issues close** once every box is checked (`close-finished-issues.yml`) |
+| Release | `main` ← `stage` | (none) | None |
 
 Default for these skills: **feature → `dev`**. Do not open or merge a `dev → stage` or `stage → main` promotion unless the user explicitly asks for a promotion.
 
 ## Before opening
 
-1. Confirm the user asked to open/push a PR (`no-auto-commit.mdc`).
+1. Confirm the user asked to open/push a PR (`owner-workflow.mdc`).
 2. Working tree clean (or only intentional uncommitted files the user knows about).
 3. Branch pushed: `git push -u origin HEAD` if needed.
 4. Base is `dev` unless the user names another base.
@@ -47,7 +49,7 @@ Refs #N
 Rules:
 
 - Use `Refs #N` (any case; optional colon). **Never** `Closes` / `Fixes` / `Resolves` on PRs into `dev` — that would skip Staging review when GitHub auto-closes on `main`.
-- Link every issue the PR advances. Board sync keys off these keywords in title, body, or commits.
+- Link every issue the PR advances. `close-finished-issues.yml` reads these keywords in the commits and in each merged PR's title and body.
 
 ## CI
 

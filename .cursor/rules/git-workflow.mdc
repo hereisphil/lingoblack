@@ -10,8 +10,6 @@ Unless the user says otherwise, start new work like this:
 1. `git pull` on the base branch (usually `dev`)
 2. `git checkout -b {issue#}-{type}-{slug}`
 
-**Docs-only changes skip the branch.** When a change touches only documentation (Markdown and rule files, no code, config or workflows), pull `dev`, commit on it and push it directly: no branch and no pull request (owner, 2026-11-29). Pushing still needs the user's ask, as `no-auto-commit.mdc` says.
-
 ## Branch naming
 
 Format: `{issue#}-{type}-{slug}`

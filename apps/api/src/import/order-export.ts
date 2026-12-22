@@ -1,6 +1,6 @@
 /**
  * Reorders a `wrangler d1 export` so `wrangler d1 execute` can load it into an
- * empty database (#215). Why: docs/rebranding/plan.md, Stage 5, step 6.
+ * empty database. Why: docs/rebranding/decision.md, "How the move was done".
  */
 
 /** Splits SQL on `;` outside single-quoted strings. Not for trigger bodies. */

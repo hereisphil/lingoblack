@@ -140,6 +140,24 @@ jobs:
         working-directory: apps/api
         run: bun run wrangler deploy --dry-run --env production --outdir "$RUNNER_TEMP/api-production"
 
+  # Every commit in the repository's history, the PR's included, scanned for
+  # secrets with the gitleaks scripts/gitleaks.sh pins. Needs the full history,
+  # and no dependencies (docs/security.md, "Secrets in the repository").
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        with:
+          fetch-depth: 0
+
+      - name: Scan History (gitleaks)
+        run: bash scripts/gitleaks.sh git --redact --no-banner --verbose .
+
   # Picks the Playwright image axe and e2e run in, from bun.lock's version
   # (docs/dependencies.md, "Playwright and the CI image").
   playwright:
@@ -267,17 +285,18 @@ jobs:
   # updating branch protection first.
   validate:
     name: validate
-    needs: [checks, playwright, axe, e2e]
+    needs: [checks, secrets, playwright, axe, e2e]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require checks, axe, and e2e
+      - name: Require checks, secrets, axe, and e2e
         run: |
           if [ "${{ needs.checks.result }}" != "success" ] || \
+             [ "${{ needs.secrets.result }}" != "success" ] || \
              [ "${{ needs.playwright.result }}" != "success" ] || \
              [ "${{ needs.axe.result }}" != "success" ] || \
              [ "${{ needs.e2e.result }}" != "success" ]; then
-            echo "::error::One or more required jobs failed (checks=${{ needs.checks.result }}, playwright=${{ needs.playwright.result }}, axe=${{ needs.axe.result }}, e2e=${{ needs.e2e.result }})."
+            echo "::error::One or more required jobs failed (checks=${{ needs.checks.result }}, secrets=${{ needs.secrets.result }}, playwright=${{ needs.playwright.result }}, axe=${{ needs.axe.result }}, e2e=${{ needs.e2e.result }})."
             exit 1
           fi
           echo "All required jobs passed."
