@@ -14,6 +14,7 @@ import {
   courseSeo,
   courseSettingsSeo,
   pageHead,
+  seoForPath,
   seoHead,
   studySeo,
   type SeoEntry,
@@ -93,6 +94,44 @@ describe("the routes", () => {
     expect(Object.keys(SEO_PAGES).sort()).toEqual(fixed)
   })
 
+  it("finds every route file's page by its address, so the gate never answers 404 for one", () => {
+    for (const [file] of routeFiles) {
+      const address = addressOf(file).replace("/$courseId", "/french-starter")
+      const found = seoForPath(address).kind !== "notFound"
+
+      // `$.tsx` is the not-found screen itself.
+      expect(found, file).toBe(address !== "/$")
+    }
+  })
+
+  it("matches an address as the router does: any case, with or without a last slash", () => {
+    expect(seoForPath("/Courses/")).toEqual({
+      kind: "page",
+      entry: SEO_PAGES["/courses"],
+    })
+    expect(seoForPath("/courses/French-Starter")).toEqual({
+      kind: "course",
+      courseId: "French-Starter",
+    })
+    expect(seoForPath("/study/french-starter")).toMatchObject({
+      kind: "page",
+      entry: { path: "/study/french-starter", indexable: false },
+    })
+    expect(seoForPath("/settings/french-starter")).toMatchObject({
+      kind: "page",
+      entry: { path: "/settings/french-starter", indexable: false },
+    })
+  })
+
+  it.each([
+    "/nothing/here",
+    "/courses/french-starter/extra",
+    "/blog/fsrs-explained",
+    "/wp-login.php",
+  ])("finds no page at %s", (path) => {
+    expect(seoForPath(path)).toEqual({ kind: "notFound" })
+  })
+
   it("keys every entry by its own path", () => {
     for (const [key, entry] of Object.entries(SEO_PAGES)) {
       expect(entry.path).toBe(key)
@@ -153,13 +192,64 @@ describe("the copy", () => {
 
 describe("a course page", () => {
   it("fills the template with the course's language and word count", () => {
-    expect(courseSeo(french)).toEqual({
+    expect(courseSeo(french)).toMatchObject({
       path: "/courses/french-starter",
       title: `French Starter: French Vocab with Mnemonics · ${BRAND.name}`,
       description:
         "Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, each with a mnemonic and spaced repetition reviews.",
       indexable: true,
     })
+  })
+
+  it("says where the page sits, and offers its sample words as flashcards", () => {
+    const { structuredData } = courseSeo({
+      ...french,
+      sampleWords: [
+        { term: "bonjour", answers: ["hello", "good morning"] },
+        { term: "merci", answers: ["thank you"] },
+      ],
+    })
+
+    expect(structuredData).toEqual([
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Courses",
+            item: `${SITE_ORIGIN}/courses`,
+          },
+          { "@type": "ListItem", position: 2, name: "French Starter" },
+        ],
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Quiz",
+        about: { "@type": "Thing", name: "French vocabulary" },
+        hasPart: [
+          {
+            "@type": "Question",
+            eduQuestionType: "Flashcard",
+            text: "bonjour",
+            acceptedAnswer: { "@type": "Answer", text: "hello" },
+          },
+          {
+            "@type": "Question",
+            eduQuestionType: "Flashcard",
+            text: "merci",
+            acceptedAnswer: { "@type": "Answer", text: "thank you" },
+          },
+        ],
+      },
+    ])
+  })
+
+  it("offers no flashcards for a course with no sample words", () => {
+    const types = courseSeo(french).structuredData?.map((data) => data["@type"])
+
+    expect(types).toEqual(["BreadcrumbList"])
   })
 
   it("drops the word count before it cuts a long description, and cuts at a word", () => {
@@ -217,6 +307,30 @@ describe("the head", () => {
       name: "robots",
       content: "noindex",
     })
+  })
+
+  it("carries the home page's site name and organization as JSON-LD, and no other page's", () => {
+    const scripts = (path: "/" | "/courses"): unknown[] =>
+      (pageHead(path).scripts ?? []).map(
+        (script) => JSON.parse(script.children) as unknown
+      )
+
+    expect(scripts("/")).toEqual([
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: BRAND.name,
+        url: `${SITE_ORIGIN}/`,
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: BRAND.name,
+        url: `${SITE_ORIGIN}/`,
+        logo: `${SITE_ORIGIN}/apple-touch-icon.png`,
+      },
+    ])
+    expect(scripts("/courses")).toEqual([])
   })
 
   it("gives a screen with no address no canonical", () => {

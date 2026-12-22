@@ -1,3 +1,4 @@
+import { servePage } from "./pages"
 import { withSecurityHeaders } from "./security-headers"
 
 const REALM = "LingoBlack Staging"
@@ -47,15 +48,24 @@ function withoutCredentials(request: Request): Request {
   return new Request(request, { headers })
 }
 
+/** JSON is never a search result (#212). The header says so, since JSON has no tag to say it in. */
+function notForSearch(response: Response): Response {
+  const marked = new Response(response.body, response)
+  marked.headers.set("X-Robots-Tag", "noindex")
+  return marked
+}
+
 // Without this, /api/* falls through to the SPA fallback and answers with index.html.
-function serve(request: Request, env: Env): Promise<Response> | Response {
+async function serve(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url)
   if (pathname === "/api" || pathname.startsWith("/api/")) {
-    return env.API
-      ? env.API.fetch(withoutCredentials(request))
-      : apiUnavailable()
+    return notForSearch(
+      env.API
+        ? await env.API.fetch(withoutCredentials(request))
+        : apiUnavailable()
+    )
   }
-  return env.ASSETS.fetch(request)
+  return servePage(request, env)
 }
 
 async function handle(request: Request, env: Env): Promise<Response> {
