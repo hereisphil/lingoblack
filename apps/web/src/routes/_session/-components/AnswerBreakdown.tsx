@@ -84,7 +84,7 @@ export function AnswerBreakdown({
           <p
             lang={answerLanguage}
             className={cn(
-              "font-heading text-3xl font-bold tracking-tight wrap-break-word text-primary",
+              "font-heading text-3xl font-bold tracking-tight wrap-break-word text-answer",
               (card.answers[0]?.length ?? 0) > LONG_MEANING_CHARS &&
                 "@5xl:text-2xl"
             )}
