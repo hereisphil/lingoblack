@@ -21,6 +21,9 @@ const messages = {
   spacing: "Almost! Check the spaces.",
   // estar on ser's card (#247): right for the meaning, but not the word the card teaches.
   otherWord: "That works too! This card asks for another word.",
+  // "eat" for manger (#312): the verb is right, but an infinitive is the whole of "to eat".
+  infinitive: "Almost! Give the whole infinitive.",
+  infinitiveIs: "Infinitive: <answer>{answer}</answer>",
   wrong: "Not quite",
   // One template so translators can move the answer within the sentence.
   youAnswered: "You answered <answer>{answer}</answer>",
@@ -71,6 +74,7 @@ const nearTitles = {
   accent: messages.accent,
   typo: messages.typo,
   "other-word": messages.otherWord,
+  infinitive: messages.infinitive,
   case: messages.case,
   punctuation: messages.punctuation,
   spacing: messages.spacing,
@@ -156,6 +160,24 @@ export function AnswerVerdict({
                     differences={differences}
                     language={answerLanguage}
                   />
+                ),
+              },
+              { answer: evaluation.matched }
+            )}
+          </p>
+        ) : null}
+        {evaluation.verdict === "near" && evaluation.reason === "infinitive" ? (
+          <p className={cn("mt-1 text-base", text)}>
+            {rich(
+              messages.infinitiveIs,
+              {
+                answer: (matched) => (
+                  <span
+                    lang={answerLanguage}
+                    className="text-lg font-semibold wrap-break-word text-foreground"
+                  >
+                    {matched}
+                  </span>
                 ),
               },
               { answer: evaluation.matched }

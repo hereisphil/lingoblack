@@ -74,7 +74,7 @@ const spanish: CatalogCourseDetail = {
       cardId: "es-comer",
       term: "comer",
       partOfSpeech: "verb",
-      answers: ["to eat", "eat"],
+      answers: ["to eat"],
       phonetic: "/koˈmeɾ/",
       mnemonic: null,
     },
