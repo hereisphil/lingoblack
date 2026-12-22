@@ -1,4 +1,11 @@
-import { useEffect, useEffectEvent, useState, type JSX, type Ref } from "react"
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type JSX,
+  type Ref,
+} from "react"
 import { Volume2 } from "lucide-react"
 import type { StudyMode } from "@workspace/core/study/course-progress"
 import { exerciseAsks, type Exercise } from "@workspace/core/study/exercise"
@@ -8,7 +15,9 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useFormatters } from "@/lib/formatters"
 import { canPronounce, pronounce, pronounceUnasked } from "@/lib/pronunciation"
 import { promptIds } from "./prompt-ids"
+import { ShortcutHint } from "./ShortcutHint"
 import type { MeaningImage, SessionStudyCard } from "./study-cards"
+import { useShortcutKeys } from "./use-shortcut-keys"
 
 const messages = {
   // A learn session's steps (#241): meet a few new words (`meet`), then practice them (`mode.learn`).
@@ -40,6 +49,7 @@ const messages = {
   },
   grammarWithGender: "{partOfSpeech} · {gender}",
   pronounce: "Play pronunciation",
+  playKey: "R",
 } as const
 
 /** Where the card on screen is: a new word being met (#241) and its place in the batch, asked, or answered. */
@@ -319,6 +329,7 @@ function PronounceButton({
   onPlay?: (() => void) | undefined
 }): JSX.Element {
   const [isStarting, setIsStarting] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   async function play(): Promise<void> {
     onPlay?.()
@@ -327,19 +338,32 @@ function PronounceButton({
     setIsStarting(false)
   }
 
+  function press(): void {
+    if (!isStarting) {
+      void play()
+    }
+  }
+
+  // The button's key (#313) does what a press does, with Sound off too (#269). A paused card is
+  // inert (#134): its button can't be pressed, so its key plays nothing either.
+  function pressByKey(): void {
+    const inert = buttonRef.current?.closest("[inert]") ?? null
+    if (inert === null) press()
+  }
+  // R types in the answer field, so Alt+R plays from there.
+  useShortcutKeys({ r: pressByKey, R: pressByKey, "Alt+KeyR": pressByKey })
+
   return (
     <Button
+      ref={buttonRef}
       variant="secondary"
       size="icon-touch"
-      className={cn("rounded-full", large && "size-24")}
+      className={cn("relative rounded-full", large && "size-24")}
       aria-label={label}
+      aria-keyshortcuts="R Alt+R"
       // Not `disabled`: that would drop keyboard focus mid-press. Repeat presses are ignored instead.
       aria-busy={isStarting}
-      onClick={() => {
-        if (!isStarting) {
-          void play()
-        }
-      }}
+      onClick={press}
     >
       {/* Keyed so each icon remounts and plays the quick fade-in when they swap. */}
       <span
@@ -355,6 +379,7 @@ function PronounceButton({
           />
         )}
       </span>
+      <ShortcutHint shortcut={messages.playKey} placement="below" />
     </Button>
   )
 }
