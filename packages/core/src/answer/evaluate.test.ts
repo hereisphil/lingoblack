@@ -366,3 +366,85 @@ describe("spellingCheck", () => {
     expect(spellingCheck(null, "strict")).toBeNull()
   })
 })
+
+describe("an infinitive without its opening word (#312)", () => {
+  const english = { language: "en" }
+
+  it('is exact with "to"', () => {
+    expect(evaluateAnswer(["to eat"], "To eat", english)).toEqual({
+      verdict: "exact",
+      matched: "to eat",
+    })
+  })
+
+  it("is near for the bare verb, and says which infinitive", () => {
+    expect(evaluateAnswer(["to eat"], "eat", english)).toEqual({
+      verdict: "near",
+      matched: "to eat",
+      reason: "infinitive",
+      typos: 0,
+      differences: [],
+    })
+    expect(
+      evaluateAnswer(["to want", "to love"], " LOVE ", english)
+    ).toMatchObject({ reason: "infinitive", matched: "to love" })
+    expect(
+      evaluateAnswer(["can", "to be able to"], "be able to", english)
+    ).toMatchObject({ reason: "infinitive", matched: "to be able to" })
+  })
+
+  it('is a missing "to", not two typos, in a long verb', () => {
+    expect(
+      evaluateAnswer(["to understand"], "understand", english)
+    ).toMatchObject({ reason: "infinitive", typos: 0 })
+  })
+
+  it("forgives the bare verb's typos as it would the infinitive's", () => {
+    expect(evaluateAnswer(["to drink"], "drnk", english)).toMatchObject({
+      reason: "infinitive",
+      matched: "to drink",
+      typos: 1,
+    })
+    expect(evaluateAnswer(["to go"], "do", english)).toEqual({
+      verdict: "wrong",
+    })
+  })
+
+  it("keeps a typo in the whole infinitive a typo", () => {
+    expect(evaluateAnswer(["to drink"], "to drnk", english)).toMatchObject({
+      reason: "typo",
+    })
+  })
+
+  it('is wrong for another verb, or for "to" alone', () => {
+    expect(evaluateAnswer(["to eat"], "drink", english)).toEqual({
+      verdict: "wrong",
+    })
+    expect(evaluateAnswer(["to eat"], "to", english)).toEqual({
+      verdict: "wrong",
+    })
+  })
+
+  it('leaves an answer that doesn\'t open with "to" alone', () => {
+    expect(evaluateAnswer(["today"], "day", english)).toEqual({
+      verdict: "wrong",
+    })
+  })
+
+  it("applies only where the language has such a word", () => {
+    expect(evaluateAnswer(["to eat"], "eat")).toEqual({ verdict: "wrong" })
+    expect(evaluateAnswer(["to eat"], "eat", { language: "es" })).toEqual({
+      verdict: "wrong",
+    })
+  })
+
+  it("is graded as recalled, and says nothing about spelling", () => {
+    const bare = evaluateAnswer(["to eat"], "eat", {
+      ...english,
+      strictness: "strict",
+    })
+    expect(bare).toMatchObject({ reason: "infinitive", differences: [] })
+    expect(recallVerdict(bare)).toBe("near")
+    expect(spellingCheck(bare, "strict")).toBeNull()
+  })
+})
