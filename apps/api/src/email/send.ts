@@ -9,6 +9,9 @@ import { renderEmail } from "./render"
 /** The one address LingoBlack mails from. wrangler.jsonc allows no other. */
 const SENDER = { email: "no-reply@lingoblack.com", name: BRAND.name }
 
+/** Where a reply goes, since `SENDER` reads no mail. #333's inbox replaces it here. */
+const REPLY_TO = "hello@phillipcantu.com"
+
 /**
  * Account emails one inbox may get, of every kind together. Past it they are
  * dropped, never refused, so the form can't flood an inbox or tell you so.
@@ -58,10 +61,12 @@ export type AccountEmail = {
   locale?: string | null | undefined
 }
 
+/** What a send needs. `site` is `BETTER_AUTH_URL`, so a staging footer links to staging. */
+type Outbox = { mailer: SendEmail; db: Database; site: string }
+
 /** Sends now. A refusal is logged by its code alone, with no address. */
 async function deliver(
-  mailer: SendEmail,
-  db: Database,
+  { mailer, db, site }: Outbox,
   email: AccountEmail
 ): Promise<void> {
   // The welcome email goes once per account, so only the others count.
@@ -76,9 +81,15 @@ async function deliver(
     })
     return
   }
-  const message = renderEmail(emailCopy(email.kind, email.locale), email.url)
+  const copy = emailCopy(email.kind, email.locale)
+  const message = renderEmail(copy, email.url, site)
   try {
-    await mailer.send({ from: SENDER, to: email.to, ...message })
+    await mailer.send({
+      from: SENDER,
+      to: email.to,
+      replyTo: REPLY_TO,
+      ...message,
+    })
   } catch (error) {
     console.error("account email not sent", {
       kind: email.kind,
@@ -91,10 +102,6 @@ async function deliver(
  * Sends after the answer goes out. Sign-up, reset and resend answer the same
  * whether or not an email went, and take as long (docs/security.md).
  */
-export function sendLater(
-  mailer: SendEmail,
-  db: Database,
-  email: AccountEmail
-): void {
-  later(deliver(mailer, db, email), `${email.kind} email`)
+export function sendLater(outbox: Outbox, email: AccountEmail): void {
+  later(deliver(outbox, email), `${email.kind} email`)
 }

@@ -265,6 +265,27 @@ describe("sign-up with account emails on", () => {
     expect(linkIn(notice)).toBe("http://localhost:5173/forgot-password")
   })
 
+  it("sends all four with a reply address and a footer on this site", async () => {
+    await post("/sign-up/email", learner)
+    await open(linkIn((await sent())[0]))
+    await post("/sign-up/email", { ...learner, inviteCode: testInviteCode(2) })
+    await post("/request-password-reset", { email: learner.email })
+
+    const emails = await sent()
+    expect(emails.map((email) => email.subject).sort()).toEqual([
+      "Confirm your email for LingoBlack",
+      "Reset your LingoBlack password",
+      "Someone tried to sign up with your email",
+      "Welcome to LingoBlack!",
+    ])
+    for (const email of emails) {
+      expect(email.replyTo, email.subject).toBe("hello@phillipcantu.com")
+      expect(email.text).toContain("LingoBlack: http://localhost:5173/\n")
+      expect(email.html).toContain('href="http://localhost:5173/privacy"')
+      expect(email.html).toContain('href="http://localhost:5173/terms"')
+    }
+  })
+
   it("mails a new link to someone signing up again before they confirmed", async () => {
     await post("/sign-up/email", learner)
     await sent()

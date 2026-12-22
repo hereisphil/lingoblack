@@ -338,7 +338,7 @@ function authOptions(env: Env): BetterAuthOptions {
     GOOGLE_CLIENT_ID !== undefined && GOOGLE_CLIENT_SECRET !== undefined
   const site = new URL(BETTER_AUTH_URL)
   const mail = (email: AccountEmail): void => {
-    sendLater(env.EMAIL, db, email)
+    sendLater({ mailer: env.EMAIL, db, site: BETTER_AUTH_URL }, email)
   }
 
   /** A fresh confirmation link, for someone signing up again before they confirmed. */

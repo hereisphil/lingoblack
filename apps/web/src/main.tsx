@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { startAnalytics } from "@/lib/analytics"
 import { keepInviteFromUrl } from "@/lib/invite"
 import { createQueryClient, sessionQuery } from "@/lib/queries"
+import { FIRST_RESPONSE_ATTRIBUTE } from "@/lib/seo"
 import { endSession } from "@/lib/session"
 import { routeTree } from "@/routeTree.gen"
 
@@ -39,6 +40,14 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router
   }
+}
+
+// The gate wrote this page's tags into the HTML for readers without JavaScript (#212).
+// Each route's `head` writes the same ones, and keeps them right as the page changes.
+for (const tag of document.head.querySelectorAll(
+  `[${FIRST_RESPONSE_ATTRIBUTE}]`
+)) {
+  tag.remove()
 }
 
 // An invite link can open any page, such as a course; sign-up still finds the code.

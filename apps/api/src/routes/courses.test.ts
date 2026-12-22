@@ -478,8 +478,8 @@ describe("GET /api/courses/:courseId/study", () => {
   it("sends each card the other words its meaning also translates to (#247)", async () => {
     const ids = await addPublishedCourse(api.db, "spanish", 4)
     const words = [
-      { term: "ser", answers: ["to be", "be"] },
-      { term: "estar", answers: ["to be", "be"] },
+      { term: "ser", answers: ["to be"] },
+      { term: "estar", answers: ["to be"] },
       { term: "hora", answers: ["hour", "time"] },
       { term: "tiempo", answers: ["time", "weather"] },
     ] as const

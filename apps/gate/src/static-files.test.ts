@@ -157,6 +157,7 @@ describe("which requests run the gate, with production's paths", () => {
     "/favicon.ico",
     "/icon.svg",
     "/apple-touch-icon.png",
+    "/robots.txt",
     "/mnemonics/gato.svg",
     "/og/default.png",
   ])("skips it for %s, a file", async (path) => {

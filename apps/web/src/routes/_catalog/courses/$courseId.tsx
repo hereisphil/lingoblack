@@ -40,11 +40,14 @@ import {
   overviewPreviews,
   type OverviewPreviewName,
 } from "../-components/overview-previews"
-import { BRAND } from "@workspace/schemas/brand"
+import {
+  COURSE_FALLBACK_SEO,
+  COURSE_NOT_FOUND_SEO,
+  courseSeo,
+  seoHead,
+} from "@/lib/seo"
 
 const messages = {
-  title: `{course} · ${BRAND.name}`,
-  fallbackTitle: `Course · ${BRAND.name}`,
   loading: "Loading the course",
   notFound: {
     heading: "We couldn't find that course",
@@ -78,16 +81,15 @@ export const Route = createFileRoute("/_catalog/courses/$courseId")({
       catalogCourseQuery(params.courseId)
     )
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title:
-          loaderData === null || loaderData === undefined
-            ? messages.fallbackTitle
-            : messages.title.replace("{course}", loaderData.title),
-      },
-    ],
-  }),
+  head: ({ loaderData, match }) => {
+    if (loaderData !== null && loaderData !== undefined) {
+      return seoHead(courseSeo(loaderData))
+    }
+    // No such course, or a draft. The other errors may pass, so they claim nothing.
+    const missing =
+      match.error instanceof ApiError && match.error.code === "NOT_FOUND"
+    return seoHead(missing ? COURSE_NOT_FOUND_SEO : COURSE_FALLBACK_SEO)
+  },
   component: Overview,
   pendingComponent: OverviewPending,
   errorComponent: OverviewError,

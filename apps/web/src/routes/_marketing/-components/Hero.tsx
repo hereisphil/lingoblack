@@ -12,7 +12,7 @@ import { WordDemo } from "./WordDemo"
 
 const messages = {
   status: "Invite-only beta · Spanish and French",
-  lede: "Short stories make new words stick. Each word comes back right before you would forget it.",
+  lede: "Mnemonic stories make new words stick. Spaced repetition brings each word back before you would forget it.",
   browse: "Pick your first course",
   browseHint: "See every course first. No account needed.",
   dashboard: "Go to your dashboard",

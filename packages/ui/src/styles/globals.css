@@ -3,6 +3,17 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
 
+/* Arial, drawn as wide and as tall as Inter, for the moment before Inter loads:
+   the swap then changes the letters, not the widths, so nothing moves (#330). */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 @source "../**/*.{ts,tsx}";
 
@@ -18,7 +29,7 @@
 */
 
 @theme inline {
-  --font-sans: "Inter Variable", sans-serif;
+  --font-sans: "Inter Variable", "Inter Fallback", sans-serif;
   --font-heading: var(--font-sans);
   --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -462,7 +473,7 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: "Inter Variable", sans-serif;
+    font-family: "Inter Variable", "Inter Fallback", sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   h1 {

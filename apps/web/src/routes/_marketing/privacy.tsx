@@ -2,8 +2,10 @@ import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { LegalPage } from "./-components/LegalPage"
 import { BRAND } from "@workspace/schemas/brand"
+import { pageHead } from "@/lib/seo"
 
 export const Route = createFileRoute("/_marketing/privacy")({
+  head: () => pageHead("/privacy"),
   component: Privacy,
 })
 
@@ -13,7 +15,7 @@ export const Route = createFileRoute("/_marketing/privacy")({
  */
 const messages = {
   title: "Privacy Policy",
-  updated: "2026-12-14",
+  updated: "2026-12-22",
   intro: [
     `This page explains what ${BRAND.name} stores about you, why, and how long.`,
     `We collect only what ${BRAND.name} needs to work. We never sell your data.`,
@@ -62,7 +64,7 @@ const messages = {
         "<strong>Stopping abuse.</strong> Some actions count requests per IP address, to stop attacks. They are sign-up, sign-in, password resets, saving reviews, sending feedback, and adding or browsing courses. Browsing is public, so this includes visitors without an account.",
         "We also count the emails each address gets. We keep only a scrambled hash of the address.",
         "<strong>Visits.</strong> We count visits to understand how people find and use the site. We do this without analytics cookies, and without knowing who you are.",
-        "<strong>On your device.</strong> Your browser remembers your light or dark theme. It stays on your device.",
+        "<strong>On your device.</strong> Your browser remembers your light or dark theme. It also remembers that you were signed in, so the page can show the right header at once. It never notes who you are, and signing out removes it. Both stay on your device.",
         "An invite link’s code is kept in this browser tab. It is removed when you sign up or close the tab.",
       ],
     },

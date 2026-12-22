@@ -9,6 +9,7 @@ import { requestPasswordReset } from "@/lib/auth"
 import { safeReturnPath } from "@/lib/session"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 import { AuthFrame, authLinkClass } from "./-components/AuthFrame"
+import { pageHead } from "@/lib/seo"
 
 type ForgotSearch = {
   /** Where sign-in was going to lead, kept for the way back. */
@@ -17,6 +18,7 @@ type ForgotSearch = {
 
 // "Forgot password?" on /signin (#175). The answer never says whether the email has an account.
 export const Route = createFileRoute("/_auth/forgot-password")({
+  head: () => pageHead("/forgot-password"),
   validateSearch: (search: Record<string, unknown>): ForgotSearch => ({
     redirect: safeReturnPath(search.redirect),
   }),

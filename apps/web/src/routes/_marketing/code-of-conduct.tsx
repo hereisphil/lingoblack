@@ -2,8 +2,10 @@ import type { JSX, ReactNode } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { LegalPage } from "./-components/LegalPage"
 import { BRAND } from "@workspace/schemas/brand"
+import { pageHead } from "@/lib/seo"
 
 export const Route = createFileRoute("/_marketing/code-of-conduct")({
+  head: () => pageHead("/code-of-conduct"),
   component: CodeOfConduct,
 })
 

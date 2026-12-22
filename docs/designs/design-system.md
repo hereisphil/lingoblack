@@ -130,6 +130,8 @@ Inverting the light theme fails, and each reason has a rule:
 
 Inter Variable for everything.
 
+The Latin file is preloaded from `index.html` (`apps/web/font-preload.ts` writes the tag at build time, with the file's hashed name), so most first paints already have it. When they don't, the text is drawn in `Inter Fallback`: Arial sized to Inter's widths and line height in `globals.css` (`size-adjust` 107.12%). The swap then changes the letters and keeps the widths (#330). Android has no Arial and falls back to Roboto unsized. Rejected: `font-display: optional` (a slow first visit would never show Inter) and hosting a copy of the file under a fixed name (it would drift from the package).
+
 | Size | Weight | Used for |
 | --- | --- | --- |
 | 56 px, 72 px when its container is 520 px or wider | 700 | One big number per screen, such as the hero's count. Nothing else |

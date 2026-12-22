@@ -96,7 +96,7 @@ VALUES
     'Mi casa es tu casa.',
     'My house is your house.'),
   ('es-comer', 'spanish-core-1000', 3, 'comer', 'verb', NULL,
-    '["to eat","eat"]', '/koˈmeɾ/',
+    '["to eat"]', '/koˈmeɾ/',
     'Vamos a comer a las dos.',
     'We''re going to eat at two.'),
   ('es-rapido', 'spanish-core-1000', 4, 'rápido', 'adjective', NULL,
@@ -157,7 +157,7 @@ VALUES
     'Quero pão com manteiga.',
     'I want bread with butter.'),
   ('pt-falar', 'portuguese-essentials', 3, 'falar', 'verb', NULL,
-    '["to speak","speak","to talk","talk"]', '/faˈlaʁ/',
+    '["to speak","to talk"]', '/faˈlaʁ/',
     'Você fala inglês?',
     'Do you speak English?')
 ON CONFLICT (id) DO UPDATE SET

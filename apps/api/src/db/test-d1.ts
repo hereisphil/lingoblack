@@ -81,6 +81,7 @@ export async function startD1(): Promise<{
 export type SentEmail = {
   from: unknown
   to: unknown
+  replyTo: unknown
   subject: string
   text: string
   html: string
@@ -103,6 +104,7 @@ function testMailer(): {
     sent.push({
       from: message.from,
       to: message.to,
+      replyTo: message.replyTo,
       subject: message.subject,
       text: message.text ?? "",
       html: message.html ?? "",

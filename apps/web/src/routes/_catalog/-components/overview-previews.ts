@@ -1,4 +1,7 @@
-import type { CatalogCourseDetail } from "@workspace/schemas/api/catalog"
+import type {
+  CatalogCourseDetail,
+  SampleMnemonic,
+} from "@workspace/schemas/api/catalog"
 import type { OverviewOutcome, OverviewViewer } from "./OverviewActions"
 
 /** A seeded overview state for `?preview=` in development builds. */
@@ -11,6 +14,18 @@ export type OverviewPreview = {
   loadFailed?: true
   notFound?: true
   loading?: true
+}
+
+const gatoStory: SampleMnemonic = {
+  contentLocale: "en",
+  story: [
+    { kind: "plain", text: "A cat in a giant sombrero crashes a fancy " },
+    { kind: "keyword", text: "gala" },
+    // U+2011, a non-breaking hyphen, keeps "Gala‑cat" on one line.
+    { kind: "plain", text: ". Gala\u2011cat, " },
+    { kind: "term", text: "gato" },
+    { kind: "plain", text: "!" },
+  ],
 }
 
 const spanish: CatalogCourseDetail = {
@@ -35,6 +50,7 @@ const spanish: CatalogCourseDetail = {
       gender: "masculine",
       answers: ["cat"],
       phonetic: "/ˈɡato/",
+      mnemonic: gatoStory,
     },
     {
       cardId: "es-casa",
@@ -43,13 +59,24 @@ const spanish: CatalogCourseDetail = {
       gender: "feminine",
       answers: ["house", "home"],
       phonetic: "/ˈkasa/",
+      mnemonic: {
+        contentLocale: "en",
+        story: [
+          { kind: "plain", text: "A " },
+          { kind: "keyword", text: "castle" },
+          { kind: "plain", text: " made of cardboard is still your " },
+          { kind: "term", text: "casa" },
+          { kind: "plain", text: "." },
+        ],
+      },
     },
     {
       cardId: "es-comer",
       term: "comer",
       partOfSpeech: "verb",
-      answers: ["to eat", "eat"],
+      answers: ["to eat"],
       phonetic: "/koˈmeɾ/",
+      mnemonic: null,
     },
     {
       cardId: "es-rapido",
@@ -57,6 +84,7 @@ const spanish: CatalogCourseDetail = {
       partOfSpeech: "adjective",
       answers: ["fast", "quick"],
       phonetic: "/ˈrapiðo/",
+      mnemonic: null,
     },
     {
       cardId: "es-que-tal",
@@ -64,20 +92,10 @@ const spanish: CatalogCourseDetail = {
       partOfSpeech: "phrase",
       answers: ["how are you?", "how's it going?"],
       phonetic: "/ke ˈtal/",
+      mnemonic: null,
     },
   ],
-  firstStory: {
-    cardId: "es-gato",
-    contentLocale: "en",
-    story: [
-      { kind: "plain", text: "A cat in a giant sombrero crashes a fancy " },
-      { kind: "keyword", text: "gala" },
-      // U+2011, a non-breaking hyphen, keeps "Gala‑cat" on one line.
-      { kind: "plain", text: ". Gala\u2011cat, " },
-      { kind: "term", text: "gato" },
-      { kind: "plain", text: "!" },
-    ],
-  },
+  firstStory: { cardId: "es-gato", ...gatoStory },
 }
 
 const added = { ...spanish, added: true }
@@ -142,6 +160,7 @@ function buildPreviews(): Record<OverviewPreviewName, OverviewPreview> {
             gender: "feminine",
             answers: ["Danube steamship company"],
             phonetic: "/ˈdoːnaʊ̯ˌdampfʃɪfˌfaːɐ̯t͡sɡəˌzɛlʃaft/",
+            mnemonic: null,
           },
           {
             cardId: "de-2",
@@ -149,6 +168,7 @@ function buildPreviews(): Record<OverviewPreviewName, OverviewPreview> {
             partOfSpeech: "phrase",
             answers: ["excuse me", "sorry"],
             phonetic: "/ɛntˈʃʊldɪɡʊŋ/",
+            mnemonic: null,
           },
         ],
         firstStory: {

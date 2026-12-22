@@ -121,7 +121,7 @@ There is no `apps/marketing`. Until 2026-12-11 the plan was a second app in Astr
 The current `apps/web` is a **client-rendered Vite SPA**: `index.html` mounts `#root`, then React renders. That is fine for product UI; it is weaker for:
 
 - **LCP / first paint** on landing pages (JS before content). On 2026-12-10 a visitor downloaded about 187 KB of gzipped JavaScript before the home page showed any text
-- **SEO**, AI answer engines and link previews. Google runs JavaScript; Bing does not reliably, and the AI crawlers and message previews that were tested do not at all
+- **SEO**, AI answer engines and link previews. Google runs JavaScript; Bing does not reliably, and the AI crawlers and message previews that were tested do not at all. Since #212 the gate writes each page's title, description, canonical and link preview into the HTML and answers a real 404, so those readers get the right tags. They still don't get the page's text ([seo.md](./seo.md), Stage 2)
 - **Bundle discipline** (marketing visitors should not pay for dashboard code)
 
 Static HTML built from the same React app fixes the first two. It does not fix the third by itself: a prerendered page shows its text without JavaScript, then still downloads React and the router to become interactive. So public pages get a JavaScript budget (Phase 3 exit criteria in [roadmap.md](./roadmap.md)).

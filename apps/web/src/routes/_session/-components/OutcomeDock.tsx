@@ -50,6 +50,11 @@ const messages = {
     tough: "No, not this word",
     got_it: "Yes, I knew this one too",
   },
+  // The verb without "to" (#312): did they know the meaning, or guess near it?
+  infinitive: {
+    tough: "No, I wasn't sure",
+    got_it: "Yes, I knew it",
+  },
   wrong: {
     missed: "Continue",
   },
@@ -149,12 +154,21 @@ function assistiveCopy(evaluation: Evaluation | null): DockCopy {
     label: messages.question,
     showLabel: false,
     hint: null,
-    labels:
-      evaluation.verdict === "near" && evaluation.reason === "other-word"
-        ? messages.otherWord
-        : evaluation.verdict === "near" && evaluation.reason === "accent"
-          ? messages.accent
-          : messages.typo,
+    labels: nearLabels(evaluation),
+  }
+}
+
+function nearLabels(evaluation: Evaluation): DockCopy["labels"] {
+  const reason = evaluation.verdict === "near" ? evaluation.reason : null
+  switch (reason) {
+    case "other-word":
+      return messages.otherWord
+    case "infinitive":
+      return messages.infinitive
+    case "accent":
+      return messages.accent
+    default:
+      return messages.typo
   }
 }
 
