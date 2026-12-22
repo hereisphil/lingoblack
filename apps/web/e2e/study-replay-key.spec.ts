@@ -136,7 +136,7 @@ test.describe("the key that plays the word again", () => {
     await answerField(page).focus()
     await page.keyboard.press("Alt+KeyR")
     await expect(notice).toHaveText(
-      "Sound is off. Turn on Sound to play words with R."
+      "Sound is off. Turn on Sound to play words with Alt+R."
     )
     await expect(answerField(page)).toHaveValue("")
     await expect(answerField(page)).toBeFocused()
@@ -170,13 +170,37 @@ test.describe("the key that plays the word again", () => {
     await page.keyboard.press("Alt+KeyR")
     await expect(page.getByText("Sound is off.")).toBeVisible()
 
+    // Turned over, the answer field is gone, and the notice names the key that works now.
     await page.getByRole("button", { name: "Reveal answer" }).click()
-    await expect(page.getByText("Sound is off.")).toBeVisible()
+    await expect(page.getByText("Sound is off.")).toHaveText(
+      "Sound is off. Turn on Sound to play words with R."
+    )
     await page.keyboard.press("3")
     await expect(
       page.getByRole("button", { name: "Reveal answer" })
     ).toBeVisible()
     await expect(page.getByText("Sound is off.")).toHaveCount(0)
+  })
+
+  test("Off a typing card, the Sound off notice names R", async ({ page }) => {
+    await recordSpeech(page)
+    const notice = page.getByText("Sound is off.")
+    const sound = page.getByRole("button", { name: "Sound" })
+    // A word being met.
+    await page.goto(study, { waitUntil: "networkidle" })
+    await sound.click()
+    await page.keyboard.press("r")
+    await expect(notice).toHaveText(
+      "Sound is off. Turn on Sound to play words with R."
+    )
+    // A listening card.
+    await page.goto(`${study}&preview=listening`, { waitUntil: "networkidle" })
+    await sound.click()
+    await page.keyboard.press("Alt+KeyR")
+    await expect(notice).toHaveText(
+      "Sound is off. Turn on Sound to play words with R."
+    )
+    expect(await heard(page)).toEqual([])
   })
 
   test("Paused, neither key plays, and R plays again after Resume", async ({

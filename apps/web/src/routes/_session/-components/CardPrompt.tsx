@@ -50,8 +50,10 @@ const messages = {
   grammarWithGender: "{partOfSpeech} · {gender}",
   pronounce: "Play pronunciation",
   playKey: "R",
+  // Beside an answer field, where R is a letter.
+  playKeyTyping: "Alt+R",
   // Shown when the key is pressed with Sound off (#313): the learner may have forgotten it.
-  soundOff: "Sound is off. Turn on Sound to play words with R.",
+  soundOff: "Sound is off. Turn on Sound to play words with {key}.",
 } as const
 
 /** Where the card on screen is: a new word being met (#241) and its place in the batch, asked, or answered. */
@@ -127,7 +129,14 @@ export function CardPrompt({
     soundOn && (revealed || exerciseAsks(card.exercise) === "meaning")
   // The showing whose key was pressed with Sound off (#313). The next card starts without the notice.
   const [mutedKeyAt, setMutedKeyAt] = useState<number | null>(null)
-  const soundOffNotice = !soundOn && mutedKeyAt === showing
+  // A card that shows the word and waits for its meaning has an answer field under it.
+  const typing = face === "term" && !revealed
+  const soundOffNotice =
+    !soundOn && mutedKeyAt === showing
+      ? format(messages.soundOff, {
+          key: typing ? messages.playKeyTyping : messages.playKey,
+        })
+      : null
   const onMutedKey = (): void => {
     setMutedKeyAt(showing)
   }
@@ -200,7 +209,7 @@ export function CardPrompt({
                 onMutedKey={onMutedKey}
               />
             ) : null}
-            <SoundOffNotice shown={soundOffNotice} />
+            <SoundOffNotice text={soundOffNotice} />
           </>
         ) : face === "meaning" ? (
           <>
@@ -248,7 +257,7 @@ export function CardPrompt({
               soundOn={soundOn}
               onMutedKey={onMutedKey}
             />
-            <SoundOffNotice shown={soundOffNotice} />
+            <SoundOffNotice text={soundOffNotice} />
           </>
         ) : (
           <>
@@ -328,16 +337,16 @@ function wait(ms: number): Promise<void> {
 }
 
 /** Why the key played nothing. Always on the card, so a screen reader announces it when it fills. */
-function SoundOffNotice({ shown }: { shown: boolean }): JSX.Element {
+function SoundOffNotice({ text }: { text: string | null }): JSX.Element {
   return (
     // The top margin leaves room for the key's hint under the speaker.
     <div role="status" className="mt-4 empty:hidden">
-      {shown ? (
+      {text === null ? null : (
         <p className="flex items-start gap-2 text-start text-sm text-muted-foreground">
           <VolumeX aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {messages.soundOff}
+          {text}
         </p>
-      ) : null}
+      )}
     </div>
   )
 }
