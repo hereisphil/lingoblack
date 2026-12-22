@@ -72,6 +72,12 @@ From the back of the page forward:
 
 In dark mode muted text stays at L 0.86 or above, so it reaches Lc 75.
 
+### The meaning on a study card
+
+`--answer` colors the meaning on a study card, the answer the learner checks against (`text-answer`, #310). It is `blue-700` in light and `blue-300` in dark, both on `--card`: 6.8:1 and Lc 82 in light, 9.6:1 and Lc 69 in dark.
+
+The meaning used `--primary`, which is `blue-200` in dark: so pale on ink that it read as body text. Rejected: changing dark `--primary`, which moves every brand button and link. Reusing `--emphasis`, which has the same values today but is tuned for a word inside a sentence. `blue-400`, which is bluer but scores Lc 53 on the dark card, under the 60 that colored text needs.
+
 ### The main button
 
 `--cta` is amber, and it means **do this next**: one filled amber button per screen (`variant: "cta"`, size `touch-xl`, 56 px). Everything else is `outline`, `ghost` or `secondary`. `--primary` stays the brand blue for the few solid buttons that aren't the main action.
@@ -92,7 +98,7 @@ Amber was chosen over blue because it is the only option where both themes answe
 | --- | --- | --- |
 | Amber | Do this next | One filled button. The mark's gleam |
 | Black (ink) | The brand, and today's study | The mark, the hero |
-| Blue | Links, "you are here", progress | Links, the selected item, focus rings, progress bars and charts (`--viz-*`) |
+| Blue | Links, "you are here", progress, the answer | Links, the selected item, focus rings, progress bars and charts (`--viz-*`), the meaning on a study card (`--answer`) |
 | Orange | A warm aside | The tip card, the days-of-study flame. Never a filled button |
 | Green | Done | "All done", with a check |
 | Red | Something went wrong or will be lost | Errors and destructive actions |

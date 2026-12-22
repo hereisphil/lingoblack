@@ -50,6 +50,7 @@
   --color-brand: var(--brand);
   --color-link: var(--link);
   --color-emphasis: var(--emphasis);
+  --color-answer: var(--answer);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
@@ -241,6 +242,8 @@
   --link: var(--blue-700);
   /* Emphasized words inside body text, such as the study word in a mnemonic story. */
   --emphasis: var(--blue-700);
+  /* The meaning on a study card: the answer the learner checks against. */
+  --answer: var(--blue-700);
   --border: var(--neutral-300);
   --border-strong: var(--neutral-600);
   --input: var(--neutral-600);
@@ -351,6 +354,8 @@
   --link: var(--blue-200);
   /* blue-200 is too close to --foreground to stand out in a sentence; blue-400 misses the APCA target (Lc 52, needs 60). blue-300 is 9.2:1 on --card. */
   --emphasis: var(--blue-300);
+  /* blue-200 reads as body text on ink (#310). blue-400 is bluer, but Lc 53 misses the target of 60. */
+  --answer: var(--blue-300);
   --border: var(--ink-700);
   --border-strong: var(--neutral-600);
   --input: var(--neutral-600);
