@@ -44,3 +44,17 @@ export async function openAccountMenu(page: Page): Promise<void> {
     )
   )
 }
+
+/** Holds `GET /api/auth/get-session` until the returned function is called. */
+export async function holdSession(page: Page): Promise<() => void> {
+  let release = (): void => {}
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  // Added after the fixture's stub, so it runs first, then hands over to it.
+  await page.route(/\/api\/auth\/get-session$/, async (route) => {
+    await held
+    await route.fallback()
+  })
+  return release
+}

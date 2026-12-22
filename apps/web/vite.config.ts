@@ -6,6 +6,7 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import { buildFlags } from "./build-flags.ts"
 import { courseStatsDefine } from "./course-stats.ts"
 import { devOnlyGuard } from "./dev-only-guard.ts"
+import { fontPreload } from "./font-preload.ts"
 
 // `apps/api` (Hono on a local Cloudflare Worker) listens here in dev. The port
 // is pinned in apps/api/wrangler.jsonc.
@@ -22,6 +23,7 @@ export default defineConfig(({ command }) => {
         autoCodeSplitting: true,
       }),
       react(),
+      fontPreload(),
       // The browser-test build keeps previews on purpose, so the guard stands down for it alone.
       devOnlyGuard({ previewsKept: auditBuild }),
     ],
