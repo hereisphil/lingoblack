@@ -104,9 +104,8 @@ test.describe("confirming an email", () => {
 
   test.describe("with a session", () => {
     test.describe("a brand-new learner", () => {
-      test.use({
-        api: { signedOut: true, accountEmails: true, newLearner: true },
-      })
+      // Not `signedOut`: the link opened a session, so the stand-in lets the course be added.
+      test.use({ api: { accountEmails: true, newLearner: true } })
 
       test("goes straight to the course, and adds it", async ({ page }) => {
         await signedInByLink(page)
@@ -123,6 +122,48 @@ test.describe("confirming an email", () => {
 
         await added
         await expect(page).toHaveURL(inCourse)
+      })
+
+      test("leaves the first lesson before any answer, and the course is on the dashboard", async ({
+        page,
+        sentReviews,
+      }) => {
+        await signedInByLink(page)
+        await page.goto(
+          `/email-confirmed?redirect=${encodeURIComponent(COURSE_PATH)}`
+        )
+        await expect(page).toHaveURL(inCourse)
+
+        // Left by the lesson's own link: a reload would hide a stale list (#362).
+        await page.getByRole("link", { name: /Exit/ }).click()
+        await expect(page).toHaveURL(/\/dashboard$/)
+        expect(sentReviews).toHaveLength(0)
+        const hero = page.locator("section[aria-labelledby=study-hero-heading]")
+        await expect(hero).toContainText("Spanish Core 1000")
+        await expect(
+          hero.getByRole("link", { name: "Start learning" })
+        ).toBeVisible()
+      })
+
+      test("still opens the lesson when adding the course fails", async ({
+        page,
+      }) => {
+        await signedInByLink(page)
+        // Registered after the stand-in's own route, so this one answers.
+        await page.route("**/api/courses/*/enrollment", (route) =>
+          route.fulfill({
+            status: 500,
+            json: { error: { code: "INTERNAL_ERROR" } },
+          })
+        )
+        await page.goto(
+          `/email-confirmed?redirect=${encodeURIComponent(COURSE_PATH)}`
+        )
+
+        await expect(page).toHaveURL(inCourse)
+        await expect(
+          page.getByRole("button", { name: "Next", exact: true })
+        ).toBeVisible()
       })
     })
 
