@@ -299,7 +299,6 @@ function finish(cards: readonly StudyCard[], count: number): SessionEvent[] {
   ])
 }
 
-// Production cards (#247): ser shares "to be" with estar, so it gets a hint; fenêtre is French.
 // Wrong options for a choice card (#137), as the API sends them from the course's nearest words.
 const casaChoice: PreviewCard = {
   ...casa,
@@ -325,6 +324,7 @@ const longChoice: PreviewCard = {
   },
 }
 
+// Production cards (#247): ser shares "to be" with estar, so it gets a hint; fenêtre is French.
 const ser: PreviewCard = {
   cardId: "preview-ser",
   term: "ser",

@@ -101,6 +101,10 @@ test.describe("choice card", () => {
 
     await expect(card(page)).toContainText("How do you say this in Spanish?")
     await expect(card(page)).not.toContainText("casa")
+    // Hearing the word would give it away.
+    await expect(
+      page.getByRole("button", { name: "Play pronunciation" })
+    ).toHaveCount(0)
     await expect(option(page, "casa")).toHaveCount(1)
     for (const option of await options(page).all()) {
       await expect(option.locator("span[lang]")).toHaveAttribute("lang", "es")

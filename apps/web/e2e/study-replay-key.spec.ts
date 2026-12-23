@@ -193,6 +193,13 @@ test.describe("the key that plays the word again", () => {
     await expect(notice).toHaveText(
       "Sound is off. Turn on Sound to play words with R."
     )
+    // A choice card (#137): it shows the word, but has no field to type R in.
+    await page.goto(`${study}&preview=choice`, { waitUntil: "networkidle" })
+    await sound.click()
+    await page.keyboard.press("r")
+    await expect(notice).toHaveText(
+      "Sound is off. Turn on Sound to play words with R."
+    )
     // A listening card.
     await page.goto(`${study}&preview=listening`, { waitUntil: "networkidle" })
     await sound.click()

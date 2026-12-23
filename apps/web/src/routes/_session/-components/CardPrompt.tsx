@@ -135,8 +135,8 @@ export function CardPrompt({
     soundOn && (revealed || exerciseAsks(card.exercise) === "meaning")
   // The showing whose key was pressed with Sound off (#313). The next card starts without the notice.
   const [mutedKeyAt, setMutedKeyAt] = useState<number | null>(null)
-  // A card that shows the word and waits for its meaning has an answer field under it.
-  const typing = face === "term" && !revealed
+  // Only a typed card has an answer field under it: a choice card (#137) shows the word too, and R plays there.
+  const typing = !revealed && exerciseKind(card.exercise) === "typed"
   const soundOffNotice =
     !soundOn && mutedKeyAt === showing
       ? format(messages.soundOff, {
