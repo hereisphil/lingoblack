@@ -29,7 +29,7 @@ export function ShortcutHint({
         placement === "header"
           ? "md:pointer-fine:block"
           : placement === "dock"
-            ? "@md:pointer-fine:block"
+            ? "justify-self-end @md:pointer-fine:block"
             : "pointer-fine:block",
         placement === "outside" &&
           "absolute start-full top-1/2 ms-2 -translate-y-1/2"

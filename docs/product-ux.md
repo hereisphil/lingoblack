@@ -192,7 +192,7 @@ When UX copy is written:
 The keys are what make a session fast, so each button in a session shows its own, all the time.
 
 - **With a mouse or trackpad, always. On touch, never** (`ShortcutHint`). A learner who never hovers still learns the keys, and a phone has none to press.
-- **Beside the label, inside the button.** Both wrap when a language needs the room, so a key never covers a word. The speaker is a round icon with no room inside, so its key sits next to it.
+- **Beside the label, inside the button.** Both wrap when a language needs the room, so a key never covers a word. On an outcome the key shares the name's line only, so the due time below has the button's whole width and the bar stays short. The speaker is a round icon with no room inside, so its key sits next to it.
 - **A key shown is a key that works.** The amber outcome shows Enter and the others their number. Next to the speaker it is R, or Alt+R on a card with an answer field.
 - **A narrow window leaves some out.** The header has its keys (Esc on Exit, P on Pause, F on Focus) from 768 px, and the bar of next steps once it is 448 px wide. Narrower, they would squeeze the labels or push the meaning off the first screen. The keys still work.
 - **The keys never squeeze the course title.** The header is one row from 1024 px. Below that the title and progress have a row of their own.

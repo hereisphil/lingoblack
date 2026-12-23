@@ -134,6 +134,18 @@ test.describe("keys with a mouse or trackpad", () => {
     }
   })
 
+  // Linux draws text a little wider than a Mac. A due time that wraps makes the dock taller, and the page scrolls.
+  test("outcomes keep their height when text is drawn wider", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await open(page, "revealed")
+    const dock = page.locator("main ~ [role=group]")
+    const height = (await dock.boundingBox())?.height
+    await page.addStyleTag({ content: "* { letter-spacing: 0.04em }" })
+    expect((await dock.boundingBox())?.height).toBe(height)
+  })
+
   test("a label stays where it is on hover", async ({ page }) => {
     await open(page, "meet")
     const exit = page.getByRole("link", { name: "Exit" })
