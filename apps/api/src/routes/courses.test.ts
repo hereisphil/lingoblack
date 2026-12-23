@@ -505,19 +505,20 @@ describe("GET /api/courses/:courseId/study", () => {
 })
 
 describe("choice exercises (#137)", () => {
-  it("sends a word in review wrong options from the nearest other words", async () => {
-    const ids = await addPublishedCourse(api.db, "spanish", 5)
+  it("sends a word in review wrong options, its part of speech first, then the nearest", async () => {
+    const ids = await addPublishedCourse(api.db, "spanish", 6)
     const words = [
-      { term: "ser", answers: ["to be"] },
-      { term: "estar", answers: ["to be"] },
-      { term: "casa", answers: ["house"] },
-      { term: "agua", answers: ["water"] },
-      { term: "libro", answers: ["book"] },
+      { term: "ser", partOfSpeech: "verb", answers: ["to be"] },
+      { term: "estar", partOfSpeech: "verb", answers: ["to be"] },
+      { term: "casa", partOfSpeech: "noun", answers: ["house"] },
+      { term: "agua", partOfSpeech: "noun", answers: ["water"] },
+      { term: "libro", partOfSpeech: "noun", answers: ["book"] },
+      { term: "comer", partOfSpeech: "verb", answers: ["to eat"] },
     ] as const
     for (const [index, word] of words.entries()) {
       await api.db
         .update(cardsTable)
-        .set({ term: word.term, answers: [...word.answers] })
+        .set({ ...word, answers: [...word.answers] })
         .where(eq(cardsTable.id, String(ids[index])))
     }
     const [ser = "", , , , libro = ""] = ids
@@ -532,15 +533,15 @@ describe("choice exercises (#137)", () => {
       {
         term: "ser",
         distractors: {
-          meanings: ["house", "water", "book"],
-          terms: ["casa", "agua", "libro"],
+          meanings: ["to eat", "house", "water", "book"],
+          terms: ["comer", "casa", "agua", "libro"],
         },
       },
       {
         term: "libro",
         distractors: {
-          meanings: ["water", "house", "to be"],
-          terms: ["agua", "casa", "estar", "ser"],
+          meanings: ["water", "house", "to eat", "to be"],
+          terms: ["agua", "casa", "comer", "estar", "ser"],
         },
       },
     ])

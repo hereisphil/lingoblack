@@ -193,6 +193,7 @@ A word in review can be tested by picking from four: its meaning (`meaning-choic
 
 - **Only for words in review**, never a new word, which is always typed. The two choices together come up as often as one other exercise: picking is easier than recalling.
 - **Wrong options are never also right.** They come from nearby words in the course, never another meaning of the same word or a word with the same meaning.
+- **Wrong options look like the answer.** Words of the same part of speech come first, so "to eat" sits among other verbs and its "to" gives nothing away.
 - **A right pick may be a guess.** The dock asks "Did you know it?": "No, I guessed" or "Yes, I knew it". Never "easy". A slow pick makes "No, I guessed" the default, a soft miss.
 - **A wrong pick is missed**, and the word comes back with its options where they were. "Reveal answer" is there for a learner who doesn't know, so nobody has to guess.
 - **Keys 1 to 4 pick.** Short options sit two to a row on a phone, so all four fit above the fold.

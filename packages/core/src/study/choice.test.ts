@@ -39,6 +39,29 @@ describe("choiceDistractors", () => {
     expect(terms).toEqual(["casa", "perro", "hogar"])
   })
 
+  it('takes the same part of speech first, so a verb isn\'t the only one with "to"', () => {
+    const mixed = [
+      { ...word("v1", "comer", "to eat"), partOfSpeech: "verb" },
+      { ...word("n1", "agua", "water"), partOfSpeech: "noun" },
+      { ...word("n2", "pan", "bread"), partOfSpeech: "noun" },
+      { ...word("v2", "beber", "to drink"), partOfSpeech: "verb" },
+      { ...word("n3", "casa", "house"), partOfSpeech: "noun" },
+      { ...word("v3", "ir", "to go"), partOfSpeech: "verb" },
+    ]
+    const all = choiceDistractors(mixed, ["v1", "n1"], 4)
+    // Then the nearest others, when the course has too few of the same.
+    expect(all.get("v1")).toEqual({
+      meanings: ["to drink", "to go", "water", "bread"],
+      terms: ["beber", "ir", "agua", "pan"],
+    })
+    expect(all.get("n1")?.meanings).toEqual([
+      "bread",
+      "house",
+      "to eat",
+      "to drink",
+    ])
+  })
+
   it("never offers another meaning the word accepts", () => {
     // hogar's "home" is one of casa's own answers.
     const casa = choiceDistractors(course, ["c3"], 6).get("c3")

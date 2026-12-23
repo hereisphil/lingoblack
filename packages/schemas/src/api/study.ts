@@ -65,7 +65,7 @@ export const studyCardSchema = cardSchema.extend({
   spelling: cardProgressSchema.optional(),
   /**
    * Wrong options for testing the word by choice (#137), from core's `choiceDistractors`: other
-   * words' meanings and other words, nearest in the course first. Only for a word in review.
+   * words' meanings and other words, the same part of speech first. Only for a word in review.
    */
   distractors: z
     .object({

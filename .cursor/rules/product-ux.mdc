@@ -91,7 +91,7 @@ A word in review can be tested by picking its meaning, or the word, from four. D
 
 - **Same pipeline.** A pick is checked by `evaluateChoice` and rated with the same outcomes and FSRS. Never a second schedule.
 - **A right pick is "No, I guessed" or "Yes, I knew it"**, never easy (`recognitionChoices`). A slow pick defaults to the guess, a soft miss.
-- **Wrong options are never also right** (`choiceDistractors`): no other meaning of the same word, no word with the same meaning.
+- **Wrong options are never also right** (`choiceDistractors`): no other meaning of the same word, no word with the same meaning. They are the same part of speech first, so "to eat" is never the only verb.
 
 ## Course settings (#315)
 

@@ -3,7 +3,11 @@ import {
   type SampleMnemonic,
   type SampleWord,
 } from "@workspace/schemas/api/catalog"
-import { cardSchema, type Card } from "@workspace/schemas/content/card"
+import {
+  cardSchema,
+  type Card,
+  type PartOfSpeech,
+} from "@workspace/schemas/content/card"
 import type { Course } from "@workspace/schemas/content/course"
 import {
   mnemonicSchema,
@@ -334,14 +338,26 @@ export async function firstWords(
 
 /**
  * A course's cards in the order new words are introduced, with only what choosing a session and
- * finding words of the same meaning (#247) need, so a 1,000-word course stays cheap.
+ * finding words of the same meaning (#247) and wrong options (#137) need, so a 1,000-word course stays cheap.
  */
 export async function cardMeaningsInOrder(
   db: Database,
   courseId: string
-): Promise<{ cardId: string; term: string; answers: string[] }[]> {
+): Promise<
+  {
+    cardId: string
+    term: string
+    answers: string[]
+    partOfSpeech: PartOfSpeech
+  }[]
+> {
   const rows = await db
-    .select({ id: cards.id, term: cards.term, answers: cards.answers })
+    .select({
+      id: cards.id,
+      term: cards.term,
+      answers: cards.answers,
+      partOfSpeech: cards.partOfSpeech,
+    })
     .from(cards)
     .where(eq(cards.courseId, courseId))
     .orderBy(asc(cards.position))
@@ -349,6 +365,7 @@ export async function cardMeaningsInOrder(
     cardId: row.id,
     term: row.term,
     answers: row.answers,
+    partOfSpeech: row.partOfSpeech,
   }))
 }
 

@@ -8,7 +8,13 @@ export const CHOICE_OPTIONS = 4
 /** The fewest a choice card shows: with fewer, a word is never tested by choice. */
 export const MIN_CHOICE_OPTIONS = 3
 
-/** Wrong options for one card, nearest in the course first. */
+/** What `choiceDistractors` needs from each card of a course. */
+export type ChoiceCard = MeaningCard & {
+  /** Wrong options of the same one come first. */
+  readonly partOfSpeech?: string
+}
+
+/** Wrong options for one card: its part of speech first, then nearest in the course. */
 export type ChoiceDistractors = {
   /** Other words' shown meanings, none of them right for this word. */
   readonly meanings: readonly string[]
@@ -17,18 +23,18 @@ export type ChoiceDistractors = {
 }
 
 type Normalized = {
-  readonly card: MeaningCard
+  readonly card: ChoiceCard
   readonly term: string
   readonly shown: string
   readonly answers: ReadonlySet<string>
 }
 
 /**
- * Wrong options for each of `cardIds`, from the course's other words, nearest in course order first:
- * words learned together make likely mix-ups. Never an option that is also right (bank and bench for banco).
+ * Wrong options for each of `cardIds`, likeliest mix-ups first, and never one that is also right
+ * (bank and bench for banco). How they are chosen: packages/core/README.md, "Exercises".
  */
 export function choiceDistractors(
-  cards: readonly MeaningCard[],
+  cards: readonly ChoiceCard[],
   cardIds: Iterable<string>,
   /** The most of each kind per card: more than a card shows, so the same ones don't always come back. */
   pool: number
@@ -52,7 +58,7 @@ export function choiceDistractors(
     const terms: string[] = []
     const seenMeanings = new Set(own.answers)
     const seenTerms = new Set([own.term])
-    for (const other of nearest(normalized, index)) {
+    for (const other of likeliest(normalized, index)) {
       if (meanings.length >= pool && terms.length >= pool) break
       // Another card for the same word: its meaning is right for this word too.
       if (
@@ -78,6 +84,19 @@ export function choiceDistractors(
     result.set(cardId, { meanings, terms })
   }
   return result
+}
+
+/** The other cards: those of the same part of speech, nearest first, then the rest, nearest first. */
+function* likeliest(
+  cards: readonly Normalized[],
+  index: number
+): Generator<Normalized> {
+  const partOfSpeech = cards[index]?.card.partOfSpeech
+  for (const same of [true, false]) {
+    for (const other of nearest(cards, index)) {
+      if ((other.card.partOfSpeech === partOfSpeech) === same) yield other
+    }
+  }
 }
 
 /** The other cards, nearest first: one after, one before, two after… */
