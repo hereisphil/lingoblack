@@ -1,3 +1,4 @@
+import { evaluateChoice } from "../answer/choice"
 import {
   evaluateAnswer,
   spellingCheck,
@@ -9,7 +10,6 @@ import {
   applyOutcome,
   canMarkKnown,
   DEFAULT_GRADING,
-  outcomeChoices,
   type AnswerOutcome,
   type Grading,
   type OutcomeLog,
@@ -25,8 +25,9 @@ import {
   type CourseLanguages,
   type Exercise,
   type ExerciseCard,
+  type ExerciseKind,
 } from "./exercise"
-import { capElapsedMs, TIME_UP_CHOICES } from "./timing"
+import { attemptChoices, capElapsedMs, type Attempt } from "./timing"
 
 /**
  * New words met before they are practiced. Working memory holds about four
@@ -89,9 +90,9 @@ export type SessionState<T extends SessionCard> =
   | ({ readonly status: "prompt" } & InProgress<T>)
   | ({
       readonly status: "answered"
-      /** What the learner typed; `null` if they revealed or flipped. */
+      /** What the learner typed or picked; `null` if they revealed or flipped. */
       readonly answer: string | null
-      /** `null` if revealed or flipped: nothing was typed to check. */
+      /** `null` if revealed or flipped: nothing was typed or picked to check. */
       readonly evaluation: Evaluation | null
       /** How the word was spelled: `null` unless it was typed in the learning language. */
       readonly spelling: SpellingCheck | null
@@ -136,9 +137,20 @@ export type SessionEvent =
       /** The course's languages, so the Evaluator checks with the answer's language rules (#135). */
       readonly languages?: CourseLanguages
     }
+  /**
+   * The learner picked one of a choice card's options (#137). Ignored on any other card, and for
+   * a pick that isn't one of its `options`. `elapsedMs` is raw.
+   */
+  | {
+      readonly type: "CHOOSE"
+      readonly option: string
+      readonly elapsedMs: number | null
+      /** The course's languages, so two options are compared with the options' language rules. */
+      readonly languages?: CourseLanguages
+    }
   /** The learner met the word on screen and moves on. Saves nothing. */
   | { readonly type: "NEXT" }
-  /** The learner revealed a typed card's answer without typing. */
+  /** The learner revealed a typed or choice card's answer without answering. */
   | { readonly type: "REVEAL"; readonly elapsedMs: number | null }
   /**
    * The learner thought of the answer and flipped a flip card, to rate
@@ -162,6 +174,7 @@ export type SessionEvent =
    */
   | {
       readonly type: "RESOLVE"
+      /** One of `attemptChoices(sessionAttempt(state), grading.mode)`. */
       readonly outcome: AnswerOutcome
       readonly now: Date
       /** The learner's grading settings (#133); `DEFAULT_GRADING` if unset. */
@@ -249,11 +262,13 @@ export function sessionReducer<T extends SessionCard>(
     case "prompt":
       switch (event.type) {
         case "SUBMIT":
-          return isTyped(state) ? submit(state, event) : state
+          return kindOf(state) === "typed" ? submit(state, event) : state
+        case "CHOOSE":
+          return kindOf(state) === "choice" ? choose(state, event) : state
         case "REVEAL":
         case "FLIP":
-          // REVEAL belongs to a typed card, FLIP to a flip card.
-          return isTyped(state) === (event.type === "REVEAL")
+          // REVEAL belongs to a typed or choice card, FLIP to a flip card.
+          return (kindOf(state) === "flip") === (event.type === "FLIP")
             ? answer(state, {
                 answer: null,
                 evaluation: null,
@@ -290,10 +305,33 @@ export function sessionReducer<T extends SessionCard>(
   }
 }
 
-function isTyped<T extends SessionCard>(
+function kindOf<T extends SessionCard>(
   state: Extract<SessionState<T>, { status: "prompt" }>
-): boolean {
-  return exerciseKind(state.queue[0].exercise) === "typed"
+): ExerciseKind {
+  return exerciseKind(state.queue[0].exercise)
+}
+
+/**
+ * What the card on screen was answered with, for `attemptChoices` and `defaultOutcome`: the
+ * same choices the reducer accepts in `RESOLVE`, so the dock and the reducer never disagree.
+ */
+export function sessionAttempt<T extends SessionCard>(
+  state: Extract<SessionState<T>, { status: "answered" }>
+): Attempt {
+  if (state.timeUp) return { kind: "time_up" }
+  const card = state.queue[0]
+  switch (exerciseKind(card.exercise)) {
+    case "typed":
+      return { kind: "typed", evaluation: state.evaluation }
+    case "choice":
+      return {
+        kind: "choice",
+        evaluation: state.evaluation,
+        options: card.options ?? [],
+      }
+    case "flip":
+      return { kind: "flip", answer: exerciseAnswers(card)[0] ?? "" }
+  }
 }
 
 function submit<T extends SessionCard>(
@@ -315,6 +353,27 @@ function submit<T extends SessionCard>(
     answer: event.answer,
     evaluation,
     spelling: term ? spellingCheck(evaluation, strictness) : null,
+    elapsedMs: event.elapsedMs,
+  })
+}
+
+function choose<T extends SessionCard>(
+  state: Extract<SessionState<T>, { status: "prompt" }>,
+  event: Extract<SessionEvent, { type: "CHOOSE" }>
+): SessionState<T> {
+  const card = state.queue[0]
+  if (card.options !== undefined && !card.options.includes(event.option)) {
+    return state
+  }
+  const evaluation = evaluateChoice(exerciseAnswers(card), event.option, {
+    otherWords: exerciseOtherWords(card),
+    ...(event.languages && {
+      language: exerciseLanguage(card.exercise, event.languages),
+    }),
+  })
+  return answer(state, {
+    answer: event.option,
+    evaluation,
     elapsedMs: event.elapsedMs,
   })
 }
@@ -363,10 +422,9 @@ function resolve<T extends SessionCard>(
   event: Extract<SessionEvent, { type: "RESOLVE" }>
 ): SessionState<T> {
   const { mode } = event.grading ?? DEFAULT_GRADING
-  const choices = state.timeUp
-    ? TIME_UP_CHOICES
-    : outcomeChoices(state.evaluation, mode)
-  if (!choices.includes(event.outcome)) return state
+  if (!attemptChoices(sessionAttempt(state), mode).includes(event.outcome)) {
+    return state
+  }
   return settle(state, event.outcome, state.elapsedMs, event)
 }
 

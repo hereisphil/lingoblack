@@ -45,6 +45,11 @@ const messages = {
     tough: "No, I wasn't sure",
     got_it: "Yes, just the accents",
   },
+  // A right pick (#137): it could have been a guess, which schedules it sooner.
+  picked: {
+    tough: "No, I guessed",
+    got_it: "Yes, I knew it",
+  },
   // Another word with the same meaning (#247): did they know this card's word too?
   otherWord: {
     tough: "No, not this word",
@@ -95,11 +100,24 @@ function copyOf(attempt: Attempt, mode: GradingMode): DockCopy {
       labels: messages.wrong,
     }
   }
-  // `null` for a reveal or a flip: nothing was typed to check.
-  const evaluation = attempt.kind === "typed" ? attempt.evaluation : null
+  // `null` for a reveal or a flip: nothing was typed or picked to check.
+  const evaluation =
+    attempt.kind === "typed" || attempt.kind === "choice"
+      ? attempt.evaluation
+      : null
   switch (mode) {
     case "assistive":
-      return assistiveCopy(evaluation)
+      return attempt.kind === "choice" &&
+        evaluation !== null &&
+        recallVerdict(evaluation) === "exact"
+        ? {
+            // "Correct!" above doesn't ask, so the question shows.
+            label: messages.question,
+            showLabel: true,
+            hint: null,
+            labels: messages.picked,
+          }
+        : assistiveCopy(evaluation)
     case "simple":
       return simpleCopy(evaluation)
     case "full":

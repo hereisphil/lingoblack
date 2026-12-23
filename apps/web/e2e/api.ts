@@ -12,13 +12,17 @@ import {
   sessionCards,
   summarizeCourseProgress,
 } from "@workspace/core/study/course-progress"
+import { choiceDistractors } from "@workspace/core/study/choice"
 import type { SubmitFeedbackRequest } from "@workspace/schemas/api/feedback"
 import type { StudyHistoryData } from "@workspace/schemas/api/history"
 import {
   DEFAULT_LEARNER_SETTINGS,
   type LearnerSettings,
 } from "@workspace/schemas/api/settings"
-import type { StudySession } from "@workspace/schemas/api/study"
+import {
+  CHOICE_DISTRACTOR_POOL,
+  type StudySession,
+} from "@workspace/schemas/api/study"
 import type { ReviewSubmission } from "@workspace/schemas/srs/review"
 import { addDays, localDateKey } from "../src/lib/dates"
 import {
@@ -123,6 +127,8 @@ export type ApiStub = {
   history?: Partial<StudyHistoryData>
   /** A review session has the Spanish words due, each answered right before, so any exercise can test them (#245). */
   reviewsDue?: boolean
+  /** With `reviewsDue`, each word also has wrong options to pick from, as `apps/api` sends them (#137). */
+  choices?: boolean
   /**
    * Words after the fixture's five (#258). Learned words are remembered: a day is those five,
    * `extra` adds the next unseen ones, and `newLeft` counts the rest, as `apps/api` does.
@@ -429,14 +435,26 @@ async function stubApi(
     const session = spanishLearnSession()
     const mode = url.searchParams.get("mode") ?? "review"
     if (mode === "review" && stub.reviewsDue === true) {
+      const distractors =
+        stub.choices === true
+          ? choiceDistractors(
+              session.cards,
+              session.cards.map((card) => card.cardId),
+              CHOICE_DISTRACTOR_POOL
+            )
+          : new Map<string, never>()
       return route.fulfill({
         json: {
           ...session,
           mode,
-          cards: session.cards.map((card) => ({
-            ...card,
-            progress: { ...card.progress, ...dueForReview },
-          })),
+          cards: session.cards.map((card) => {
+            const choice = distractors.get(card.cardId)
+            return {
+              ...card,
+              progress: { ...card.progress, ...dueForReview },
+              ...(choice !== undefined && { distractors: choice }),
+            }
+          }),
         },
       })
     }

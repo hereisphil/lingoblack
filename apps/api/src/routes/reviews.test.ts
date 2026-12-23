@@ -510,13 +510,15 @@ describe("the review log", () => {
     ])
   })
 
-  it("keeps how each word was tested (#245)", async () => {
-    await addPublishedCourse(api.db, "spanish", 4)
+  it("keeps how each word was tested (#245, #137)", async () => {
+    await addPublishedCourse(api.db, "spanish", 6)
     const exercises = [
       "meaning-typed",
       "listening-flip",
       "term-typed",
       "picture-flip",
+      "meaning-choice",
+      "term-choice",
     ] as const
 
     await submit(
@@ -529,9 +531,9 @@ describe("the review log", () => {
     const logged = new Map(
       (await loggedRows()).map((row) => [row.cardId, row.exercise])
     )
-    expect([1, 2, 3, 4].map((i) => logged.get(`spanish-${String(i)}`))).toEqual(
-      exercises
-    )
+    expect(
+      exercises.map((_, i) => logged.get(`spanish-${String(i + 1)}`))
+    ).toEqual(exercises)
   })
 
   it("logs a review from a client before #245 as meaning-typed", async () => {

@@ -187,6 +187,17 @@ When UX copy is written:
 - Review and practice sessions don't meet anything. Those words were taught already.
 - **R plays the word again** (#313), on any card with a speaker button: a word being met, a card that shows the word, a turned-over card and a listening card. In the answer field R is a letter, so **Alt+R** (Option+R on a Mac) plays from there too, and types nothing. With Sound off the key plays nothing: a learner who muted the session may have forgotten, so the card says "Sound is off. Turn on Sound to play words with R." in a `status` line, or "with Alt+R." on a card with an answer field, under the speaker, once, until the next card or until Sound is on. Focus stays where it was. A press on the speaker itself still plays (#269). Paused, the key does nothing at all, and a card that asks for the word has no speaker and no key. Not a toast: the app has none, and the line belongs to the card. Rejected: a bare letter alone, which the answer field takes, and Ctrl+Space, which switches the input source on macOS. Screen readers in browse mode keep single letters for themselves, so R reaches the page only in focus mode, and the speaker button stays the way in for them.
 
+### Multiple choice (#137)
+
+A word in review can be tested by picking from four: its meaning (`meaning-choice`), or the word from its meaning (`term-choice`). Detail: `packages/core/README.md`, "Exercises".
+
+- **Only for words in review**, never a new word, which is always typed. The two choices together come up as often as one other exercise: picking is easier than recalling.
+- **Wrong options are never also right.** They come from nearby words in the course, never another meaning of the same word or a word with the same meaning.
+- **Wrong options look like the answer.** Words of the same part of speech come first, so "to eat" sits among other verbs and its "to" gives nothing away.
+- **A right pick may be a guess.** The dock asks "Did you know it?": "No, I guessed" or "Yes, I knew it". Never "easy". A slow pick makes "No, I guessed" the default, a soft miss.
+- **A wrong pick is missed**, and the word comes back with its options where they were. "Reveal answer" is there for a learner who doesn't know, so nobody has to guess.
+- **Keys 1 to 4 pick.** Short options sit two to a row on a phone, so all four fit above the fold.
+
 ### Focus mode (#290)
 
 A learner on a desktop can put the study session in full screen, so tabs, bookmarks and other windows are out of sight.
@@ -265,7 +276,7 @@ Any session can pause, so a break never costs a card and never shows the card to
 An opt-in review against the clock, for a learner who wants the pressure. Everyday review is unchanged.
 
 - **The way in** is **Try a speed review** under Start review on the dashboard's review hero. It opens the same review with `speed=true` in the address. Review and practice sessions take it; a learn session ignores it, since new words need their time.
-- **Each card has a countdown** above it: a bar and the seconds left, red from 3 seconds. The time is core's `speedReviewMs`: 5 s plus 0.4 s a letter of the answer for a typed card, 4 s plus 0.15 s a letter for a flip card, 2 s more for a listening card, in whole seconds and at most 20 s.
+- **Each card has a countdown** above it: a bar and the seconds left, red from 3 seconds. The time is core's `speedReviewMs`: 5 s plus 0.4 s a letter of the answer for a typed card, 4 s plus 0.15 s a letter for a flip card, 2 s more for a listening card, 3 s plus 0.1 s a letter of every option for a choice card, in whole seconds and at most 20 s.
 - **Time's up** turns the card over with its answer, as a reveal does, under a "Time's up!" verdict. Missed is the only choice: one **Continue**, and the word comes back later in the session. The review's time is the card's whole time.
 - **An answer in time** stops the countdown, and the usual choices and timing nudge follow.
 - **Leaving the tab pauses it.** A countdown that froze in a hidden tab would leave the card waiting beside a dictionary, so the session pauses and hides the card instead, and the panel says why. Coming back doesn't resume on its own: the learner does, and the countdown goes on with what was left.
