@@ -265,7 +265,7 @@ function SignUpForm({
         properties: { course_id: courseId ?? "" },
       })
       // On the dashboard now, so a tab closed before any answer still finds it (#198).
-      if (courseId !== null) await addFirstCourse(courseId)
+      if (courseId !== null) await addFirstCourse(queryClient, courseId)
       await navigate({ href: redirect ?? HOME_PATH, replace: true })
     },
     seeded === undefined ? undefined : previewState(reducer, emptyForm, seeded)

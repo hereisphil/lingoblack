@@ -56,7 +56,9 @@ export const Route = createFileRoute("/_auth/email-confirmed")({
         name: "signup_completed",
         properties: { course_id: courseId ?? "" },
       })
-      if (courseId !== null) await addFirstCourse(courseId)
+      if (courseId !== null) {
+        await addFirstCourse(context.queryClient, courseId)
+      }
     }
     throw redirect({ href: search.redirect ?? HOME_PATH, replace: true })
   },

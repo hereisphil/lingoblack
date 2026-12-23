@@ -385,6 +385,17 @@ export function refetchAfterEnrollment(
   return refetch(queryClient, [catalogQuery.queryKey, coursesQuery.queryKey])
 }
 
+/**
+ * After a new account's first course is added, before any screen shows the list.
+ * The cached list is dropped, not marked stale: a loader hands over a stale one (#362).
+ */
+export async function refetchAfterFirstCourse(
+  queryClient: QueryClient
+): Promise<void> {
+  queryClient.removeQueries({ queryKey: coursesQuery.queryKey })
+  await refetch(queryClient, [catalogQuery.queryKey])
+}
+
 /** After Learning Settings or a course's settings save: the dashboard's counts follow new words a day. */
 export function refetchAfterSettings(queryClient: QueryClient): Promise<void> {
   return refetch(queryClient, [coursesQuery.queryKey])
