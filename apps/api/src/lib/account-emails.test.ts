@@ -10,7 +10,7 @@ import {
   vi,
 } from "vitest"
 
-import { invites, sessions, users, verifications } from "../db/schema"
+import { accounts, invites, sessions, users, verifications } from "../db/schema"
 import {
   TEST_ORIGIN,
   addInvites,
@@ -240,19 +240,6 @@ describe("sign-up with account emails on", () => {
     }
   )
 
-  it("uses up the invite either way, so a code left open tells nothing", async () => {
-    await confirmedLearner()
-
-    await post("/sign-up/email", { ...learner, inviteCode: testInviteCode(2) })
-
-    const [invite] = await api.db
-      .select()
-      .from(invites)
-      .where(eq(invites.codeHash, await inviteCodeHash(testInviteCode(2))))
-    expect(invite?.claimedAt).not.toBeNull()
-    expect(invite?.claimedBy).toBeNull()
-  })
-
   it("tells the real owner someone tried, with a way to reset", async () => {
     await confirmedLearner()
 
@@ -361,6 +348,373 @@ describe("sign-up with account emails on", () => {
     expect(await known.text()).toBe(await unknown.text())
     const emails = await sent()
     expect(emails.map((email) => email.to)).toEqual([learner.email])
+  })
+})
+
+describe("the invite code, until an email is confirmed", () => {
+  const CODE = testInviteCode(1)
+  const KNOWN = "known@example.com"
+
+  /** The invite row for a code, as `db:invites` reads it. */
+  async function inviteFor(
+    code: string
+  ): Promise<typeof invites.$inferSelect | undefined> {
+    const [row] = await api.db
+      .select()
+      .from(invites)
+      .where(eq(invites.codeHash, await inviteCodeHash(code)))
+    return row
+  }
+
+  /** Signs `email` up with a code, each time from another address. */
+  let calls = 0
+  function signUpAs(
+    email: string,
+    body: Record<string, unknown> = {}
+  ): Promise<Response> {
+    calls += 1
+    return post(
+      "/sign-up/email",
+      { ...learner, email, ...body },
+      {
+        address: `198.51.100.${String(calls % 250)}`,
+      }
+    )
+  }
+
+  /** The newest confirmation link sent to `email`. */
+  async function linkFor(email: string): Promise<string> {
+    const links = (await sent()).filter(
+      ({ to, subject }) => to === email && subject.startsWith("Confirm")
+    )
+    return linkIn(links.at(-1))
+  }
+
+  const emailsOf = async (): Promise<string[]> =>
+    (await api.db.select().from(users)).map(({ email }) => email).sort()
+
+  const errorOf = (res: Response): string | null =>
+    new URL(res.headers.get("Location") ?? "", TEST_ORIGIN).searchParams.get(
+      "error"
+    )
+
+  /** A confirmed account, added without the slow password hash. */
+  async function registerKnown(): Promise<void> {
+    await api.db.insert(users).values({
+      id: "usr_known",
+      name: "Known",
+      email: KNOWN,
+      emailVerified: true,
+    })
+    await api.db.insert(accounts).values({
+      id: "acc_known",
+      userId: "usr_known",
+      accountId: "usr_known",
+      providerId: "credential",
+      password: "not-a-hash",
+    })
+  }
+
+  /** What anyone outside can see of an answer. */
+  async function seen(res: Response): Promise<unknown> {
+    return {
+      status: res.status,
+      body: await res.text(),
+      cookies: cookiesOf(res),
+      headers: [...res.headers].filter(([name]) => name !== "date"),
+    }
+  }
+
+  it("signs up again with another address, and the first link stops working", async () => {
+    await signUpAs("typo@example.com", { callbackURL: "/email-confirmed" })
+    const oldLink = await linkFor("typo@example.com")
+
+    expect((await signUpAs("ana@example.com")).status).toBe(200)
+    expect(await emailsOf()).toEqual(["ana@example.com"])
+    expect((await inviteFor(CODE))?.claimedAt).toBeNull()
+
+    const old = await open(oldLink)
+    expect(errorOf(old)).toBe("USER_NOT_FOUND")
+    expect(cookiesOf(old)).not.toContain("session_token")
+
+    const confirmed = await open(await linkFor("ana@example.com"))
+    expect(cookiesOf(confirmed)).toContain("session_token=")
+    const [user] = await api.db.select().from(users)
+    expect(user).toMatchObject({ emailVerified: true, pendingInvite: null })
+    const invite = await inviteFor(CODE)
+    expect(invite?.claimedBy).toBe(user?.id)
+    expect(invite?.claimedAt).toBeInstanceOf(Date)
+
+    const third = await signUpAs("third@example.com")
+    expect(await codeOf(third)).toBe("INVITE_INVALID")
+    expect(await emailsOf()).toEqual(["ana@example.com"])
+  })
+
+  it("signs up again with the same address, and keeps the newest password", async () => {
+    await signUpAs(learner.email)
+    const oldLink = await linkFor(learner.email)
+    await signUpAs(learner.email, { password: "Another-good-pass" })
+
+    expect(errorOf(await open(oldLink))).toBe("INVALID_TOKEN")
+    await open(await linkFor(learner.email))
+    const res = await post("/sign-in/email", {
+      email: learner.email,
+      password: "Another-good-pass",
+    })
+    expect(res.status).toBe(200)
+  })
+
+  it.each([1, 2, 3])(
+    "can't tell a registered address from a new one on try %i",
+    async (tryNumber) => {
+      await registerKnown()
+      const outcome = async (code: string, email: string): Promise<unknown> => {
+        await api.db
+          .update(invites)
+          .set({ tries: tryNumber - 1 })
+          .where(eq(invites.codeHash, await inviteCodeHash(code)))
+        const answer = await seen(await signUpAs(email, { inviteCode: code }))
+        const { tries, claimedAt, claimedBy } = (await inviteFor(code)) ?? {}
+        const next = await signUpAs(`next-${code.slice(-1)}@example.com`, {
+          inviteCode: code,
+        })
+        return { answer, tries, claimedAt, claimedBy, next: await seen(next) }
+      }
+
+      const known = await outcome(testInviteCode(2), KNOWN)
+      const fresh = await outcome(testInviteCode(3), "fresh@example.com")
+
+      expect(known).toEqual(fresh)
+      expect(known).toMatchObject({
+        answer: { status: 200, body: '{"status":true}' },
+        tries: tryNumber,
+        claimedAt: null,
+        next: { status: tryNumber < 3 ? 200 : 400 },
+      })
+    }
+  )
+
+  it.each([
+    ["a new", "fresh@example.com"],
+    ["a registered", KNOWN],
+  ])(
+    "stops the first link when the second address is %s one",
+    async (_label, second) => {
+      await registerKnown()
+      await signUpAs("mine@example.com")
+      const link = await linkFor("mine@example.com")
+
+      await signUpAs(second)
+
+      expect(errorOf(await open(link))).toBe("USER_NOT_FOUND")
+      expect(await emailsOf()).not.toContain("mine@example.com")
+      expect(await emailsOf()).toContain(KNOWN)
+    }
+  )
+
+  it.each([
+    ["a weak password", { password: "alllowercase-123" }],
+    ["a breached password", { password: "Breached-Password-1" }],
+    ["a short password", { password: "Sh-ort" }],
+    ["an image no page could use", { image: "http://example.com/a.png" }],
+    ["a blank name", { name: " " }],
+    ["old Terms", { acceptedTermsVersion: "2020-01-01" }],
+  ])("costs no try and tells nothing with %s", async (_label, body) => {
+    stubBreachedPasswords(["Breached-Password-1"])
+    await registerKnown()
+
+    const known = await seen(await signUpAs(KNOWN, body))
+    const afterKnown = (await inviteFor(CODE))?.tries
+    const fresh = await seen(await signUpAs("fresh@example.com", body))
+
+    expect(known).toEqual(fresh)
+    expect(known).toMatchObject({ status: 400 })
+    expect(afterKnown).toBe(0)
+    expect((await inviteFor(CODE))?.tries).toBe(0)
+  })
+
+  // Better Auth refuses this one before our `hooks.after` can give the try back.
+  it("costs a new and a registered address the same for a body of the wrong shape", async () => {
+    await registerKnown()
+    const body = { password: 12_345_678 }
+
+    const known = await seen(await signUpAs(KNOWN, body))
+    const afterKnown = (await inviteFor(CODE))?.tries
+    const fresh = await seen(await signUpAs("fresh@example.com", body))
+
+    expect(known).toEqual(fresh)
+    expect((await inviteFor(CODE))?.tries).toBe((afterKnown ?? 0) * 2)
+  })
+
+  it("stops at three tries, and the third account can still confirm", async () => {
+    for (const n of [1, 2, 3]) await signUpAs(`try${String(n)}@example.com`)
+
+    const fourth = await signUpAs("try4@example.com")
+
+    expect(fourth.status).toBe(400)
+    expect(await codeOf(fourth)).toBe("INVITE_INVALID")
+    expect((await sent()).map(({ to }) => to)).toEqual([
+      "try1@example.com",
+      "try2@example.com",
+      "try3@example.com",
+    ])
+    expect(await emailsOf()).toEqual(["try3@example.com"])
+    await open(await linkFor("try3@example.com"))
+    const [user] = await api.db.select().from(users)
+    expect(user?.emailVerified).toBe(true)
+  })
+
+  it("never spends more than three tries, however many arrive at once", async () => {
+    const results = await Promise.all(
+      [1, 2, 3, 4, 5].map((n) => signUpAs(`at-once${String(n)}@example.com`))
+    )
+
+    expect(results.map((res) => res.status).sort()).toEqual([
+      200, 200, 200, 400, 400,
+    ])
+    expect(await sent()).toHaveLength(3)
+  })
+
+  it("makes one confirmed account when two sign-ups race on one code", async () => {
+    const racers = ["ana@example.com", "ben@example.com"] as const
+    await Promise.all(racers.map((email) => signUpAs(email)))
+    const links = [await linkFor(racers[0]), await linkFor(racers[1])]
+
+    await Promise.all(links.map((link) => open(link)))
+    await Promise.all(links.map((link) => open(link)))
+
+    const rows = await api.db.select().from(users)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.emailVerified).toBe(true)
+    expect((await inviteFor(CODE))?.claimedBy).toBe(rows[0]?.id)
+    expect(await api.db.select().from(sessions)).not.toHaveLength(0)
+  })
+
+  it("answers two sign-ups at once for one address as it does a registered one", async () => {
+    await registerKnown()
+    const twice = async (email: string, code: string): Promise<unknown> => {
+      const results = await Promise.all(
+        [1, 2].map(() => signUpAs(email, { inviteCode: code }))
+      )
+      return {
+        answers: await Promise.all(results.map(seen)),
+        tries: (await inviteFor(code))?.tries,
+      }
+    }
+
+    const fresh = await twice("fresh@example.com", testInviteCode(2))
+
+    expect(fresh).toEqual(await twice(KNOWN, testInviteCode(3)))
+    expect(fresh).toMatchObject({
+      answers: [{ status: 200 }, { status: 200 }],
+      tries: 2,
+    })
+  })
+
+  it("keeps the account whose link opens while the code is tried again", async () => {
+    for (const n of [1, 2]) {
+      const code = testInviteCode(n)
+      const first = `first${String(n)}@example.com`
+      await signUpAs(first, { inviteCode: code })
+      const link = await linkFor(first)
+
+      await Promise.all([
+        open(link),
+        signUpAs(`second${String(n)}@example.com`, { inviteCode: code }),
+      ])
+
+      // Whichever came first, at most one is confirmed, and it holds the code.
+      const { claimedAt, claimedBy } = (await inviteFor(code)) ?? {}
+      const confirmed = (await api.db.select().from(users)).filter(
+        (user) => user.emailVerified && user.email.includes(String(n))
+      )
+      expect(confirmed.map(({ id }) => id)).toEqual(
+        claimedAt === null ? [] : [claimedBy]
+      )
+    }
+  })
+
+  it("keeps a revoked code revoked, and its waiting account unconfirmed", async () => {
+    await signUpAs(learner.email, { callbackURL: "/email-confirmed" })
+    const link = await linkFor(learner.email)
+    await api.db
+      .update(invites)
+      .set({ revokedAt: new Date() })
+      .where(eq(invites.codeHash, await inviteCodeHash(CODE)))
+
+    const opened = await open(link)
+
+    expect(opened.status).toBe(302)
+    expect(new URL(opened.headers.get("Location") ?? "").pathname).toBe(
+      "/email-confirmed"
+    )
+    expect(errorOf(opened)).toBe("INVALID_TOKEN")
+    expect(cookiesOf(opened)).not.toContain("session_token")
+    const [user] = await api.db.select().from(users)
+    expect(user?.emailVerified).toBe(false)
+    expect(await codeOf(await signUpAs("ben@example.com"))).toBe(
+      "INVITE_INVALID"
+    )
+    const invite = await inviteFor(CODE)
+    expect(invite?.revokedAt).not.toBeNull()
+    expect(invite?.claimedAt).toBeNull()
+
+    // The address isn't stuck: a code that works makes it a new account.
+    await signUpAs(learner.email, { inviteCode: testInviteCode(2) })
+    await open(await linkFor(learner.email))
+    const [again] = await api.db.select().from(users)
+    expect(again?.emailVerified).toBe(true)
+  })
+
+  it("never deletes an account someone signed in to while emails were off", async () => {
+    await signUpAs(learner.email)
+    const off = await api.request(
+      "/api/auth/sign-in/email",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: TEST_ORIGIN },
+        body: JSON.stringify({
+          email: learner.email,
+          password: learner.password,
+        }),
+      },
+      null
+    )
+    expect(off.status).toBe(200)
+
+    await signUpAs("ben@example.com")
+
+    expect(await emailsOf()).toContain(learner.email)
+  })
+
+  it("still confirms an account whose code was used up at sign-up", async () => {
+    // As every sign-up before #363 left it.
+    await signUpAs(learner.email)
+    const [user] = await api.db.select().from(users)
+    await api.db.update(users).set({ pendingInvite: null })
+    await api.db
+      .update(invites)
+      .set({ claimedAt: new Date(1_000), claimedBy: user?.id, tries: 0 })
+      .where(eq(invites.codeHash, await inviteCodeHash(CODE)))
+
+    expect(await codeOf(await signUpAs("ben@example.com"))).toBe(
+      "INVITE_INVALID"
+    )
+    await open(await linkFor(learner.email))
+
+    const [confirmed] = await api.db.select().from(users)
+    expect(confirmed?.emailVerified).toBe(true)
+    expect((await inviteFor(CODE))?.claimedAt).toEqual(new Date(1_000))
+  })
+
+  it("never sends out which invite an account waits on", async () => {
+    await signUpAs(learner.email)
+    const confirmed = await open(await linkFor(learner.email))
+    const session = await open("/api/auth/get-session", cookiesOf(confirmed))
+
+    const body = await session.text()
+    expect(body).toContain(learner.email)
+    expect(body).not.toContain("pendingInvite")
   })
 })
 

@@ -627,6 +627,39 @@ describe("invites", () => {
     ).toEqual({ made: 1, claimed_by: null, claimed_at: null, revoked_at: null })
   })
 
+  it("keeps codes used before 0028 used, with no account waiting on one", () => {
+    const all = migrations()
+    const at = all.findIndex((m) => m.name.startsWith("0028_invite_tries"))
+    const old = new DatabaseSync(":memory:")
+    old.exec("PRAGMA foreign_keys = ON")
+    const run = (part: typeof all): void => {
+      for (const m of part) for (const sql of m.statements) old.exec(sql)
+    }
+    run(all.slice(0, at))
+    old.exec(
+      "INSERT INTO users (id, name, email) VALUES ('usr_ana', 'Ana', 'ana@lingoblack.test')"
+    )
+    old.exec(
+      "INSERT INTO invites (code_hash, claimed_by, claimed_at) VALUES ('aa', 'usr_ana', 1), ('bb', NULL, NULL)"
+    )
+
+    run(all.slice(at))
+
+    expect(
+      old
+        .prepare(
+          "SELECT code_hash, claimed_by, claimed_at, tries FROM invites ORDER BY code_hash"
+        )
+        .all()
+    ).toEqual([
+      { code_hash: "aa", claimed_by: "usr_ana", claimed_at: 1, tries: 0 },
+      { code_hash: "bb", claimed_by: null, claimed_at: null, tries: 0 },
+    ])
+    expect(old.prepare("SELECT pending_invite FROM users").get()).toEqual({
+      pending_invite: null,
+    })
+  })
+
   it("refuses an account without the time it was claimed", () => {
     expect(() =>
       db.exec(
