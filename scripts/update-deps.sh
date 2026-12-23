@@ -27,7 +27,12 @@ done
 # bunfig's `exact = true` makes `bun update` rewrite ranges as exact pins.
 # Put the ranges back; the lockfile keeps the new versions they allow.
 git checkout -- "${manifests[@]}"
+
+# CI picks its Playwright image from bun.lock, and one image fits one version.
+# The last line stops the update, naming the versions, if two are left. (#351)
+bash scripts/playwright-one-version.sh
 bun install >&2
+bash scripts/playwright-image.sh >&2
 
 # A new wrangler means new runtime types; CI fails if these lag behind.
 bun run cf-typegen >&2
