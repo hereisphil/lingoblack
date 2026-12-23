@@ -16,7 +16,7 @@ export function FlipButton({ onFlip }: { onFlip: () => void }): JSX.Element {
     <Button
       variant="cta"
       size="touch-xl"
-      className="relative gap-2.5 rounded-xl text-base font-semibold"
+      className="gap-2.5 rounded-xl text-base font-semibold"
       aria-keyshortcuts="Enter Space"
       onKeyDown={firstPressOnly}
       onClick={onFlip}

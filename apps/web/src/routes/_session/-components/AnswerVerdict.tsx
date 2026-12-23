@@ -24,6 +24,9 @@ const messages = {
   // "eat" for manger (#312): the verb is right, but an infinitive is the whole of "to eat".
   infinitive: "Almost! Give the whole infinitive.",
   infinitiveIs: "Infinitive: <answer>{answer}</answer>",
+  // "fromage" or "la fromage" for le fromage (#311): the noun is right, and its article shows its gender.
+  article: "Almost! Check the article.",
+  articleIs: "With its article: <answer>{answer}</answer>",
   wrong: "Not quite",
   // One template so translators can move the answer within the sentence.
   youAnswered: "You answered <answer>{answer}</answer>",
@@ -77,6 +80,7 @@ const nearTitles = {
   typo: messages.typo,
   "other-word": messages.otherWord,
   infinitive: messages.infinitive,
+  article: messages.article,
   case: messages.case,
   punctuation: messages.punctuation,
   spacing: messages.spacing,
@@ -121,6 +125,7 @@ export function AnswerVerdict({
   const { box, text, Icon } = tones[tone]
   const differences =
     evaluation.verdict === "near" ? evaluation.differences : []
+  const whole = evaluation.verdict === "near" ? wholeAnswer(evaluation) : null
 
   return (
     <div
@@ -171,10 +176,10 @@ export function AnswerVerdict({
             )}
           </p>
         ) : null}
-        {evaluation.verdict === "near" && evaluation.reason === "infinitive" ? (
+        {whole === null ? null : (
           <p className={cn("mt-1 text-base", text)}>
             {rich(
-              messages.infinitiveIs,
+              whole.template,
               {
                 answer: (matched) => (
                   <span
@@ -185,13 +190,27 @@ export function AnswerVerdict({
                   </span>
                 ),
               },
-              { answer: evaluation.matched }
+              { answer: whole.answer }
             )}
           </p>
-        ) : null}
+        )}
       </div>
     </div>
   )
+}
+
+/** For an answer right but for the word that opens it: the whole of it, and what to call it. */
+function wholeAnswer(
+  evaluation: Extract<Evaluation, { verdict: "near" }>
+): { template: string; answer: string } | null {
+  switch (evaluation.reason) {
+    case "infinitive":
+      return { template: messages.infinitiveIs, answer: evaluation.matched }
+    case "article":
+      return { template: messages.articleIs, answer: evaluation.matched }
+    default:
+      return null
+  }
 }
 
 /**

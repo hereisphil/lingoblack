@@ -6,7 +6,60 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 **Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
+## 23 December 2026
+
+### `DESIGN` A study session shows its keyboard shortcuts all the time
+
+The keys on Next, Pause and the answer buttons showed only on hover, so a learner who never hovered never learned them. Now each button carries its key, in a thin outline beside the label. Phones and tablets show none, as before.
+
+* The keys sit inside the button instead of floating over it, so a long label wraps and is never covered
+* A card with an answer field shows **Alt+R** next to the speaker, where R would type a letter
+* The session header is one row from 1024 px, where it was 768 px. Between the two, the course title was cut to its first letters
+* A browser test checks that the keys show at rest with a mouse, are absent on touch, and cover no text in long and right-to-left languages
+* Refs [#314](https://github.com/hereisphil/lingoblack/issues/314)
+
+### `FEATURE` Nouns carry their article: le fromage, l'eau, el libro
+
+Every noun in French Starter and Spanish Starter shows its article, and the voice says it. The gender is the part learners forget, and the article is how native speakers carry it.
+
+* A card that asks for the word expects the article. Without it, or with another, the answer is close: "Almost! Check the article." A learner with strict spelling on misses the word, and it comes back
+* That card says "Noun" and waits to show the gender, which would give the article away. "Friend" still shows it, since it is *l'ami* or *l'amie*
+* "The cheese" counts as "cheese", since that is what *le fromage* says
+* Strict spelling takes a curly apostrophe for a straight one: the keyboard picks it, not the learner
+* *La mañana* means "morning" only. "Tomorrow" is *mañana*, with no article, so it is no longer an accepted answer
+* The homepage's word is *el gato*. The rule for new courses is in [docs/course-files.md](./docs/course-files.md)
+* Refs [#311](https://github.com/hereisphil/lingoblack/issues/311)
+
+### `FEATURE` A mistyped email no longer uses up an invite code
+
+Someone on "Check your inbox" who gave the wrong address was stuck: the link went to an inbox they can't open, and their invite code was gone. Now **Use a different email** opens the form again with the code and the course kept. This applies where account emails are on, which is not production yet.
+
+* A code is used up when an account made with it confirms its email, not at sign-up. Until then it allows 3 sign-ups, and each new one deletes the unconfirmed account before it
+* The page still never says whether an address has an account. The code does the same either way, and both links show for everyone
+* A profile image the API refuses no longer tells a new address from a registered one
+* Migration `0028` adds `invites.tries` and `users.pending_invite`. Codes used before it stay used
+* The [Privacy Policy](https://lingoblack.com/privacy) says how long the code and an unconfirmed account are kept, dated 23 December 2026
+* Refs [#363](https://github.com/hereisphil/lingoblack/issues/363), [#175](https://github.com/hereisphil/lingoblack/issues/175)
+
+### `SECURITY` A failed database query no longer writes its values to the server log
+
+When a query failed, the API logged the values it was run with, so a sign-up that couldn't be saved put the new password's hash and the learner's email in the server log. Now the log keeps the SQL, the database's reason and the stack, and none of the values.
+
+* It holds for LingoBlack's own routes, for work that finishes after an answer, and for everything Better Auth logs
+* An unexpected error inside Better Auth now answers `INTERNAL_ERROR`, like every other route, where it answered an empty 500
+* [docs/security.md](./docs/security.md#logs-and-privacy) says what each kind of failure used to carry, and its issue table says which issues are closed
+* Refs [#186](https://github.com/hereisphil/lingoblack/issues/186)
+
 ## 22 December 2026
+
+### `FEATURE` The welcome email comes from phil@lingoblack.com, and every reply goes there
+
+The welcome email is signed by Phillip and asks for a reply, but it came from `no-reply@lingoblack.com`, and a reply went to `hello@phillipcantu.com`, an address on another domain. Now it comes from "Phil at LingoBlack" at `phil@lingoblack.com`, and a reply to any account email arrives there.
+
+* Confirm, reset and "someone tried to sign up" still come from `no-reply@lingoblack.com`: they are automatic, and nobody signs them
+* The [Privacy Policy](https://lingoblack.com/privacy), the [Terms](https://lingoblack.com/terms) and the [Code of Conduct](https://lingoblack.com/code-of-conduct) give the new address. `TERMS_VERSION` stays, since a contact address changes nothing a learner agreed to
+* The Email Service binding allows the two senders and no other, in every environment
+* Refs [#364](https://github.com/hereisphil/lingoblack/issues/364), [#333](https://github.com/hereisphil/lingoblack/issues/333), [#331](https://github.com/hereisphil/lingoblack/issues/331)
 
 ### `FIX` The app no longer says its mnemonics come from other learners
 

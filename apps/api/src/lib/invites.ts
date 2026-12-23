@@ -4,10 +4,24 @@ import {
   isInviteCodeShape,
   normalizeInviteCode,
 } from "@workspace/schemas/auth/invite"
-import { and, eq, isNull, type SQL } from "drizzle-orm"
+import {
+  and,
+  eq,
+  exists,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  ne,
+  notExists,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm"
 
 import type { Database } from "../db/client"
-import { invites } from "../db/schema"
+import { accounts, enrollments, invites, sessions, users } from "../db/schema"
 
 /**
  * Beta invite codes (#191). The database keeps only a code's SHA-256 hash: a
@@ -42,11 +56,18 @@ export async function bodyInviteHash(body: unknown): Promise<string | null> {
   return inviteCodeHash(code)
 }
 
+/**
+ * Sign-ups one code may start before an account made with it is confirmed, so
+ * a code can't send emails to many strangers (#363).
+ */
+export const INVITE_TRIES = 3
+
 const open = (hash: string): SQL | undefined =>
   and(
     eq(invites.codeHash, hash),
     isNull(invites.claimedAt),
-    isNull(invites.revokedAt)
+    isNull(invites.revokedAt),
+    lt(invites.tries, INVITE_TRIES)
   )
 
 /** True when the code can still make an account. Read-only: the claim comes later. */
@@ -84,10 +105,13 @@ export async function recordInviteAccount(
   hash: string,
   userId: string
 ): Promise<void> {
-  await db
-    .update(invites)
-    .set({ claimedBy: userId })
-    .where(and(eq(invites.codeHash, hash), isNull(invites.claimedBy)))
+  await db.batch([
+    db
+      .update(invites)
+      .set({ claimedBy: userId })
+      .where(and(eq(invites.codeHash, hash), isNull(invites.claimedBy))),
+    db.delete(users).where(rivalsOf(db, userId)),
+  ])
 }
 
 /**
@@ -109,4 +133,122 @@ export async function releaseInvite(
         isNull(invites.claimedBy)
       )
     )
+}
+
+/**
+ * The only accounts these functions may delete: waiting for its email to be
+ * confirmed, finished being made, and never signed in to or studied with.
+ */
+function neverConfirmed(db: Database): SQL | undefined {
+  const one = { one: sql`1` }
+  return and(
+    isNotNull(users.pendingInvite),
+    eq(users.emailVerified, false),
+    // Half made: another sign-up is still adding its password.
+    exists(db.select(one).from(accounts).where(eq(accounts.userId, users.id))),
+    notExists(
+      db.select(one).from(sessions).where(eq(sessions.userId, users.id))
+    ),
+    notExists(
+      db.select(one).from(enrollments).where(eq(enrollments.userId, users.id))
+    )
+  )
+}
+
+/** The account waits on a code that `userId` holds. */
+const waitsOnCodeOf = (db: Database, userId: string): SQL =>
+  inArray(
+    users.pendingInvite,
+    db
+      .select({ hash: invites.codeHash })
+      .from(invites)
+      .where(eq(invites.claimedBy, userId))
+  )
+
+/** The unconfirmed accounts that lost their code to `userId`. */
+const rivalsOf = (db: Database, userId: string): SQL | undefined =>
+  and(neverConfirmed(db), ne(users.id, userId), waitsOnCodeOf(db, userId))
+
+/**
+ * Counts one try and deletes the account an earlier one made, in one batch: a D1
+ * transaction. False, changing nothing, for a dead code. README, "Invite codes".
+ */
+export async function spendInviteTry(
+  db: Database,
+  hash: string,
+  email: string
+): Promise<boolean> {
+  const stillOpen = exists(
+    db.select({ hash: invites.codeHash }).from(invites).where(open(hash))
+  )
+  const deadCodes = db
+    .select({ hash: invites.codeHash })
+    .from(invites)
+    .where(or(isNotNull(invites.claimedAt), isNotNull(invites.revokedAt)))
+  const [, spent] = await db.batch([
+    db.delete(users).where(
+      and(
+        neverConfirmed(db),
+        stillOpen,
+        or(
+          eq(users.pendingInvite, hash),
+          // Its own code can't confirm it any more, so it only holds the address.
+          and(
+            eq(users.email, email.toLowerCase()),
+            inArray(users.pendingInvite, deadCodes)
+          )
+        )
+      )
+    ),
+    db
+      .update(invites)
+      .set({ tries: sql`${invites.tries} + 1` })
+      .where(open(hash)),
+  ])
+  return spent.meta.changes === 1
+}
+
+/** Gives a try back when its sign-up was refused, so no email went out. */
+export async function returnInviteTry(
+  db: Database,
+  hash: string
+): Promise<void> {
+  await db
+    .update(invites)
+    .set({ tries: sql`${invites.tries} - 1` })
+    .where(and(eq(invites.codeHash, hash), gt(invites.tries, 0)))
+}
+
+/**
+ * Uses up the code an account waited on, as its email is confirmed. False when it
+ * must not be: deleted since, or its code was revoked or went to another account.
+ */
+export async function confirmInvite(
+  db: Database,
+  userId: string,
+  now: Date
+): Promise<boolean> {
+  const pending = db
+    .select({ hash: users.pendingInvite })
+    .from(users)
+    .where(eq(users.id, userId))
+  await db.batch([
+    db
+      .update(invites)
+      .set({ claimedAt: now, claimedBy: userId })
+      .where(
+        and(
+          inArray(invites.codeHash, pending),
+          isNull(invites.claimedAt),
+          isNull(invites.revokedAt)
+        )
+      ),
+    db.delete(users).where(rivalsOf(db, userId)),
+    db
+      .update(users)
+      .set({ pendingInvite: null })
+      .where(and(eq(users.id, userId), waitsOnCodeOf(db, userId))),
+  ])
+  const [account] = await pending
+  return account !== undefined && account.hash === null
 }

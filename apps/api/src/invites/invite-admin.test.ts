@@ -20,6 +20,8 @@ const rows = (hash?: string): InviteRow[] =>
 const a = "a".repeat(64)
 const b = "b".repeat(64)
 const c = "c".repeat(64)
+const d = "d".repeat(64)
+const e = "e".repeat(64)
 
 beforeEach(() => {
   db = migratedDatabase()
@@ -55,20 +57,25 @@ describe("createInvitesStatement", () => {
 })
 
 describe("inviteReport", () => {
-  it("counts open, claimed and revoked codes, and says who claimed which", () => {
-    db.exec(createInvitesStatement([a, b, c]))
+  it("counts open, claimed, tried and revoked codes, and says who claimed which", () => {
+    db.exec(createInvitesStatement([a, b, c, d, e]))
+    db.exec(`UPDATE invites SET tries = 2 WHERE code_hash = '${d}'`)
+    db.exec(`UPDATE invites SET tries = 3 WHERE code_hash = '${e}'`)
     db.exec(
       `UPDATE invites SET claimed_by = 'usr_ana', claimed_at = ${String(Date.UTC(2026, 10, 21))} WHERE code_hash = '${a}'`
     )
     db.exec(revokeInviteStatement(b, new Date(Date.UTC(2026, 10, 22))))
 
     expect(inviteReport(rows())).toEqual({
-      open: 1,
+      open: 2,
       claimed: 1,
       revoked: 1,
+      outOfTries: 1,
       lines: [
         "aaaaaaaa  claimed 2026-11-21 by ana@lingoblack.test",
         "bbbbbbbb  revoked 2026-11-22",
+        "dddddddd  2 of 3 tries, no email confirmed yet",
+        "eeeeeeee  3 of 3 tries, no email confirmed yet",
       ],
     })
   })

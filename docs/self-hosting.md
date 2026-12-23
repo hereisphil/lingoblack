@@ -37,7 +37,7 @@ Decline the offer to add the database to your config, and copy the `database_id`
 | --- | --- |
 | `vars.BETTER_AUTH_URL` | `https://lingoblack.you.workers.dev`: the exact origin learners will use, with no trailing slash. Sign-in fails on any other origin |
 | `d1_databases[0].database_id` | Your id from step 1 |
-| `send_email` | Delete the block. It sends from `no-reply@lingoblack.com`, which your account can't use. `ACCOUNT_EMAILS` is already `"off"` in production, so nothing sends mail |
+| `send_email` | Delete the block. It sends from `no-reply@lingoblack.com` and `phil@lingoblack.com`, which your account can't use. `ACCOUNT_EMAILS` is already `"off"` in production, so nothing sends mail |
 
 **`apps/gate/wrangler.jsonc`** (the gate):
 

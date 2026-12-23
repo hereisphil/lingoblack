@@ -177,7 +177,7 @@ export function SessionSummary({
           to="/dashboard"
           className={cn(
             buttonVariants({ variant: "cta", size: "touch-xl" }),
-            "relative rounded-xl text-base"
+            "rounded-xl text-base pointer-fine:px-4"
           )}
           aria-keyshortcuts="Enter"
         >

@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
 import { redirect, type ParsedLocation } from "@tanstack/react-router"
 
+import { forgetInvite } from "./invite"
 import { sessionQuery } from "./queries"
 
 /** Where a learner goes after signing in, unless they were sent elsewhere. */
@@ -68,6 +69,8 @@ export function requireViewer(
         replace: true,
       })
     }
+    // Whoever is signed in has their account, so a kept code has done its job (#363).
+    forgetInvite()
   }
 }
 

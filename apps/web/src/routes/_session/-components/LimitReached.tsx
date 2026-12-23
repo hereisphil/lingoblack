@@ -110,7 +110,7 @@ function LimitClosed({
         to="/dashboard"
         className={cn(
           buttonVariants({ variant: "cta", size: "touch-xl" }),
-          "relative rounded-xl text-base"
+          "rounded-xl text-base"
         )}
         aria-keyshortcuts="Enter"
       >
@@ -140,7 +140,7 @@ function LimitOpen({
         <Button
           variant="cta"
           size="touch-xl"
-          className="relative rounded-xl text-base"
+          className="rounded-xl text-base pointer-fine:px-4"
           aria-keyshortcuts="Enter"
           onClick={onResume}
         >

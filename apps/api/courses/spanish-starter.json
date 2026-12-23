@@ -178,11 +178,11 @@
     },
     {
       "cardId": "es-starter-agua",
-      "term": "agua",
+      "term": "el agua",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["water"],
-      "phonetic": "/ˈa.ɣwa/",
+      "phonetic": "/el ˈa.ɣwa/",
       "example": {
         "text": "Quiero agua fría.",
         "translation": "I want cold water."
@@ -210,7 +210,7 @@
             },
             {
               "kind": "term",
-              "text": "agua"
+              "text": "el agua"
             },
             {
               "kind": "plain",
@@ -300,11 +300,11 @@
     },
     {
       "cardId": "es-starter-casa",
-      "term": "casa",
+      "term": "la casa",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["house", "home"],
-      "phonetic": "/ˈka.sa/",
+      "phonetic": "/la ˈka.sa/",
       "example": {
         "text": "Mi casa es pequeña.",
         "translation": "My house is small."
@@ -332,7 +332,7 @@
             },
             {
               "kind": "term",
-              "text": "casa"
+              "text": "la casa"
             },
             {
               "kind": "plain",
@@ -652,11 +652,11 @@
     },
     {
       "cardId": "es-starter-cafe",
-      "term": "café",
+      "term": "el café",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["coffee"],
-      "phonetic": "/kaˈfe/",
+      "phonetic": "/el kaˈfe/",
       "example": {
         "text": "El café está caliente.",
         "translation": "The coffee is hot."
@@ -684,7 +684,7 @@
             },
             {
               "kind": "term",
-              "text": "café"
+              "text": "el café"
             },
             {
               "kind": "plain",
@@ -696,11 +696,11 @@
     },
     {
       "cardId": "es-starter-pan",
-      "term": "pan",
+      "term": "el pan",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["bread"],
-      "phonetic": "/pan/",
+      "phonetic": "/el pan/",
       "example": {
         "text": "Compro pan cada mañana.",
         "translation": "I buy bread every morning."
@@ -728,7 +728,7 @@
             },
             {
               "kind": "term",
-              "text": "pan"
+              "text": "el pan"
             },
             {
               "kind": "plain",
@@ -740,11 +740,11 @@
     },
     {
       "cardId": "es-starter-leche",
-      "term": "leche",
+      "term": "la leche",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["milk"],
-      "phonetic": "/ˈle.tʃe/",
+      "phonetic": "/la ˈle.tʃe/",
       "example": {
         "text": "El gato bebe leche.",
         "translation": "The cat drinks milk."
@@ -772,7 +772,7 @@
             },
             {
               "kind": "term",
-              "text": "leche"
+              "text": "la leche"
             },
             {
               "kind": "plain",
@@ -784,11 +784,11 @@
     },
     {
       "cardId": "es-starter-fruta",
-      "term": "fruta",
+      "term": "la fruta",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["fruit"],
-      "phonetic": "/ˈfɾu.ta/",
+      "phonetic": "/la ˈfɾu.ta/",
       "example": {
         "text": "Como fruta todos los días.",
         "translation": "I eat fruit every day."
@@ -812,7 +812,7 @@
             },
             {
               "kind": "term",
-              "text": "fruta"
+              "text": "la fruta"
             },
             {
               "kind": "plain",
@@ -824,11 +824,11 @@
     },
     {
       "cardId": "es-starter-manzana",
-      "term": "manzana",
+      "term": "la manzana",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["apple"],
-      "phonetic": "/manˈsa.na/",
+      "phonetic": "/la manˈsa.na/",
       "example": {
         "text": "La manzana es roja.",
         "translation": "The apple is red."
@@ -864,7 +864,7 @@
             },
             {
               "kind": "term",
-              "text": "manzana"
+              "text": "la manzana"
             },
             {
               "kind": "plain",
@@ -876,11 +876,11 @@
     },
     {
       "cardId": "es-starter-arroz",
-      "term": "arroz",
+      "term": "el arroz",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["rice"],
-      "phonetic": "/aˈros/",
+      "phonetic": "/el aˈros/",
       "example": {
         "text": "Comemos arroz con pollo.",
         "translation": "We eat rice with chicken."
@@ -908,7 +908,7 @@
             },
             {
               "kind": "term",
-              "text": "arroz"
+              "text": "el arroz"
             },
             {
               "kind": "plain",
@@ -920,11 +920,11 @@
     },
     {
       "cardId": "es-starter-pollo",
-      "term": "pollo",
+      "term": "el pollo",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["chicken"],
-      "phonetic": "/ˈpo.ʝo/",
+      "phonetic": "/el ˈpo.ʝo/",
       "example": {
         "text": "El pollo está muy rico.",
         "translation": "The chicken is delicious."
@@ -960,7 +960,7 @@
             },
             {
               "kind": "term",
-              "text": "pollo"
+              "text": "el pollo"
             },
             {
               "kind": "plain",
@@ -972,11 +972,11 @@
     },
     {
       "cardId": "es-starter-carne",
-      "term": "carne",
+      "term": "la carne",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["meat"],
-      "phonetic": "/ˈkaɾ.ne/",
+      "phonetic": "/la ˈkaɾ.ne/",
       "example": {
         "text": "No como carne.",
         "translation": "I don't eat meat."
@@ -1000,7 +1000,7 @@
             },
             {
               "kind": "term",
-              "text": "carne"
+              "text": "la carne"
             },
             {
               "kind": "plain",
@@ -1012,11 +1012,11 @@
     },
     {
       "cardId": "es-starter-pescado",
-      "term": "pescado",
+      "term": "el pescado",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["fish"],
-      "phonetic": "/pesˈka.ðo/",
+      "phonetic": "/el pesˈka.ðo/",
       "example": {
         "text": "El pescado es fresco.",
         "translation": "The fish is fresh."
@@ -1044,7 +1044,7 @@
             },
             {
               "kind": "term",
-              "text": "pescado"
+              "text": "el pescado"
             },
             {
               "kind": "plain",
@@ -1056,11 +1056,11 @@
     },
     {
       "cardId": "es-starter-huevo",
-      "term": "huevo",
+      "term": "el huevo",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["egg"],
-      "phonetic": "/ˈwe.βo/",
+      "phonetic": "/el ˈwe.βo/",
       "example": {
         "text": "Quiero dos huevos, por favor.",
         "translation": "I want two eggs, please."
@@ -1088,7 +1088,7 @@
             },
             {
               "kind": "term",
-              "text": "huevo"
+              "text": "el huevo"
             },
             {
               "kind": "plain",
@@ -1100,11 +1100,11 @@
     },
     {
       "cardId": "es-starter-queso",
-      "term": "queso",
+      "term": "el queso",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["cheese"],
-      "phonetic": "/ˈke.so/",
+      "phonetic": "/el ˈke.so/",
       "example": {
         "text": "Me gusta el queso.",
         "translation": "I like cheese."
@@ -1132,7 +1132,7 @@
             },
             {
               "kind": "term",
-              "text": "queso"
+              "text": "el queso"
             },
             {
               "kind": "plain",
@@ -1144,11 +1144,11 @@
     },
     {
       "cardId": "es-starter-sopa",
-      "term": "sopa",
+      "term": "la sopa",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["soup"],
-      "phonetic": "/ˈso.pa/",
+      "phonetic": "/la ˈso.pa/",
       "example": {
         "text": "La sopa está caliente.",
         "translation": "The soup is hot."
@@ -1176,7 +1176,7 @@
             },
             {
               "kind": "term",
-              "text": "sopa"
+              "text": "la sopa"
             },
             {
               "kind": "plain",
@@ -1188,11 +1188,11 @@
     },
     {
       "cardId": "es-starter-desayuno",
-      "term": "desayuno",
+      "term": "el desayuno",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["breakfast"],
-      "phonetic": "/de.saˈʝu.no/",
+      "phonetic": "/el de.saˈʝu.no/",
       "example": {
         "text": "El desayuno está listo.",
         "translation": "Breakfast is ready."
@@ -1216,7 +1216,7 @@
             },
             {
               "kind": "term",
-              "text": "desayuno"
+              "text": "el desayuno"
             },
             {
               "kind": "plain",
@@ -1228,11 +1228,11 @@
     },
     {
       "cardId": "es-starter-cena",
-      "term": "cena",
+      "term": "la cena",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["dinner", "supper"],
-      "phonetic": "/ˈse.na/",
+      "phonetic": "/la ˈse.na/",
       "example": {
         "text": "La cena es a las ocho.",
         "translation": "Dinner is at eight."
@@ -1256,7 +1256,7 @@
             },
             {
               "kind": "term",
-              "text": "cena"
+              "text": "la cena"
             },
             {
               "kind": "plain",
@@ -1307,11 +1307,11 @@
     },
     {
       "cardId": "es-starter-familia",
-      "term": "familia",
+      "term": "la familia",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["family"],
-      "phonetic": "/faˈmi.lja/",
+      "phonetic": "/la faˈmi.lja/",
       "example": {
         "text": "Mi familia es grande.",
         "translation": "My family is big."
@@ -1339,7 +1339,7 @@
             },
             {
               "kind": "term",
-              "text": "familia"
+              "text": "la familia"
             },
             {
               "kind": "plain",
@@ -1351,11 +1351,11 @@
     },
     {
       "cardId": "es-starter-madre",
-      "term": "madre",
+      "term": "la madre",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["mother", "mom"],
-      "phonetic": "/ˈma.ðɾe/",
+      "phonetic": "/la ˈma.ðɾe/",
       "example": {
         "text": "Mi madre cocina muy bien.",
         "translation": "My mother cooks very well."
@@ -1387,7 +1387,7 @@
             },
             {
               "kind": "term",
-              "text": "madre"
+              "text": "la madre"
             },
             {
               "kind": "plain",
@@ -1399,11 +1399,11 @@
     },
     {
       "cardId": "es-starter-padre",
-      "term": "padre",
+      "term": "el padre",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["father", "dad"],
-      "phonetic": "/ˈpa.ðɾe/",
+      "phonetic": "/el ˈpa.ðɾe/",
       "example": {
         "text": "Mi padre trabaja en un banco.",
         "translation": "My father works at a bank."
@@ -1427,7 +1427,7 @@
             },
             {
               "kind": "term",
-              "text": "padre"
+              "text": "el padre"
             },
             {
               "kind": "plain",
@@ -1439,11 +1439,11 @@
     },
     {
       "cardId": "es-starter-hijo",
-      "term": "hijo",
+      "term": "el hijo",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["son"],
-      "phonetic": "/ˈi.xo/",
+      "phonetic": "/el ˈi.xo/",
       "example": {
         "text": "Su hijo tiene cinco años.",
         "translation": "Her son is five years old."
@@ -1467,7 +1467,7 @@
             },
             {
               "kind": "term",
-              "text": "hijo"
+              "text": "el hijo"
             },
             {
               "kind": "plain",
@@ -1479,11 +1479,11 @@
     },
     {
       "cardId": "es-starter-hija",
-      "term": "hija",
+      "term": "la hija",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["daughter"],
-      "phonetic": "/ˈi.xa/",
+      "phonetic": "/la ˈi.xa/",
       "example": {
         "text": "Mi hija estudia en la universidad.",
         "translation": "My daughter studies at the university."
@@ -1507,7 +1507,7 @@
             },
             {
               "kind": "term",
-              "text": "hija"
+              "text": "la hija"
             },
             {
               "kind": "plain",
@@ -1519,11 +1519,11 @@
     },
     {
       "cardId": "es-starter-hermano",
-      "term": "hermano",
+      "term": "el hermano",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["brother"],
-      "phonetic": "/eɾˈma.no/",
+      "phonetic": "/el eɾˈma.no/",
       "example": {
         "text": "Mi hermano juega al fútbol.",
         "translation": "My brother plays soccer."
@@ -1547,7 +1547,7 @@
             },
             {
               "kind": "term",
-              "text": "hermano"
+              "text": "el hermano"
             },
             {
               "kind": "plain",
@@ -1559,11 +1559,11 @@
     },
     {
       "cardId": "es-starter-hermana",
-      "term": "hermana",
+      "term": "la hermana",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["sister"],
-      "phonetic": "/eɾˈma.na/",
+      "phonetic": "/la eɾˈma.na/",
       "example": {
         "text": "Mi hermana tiene un perro.",
         "translation": "My sister has a dog."
@@ -1587,7 +1587,7 @@
             },
             {
               "kind": "term",
-              "text": "hermana"
+              "text": "la hermana"
             },
             {
               "kind": "plain",
@@ -1599,11 +1599,11 @@
     },
     {
       "cardId": "es-starter-amigo",
-      "term": "amigo",
+      "term": "el amigo",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["friend"],
-      "phonetic": "/aˈmi.ɣo/",
+      "phonetic": "/el aˈmi.ɣo/",
       "example": {
         "text": "Mi amigo vive en Lima.",
         "translation": "My friend lives in Lima."
@@ -1627,7 +1627,7 @@
             },
             {
               "kind": "term",
-              "text": "amigo"
+              "text": "el amigo"
             },
             {
               "kind": "plain",
@@ -1639,11 +1639,11 @@
     },
     {
       "cardId": "es-starter-amiga",
-      "term": "amiga",
+      "term": "la amiga",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["friend"],
-      "phonetic": "/aˈmi.ɣa/",
+      "phonetic": "/la aˈmi.ɣa/",
       "example": {
         "text": "Mi amiga habla francés.",
         "translation": "My friend speaks French."
@@ -1667,7 +1667,7 @@
             },
             {
               "kind": "term",
-              "text": "amiga"
+              "text": "la amiga"
             },
             {
               "kind": "plain",
@@ -1679,11 +1679,11 @@
     },
     {
       "cardId": "es-starter-nino",
-      "term": "niño",
+      "term": "el niño",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["child", "boy", "kid"],
-      "phonetic": "/ˈni.ɲo/",
+      "phonetic": "/el ˈni.ɲo/",
       "example": {
         "text": "El niño juega en el parque.",
         "translation": "The boy plays in the park."
@@ -1719,7 +1719,7 @@
             },
             {
               "kind": "term",
-              "text": "niño"
+              "text": "el niño"
             },
             {
               "kind": "plain",
@@ -1731,11 +1731,11 @@
     },
     {
       "cardId": "es-starter-nombre",
-      "term": "nombre",
+      "term": "el nombre",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["name"],
-      "phonetic": "/ˈnom.bɾe/",
+      "phonetic": "/el ˈnom.bɾe/",
       "example": {
         "text": "¿Cuál es tu nombre?",
         "translation": "What is your name?"
@@ -1759,7 +1759,7 @@
             },
             {
               "kind": "term",
-              "text": "nombre"
+              "text": "el nombre"
             },
             {
               "kind": "plain",
@@ -1771,11 +1771,11 @@
     },
     {
       "cardId": "es-starter-perro",
-      "term": "perro",
+      "term": "el perro",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["dog"],
-      "phonetic": "/ˈpe.ro/",
+      "phonetic": "/el ˈpe.ro/",
       "example": {
         "text": "El perro duerme en el sofá.",
         "translation": "The dog sleeps on the sofa."
@@ -1803,7 +1803,7 @@
             },
             {
               "kind": "term",
-              "text": "perro"
+              "text": "el perro"
             },
             {
               "kind": "plain",
@@ -1815,11 +1815,11 @@
     },
     {
       "cardId": "es-starter-gato",
-      "term": "gato",
+      "term": "el gato",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["cat"],
-      "phonetic": "/ˈɡa.to/",
+      "phonetic": "/el ˈɣa.to/",
       "example": {
         "text": "El gato está en la ventana.",
         "translation": "The cat is at the window."
@@ -1847,7 +1847,7 @@
             },
             {
               "kind": "term",
-              "text": "gato"
+              "text": "el gato"
             },
             {
               "kind": "plain",
@@ -1898,11 +1898,11 @@
     },
     {
       "cardId": "es-starter-cocina",
-      "term": "cocina",
+      "term": "la cocina",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["kitchen"],
-      "phonetic": "/koˈsi.na/",
+      "phonetic": "/la koˈsi.na/",
       "example": {
         "text": "Mi madre está en la cocina.",
         "translation": "My mother is in the kitchen."
@@ -1926,7 +1926,7 @@
             },
             {
               "kind": "term",
-              "text": "cocina"
+              "text": "la cocina"
             },
             {
               "kind": "plain",
@@ -1938,11 +1938,11 @@
     },
     {
       "cardId": "es-starter-bano",
-      "term": "baño",
+      "term": "el baño",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["bathroom", "restroom", "toilet"],
-      "phonetic": "/ˈba.ɲo/",
+      "phonetic": "/el ˈβa.ɲo/",
       "example": {
         "text": "¿Dónde está el baño?",
         "translation": "Where is the bathroom?"
@@ -1970,7 +1970,7 @@
             },
             {
               "kind": "term",
-              "text": "baño"
+              "text": "el baño"
             },
             {
               "kind": "plain",
@@ -1982,11 +1982,11 @@
     },
     {
       "cardId": "es-starter-mesa",
-      "term": "mesa",
+      "term": "la mesa",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["table"],
-      "phonetic": "/ˈme.sa/",
+      "phonetic": "/la ˈme.sa/",
       "example": {
         "text": "La comida está en la mesa.",
         "translation": "The food is on the table."
@@ -2010,7 +2010,7 @@
             },
             {
               "kind": "term",
-              "text": "mesa"
+              "text": "la mesa"
             },
             {
               "kind": "plain",
@@ -2022,11 +2022,11 @@
     },
     {
       "cardId": "es-starter-silla",
-      "term": "silla",
+      "term": "la silla",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["chair"],
-      "phonetic": "/ˈsi.ʝa/",
+      "phonetic": "/la ˈsi.ʝa/",
       "example": {
         "text": "Hay una silla en la cocina.",
         "translation": "There is a chair in the kitchen."
@@ -2050,7 +2050,7 @@
             },
             {
               "kind": "term",
-              "text": "silla"
+              "text": "la silla"
             },
             {
               "kind": "plain",
@@ -2062,11 +2062,11 @@
     },
     {
       "cardId": "es-starter-cama",
-      "term": "cama",
+      "term": "la cama",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["bed"],
-      "phonetic": "/ˈka.ma/",
+      "phonetic": "/la ˈka.ma/",
       "example": {
         "text": "La cama es muy cómoda.",
         "translation": "The bed is very comfortable."
@@ -2094,7 +2094,7 @@
             },
             {
               "kind": "term",
-              "text": "cama"
+              "text": "la cama"
             },
             {
               "kind": "plain",
@@ -2106,11 +2106,11 @@
     },
     {
       "cardId": "es-starter-puerta",
-      "term": "puerta",
+      "term": "la puerta",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["door"],
-      "phonetic": "/ˈpweɾ.ta/",
+      "phonetic": "/la ˈpweɾ.ta/",
       "example": {
         "text": "Cierra la puerta, por favor.",
         "translation": "Close the door, please."
@@ -2138,7 +2138,7 @@
             },
             {
               "kind": "term",
-              "text": "puerta"
+              "text": "la puerta"
             },
             {
               "kind": "plain",
@@ -2150,11 +2150,11 @@
     },
     {
       "cardId": "es-starter-ventana",
-      "term": "ventana",
+      "term": "la ventana",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["window"],
-      "phonetic": "/benˈta.na/",
+      "phonetic": "/la βenˈta.na/",
       "example": {
         "text": "Abre la ventana.",
         "translation": "Open the window."
@@ -2190,7 +2190,7 @@
             },
             {
               "kind": "term",
-              "text": "ventana"
+              "text": "la ventana"
             },
             {
               "kind": "plain",
@@ -2202,11 +2202,11 @@
     },
     {
       "cardId": "es-starter-llave",
-      "term": "llave",
+      "term": "la llave",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["key"],
-      "phonetic": "/ˈʝa.βe/",
+      "phonetic": "/la ˈʝa.βe/",
       "example": {
         "text": "¿Dónde están mis llaves?",
         "translation": "Where are my keys?"
@@ -2230,7 +2230,7 @@
             },
             {
               "kind": "term",
-              "text": "llave"
+              "text": "la llave"
             },
             {
               "kind": "plain",
@@ -2281,11 +2281,11 @@
     },
     {
       "cardId": "es-starter-dia",
-      "term": "día",
+      "term": "el día",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["day"],
-      "phonetic": "/ˈdi.a/",
+      "phonetic": "/el ˈdi.a/",
       "example": {
         "text": "Hoy es un buen día.",
         "translation": "Today is a good day."
@@ -2309,7 +2309,7 @@
             },
             {
               "kind": "term",
-              "text": "día"
+              "text": "el día"
             },
             {
               "kind": "plain",
@@ -2321,11 +2321,11 @@
     },
     {
       "cardId": "es-starter-noche",
-      "term": "noche",
+      "term": "la noche",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["night"],
-      "phonetic": "/ˈno.tʃe/",
+      "phonetic": "/la ˈno.tʃe/",
       "example": {
         "text": "Trabajo de noche.",
         "translation": "I work at night."
@@ -2349,7 +2349,7 @@
             },
             {
               "kind": "term",
-              "text": "noche"
+              "text": "la noche"
             },
             {
               "kind": "plain",
@@ -2361,11 +2361,11 @@
     },
     {
       "cardId": "es-starter-manana",
-      "term": "mañana",
+      "term": "la mañana",
       "partOfSpeech": "noun",
       "gender": "feminine",
-      "answers": ["morning", "tomorrow"],
-      "phonetic": "/maˈɲa.na/",
+      "answers": ["morning"],
+      "phonetic": "/la maˈɲa.na/",
       "example": {
         "text": "Corro por la mañana.",
         "translation": "I run in the morning."
@@ -2389,7 +2389,7 @@
             },
             {
               "kind": "term",
-              "text": "mañana"
+              "text": "la mañana"
             },
             {
               "kind": "plain",
@@ -2401,11 +2401,11 @@
     },
     {
       "cardId": "es-starter-semana",
-      "term": "semana",
+      "term": "la semana",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["week"],
-      "phonetic": "/seˈma.na/",
+      "phonetic": "/la seˈma.na/",
       "example": {
         "text": "Voy al gimnasio tres veces por semana.",
         "translation": "I go to the gym three times a week."
@@ -2429,7 +2429,7 @@
             },
             {
               "kind": "term",
-              "text": "semana"
+              "text": "la semana"
             },
             {
               "kind": "plain",
@@ -2441,11 +2441,11 @@
     },
     {
       "cardId": "es-starter-ano",
-      "term": "año",
+      "term": "el año",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["year"],
-      "phonetic": "/ˈa.ɲo/",
+      "phonetic": "/el ˈa.ɲo/",
       "example": {
         "text": "Tengo veinte años.",
         "translation": "I'm twenty years old."
@@ -2469,7 +2469,7 @@
             },
             {
               "kind": "term",
-              "text": "año"
+              "text": "el año"
             },
             {
               "kind": "plain",
@@ -2481,11 +2481,11 @@
     },
     {
       "cardId": "es-starter-hora",
-      "term": "hora",
+      "term": "la hora",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["hour", "time"],
-      "phonetic": "/ˈo.ɾa/",
+      "phonetic": "/la ˈo.ɾa/",
       "example": {
         "text": "¿Qué hora es?",
         "translation": "What time is it?"
@@ -2505,7 +2505,7 @@
             },
             {
               "kind": "term",
-              "text": "hora"
+              "text": "la hora"
             },
             {
               "kind": "plain",
@@ -2552,11 +2552,11 @@
     },
     {
       "cardId": "es-starter-tiempo",
-      "term": "tiempo",
+      "term": "el tiempo",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["time", "weather"],
-      "phonetic": "/ˈtjem.po/",
+      "phonetic": "/el ˈtjem.po/",
       "example": {
         "text": "No tengo tiempo.",
         "translation": "I don't have time."
@@ -2580,7 +2580,7 @@
             },
             {
               "kind": "term",
-              "text": "tiempo"
+              "text": "el tiempo"
             },
             {
               "kind": "plain",
@@ -2631,11 +2631,11 @@
     },
     {
       "cardId": "es-starter-trabajo",
-      "term": "trabajo",
+      "term": "el trabajo",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["work", "job"],
-      "phonetic": "/tɾaˈβa.xo/",
+      "phonetic": "/el tɾaˈβa.xo/",
       "example": {
         "text": "Mi trabajo está cerca.",
         "translation": "My job is nearby."
@@ -2659,7 +2659,7 @@
             },
             {
               "kind": "term",
-              "text": "trabajo"
+              "text": "el trabajo"
             },
             {
               "kind": "plain",
@@ -2671,11 +2671,11 @@
     },
     {
       "cardId": "es-starter-escuela",
-      "term": "escuela",
+      "term": "la escuela",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["school"],
-      "phonetic": "/esˈkwe.la/",
+      "phonetic": "/la esˈkwe.la/",
       "example": {
         "text": "Los niños van a la escuela.",
         "translation": "The children go to school."
@@ -2703,7 +2703,7 @@
             },
             {
               "kind": "term",
-              "text": "escuela"
+              "text": "la escuela"
             },
             {
               "kind": "plain",
@@ -2832,11 +2832,11 @@
     },
     {
       "cardId": "es-starter-libro",
-      "term": "libro",
+      "term": "el libro",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["book"],
-      "phonetic": "/ˈli.βɾo/",
+      "phonetic": "/el ˈli.βɾo/",
       "example": {
         "text": "El libro está en la mesa.",
         "translation": "The book is on the table."
@@ -2864,7 +2864,7 @@
             },
             {
               "kind": "term",
-              "text": "libro"
+              "text": "el libro"
             },
             {
               "kind": "plain",
@@ -2956,11 +2956,11 @@
     },
     {
       "cardId": "es-starter-ciudad",
-      "term": "ciudad",
+      "term": "la ciudad",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["city", "town"],
-      "phonetic": "/sjuˈðað/",
+      "phonetic": "/la sjuˈðað/",
       "example": {
         "text": "La ciudad es muy bonita.",
         "translation": "The city is very pretty."
@@ -2972,11 +2972,11 @@
     },
     {
       "cardId": "es-starter-calle",
-      "term": "calle",
+      "term": "la calle",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["street"],
-      "phonetic": "/ˈka.ʝe/",
+      "phonetic": "/la ˈka.ʝe/",
       "example": {
         "text": "Mi casa está en esta calle.",
         "translation": "My house is on this street."
@@ -2984,11 +2984,11 @@
     },
     {
       "cardId": "es-starter-tienda",
-      "term": "tienda",
+      "term": "la tienda",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["store", "shop"],
-      "phonetic": "/ˈtjen.da/",
+      "phonetic": "/la ˈtjen.da/",
       "example": {
         "text": "La tienda abre a las nueve.",
         "translation": "The store opens at nine."
@@ -3000,11 +3000,11 @@
     },
     {
       "cardId": "es-starter-mercado",
-      "term": "mercado",
+      "term": "el mercado",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["market"],
-      "phonetic": "/meɾˈka.ðo/",
+      "phonetic": "/el meɾˈka.ðo/",
       "example": {
         "text": "Compro fruta en el mercado.",
         "translation": "I buy fruit at the market."
@@ -3034,11 +3034,11 @@
     },
     {
       "cardId": "es-starter-dinero",
-      "term": "dinero",
+      "term": "el dinero",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["money"],
-      "phonetic": "/diˈne.ɾo/",
+      "phonetic": "/el diˈne.ɾo/",
       "example": {
         "text": "No tengo dinero.",
         "translation": "I don't have any money."
@@ -3050,11 +3050,11 @@
     },
     {
       "cardId": "es-starter-precio",
-      "term": "precio",
+      "term": "el precio",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["price"],
-      "phonetic": "/ˈpɾe.sjo/",
+      "phonetic": "/el ˈpɾe.sjo/",
       "example": {
         "text": "¿Cuál es el precio?",
         "translation": "What is the price?"
@@ -3084,11 +3084,11 @@
     },
     {
       "cardId": "es-starter-banco",
-      "term": "banco",
+      "term": "el banco",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["bank"],
-      "phonetic": "/ˈbaŋ.ko/",
+      "phonetic": "/el ˈβaŋ.ko/",
       "example": {
         "text": "El banco abre a las nueve.",
         "translation": "The bank opens at nine."
@@ -3100,11 +3100,11 @@
     },
     {
       "cardId": "es-starter-estacion",
-      "term": "estación",
+      "term": "la estación",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["station"],
-      "phonetic": "/es.taˈsjon/",
+      "phonetic": "/la es.taˈsjon/",
       "example": {
         "text": "La estación está lejos.",
         "translation": "The station is far."
@@ -3112,11 +3112,11 @@
     },
     {
       "cardId": "es-starter-carro",
-      "term": "carro",
+      "term": "el carro",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["car"],
-      "phonetic": "/ˈka.ro/",
+      "phonetic": "/el ˈka.ro/",
       "example": {
         "text": "Mi carro es azul.",
         "translation": "My car is blue."
@@ -3128,11 +3128,11 @@
     },
     {
       "cardId": "es-starter-autobus",
-      "term": "autobús",
+      "term": "el autobús",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["bus"],
-      "phonetic": "/aw.toˈβus/",
+      "phonetic": "/el aw.toˈβus/",
       "example": {
         "text": "Tomo el autobús a las siete.",
         "translation": "I take the bus at seven."
@@ -3144,11 +3144,11 @@
     },
     {
       "cardId": "es-starter-tren",
-      "term": "tren",
+      "term": "el tren",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["train"],
-      "phonetic": "/tɾen/",
+      "phonetic": "/el tɾen/",
       "example": {
         "text": "El tren llega a las diez.",
         "translation": "The train arrives at ten."
@@ -3171,11 +3171,11 @@
     },
     {
       "cardId": "es-starter-parque",
-      "term": "parque",
+      "term": "el parque",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["park"],
-      "phonetic": "/ˈpaɾ.ke/",
+      "phonetic": "/el ˈpaɾ.ke/",
       "example": {
         "text": "Caminamos en el parque.",
         "translation": "We walk in the park."
@@ -3194,11 +3194,11 @@
     },
     {
       "cardId": "es-starter-hotel",
-      "term": "hotel",
+      "term": "el hotel",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["hotel"],
-      "phonetic": "/oˈtel/",
+      "phonetic": "/el oˈtel/",
       "example": {
         "text": "El hotel está cerca del mar.",
         "translation": "The hotel is near the sea."
@@ -3210,11 +3210,11 @@
     },
     {
       "cardId": "es-starter-playa",
-      "term": "playa",
+      "term": "la playa",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["beach"],
-      "phonetic": "/ˈpla.ʝa/",
+      "phonetic": "/la ˈpla.ʝa/",
       "example": {
         "text": "Vamos a la playa.",
         "translation": "Let's go to the beach."
@@ -3226,11 +3226,11 @@
     },
     {
       "cardId": "es-starter-mar",
-      "term": "mar",
+      "term": "el mar",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["sea", "ocean"],
-      "phonetic": "/maɾ/",
+      "phonetic": "/el maɾ/",
       "example": {
         "text": "El mar está tranquilo.",
         "translation": "The sea is calm."
@@ -3242,11 +3242,11 @@
     },
     {
       "cardId": "es-starter-sol",
-      "term": "sol",
+      "term": "el sol",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["sun"],
-      "phonetic": "/sol/",
+      "phonetic": "/el sol/",
       "example": {
         "text": "Hace mucho sol.",
         "translation": "It's very sunny."
@@ -3269,11 +3269,11 @@
     },
     {
       "cardId": "es-starter-ropa",
-      "term": "ropa",
+      "term": "la ropa",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["clothes", "clothing"],
-      "phonetic": "/ˈro.pa/",
+      "phonetic": "/la ˈro.pa/",
       "example": {
         "text": "Necesito ropa nueva.",
         "translation": "I need new clothes."
@@ -3281,11 +3281,11 @@
     },
     {
       "cardId": "es-starter-zapato",
-      "term": "zapato",
+      "term": "el zapato",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["shoe"],
-      "phonetic": "/saˈpa.to/",
+      "phonetic": "/el saˈpa.to/",
       "example": {
         "text": "Estos zapatos son cómodos.",
         "translation": "These shoes are comfortable."
@@ -3297,11 +3297,11 @@
     },
     {
       "cardId": "es-starter-camisa",
-      "term": "camisa",
+      "term": "la camisa",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["shirt"],
-      "phonetic": "/kaˈmi.sa/",
+      "phonetic": "/la kaˈmi.sa/",
       "example": {
         "text": "La camisa es blanca.",
         "translation": "The shirt is white."
@@ -3313,11 +3313,11 @@
     },
     {
       "cardId": "es-starter-cabeza",
-      "term": "cabeza",
+      "term": "la cabeza",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["head"],
-      "phonetic": "/kaˈβe.sa/",
+      "phonetic": "/la kaˈβe.sa/",
       "example": {
         "text": "Me duele la cabeza.",
         "translation": "My head hurts."
@@ -3325,11 +3325,11 @@
     },
     {
       "cardId": "es-starter-mano",
-      "term": "mano",
+      "term": "la mano",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["hand"],
-      "phonetic": "/ˈma.no/",
+      "phonetic": "/la ˈma.no/",
       "example": {
         "text": "Lávate las manos.",
         "translation": "Wash your hands."
@@ -3341,11 +3341,11 @@
     },
     {
       "cardId": "es-starter-ojo",
-      "term": "ojo",
+      "term": "el ojo",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["eye"],
-      "phonetic": "/ˈo.xo/",
+      "phonetic": "/el ˈo.xo/",
       "example": {
         "text": "Tiene los ojos verdes.",
         "translation": "She has green eyes."
@@ -3357,11 +3357,11 @@
     },
     {
       "cardId": "es-starter-medico",
-      "term": "médico",
+      "term": "el médico",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["doctor"],
-      "phonetic": "/ˈme.ði.ko/",
+      "phonetic": "/el ˈme.ði.ko/",
       "example": {
         "text": "Necesito ver al médico.",
         "translation": "I need to see the doctor."
@@ -3373,11 +3373,11 @@
     },
     {
       "cardId": "es-starter-hospital",
-      "term": "hospital",
+      "term": "el hospital",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["hospital"],
-      "phonetic": "/os.piˈtal/",
+      "phonetic": "/el os.piˈtal/",
       "example": {
         "text": "El hospital está abierto.",
         "translation": "The hospital is open."
@@ -3433,11 +3433,11 @@
     },
     {
       "cardId": "es-starter-telefono",
-      "term": "teléfono",
+      "term": "el teléfono",
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["phone", "telephone"],
-      "phonetic": "/teˈle.fo.no/",
+      "phonetic": "/el teˈle.fo.no/",
       "example": {
         "text": "Mi teléfono no funciona.",
         "translation": "My phone doesn't work."
@@ -3526,11 +3526,11 @@
     },
     {
       "cardId": "es-starter-musica",
-      "term": "música",
+      "term": "la música",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["music"],
-      "phonetic": "/ˈmu.si.ka/",
+      "phonetic": "/la ˈmu.si.ka/",
       "example": {
         "text": "Escucho música en el autobús.",
         "translation": "I listen to music on the bus."
@@ -3542,11 +3542,11 @@
     },
     {
       "cardId": "es-starter-pelicula",
-      "term": "película",
+      "term": "la película",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["movie", "film"],
-      "phonetic": "/peˈli.ku.la/",
+      "phonetic": "/la peˈli.ku.la/",
       "example": {
         "text": "La película empieza a las ocho.",
         "translation": "The movie starts at eight."
@@ -3558,11 +3558,11 @@
     },
     {
       "cardId": "es-starter-fiesta",
-      "term": "fiesta",
+      "term": "la fiesta",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["party"],
-      "phonetic": "/ˈfjes.ta/",
+      "phonetic": "/la ˈfjes.ta/",
       "example": {
         "text": "Hay una fiesta el sábado.",
         "translation": "There's a party on Saturday."

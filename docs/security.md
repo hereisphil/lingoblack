@@ -30,7 +30,7 @@ Update this file when a rule changes. A rule listed here should have a test or a
 ### Errors never leak
 
 - Every error is `{ "error": { "code": "…" } }` with a stable code (`apps/api/src/lib/errors.ts`). No sentences, stack traces or SQL errors.
-- A thrown error is logged on the server and answered as `INTERNAL_ERROR` (`app.onError`). Unknown routes answer `NOT_FOUND`.
+- A thrown error is logged on the server, without a query's values ([Logs and privacy](#logs-and-privacy)), and answered as `INTERNAL_ERROR` (`app.onError`). An unexpected error inside Better Auth takes the same path (#186). Unknown routes answer `NOT_FOUND`.
 
 ### Origin and exposure
 
@@ -147,6 +147,7 @@ So the limits that matter are the account's daily ones on Free, not the size of 
 | Every GitHub Action is pinned to a full commit SHA, so a moved tag can't change what CI and the deploys run. CI fails an action used by tag or branch, and Dependabot proposes updates weekly (#171) | `.github/workflows/`, `.github/dependabot.yml`, [dependencies.md](./dependencies.md#github-actions) |
 | Read-only `GITHUB_TOKEN` on verify and deploy jobs | `permissions: contents: read` |
 | A job that can write runs no package code: no `bun`, `bunx`, `npm`, `npx`, `pnpm` or `yarn`, no `setup-bun` or `setup-node`, and no checkout of the repository, whose scripts and hooks would then be on disk. Every workflow names its permissions, so the repository default can't widen them. CI fails otherwise; it would have failed the weekly update before #183 split it | `scripts/check-workflows.ts`, "Write Jobs Run No Package Code" in `verify.yml` |
+| An agent takes instructions only from issues the owner wrote. The repository is public with no limit on who may open an issue or comment, and `/issue` works with the owner's `gh` login, so a stranger's text would otherwise become commands. The skill lists only the owner's issues, and checks who wrote and last edited an issue before it reads the body, because an account with write access can edit the owner's. It leaves out comments by others. An issue by someone else starts only after the owner has seen a summary and said yes (#186, checked on 2026-12-23) | `.cursor/skills/issue/SKILL.md`, "Whose issue it is". It is a rule for the agent, not something GitHub enforces |
 | Finished issues are closed with `GITHUB_TOKEN` alone (`issues: write`, and read access to the code and pull requests). No personal token is stored for it (#345) | `.github/workflows/close-finished-issues.yml` |
 | `stage` and `main` take only pull requests, admins included, with `validate` passed on an up-to-date branch, signed commits and no force pushes. The deploys rely on this and don't run `validate` again (#215) | Branch protection |
 | Only `stage` deploys to staging and only `main` to production. The `staging` and `production` environments allow only that branch, and each deploy job also checks `github.ref`, so a dispatch on another branch is skipped before it reaches the environment (#183). Checked on 2026-12-09: `staging.yml` dispatched on `dev` was skipped, its job running no step | Settings → Environments, `if:` in `staging.yml` and `production.yml` |
@@ -216,7 +217,7 @@ Only the owner can do these: they need a new Cloudflare token and GitHub's secre
 ## Compliance
 
 - **Accessibility:** axe (WCAG 2.2 AA) runs in CI on every preview in both themes.
-- **Terms and community rules** (#170): `/terms` covers the 13+ age requirement (COPPA), the license to show learners' mnemonics, reporting, and DMCA notices. `/code-of-conduct` says what a mnemonic may and may not be. Both are in `apps/web/src/routes/_marketing/`. Reports and notices go to hello@phillipcantu.com, and Arizona law applies. Sign-up asks the learner to tick "I am 13 or older, and I accept the Terms of Service". The API refuses a sign-up without the current `TERMS_VERSION` (`TERMS_NOT_ACCEPTED`) and records `terms_version` and `terms_accepted_at` on the user, so a change to the Terms can tell who accepted which version.
+- **Terms and community rules** (#170): `/terms` covers the 13+ age requirement (COPPA), the license to show learners' mnemonics, reporting, and DMCA notices. `/code-of-conduct` says what a mnemonic may and may not be. Both are in `apps/web/src/routes/_marketing/`. Reports and notices go to phil@lingoblack.com, and Arizona law applies. Sign-up asks the learner to tick "I am 13 or older, and I accept the Terms of Service". The API refuses a sign-up without the current `TERMS_VERSION` (`TERMS_NOT_ACCEPTED`) and records `terms_version` and `terms_accepted_at` on the user, so a change to the Terms can tell who accepted which version.
 - **Privacy policy** (#170): `/privacy` lists every table that holds personal data (since #191, `invites` too: which account used a code, and when; since #182, `study_quarter_hours`; since #249, `learner_settings`), Cloudflare, Have I Been Pwned and PostHog (#211), how long each thing is kept, and how to ask for a copy or a deletion (GDPR / CCPA). Its promises rely on the daily cleanup (see Rate limiting). If a table, a third party or a retention period changes, change `privacy.tsx` in the same pull request.
 - **PostHog** (#211): cookieless product analytics on production only. The browser talks to LingoBlack's `/api/pulse/*`, which forwards to PostHog's EU hosts. The proxy deletes `Cookie` and `Authorization` before forwarding, and sets `X-Forwarded-For` from `CF-Connecting-IP`. No database, no session lookup, no rate-limit row. The Content Security Policy (#168) needs no PostHog hostname, because every request is same-origin.
 - [ ] **Register a DMCA designated agent before #114 opens sign-up.** The Terms describe DMCA notices, but the safe harbor only protects LingoBlack once an agent is registered in the Copyright Office's [DMCA Designated Agent Directory](https://copyright.gov/dmca-directory/). Online only, $6, and it expires 3 years after it was filed or last changed (a reminder email comes first). The directory is public: a P.O. box is allowed for the agent's address. Afterwards, name the agent in the "Copyright complaints" section of `terms.tsx`, exactly as registered.
@@ -284,12 +285,13 @@ Real sign-in replaced the prototype's seeded learner. Better Auth already does m
 
 The beta is invite-only. The API enforces it wherever this code is deployed: staging once #191 reaches it, production with #114. How it works, and the scripts that make, list and revoke codes, are in `apps/api/README.md`, "Invite codes".
 
-- [x] A sign-up needs an unused, unrevoked invite code. Each code makes exactly one account: it is claimed in one `UPDATE … WHERE claimed_at IS NULL AND revoked_at IS NULL` just before the account is made, and a test races two sign-ups on one code and gets one account (`apps/api/src/lib/auth.test.ts`, "invite codes").
+- [x] A sign-up needs an unused, unrevoked invite code. Each code makes exactly one account. With account emails off, and for Google always, it is claimed in one `UPDATE … WHERE claimed_at IS NULL AND revoked_at IS NULL` just before the account is made, and a test races two sign-ups on one code and gets one account (`apps/api/src/lib/auth.test.ts`, "invite codes").
 - [x] The code is checked in `hooks.before`, before the ~110 ms scrypt hash (#176), so a guessed code costs milliseconds. Sign-up's 5-a-minute limit covers guessing, and a code is 130 random bits.
-- [x] Missing, unknown, used and revoked codes all answer `INVITE_INVALID`, so the answer never says which codes exist.
+- [x] **With account emails on, a code is used up when an email is confirmed, not at sign-up** (#363, decided by the owner). Until then the same code can sign up again with another address, 3 tries in all, so one code can't email many strangers. Each new try deletes the unconfirmed account before it, so its link stops working. The first account to confirm claims the code in one conditional statement, and only an account that never confirmed, signed in or added a course can be deleted. Tested with sign-ups and confirmations racing (`account-emails.test.ts`, "the invite code, until an email is confirmed").
+- [x] Missing, unknown, used, out-of-tries and revoked codes all answer `INVITE_INVALID`, so the answer never says which codes exist.
 - [x] Only a code's SHA-256 hash is stored, in the `invites` table. Codes are never in the repo (it is public) or in Worker secrets. `db:create-invites` prints each code once, and the owner keeps them outside the repo (the ignored `.cf/`).
 - [x] A taken email, a breached password or a refused name never uses up a code: Better Auth checks the first two, and LingoBlack the third, before the claim. If the account still can't be made after it, the sign-up gives the code back (`releaseInvite`, tested with two sign-ups racing for one email).
-- [x] A code that leaked is stopped with `db:invites --revoke`. Revoking a used code doesn't touch its account.
+- [x] A code that leaked is stopped with `db:invites --revoke`. Revoking a used code doesn't touch its account. An account still waiting to confirm its email can't confirm it once the code is revoked (#363).
 - [x] Staging's database has 50 codes (made 2026-11-22). Production has its own, made with `db:create-invites --target production --yes`: a code made for one never works on the other.
 - [x] An invite link (`/signup?invite=CODE`, what `db:create-invites` prints) still works after #198 made sign-up start from a course. The web app keeps the code in `sessionStorage` for the tab, then sends the visitor to `/courses?welcome=true` to pick one. The code fills the field at the form, and is sent nowhere else. Nothing changes on the API.
 
@@ -297,7 +299,7 @@ The beta is invite-only. The API enforces it wherever this code is deployed: sta
 
 Confirming an email, resetting a password, and one welcome email. Built 2026-12-11. The code is `apps/api/src/lib/auth.ts` and `apps/api/src/email/`; the tests are `apps/api/src/lib/account-emails.test.ts`.
 
-**The service: Cloudflare Email Service.** A Workers binding (`send_email`, named `EMAIL`, in `apps/api/wrangler.jsonc`), so no API key sits in the Worker or in a secret. It sends from `no-reply@lingoblack.com`, the only sender the binding allows (`allowed_sender_addresses`). Read from Cloudflare's docs on 2026-12-11:
+**The service: Cloudflare Email Service.** A Workers binding (`send_email`, named `EMAIL`, in `apps/api/wrangler.jsonc`), so no API key sits in the Worker or in a secret. It sends from two addresses, the only senders the binding allows (`allowed_sender_addresses`): `no-reply@lingoblack.com` for the automatic emails, and `phil@lingoblack.com` for the welcome email (#364). Read from Cloudflare's docs on 2026-12-11:
 
 - **Workers Free** sends only to verified destination addresses on the account: someone adds the address in the dashboard and clicks Cloudflare's link. A learner's address is never one, so a send to them fails with `E_RECIPIENT_PLAN_RESTRICTED`.
 - **Workers Paid** (5 USD a month) sends to anyone, with 3,000 emails a month included, then 0.35 USD per 1,000. Sends to verified addresses are free on both plans and count toward no limit.
@@ -316,7 +318,12 @@ Production stays off because, on Free, no invitee would get the email, so none c
 **What it does, with account emails on:**
 
 - [x] Sign-up opens no session. A link goes to the address, and opening it confirms the email and signs the learner in (`autoSignInAfterVerification`). The link works for one hour. A sign-in before confirming answers `EMAIL_NOT_VERIFIED` and sends a new link, so accounts made before account emails were on confirm at their next sign-in.
-- [x] Sign-up answers `200 {"status":true}` for a new and a registered email alike: the same status, body and headers, and about the same time, since the password is hashed either way (`account-emails.test.ts` checks all four). A registered email still uses up the invite, or a code left open afterwards would tell. Its owner gets a "someone tried to sign up with your email" message with a link to reset, or a new confirmation link if they never confirmed (`onExistingUserSignUp`).
+- [x] Sign-up answers `200 {"status":true}` for a new and a registered email alike: the same status, body and headers, and about the same time, since the password is hashed either way (`account-emails.test.ts` checks all four). The invite does the same for both too (#363): its try is spent, and the account an earlier try made is deleted, before the address is looked up. A refused sign-up gives the try back for both, and two sign-ups at once for one new address both answer `200`, as they do for a registered one. Its owner gets a "someone tried to sign up with your email" message with a link to reset, or a new confirmation link if they never confirmed (`onExistingUserSignUp`).
+- [x] **What trying a code again later tells** (#363). Someone signs up with another person's address, then tries the same code again after a while:
+  - The code still works: either the address already had an account, or its owner never opened the link. The two look the same, and nothing in the answer or the tries left separates them.
+  - The code is used up, with tries left: the address had no account, and its owner has just confirmed one made with that code. This is what "used up when confirmed" means, so it can't be hidden. It takes the owner opening a link they didn't ask for, and it says nothing about an account that existed before.
+  - Rejected: using the code up at sign-up, which says nothing later but leaves someone with a mistyped address stuck. Rejected: a time limit on the code, which adds a wait and hides nothing more.
+- [ ] **A sign-in after a sign-up still tells** (found in #363, there since #175). Sign up with someone's address and a password, then sign in with both: a new address answers `403 EMAIL_NOT_VERIFIED`, a registered one `401 INVALID_EMAIL_OR_PASSWORD`. It costs an invite try, and the address's owner gets an email. Decide before account emails are on in production: the same answer for both would also stop telling a learner to confirm their email first.
 - [x] "Forgot password?" answers the same whether or not the email has an account. The new password keeps sign-up's rules and the breach check, and a reset signs out every device (`revokeSessionsOnPasswordReset`). Klopo's `authors@lingoblack.invalid` never gets a reset token: the request gets the answer anyone else would.
 - [x] One welcome email, after the first confirmation only. Transactional: what LingoBlack is and a link to the dashboard, with no promotion, so no unsubscribe link. It is the only signed one, by Phillip Cantu, and it invites a reply (#331). A password reset reads as more trustworthy without a personal note.
 - [x] **Sending never shows in an answer.** Every email goes out after the answer, on the request's `waitUntil` (`apps/api/src/lib/background.ts`), so a send's time or failure can't tell anyone whether an account exists. A failed send is logged by its Email Service code alone (`E_RECIPIENT_PLAN_RESTRICTED`, `E_DAILY_LIMIT_EXCEEDED`, `E_RATE_LIMIT_EXCEEDED`, `E_RECIPIENT_SUPPRESSED` and the rest), never with the address.
@@ -324,7 +331,8 @@ Production stays off because, on Free, no invitee would get the email, so none c
 - [x] The copy lives in `apps/api/src/email/messages.ts`, one template per email with `{brand}` filled in, keyed by the learner's `uiLocale`. An `es-419` entry is the only change a translation needs. A learner's name never goes in an email: anyone can type one at sign-up with someone else's address.
 - [x] **Every email ends with a footer** (#331), in the HTML and in the plain text: a link to the homepage, the Privacy Policy and the Terms, "© {year} LingoBlack", and one line that says why the person got it. The three links are built from `BETTER_AUTH_URL`, so a staging email links to staging (`render.ts`, tested in `messages.test.ts`).
 - [x] **No unsubscribe link, on any of the four** (#331). Someone who opted out of confirm, reset or "someone tried to sign up" could no longer confirm or reset, so those say why they were sent instead (decided 2026-12-15). The welcome email goes once, so it has nothing to turn off. The first optional email (study reminders, news) brings a real unsubscribe. A test fails if the word appears in any of them.
-- [x] **A reply reaches a person** (#331). Every email carries `replyTo: hello@phillipcantu.com`, the address the Privacy Policy and the Terms already give. It is one constant, `REPLY_TO` in `apps/api/src/email/send.ts`, where the `lingoblack.com` inbox from #333 replaces it. The sender stays `no-reply@lingoblack.com`. Rejected: sending from the reply address, which the binding refuses.
+- [x] **A reply reaches a person, and the welcome email comes from one** (#331, #364). Every email carries `replyTo: phil@lingoblack.com`, the Zoho inbox from #333 and the address the Privacy Policy, the Terms and the Code of Conduct give. It is one constant, `REPLY_TO` in `apps/api/src/email/send.ts`. The welcome email is also sent from it, as "Phil at LingoBlack": Phillip signs it and asks for a reply, so it should come from him. Confirm, reset and "someone tried to sign up" keep `no-reply@lingoblack.com` as the sender, since they are automatic and nobody signs them. `senderOf` in `send.ts` picks the sender, and the binding allows these two addresses and no other. Decided 2026-12-22. Rejected: every email from `no-reply@lingoblack.com` with replies sent to an address on another domain, which was the plan until the inbox existed (#331). Rejected: all four from `phil@lingoblack.com`, since a password reset reads as more trustworthy without a person's name on it.
+- [ ] `phil@lingoblack.com` gets mail from outside, and an answer from it passes SPF, DKIM and DMARC. The domain is on `p=reject`, so a failure means refused mail. Then send the welcome email from staging and reply to it (#364).
 - [x] **Dark mode** (#331). One mail app's dark mode had turned the amber button brown with pale text. Each email now declares `color-scheme: light dark` (two meta tags and `:root`), and one `<style>` block gives the dark colors under `prefers-color-scheme: dark`: a near-black page, a dark card, light text, and the same amber button with dark text. A mail app that honors the declaration uses these and recolors nothing. Every color is also inline, so an app that drops `<style>` shows the light email. Gmail's apps ignore the declaration and recolor by their own rules, which no markup turns off. Checked in Chrome, light and dark, on 2026-12-22.
 - [ ] Check the button in the Gmail and Apple Mail apps and in one app that recolors emails, with all four sent from staging to a verified address, and reply to one (#331).
 
@@ -380,20 +388,37 @@ Built 2026-12-14 with Better Auth's passkey plugin (`@better-auth/passkey`, Simp
 
 ### Logs and privacy
 
-- [x] Never log passwords, tokens, cookies or the body of an `/api/auth/*` request. `handleError` logs only the thrown error, and LingoBlack logs nothing else. A test runs sign-up, refused sign-ups, wrong and right sign-ins, a cross-origin write, a rate-limited burst and sign-out, and proves no log line holds a password, a session token or a cookie name (`apps/api/src/lib/auth.test.ts`, "the logs").
+- [x] Never log passwords, tokens, cookies or the body of an `/api/auth/*` request. A test runs sign-up, refused sign-ups, wrong and right sign-ins, a cross-origin write, a rate-limited burst and sign-out, and proves no log line holds a password, a session token or a cookie name (`apps/api/src/lib/auth.test.ts`, "the logs").
+- [x] **A failed D1 statement logs no values** (#186, answered 2026-12-23). The first audit asked whether one could put a session token, an email or a password hash in the log. It could. The test above missed it: it only ran statements that worked, and it read the log as JSON, which leaves out an error's message. On the local Worker, a sign-up whose `accounts` insert failed logged the new password's hash, twice.
+
+  | What fails | What it carried | Now |
+  | --- | --- | --- |
+  | A Drizzle query | Every bound value, in the error's message, its stack and `params` | The SQL with its `?`, D1's reason and the stack |
+  | A D1 statement or batch, raw | Column names only (`UNIQUE constraint failed: users.email`) | Unchanged |
+  | A value D1 can't bind (`D1_TYPE_ERROR`) | That value, in the error and its cause | The type, without the value |
+  | Better Auth's own log | The same Drizzle error, as the message, a detail or another error's `cause` | Cleaned the same way |
+  | An error Better Auth didn't expect | The same Drizzle error, printed by its router past any logger setting | Thrown to `handleError` (`onAPIError.throw`) |
+
+  The cleaning is `loggable` in `apps/api/src/lib/loggable.ts`. `handleError`, `later` and Better Auth's `logger` all use it, and a new place that logs a caught error must too. Tested with real failing statements in `loggable.test.ts` and in "the logs".
 - [x] Better Auth's session rows keep an IP address (from `cf-connecting-ip`) and a user agent until the session ends or expires (7 days after the last visit). The daily cleanup deletes an expired row within a day. The Privacy Policy lists both (#170).
 - [x] Deleting an account removes sessions, accounts, progress and reviews, and keeps mnemonics with `author: null`. The tables cascade that way, and a test deletes a signed-up learner and checks each one (`apps/api/src/lib/auth.test.ts`, "deleting a learner"). There is no "Delete my account" button yet: Better Auth's `deleteUser` is off. The Privacy Policy tells a learner to email from their account's address, and the account is deleted by hand.
 
 ## Open issues
 
-| Issue | What |
-| --- | --- |
-| #168 | Security headers and a Content Security Policy on the Worker and the API |
-| #169 | Rate limiting, an `Origin` check, and cookie and OAuth rules before real sign-in (#108, #107) |
-| #170 | Terms of Service, Privacy Policy and a Community Code of Conduct |
-| #175 | Email verification and password reset, so sign-up stops revealing existing accounts |
-| #178 | Research: which pages are server-rendered or static, including what the public catalog may cache |
-| #176 | Measure password hashing against the Workers CPU limit on staging |
-| #191 | Invite-only sign-up: single-use invite codes for the beta |
-| #171 | Pin GitHub Actions to commit SHAs |
-| #182 | Cap how much one learner can write to and read from the database (limits above, in "The database's limits") |
+Every issue a security review of LingoBlack led to. Closed ones stay listed, with the day they closed, so a rule above can be traced to its issue. On 2026-12-23 only #186 is open.
+
+| Issue | What | State |
+| --- | --- | --- |
+| #168 | Security headers and a Content Security Policy on the Worker and the API | Closed 2026-12-02 |
+| #169 | Rate limiting, an `Origin` check, and cookie and OAuth rules before real sign-in (#108, #107) | Closed 2026-11-20 |
+| #170 | Terms of Service, Privacy Policy and a Community Code of Conduct | Closed 2026-11-22 |
+| #171 | Pin GitHub Actions to commit SHAs | Closed 2026-12-09 |
+| #175 | Email verification and password reset, so sign-up stops revealing existing accounts | Closed 2026-12-22 |
+| #176 | Measure password hashing against the Workers CPU limit on staging | Closed 2026-11-21 |
+| #178 | Research: which pages are server-rendered or static, including what the public catalog may cache | Closed 2026-12-12 |
+| #182 | Cap how much one learner can write to and read from the database (limits above, in "The database's limits") | Closed 2026-12-02 |
+| #183 | Least privilege in CI: the weekly dependency update, and which workflow may start a deploy | Closed 2026-12-11 |
+| #184 | Harden sign-up, the auth routes nothing uses and the staging gate | Closed 2026-12-02 |
+| #185 | Smaller hardening across the web app, the import script, rate-limit rows and local development | Closed 2026-12-02 |
+| #186 | The first audit's open questions, and a second audit pass | Open. The logs question is answered in [Logs and privacy](#logs-and-privacy) |
+| #191 | Invite-only sign-up: single-use invite codes for the beta | Closed 2026-11-22 |
