@@ -66,6 +66,7 @@ Not measured. No engine offered the switch in the state it was in.
 - **ChatGPT, signed out:** the composer can turn web search on and has nothing to turn it off. Prompt 17 was asked once without the switch and it searched anyway: "I couldn't find a well-established product or company specifically named LingoBlack", with LingoBlank, LingoBlend and LinGo Play offered in its place.
 - **Claude and Gemini:** no switch was found in the composer, and both searched by themselves.
 - **Copilot Search:** it is a search page.
+- **Checked again on 2026-12-23,** menus included: Claude, ChatGPT (signed out), Gemini and Perplexity still have no switch to turn search off. ChatGPT's settings need a sign-in.
 
 What the models know by themselves is still unknown. The likely answer on day one is nothing, since the name is three weeks old. A signed-in ChatGPT or Claude chat with search turned off in its settings would answer it, in the first monthly run (#214).
 
