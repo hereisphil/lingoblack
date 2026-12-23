@@ -169,14 +169,14 @@ USPTO Trademark Search (`tmsearch.uspto.gov`), filtered to classes 009 (software
 
 ## The handle, network by network
 
-Three networks carry `lingoblackapp` since 2026-12-22 (#224). The owner is claiming X next. Instagram and Facebook are not planned (decided 2026-12-23).
+Four networks carry `lingoblackapp`: three since 2026-12-22, and X since 2026-12-23 (#224). Instagram and Facebook are not planned (decided 2026-12-23).
 
 | Network | Handle | Status | Address |
 | --- | --- | --- | --- |
 | LinkedIn | `lingoblackapp`, a Page named LingoBlack | Claimed on 2026-12-22 | [linkedin.com/company/lingoblackapp](https://www.linkedin.com/company/lingoblackapp) |
 | YouTube | `@lingoblackapp`, a channel named LingoBlack | Claimed on 2026-12-22 | [youtube.com/@lingoblackapp](https://www.youtube.com/@lingoblackapp) |
 | GitHub | `lingoblackapp`, an organization named LingoBlack | Claimed on 2026-12-22. The owner owns it, and it has no repositories. The code stays at `hereisphil/lingoblack` | [github.com/lingoblackapp](https://github.com/lingoblackapp) |
-| X | `lingoblackapp` | Being claimed by the owner. X's sign-up form said "Username is available" on 2026-12-23 | |
+| X | `@lingoblackapp`, a professional account named LingoBlack, in the Education category | Claimed on 2026-12-23 | [x.com/lingoblackapp](https://x.com/lingoblackapp) |
 | Instagram | `lingoblackapp` | Not planned any time soon (the owner, 2026-12-23). Not checked | |
 | Facebook | `lingoblackapp` | Not planned any time soon (the owner, 2026-12-23). Not checked | |
 
@@ -184,7 +184,7 @@ No network refused the handle, so no fallback has been needed. If one does, the 
 
 **What each profile says.** The display name is LingoBlack, the link is `https://lingoblack.com/`, and the description is the short one from [aeo.md](../aeo.md), "One description, everywhere", word for word. On LinkedIn it is both the tagline and the overview.
 
-**The picture.** A profile picture is the app icon, the backlit diamond on a black ground (`apps/web/public/apple-touch-icon.png`, drawn in [`app-icon.svg`](../designs/identity/app-icon.svg)). It holds up in a round frame and in a square one. The link-preview image (`og/default.png`) is too wide for a profile picture: a square frame shrinks it and adds bars above and below. On 2026-12-22 YouTube shows the app icon, LinkedIn shows the link-preview image, and GitHub shows its generated default picture. The last two are the owner's to change.
+**The picture.** A profile picture is the app icon, the backlit diamond on a black ground (`apps/web/public/apple-touch-icon.png`, drawn in [`app-icon.svg`](../designs/identity/app-icon.svg)). It holds up in a round frame and in a square one. The link-preview image (`og/default.png`) is too wide for a profile picture: a square frame shrinks it and adds bars above and below. X and YouTube show the app icon. On 2026-12-22 LinkedIn shows the link-preview image, and GitHub shows its generated default picture. The last two are the owner's to change.
 
 ---
 
