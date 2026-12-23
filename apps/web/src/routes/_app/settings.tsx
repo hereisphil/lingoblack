@@ -6,7 +6,6 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router"
 import { ChevronRight } from "lucide-react"
-import { BRAND } from "@workspace/schemas/brand"
 import {
   DEFAULT_LEARNER_SETTINGS,
   DESIRED_RETENTION_CHOICES,
@@ -36,9 +35,9 @@ import {
   SettingSwitch,
   settingMessages,
 } from "./-components/setting-controls"
+import { pageHead } from "@/lib/seo"
 
 const messages = {
-  title: `Learning Settings · ${BRAND.name}`,
   heading: "Learning Settings",
   intro: "Changes save as soon as you make them.",
   newWords: settingMessages.newWords,
@@ -95,7 +94,7 @@ const messages = {
 } as const
 
 export const Route = createFileRoute("/_app/settings")({
-  head: () => ({ meta: [{ title: messages.title }] }),
+  head: () => pageHead("/settings"),
   loader: async ({ context }) => {
     // The courses name the languages strict spelling can be chosen for. Without them, settings still load.
     const courses = context.queryClient

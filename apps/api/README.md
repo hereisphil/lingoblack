@@ -84,7 +84,7 @@ It answers `{"status":"ok"}`. A `502` from that address means Vite is up but the
 | `PUT /api/courses/:courseId/enrollment`    | Adds a published course to the viewer's dashboard. Safe to repeat                        | `@workspace/schemas/api/enrollment`               |
 | `DELETE /api/courses/:courseId/enrollment` | Takes a course off the dashboard and keeps the viewer's progress. Safe to repeat         | `@workspace/schemas/api/enrollment`               |
 | `GET /api/catalog`                         | Every published course, and whether the viewer added it. Public                          | `@workspace/schemas/api/catalog`                  |
-| `GET /api/catalog/:courseId`               | One published course's overview, with a few sample words. Public                         | `@workspace/schemas/api/catalog`                  |
+| `GET /api/catalog/:courseId`               | One published course's overview, with a few sample words and their stories. Public                       | `@workspace/schemas/api/catalog`                  |
 | `POST /api/reviews`                        | Saves reviews; answers each card's new progress                                          | `@workspace/schemas/srs/review`                   |
 | `GET /api/history`                         | The viewer's week, days of study, retention, new words this month, reviews left today and spelling | `@workspace/schemas/api/history`                  |
 | `POST /api/feedback`                       | Saves a beta tester's note with the page and, in a session, the word (#243)              | `@workspace/schemas/api/feedback`                 |
@@ -141,6 +141,8 @@ The cards for one session, in the order to study them. `?mode=` picks the kind:
 A review or practice session sends at most 100 cards (`MAX_SESSION_CARDS` in `@workspace/schemas/api/study`, #182), the most needed first, so a learner back after a month with hundreds due gets a session that fits one sitting, and the dashboard's count says how many remain after it. Learn is already bounded: 10 a day plus at most 100 `extra`.
 
 A card whose first meaning another word in the course also has carries `sameMeaning`, those words: ser's is `["estar"]`, since both mean "to be". A card that shows the meaning and asks for the word (#247) accepts them as near, never wrong. Core's `sameMeaningTerms` finds them, from the same query that lists the course's cards, so it adds no round trip. A card no other word shares has no `sameMeaning`.
+
+A word in review carries `distractors`, wrong options for a choice card (#137): `{ "meanings": [...], "terms": [...] }`, up to 6 of each (`CHOICE_DISTRACTOR_POOL`), from the course's other words: the same part of speech first, then the nearest in course order. None is ever also right: another meaning of the same word (banco is bank and bench), or a word that means what the card shows (estar on ser's card). Core's `choiceDistractors` finds them from the same query as `sameMeaning`. The web app shows three at a time, drawn at random, so the same ones don't always come back. A new word is always typed, so it has none.
 
 A card with a picture of its meaning carries `meaningImage`, `{ src, alt }` (#248): `src` is a file under `/meaning-pictures/` on LingoBlack's own site, and `alt` names the thing in the answer language. The web app gives only those cards a picture card. A card without one has no `meaningImage`.
 
@@ -217,13 +219,34 @@ The course overview: everything in the list, plus where the words came from and 
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["cat"],
-      "phonetic": "/ˈɡato/"
+      "phonetic": "/ˈɡato/",
+      "mnemonic": {
+        "contentLocale": "en",
+        "story": [
+          { "kind": "plain", "text": "A cat crashes a fancy " },
+          { "kind": "keyword", "text": "gala" },
+          { "kind": "plain", "text": ". Gala-cat, " },
+          { "kind": "term", "text": "gato" },
+          { "kind": "plain", "text": "!" }
+        ]
+      }
     }
-  ]
+  ],
+  "firstStory": {
+    "cardId": "es-gato",
+    "contentLocale": "en",
+    "story": [
+      { "kind": "plain", "text": "A cat crashes a fancy " },
+      { "kind": "keyword", "text": "gala" },
+      { "kind": "plain", "text": ". Gala-cat, " },
+      { "kind": "term", "text": "gato" },
+      { "kind": "plain", "text": "!" }
+    ]
+  }
 }
 ```
 
-A sample word is the word and its meanings, without the example sentence or the stories: those are for studying. `attribution` is `null` when the license asks for no credit. A draft answers `NOT_FOUND`, the same as a course that does not exist.
+A sample word is the word, its meanings and its most upvoted story as text (`mnemonic`, #212), or `null` while it has none. The story comes without its author, votes or picture, and the example sentence is not sent: those are for studying. `firstStory` is the first sample word's story again with its `cardId`, for sign-up (#293). `attribution` is `null` when the license asks for no credit. A draft answers `NOT_FOUND`, the same as a course that does not exist.
 
 ### Time zones and "today"
 
@@ -313,7 +336,7 @@ Each review saves three things together: the card's new state in `user_progress`
 - **Studying a course adds it.** The batch adds each reviewed card's course to the dashboard, so progress never exists for a course the dashboard leaves off. A course already added keeps the date it was first added. Only new reviews count, so a retried old request never brings back a course the learner removed. This happens on the first saved review, not when a session opens: opening a session is a `GET`, and a `GET` never changes anything.
 - **Safe to send twice.** `reviewId` is a UUID the client makes for each review (`crypto.randomUUID()`). If a request is sent again, after a dropped connection say, the server sees ids it already has, skips those reviews, and answers the same progress. Without it, a retry would count the review twice and push the card's next date out. An id is unique per learner: another learner's review with the same id is theirs, never a repeat (#185).
 - **Only the learner who made them.** `learnerId`, optional, names who was signed in as the reviews settled. When it isn't the session's learner, as in a tab left open across a sign-out and a new sign-in, the route answers `UNAUTHORIZED` and saves nothing (#185).
-- **How the word was tested.** `exercise` is core's `Exercise` (#245): `meaning-typed`, `listening-flip`, `term-typed` or `picture-flip`. It never changes the schedule, since every exercise rates the same progress. It is logged so the data exists if one day each direction gets its own progress (#137). A client from before #245 sends none, and its review is logged as `meaning-typed`, the only card it had.
+- **How the word was tested.** `exercise` is core's `Exercise` (#245): `meaning-typed`, `listening-flip`, `term-typed`, `picture-flip`, `meaning-choice` or `term-choice` (#137). It never changes the schedule, since every exercise rates the same progress. It is logged so the data exists if one day each direction gets its own progress (#137). A client from before #245 sends none, and its review is logged as `meaning-typed`, the only card it had.
 - **How the word was spelled** (#147). `spelling` is core's `SpellingCheck`, `{ "strict": true, "errors": ["accent", "case"] }`, for a recalled word the learner typed in the learning language, and `null` otherwise. Each kind of slip is listed once: `letters`, `accent`, `case`, `punctuation` or `spacing`. It is logged with the review, and kept only for a `term-typed` review, the one exercise that types the word. A strict check also rates the card's **spelling track** in `spelling_progress`: core's `spellingOutcome` makes it `got_it` when the word was written exactly and `missed` when not, scheduled at the learner's `desiredRetention` from the track's own saved progress. Recall's progress never sees it. A client from before #147 sends none, and its review is logged as unchecked.
 - **The response time is capped again.** `durationMs` goes through core's `capElapsedMs` (30 seconds at most) on the server too. The app already caps it, but the server never takes a client's word for a number.
 - A body that is not JSON, or that the schema refuses, answers `INVALID_REQUEST`.
@@ -656,7 +679,7 @@ The index on `(user_id, due)` answers the question every session starts with: wh
 | `id`                 | The client's `reviewId`, a UUID. With `user_id`, the primary key, so one review is one row (#185)                                     |
 | `user_id`, `card_id` | Who reviewed what                                                                                                                     |
 | `outcome`            | What the learner chose: `missed`, `tough`, `got_it`, `easy` or `known`                                                                |
-| `exercise`           | How the word was tested (#245). Reviews from before 0018 are all `meaning-typed`                                                      |
+| `exercise`           | How the word was tested (#245). Reviews from before 0018 are all `meaning-typed`. 0027 adds the two choice exercises (#137)            |
 | `rating`             | The FSRS rating the outcome became, 1 to 4                                                                                            |
 | `reviewed_at`        | When, by the server's clock                                                                                                           |
 | `duration_ms`        | Response time, capped at 30 seconds. `NULL` when unknown                                                                              |

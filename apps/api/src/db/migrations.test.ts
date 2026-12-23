@@ -419,12 +419,65 @@ describe("reviews", () => {
     ).toEqual([{ quarter_hour: 1994111 }, { quarter_hour: 1994222 }])
   })
 
-  it("keeps how each word was tested (#245)", () => {
+  it("carries each review's exercise over to the choice exercises' CHECK (#137), and keeps the trigger", () => {
+    const all = migrations()
+    const at = all.findIndex((m) =>
+      m.name.startsWith("0027_review_choice_exercises")
+    )
+    const old = new DatabaseSync(":memory:")
+    old.exec("PRAGMA foreign_keys = ON")
+    const run = (list: typeof all): void => {
+      for (const m of list)
+        for (const statement of m.statements) old.exec(statement)
+    }
+    run(all.slice(0, at))
+    old.exec(`
+      INSERT INTO users (id, name, email)
+        VALUES ('usr_prototype_01', 'Phillip', 'learner@prototype.lingoblack.test');
+      INSERT INTO courses (id, title, learning_language, answer_language)
+        VALUES ('spanish-core-1000', 'Spanish Core 1000', 'es', 'en');
+      INSERT INTO cards (id, course_id, position, term, part_of_speech,
+        answers, phonetic, example_text, example_translation)
+        VALUES ('es-gato', 'spanish-core-1000', 1, 'gato', 'noun', '["cat"]',
+          '/ˈɡato/', 'El gato duerme.', 'The cat sleeps.');
+    `)
+    const withExercise = (id: string, exercise: string): string =>
+      reviewRow
+        .replace("0b7e2a52", id)
+        .replace(/1794700000000/g, `179470${id.slice(0, 1)}000000`)
+        .replace("prior_scheduled_days)", "prior_scheduled_days, exercise)")
+        .replace(/0, 0, 0, 0, 0\)$/, `0, 0, 0, 0, 0, '${exercise}')`)
+    old.exec(withExercise("1a000000", "listening-flip"))
+    old.exec(withExercise("2a000000", "picture-flip"))
+
+    run(all.slice(at, at + 1))
+
+    expect(
+      old.prepare("SELECT id, exercise FROM reviews ORDER BY id").all()
+    ).toEqual([
+      {
+        id: "1a000000-6c1f-4d0e-9a57-3f8a1c2d4e5f",
+        exercise: "listening-flip",
+      },
+      { id: "2a000000-6c1f-4d0e-9a57-3f8a1c2d4e5f", exercise: "picture-flip" },
+    ])
+    old.exec(withExercise("3a000000", "term-choice"))
+    expect(() => {
+      old.exec(withExercise("4a000000", "speed-review"))
+    }).toThrow(/reviews_exercise_check/)
+    expect(
+      old.prepare("SELECT count(*) AS n FROM study_quarter_hours").get()
+    ).toEqual({ n: 3 })
+  })
+
+  it("keeps how each word was tested (#245, #137)", () => {
     for (const [i, exercise] of [
       "meaning-typed",
       "listening-flip",
       "term-typed",
       "picture-flip",
+      "meaning-choice",
+      "term-choice",
     ].entries()) {
       db.exec(
         reviewRow
@@ -441,6 +494,8 @@ describe("reviews", () => {
       { exercise: "listening-flip" },
       { exercise: "term-typed" },
       { exercise: "picture-flip" },
+      { exercise: "meaning-choice" },
+      { exercise: "term-choice" },
     ])
   })
 

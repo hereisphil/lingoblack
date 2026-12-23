@@ -44,7 +44,7 @@ async function expectWordAndMeaningInView(page: Page): Promise<void> {
   if ((page.viewportSize()?.width ?? 0) < WIDE_PX) return
   // Wide: the mnemonic is beside the answer, above the dock, and nothing scrolls.
   const mnemonic = await page
-    .getByRole("region", { name: "Community mnemonic" })
+    .getByRole("region", { name: "Mnemonic", exact: true })
     .boundingBox()
   const meaning = await answer
     .getByRole("heading", { name: "Meaning" })
@@ -170,7 +170,7 @@ test.describe("study session reveal", () => {
       .getByRole("heading", { name: "Meaning" })
       .boundingBox()
     const mnemonic = await page
-      .getByRole("region", { name: "Community mnemonic" })
+      .getByRole("region", { name: "Mnemonic", exact: true })
       .boundingBox()
     expect(mnemonic?.y ?? 0).toBeGreaterThan(meaning?.y ?? 0)
   })

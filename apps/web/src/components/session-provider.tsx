@@ -1,8 +1,15 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, type JSX, type ReactNode } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  type JSX,
+  type ReactNode,
+} from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useLocation } from "@tanstack/react-router"
 import { sessionQuery, type Viewer } from "@/lib/queries"
+import { rememberSignedIn, wasSignedIn } from "@/lib/session-hint"
 
 // Stands in on `?preview=` snapshots opened signed out.
 const previewViewer: Viewer | null = import.meta.env.PREVIEWS
@@ -26,6 +33,10 @@ export function SessionProvider({
   children: ReactNode
 }): JSX.Element {
   const { data } = useQuery(sessionQuery)
+  // Kept on the device for the next visit's first paint (#330). Signing out clears it.
+  useEffect(() => {
+    if (data !== undefined) rememberSignedIn(data !== null)
+  }, [data])
   return (
     <SessionContext.Provider value={data}>{children}</SessionContext.Provider>
   )
@@ -37,6 +48,15 @@ export function SessionProvider({
  */
 export function useOptionalViewer(): Viewer | null | undefined {
   return useContext(SessionContext)
+}
+
+/**
+ * Whether a learner is signed in, for what must be drawn before the session answers (#330).
+ * Until then it is the last visit's answer, kept on this device, so it can be wrong for a moment.
+ */
+export function useLikelySignedIn(): boolean {
+  const viewer = useContext(SessionContext)
+  return viewer === undefined ? wasSignedIn() : viewer !== null
 }
 
 /**

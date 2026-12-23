@@ -18,7 +18,7 @@ import {
 const casa = { term: "casa", answers: ["house", "home"] }
 
 describe("exerciseKind", () => {
-  it("types the two typed exercises and flips the other two", () => {
+  it("types two, flips two, and picks from options for two", () => {
     expect(
       Object.fromEntries(EXERCISES.map((e) => [e, exerciseKind(e)]))
     ).toEqual({
@@ -26,6 +26,8 @@ describe("exerciseKind", () => {
       "listening-flip": "flip",
       "term-typed": "typed",
       "picture-flip": "flip",
+      "meaning-choice": "choice",
+      "term-choice": "choice",
     })
   })
 })
@@ -37,11 +39,13 @@ describe("exerciseAnswers", () => {
   it("asks for the meanings when the word is the prompt", () => {
     expect(answersFor("meaning-typed")).toEqual(["house", "home"])
     expect(answersFor("listening-flip")).toEqual(["house", "home"])
+    expect(answersFor("meaning-choice")).toEqual(["house", "home"])
   })
 
   it("asks for the word when its meaning or a picture is the prompt", () => {
     expect(answersFor("term-typed")).toEqual(["casa"])
     expect(answersFor("picture-flip")).toEqual(["casa"])
+    expect(answersFor("term-choice")).toEqual(["casa"])
   })
 })
 
@@ -83,7 +87,12 @@ describe("pickExercise", () => {
   const inReview = applyOutcome(fresh, "got_it", now).progress
   const learning = applyOutcome(fresh, "missed", now).progress
   const relearning = applyOutcome(inReview, "missed", later).progress
-  const everything: ExerciseMaterials = { audio: true, meaningPicture: true }
+  const everything: ExerciseMaterials = {
+    audio: true,
+    meaningPicture: true,
+    meaningChoice: true,
+    termChoice: true,
+  }
   const nothing: ExerciseMaterials = { audio: false, meaningPicture: false }
 
   /** Every exercise picked over many draws. */
@@ -110,6 +119,31 @@ describe("pickExercise", () => {
     expect(picks(inReview, everything)).toEqual(new Set(EXERCISES))
   })
 
+  it("offers each choice only with enough options for it (#137)", () => {
+    const flat = { audio: false, meaningPicture: false }
+    expect(picks(inReview, { ...flat, meaningChoice: true })).toEqual(
+      new Set(["meaning-typed", "term-typed", "meaning-choice"])
+    )
+    expect(picks(inReview, { ...flat, termChoice: true })).toEqual(
+      new Set(["meaning-typed", "term-typed", "term-choice"])
+    )
+  })
+
+  it("gives the two choices together the weight of one other exercise (#137)", () => {
+    const counts = new Map<Exercise, number>()
+    const random = seededRandom("weights")
+    for (let i = 0; i < 6_000; i++) {
+      const exercise = pickExercise(inReview, everything, random)
+      counts.set(exercise, (counts.get(exercise) ?? 0) + 1)
+    }
+    const choice =
+      (counts.get("meaning-choice") ?? 0) + (counts.get("term-choice") ?? 0)
+    // Five slots: four exercises and the two choices as one, 1,200 draws each.
+    expect(choice).toBeGreaterThan(1_050)
+    expect(choice).toBeLessThan(1_350)
+    expect(counts.get("meaning-typed")).toBeGreaterThan(1_050)
+  })
+
   it("offers listening only with audio, and a picture only with a meaning picture", () => {
     expect(picks(inReview, nothing)).toEqual(
       new Set(["meaning-typed", "term-typed"])
@@ -122,13 +156,16 @@ describe("pickExercise", () => {
     )
   })
 
-  it("picks evenly by the randomness it is given", () => {
-    expect(pickExercise(inReview, everything, () => 0)).toBe("meaning-typed")
-    expect(pickExercise(inReview, everything, () => 0.25)).toBe(
-      "listening-flip"
+  it("picks by the randomness it is given", () => {
+    const four = { audio: true, meaningPicture: true }
+    expect(pickExercise(inReview, four, () => 0)).toBe("meaning-typed")
+    expect(pickExercise(inReview, four, () => 0.25)).toBe("listening-flip")
+    expect(pickExercise(inReview, four, () => 0.5)).toBe("term-typed")
+    expect(pickExercise(inReview, four, () => 0.999)).toBe("picture-flip")
+    expect(pickExercise(inReview, everything, () => 0.85)).toBe(
+      "meaning-choice"
     )
-    expect(pickExercise(inReview, everything, () => 0.5)).toBe("term-typed")
-    expect(pickExercise(inReview, everything, () => 0.999)).toBe("picture-flip")
+    expect(pickExercise(inReview, everything, () => 0.95)).toBe("term-choice")
   })
 
   it("is repeatable with a seeded random source", () => {

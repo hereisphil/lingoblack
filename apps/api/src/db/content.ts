@@ -1,9 +1,13 @@
 import {
-  sampleStorySchema,
-  type SampleStory,
+  sampleMnemonicSchema,
+  type SampleMnemonic,
   type SampleWord,
 } from "@workspace/schemas/api/catalog"
-import { cardSchema, type Card } from "@workspace/schemas/content/card"
+import {
+  cardSchema,
+  type Card,
+  type PartOfSpeech,
+} from "@workspace/schemas/content/card"
 import type { Course } from "@workspace/schemas/content/course"
 import {
   mnemonicSchema,
@@ -275,7 +279,10 @@ export async function cardCount(
   return row?.total ?? 0
 }
 
-/** A course's first `limit` words, in course order, without their stories. */
+/**
+ * A course's first `limit` words, in course order, each with its most upvoted
+ * story as text, or `null` while it has none.
+ */
 export async function firstWords(
   db: Database,
   courseId: string,
@@ -287,6 +294,32 @@ export async function firstWords(
     .where(eq(cards.courseId, courseId))
     .orderBy(asc(cards.position))
     .limit(limit)
+  const stories =
+    rows.length === 0
+      ? []
+      : await db
+          .select({
+            cardId: mnemonics.cardId,
+            contentLocale: mnemonics.contentLocale,
+            story: mnemonics.story,
+          })
+          .from(mnemonics)
+          .where(
+            inArray(
+              mnemonics.cardId,
+              rows.map((row) => row.id)
+            )
+          )
+          // The order a card lists its mnemonics in (`cardsById`).
+          .orderBy(desc(mnemonics.upvotes), asc(mnemonics.id))
+  const topByCard = new Map<string, SampleMnemonic | null>()
+  for (const { cardId, ...story } of stories) {
+    if (topByCard.has(cardId)) continue
+    topByCard.set(
+      cardId,
+      checked(sampleMnemonicSchema, story, `story for ${cardId}`)
+    )
+  }
   return rows.flatMap((row) => {
     const card = cardFromRow(row, [])
     if (card === null) return []
@@ -298,36 +331,33 @@ export async function firstWords(
       ...(gender !== undefined && { gender }),
       answers,
       phonetic,
+      mnemonic: topByCard.get(cardId) ?? null,
     }
   })
 }
 
-/** A card's most upvoted story, as text, or `null` when it has none. */
-export async function topStory(
-  db: Database,
-  cardId: string
-): Promise<SampleStory | null> {
-  const [row] = await db
-    .select({ contentLocale: mnemonics.contentLocale, story: mnemonics.story })
-    .from(mnemonics)
-    .where(eq(mnemonics.cardId, cardId))
-    // The order a card lists its mnemonics in (`cardsById`).
-    .orderBy(desc(mnemonics.upvotes), asc(mnemonics.id))
-    .limit(1)
-  if (row === undefined) return null
-  return checked(sampleStorySchema, { cardId, ...row }, `story for ${cardId}`)
-}
-
 /**
  * A course's cards in the order new words are introduced, with only what choosing a session and
- * finding words of the same meaning (#247) need, so a 1,000-word course stays cheap.
+ * finding words of the same meaning (#247) and wrong options (#137) need, so a 1,000-word course stays cheap.
  */
 export async function cardMeaningsInOrder(
   db: Database,
   courseId: string
-): Promise<{ cardId: string; term: string; answers: string[] }[]> {
+): Promise<
+  {
+    cardId: string
+    term: string
+    answers: string[]
+    partOfSpeech: PartOfSpeech
+  }[]
+> {
   const rows = await db
-    .select({ id: cards.id, term: cards.term, answers: cards.answers })
+    .select({
+      id: cards.id,
+      term: cards.term,
+      answers: cards.answers,
+      partOfSpeech: cards.partOfSpeech,
+    })
     .from(cards)
     .where(eq(cards.courseId, courseId))
     .orderBy(asc(cards.position))
@@ -335,6 +365,7 @@ export async function cardMeaningsInOrder(
     cardId: row.id,
     term: row.term,
     answers: row.answers,
+    partOfSpeech: row.partOfSpeech,
   }))
 }
 

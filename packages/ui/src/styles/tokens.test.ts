@@ -60,6 +60,7 @@ const pairings: readonly Pairing[] = [
   ["Link on page", "link", "background", "colored"],
   ["Link on card", "link", "card", "colored"],
   ["Study word in a mnemonic", "emphasis", "card", "colored"],
+  ["Meaning on a study card", "answer", "card", "colored"],
 
   // The hero and its controls
   ["Hero text on hero", "hero-foreground", "hero", "body"],

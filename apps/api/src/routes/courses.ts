@@ -1,4 +1,5 @@
 import { sameMeaningTerms } from "@workspace/core/answer/same-meaning"
+import { choiceDistractors } from "@workspace/core/study/choice"
 import { createProgress } from "@workspace/core/srs/progress"
 import {
   isSeen,
@@ -20,6 +21,7 @@ import {
   type Enrollment,
 } from "@workspace/schemas/api/enrollment"
 import {
+  CHOICE_DISTRACTOR_POOL,
   MAX_SESSION_CARDS,
   studyParamsSchema,
   studyQuerySchema,
@@ -181,6 +183,12 @@ courseRoutes.get(
     const spellingByCard = new Map(spelled.map((card) => [card.cardId, card]))
     // Words a card asking for the word also accepts: estar on ser's "to be".
     const sameMeaning = sameMeaningTerms(meanings)
+    // Only a word in review can be tested by choice (#137).
+    const distractors = choiceDistractors(
+      meanings,
+      inReview,
+      CHOICE_DISTRACTOR_POOL
+    )
     const unseen = learning
       ? inOrder.filter(({ progress }) => !isSeen(progress)).length
       : 0
@@ -193,6 +201,7 @@ courseRoutes.get(
         if (card === undefined) return []
         const others = sameMeaning.get(progress.cardId) ?? []
         const spelling = spellingByCard.get(progress.cardId)
+        const choice = distractors.get(progress.cardId)
         return [
           {
             ...card,
@@ -201,6 +210,12 @@ courseRoutes.get(
               sameMeaning: others.slice(0, CARD_TEXT_LIMITS.answers),
             }),
             ...(spelling !== undefined && { spelling }),
+            ...(choice !== undefined && {
+              distractors: {
+                meanings: [...choice.meanings],
+                terms: [...choice.terms],
+              },
+            }),
           },
         ]
       }),

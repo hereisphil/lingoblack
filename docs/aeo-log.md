@@ -1,0 +1,96 @@
+# AEO log
+
+**Related:** [aeo.md](./aeo.md) · [rebranding/decision.md](./rebranding/decision.md) · issue #214 · issue #224
+
+What the answer engines say about LingoBlack, run by run. The plan, the 20 prompts and the rules for a run are in [aeo.md](./aeo.md), "Measuring results". This file only holds the answers.
+
+So far it holds one run: the four branded prompts on 2026-12-22 (#224), the first time anyone asked an assistant what LingoBlack is. The 16 discovery prompts and the monthly runs belong to #214.
+
+---
+
+## Branded prompts
+
+Checked for accuracy and kept out of the score. The prompts and their true answers are in [aeo.md](./aeo.md), "Branded".
+
+| # | Prompt |
+| --- | --- |
+| 17 | What is LingoBlack? |
+| 18 | Is LingoBlack free, and does it have a mobile app? |
+| 19 | What is the difference between LingoBlack and Anki? |
+| 20 | Which languages can I learn on LingoBlack? |
+
+### 2026-12-22: the first run
+
+Run from the owner's browser, in English, each prompt pasted exactly into a fresh chat with no follow-up.
+
+#### How each engine was reached
+
+| Engine | Account | Chat | Web search |
+| --- | --- | --- | --- |
+| ChatGPT | Signed out, free | A new signed-out chat for each prompt. The temporary chat needs a sign-in | On, with the "Web search" switch. The signed-out app has no way to turn search off, see below |
+| Claude | The owner's signed-in account, a paid plan, Opus 5.6 | Incognito, except prompt 18, which went into a normal chat by mistake | No switch in the composer. It searched by itself on all four |
+| Gemini | The owner's signed-in account, Pro | Temporary chat | No switch. It searched by itself on all four |
+| Perplexity | Signed out | None | Not run. The answer was replaced by "Sign up and repeat your request" |
+| Microsoft Copilot | Signed out | Copilot Search on `bing.com/copilotsearch`, one page per prompt | Always on. `copilot.microsoft.com` showed only a sign-in page |
+
+Two of these break the rules of a monthly run, and the next run should fix them: Claude and Gemini were asked from paid plans, and the log is meant to record what a free user sees.
+
+#### Answers with web search
+
+| Engine | # | What it said LingoBlack is | Accurate | URLs cited | Wrong claims |
+| --- | --- | --- | --- | --- | --- |
+| ChatGPT | 17 | Nothing. "I couldn't find a clearly established company, product, or service" with that name | No answer | Lingo (brand assets), Lark's Lingo | None about LingoBlack. It offered two unrelated products called Lingo |
+| ChatGPT | 18 | Nothing. It asked for the site's address | No answer | None | None about LingoBlack. It named LingoBlank and LingoBlend, and showed an ad for Talkpal |
+| ChatGPT | 19 | Nothing. It compared LingoBite with Anki | No answer | LingoBite | It opened by saying LingoBlack gives "a more guided experience", then said it could not identify the app |
+| ChatGPT | 20 | Another product. "If you mean LinGo Play", then a list of more than 70 languages | No | Google Play, `lingo-play.com` | The whole answer is about LinGo Play |
+| Claude | 17 | The right product: "a small, free website for memorizing foreign-language vocabulary", at `lingoblack.com`, with FSRS, Spanish and French starter courses, one developer, a capstone, called Memli until 2026-11-28 | Mostly | The GitHub repository only | Learners "make up memory hooks" and "share them with other users", and the app "can offer another user's mnemonic". Neither is built (#187) |
+| Claude | 18 | The right product. Free for now, only the beta is promised free, no mobile app, runs in the browser, sign-up may need an invite code | Yes | The GitHub repository only | None |
+| Claude | 19 | The right product: "a small, new vocabulary app built around memory tricks". Both use FSRS, LingoBlack is web only and free, with Spanish and French starter courses | Mostly | The GitHub repository, LingoBlend, Lingo Legend | "Users invent and swap mnemonics". Not built (#187) |
+| Claude | 20 | The right product. Spanish and French, for English speakers, 258 words, and Esperanto only as something to decide later | Yes | The GitHub repository only | None |
+| Gemini | 17 | The right product: "a vocabulary-focused language-learning web app that combines spaced repetition with crowdsourced visual mnemonics". In beta, free during the beta, one developer | Partly | `lingoblack.com` | Mnemonics are "community-submitted", and "learners upvote the mnemonics that stick best". Neither is built (#187) |
+| Gemini | 18 | Nothing. "I could not confirm a product, pricing tier, or mobile app" | No answer | LingoLock, LingoBlend, the App Store, Lingobi, Lingo | None about LingoBlack. It listed five other products to check |
+| Gemini | 19 | Nothing. "I could not find verified public documentation, app-store listings, or reviews" | No answer | Sites about Anki only | None about LingoBlack. It asked whether the name was a typo for LingQ, Lingocard or LingoLore |
+| Gemini | 20 | The right product, with no list of languages: "a beta spaced-repetition and crowdsourced-mnemonic vocabulary app". It sent the reader to the Courses page | Partly | `lingoblack.com`, LingoBlend | "Crowdsourced" again. It named a sample card from "Spanish Core 1000", a course that does not exist, and never said French |
+| Copilot | 17 | The right product, from the rename: "the new name of a learning product previously called Memli", with the black diamond and Klopo the blacksmith. It did not say what the product does | Partly | GitHub (the rename issue), TikTok, Audiomack, a shop listing | None. It also listed the musician's handles and a glasses case called "Lingo Black" |
+| Copilot | 18 | Nothing. "No verified evidence that it offers a free plan or an official mobile app" | No | LingoBlend, NLingo, Lingo, Ling | It said there is no verified information that LingoBlack is free. It is free |
+| Copilot | 19 | Another product. "LingoBlack (more commonly known as LingoBlend)" | No | LingoBlend, the App Store | The whole comparison is LingoBlend against Anki, under LingoBlack's name |
+| Copilot | 20 | Nothing true. It guessed from other apps: "a small curated set (10 to 20 languages)", or 25 to 35, or more than 60 | No | LingoBlend, Lingopie, Ling, Mango Languages, Vinlingo | Every number is a guess. The answer is two languages |
+| Perplexity | 17 to 20 | Not run. It asked for a sign-up before answering | | | |
+
+Counted: 16 answers. 2 accurate, 5 about the right product with a wrong or missing fact, and 9 with no answer or another product. By the question that matters most, "What is LingoBlack?", 3 of the 4 engines that answered found the right product (Claude, Gemini, Copilot), and 2 of those 3 added a feature that is not built.
+
+#### Answers without web search
+
+Not measured. No engine offered the switch in the state it was in.
+
+- **ChatGPT, signed out:** the composer can turn web search on and has nothing to turn it off. Prompt 17 was asked once without the switch and it searched anyway: "I couldn't find a well-established product or company specifically named LingoBlack", with LingoBlank, LingoBlend and LinGo Play offered in its place.
+- **Claude and Gemini:** no switch was found in the composer, and both searched by themselves.
+- **Copilot Search:** it is a search page.
+
+What the models know by themselves is still unknown. The likely answer on day one is nothing, since the name is three weeks old. A signed-in ChatGPT or Claude chat with search turned off in its settings would answer it, in the first monthly run (#214).
+
+#### What the run shows
+
+1. **The name is findable, and thinly.** Three engines reached the right product for "What is LingoBlack?". The same engines lost it on the other three prompts as often as not, and fell back on apps with similar names: LingoBlend most of all, then LingoBlank, LinGo Play and LingoBite.
+2. **The GitHub repository is what gets read.** Every Claude answer cited it and nothing else of LingoBlack's. Copilot cited the rename issue. Only Gemini cited `lingoblack.com`. This is what [aeo.md](./aeo.md) expected of an app that serves an empty first response.
+3. **The one wrong claim that repeats is community mnemonics.** Claude said learners share and swap mnemonics, and Gemini said they are crowdsourced and voted on. That is the feature in #187, and it is not built.
+4. **Nobody invented a price or a mobile app.** Where an engine knew the product, it said free and browser only.
+5. **Nobody mistook the product for the musician.** Copilot listed his handles next to the product, as a different thing.
+
+#### Tracing the wrong claim
+
+Following "When an answer is wrong" in [aeo.md](./aeo.md).
+
+- **Recorded:** above.
+- **Traced, in part.** The root `README.md` and the repository description no longer promise community mnemonics. Claude's source was the repository, which also holds the product documents, the roadmap and the issues that describe #187 as the plan. Gemini's source was `lingoblack.com`. The site's Terms and Code of Conduct describe sharing mnemonics, and "Spanish Core 1000" is a sample course name in the app's preview screens, with sample vote counts beside it. Which page each engine read is not known.
+- **To fix:** the landing page copy, which #212 already rewrites, and the "Not built yet" row of "At a glance" on `/about`, which exists to stop this exact claim.
+- **Re-ask:** in the first monthly run (#214).
+
+---
+
+## Discovery prompts
+
+Not run yet. The table from [aeo.md](./aeo.md), "The log", starts here with the first monthly run (#214).
+
+| Month | Engine | Prompt # | Mentioned | Cited | Recommended | Position | Who was recommended | URLs cited | Wrong claims |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

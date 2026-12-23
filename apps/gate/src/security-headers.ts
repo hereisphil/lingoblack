@@ -84,8 +84,8 @@ export function withSecurityHeaders(response: Response): Response {
  */
 export function staticHeadersFile(): string {
   const lines = [
-    "# Written by `bun run headers:write` from src/security-headers.ts.",
-    "# Do not edit by hand: src/security-headers.test.ts compares the two.",
+    "# Written by `bun run headers:write` from apps/gate/src/security-headers.ts.",
+    "# Do not edit by hand: apps/gate/src/security-headers.test.ts compares the two.",
     "/*",
     ...Object.entries(SECURITY_HEADERS).map(
       ([name, value]) => `  ${name}: ${value}`

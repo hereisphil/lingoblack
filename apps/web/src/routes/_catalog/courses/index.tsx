@@ -28,10 +28,9 @@ import {
   catalogPreviews,
   type CatalogPreviewName,
 } from "../-components/catalog-previews"
-import { BRAND } from "@workspace/schemas/brand"
+import { pageHead } from "@/lib/seo"
 
 const messages = {
-  title: `Courses · ${BRAND.name}`,
   heading: "Courses",
   intro: "Pick a course to start learning. Each word comes with a story.",
   filterLabel: "Language",
@@ -71,7 +70,7 @@ export const Route = createFileRoute("/_catalog/courses/")({
     welcome:
       search.welcome === true || search.welcome === "true" ? true : undefined,
   }),
-  head: () => ({ meta: [{ title: messages.title }] }),
+  head: () => pageHead("/courses"),
   // A preview is a fixed snapshot and never asks the API.
   loaderDeps: ({ search }) => ({
     preview: search.preview,

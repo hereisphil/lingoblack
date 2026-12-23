@@ -78,18 +78,14 @@ jobs:
       - name: Worker Types Match Config
         run: |
           bun run cf-typegen
-          git diff --exit-code -- worker-configuration.d.ts apps/api/worker-configuration.d.ts || {
+          git diff --exit-code -- apps/gate/worker-configuration.d.ts apps/api/worker-configuration.d.ts || {
             echo "::error::Worker types are stale. Run 'bun run cf-typegen' at the repository root and commit both worker-configuration.d.ts files."
             exit 1
           }
 
+      # Every workspace, the gate Worker (apps/gate) included.
       - name: Type Check
         run: bun run typecheck
-
-      # The Worker entry (src/index.ts) is not a Turbo workspace
-      # package, so `turbo typecheck` never sees it. Check it explicitly.
-      - name: Type Check (Worker)
-        run: bun run typecheck:worker
 
       - name: Lint
         run: bun run lint
@@ -127,6 +123,7 @@ jobs:
       # Bundles the Worker + wrangler config without deploying or needing
       # Cloudflare credentials (the web dist/ from Build must exist first).
       - name: Wrangler Dry Run (Staging)
+        working-directory: apps/gate
         run: bun run wrangler deploy --dry-run --env staging
 
       - name: Wrangler Dry Run (API Staging)
@@ -134,6 +131,7 @@ jobs:
         run: bun run wrangler deploy --dry-run --env staging --outdir "$RUNNER_TEMP/api-staging"
 
       - name: Wrangler Dry Run (Production)
+        working-directory: apps/gate
         run: bun run wrangler deploy --dry-run --env=""
 
       - name: Wrangler Dry Run (API Production)

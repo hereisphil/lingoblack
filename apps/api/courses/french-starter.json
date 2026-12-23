@@ -330,7 +330,7 @@
       "cardId": "fr-starter-manger",
       "term": "manger",
       "partOfSpeech": "verb",
-      "answers": ["to eat", "eat"],
+      "answers": ["to eat"],
       "phonetic": "/mɑ̃.ʒe/",
       "example": {
         "text": "On mange à midi.",
@@ -369,7 +369,7 @@
       "cardId": "fr-starter-boire",
       "term": "boire",
       "partOfSpeech": "verb",
-      "answers": ["to drink", "drink"],
+      "answers": ["to drink"],
       "phonetic": "/bwaʁ/",
       "example": {
         "text": "Je bois du thé le matin.",
@@ -408,7 +408,7 @@
       "cardId": "fr-starter-vouloir",
       "term": "vouloir",
       "partOfSpeech": "verb",
-      "answers": ["to want", "want"],
+      "answers": ["to want"],
       "phonetic": "/vu.lwaʁ/",
       "example": {
         "text": "Je veux un sandwich.",
@@ -455,7 +455,7 @@
       "cardId": "fr-starter-avoir",
       "term": "avoir",
       "partOfSpeech": "verb",
-      "answers": ["to have", "have"],
+      "answers": ["to have"],
       "phonetic": "/a.vwaʁ/",
       "example": {
         "text": "J'ai deux frères.",
@@ -494,7 +494,7 @@
       "cardId": "fr-starter-etre",
       "term": "être",
       "partOfSpeech": "verb",
-      "answers": ["to be", "be"],
+      "answers": ["to be"],
       "phonetic": "/ɛtʁ/",
       "example": {
         "text": "Je suis de Montréal.",
@@ -529,7 +529,7 @@
       "cardId": "fr-starter-aller",
       "term": "aller",
       "partOfSpeech": "verb",
-      "answers": ["to go", "go"],
+      "answers": ["to go"],
       "phonetic": "/a.le/",
       "example": {
         "text": "Je vais au marché.",
@@ -568,7 +568,7 @@
       "cardId": "fr-starter-parler",
       "term": "parler",
       "partOfSpeech": "verb",
-      "answers": ["to speak", "speak", "to talk", "talk"],
+      "answers": ["to speak", "to talk"],
       "phonetic": "/paʁ.le/",
       "example": {
         "text": "Je parle un peu français.",
@@ -1171,7 +1171,7 @@
       "cardId": "fr-starter-cuisiner",
       "term": "cuisiner",
       "partOfSpeech": "verb",
-      "answers": ["to cook", "cook"],
+      "answers": ["to cook"],
       "phonetic": "/kɥi.zi.ne/",
       "example": {
         "text": "J'aime cuisiner le dimanche.",
@@ -1742,7 +1742,7 @@
       "cardId": "fr-starter-habiter",
       "term": "habiter",
       "partOfSpeech": "verb",
-      "answers": ["to live", "live"],
+      "answers": ["to live"],
       "phonetic": "/a.bi.te/",
       "example": {
         "text": "J'habite dans une grande ville.",
@@ -2169,7 +2169,7 @@
       "cardId": "fr-starter-dormir",
       "term": "dormir",
       "partOfSpeech": "verb",
-      "answers": ["to sleep", "sleep"],
+      "answers": ["to sleep"],
       "phonetic": "/dɔʁ.miʁ/",
       "example": {
         "text": "Je veux dormir huit heures.",
@@ -2519,7 +2519,7 @@
       "cardId": "fr-starter-travailler",
       "term": "travailler",
       "partOfSpeech": "verb",
-      "answers": ["to work", "work"],
+      "answers": ["to work"],
       "phonetic": "/tʁa.va.je/",
       "example": {
         "text": "Je travaille du lundi au vendredi.",
@@ -2638,7 +2638,7 @@
       "cardId": "fr-starter-apprendre",
       "term": "apprendre",
       "partOfSpeech": "verb",
-      "answers": ["to learn", "learn"],
+      "answers": ["to learn"],
       "phonetic": "/a.pʁɑ̃dʁ/",
       "example": {
         "text": "Je veux apprendre le français.",
@@ -2677,7 +2677,7 @@
       "cardId": "fr-starter-comprendre",
       "term": "comprendre",
       "partOfSpeech": "verb",
-      "answers": ["to understand", "understand"],
+      "answers": ["to understand"],
       "phonetic": "/kɔ̃.pʁɑ̃dʁ/",
       "example": {
         "text": "Je ne comprends pas la question.",
@@ -2716,7 +2716,7 @@
       "cardId": "fr-starter-lire",
       "term": "lire",
       "partOfSpeech": "verb",
-      "answers": ["to read", "read"],
+      "answers": ["to read"],
       "phonetic": "/liʁ/",
       "example": {
         "text": "Je lis un livre chaque mois.",
@@ -2799,7 +2799,7 @@
       "cardId": "fr-starter-ecrire",
       "term": "écrire",
       "partOfSpeech": "verb",
-      "answers": ["to write", "write"],
+      "answers": ["to write"],
       "phonetic": "/e.kʁiʁ/",
       "example": {
         "text": "J'écris une lettre à ma grand-mère.",
@@ -2838,7 +2838,7 @@
       "cardId": "fr-starter-savoir",
       "term": "savoir",
       "partOfSpeech": "verb",
-      "answers": ["to know", "know"],
+      "answers": ["to know"],
       "phonetic": "/sa.vwaʁ/",
       "example": {
         "text": "Je ne sais pas.",
@@ -2888,7 +2888,7 @@
       "cardId": "fr-starter-faire",
       "term": "faire",
       "partOfSpeech": "verb",
-      "answers": ["to do", "do", "to make", "make"],
+      "answers": ["to do", "to make"],
       "phonetic": "/fɛʁ/",
       "example": {
         "text": "Qu'est-ce que tu fais aujourd'hui ?",
@@ -2955,7 +2955,7 @@
       "cardId": "fr-starter-acheter",
       "term": "acheter",
       "partOfSpeech": "verb",
-      "answers": ["to buy", "buy"],
+      "answers": ["to buy"],
       "phonetic": "/aʃ.te/",
       "example": {
         "text": "Je veux acheter des chaussures.",
@@ -2966,7 +2966,7 @@
       "cardId": "fr-starter-payer",
       "term": "payer",
       "partOfSpeech": "verb",
-      "answers": ["to pay", "pay"],
+      "answers": ["to pay"],
       "phonetic": "/pe.je/",
       "example": {
         "text": "Je veux payer par carte.",
@@ -3103,7 +3103,7 @@
       "cardId": "fr-starter-marcher",
       "term": "marcher",
       "partOfSpeech": "verb",
-      "answers": ["to walk", "walk"],
+      "answers": ["to walk"],
       "phonetic": "/maʁ.ʃe/",
       "example": {
         "text": "J'aime marcher l'après-midi.",
@@ -3126,7 +3126,7 @@
       "cardId": "fr-starter-voyager",
       "term": "voyager",
       "partOfSpeech": "verb",
-      "answers": ["to travel", "travel"],
+      "answers": ["to travel"],
       "phonetic": "/vwa.ja.ʒe/",
       "example": {
         "text": "J'aime voyager en été.",
@@ -3201,7 +3201,7 @@
       "cardId": "fr-starter-pleuvoir",
       "term": "pleuvoir",
       "partOfSpeech": "verb",
-      "answers": ["to rain", "rain"],
+      "answers": ["to rain"],
       "phonetic": "/plø.vwaʁ/",
       "example": {
         "text": "Il va pleuvoir cet après-midi.",
@@ -3332,7 +3332,7 @@
       "cardId": "fr-starter-aider",
       "term": "aider",
       "partOfSpeech": "verb",
-      "answers": ["to help", "help"],
+      "answers": ["to help"],
       "phonetic": "/e.de/",
       "example": {
         "text": "Tu peux m'aider ?",
@@ -3343,7 +3343,7 @@
       "cardId": "fr-starter-chercher",
       "term": "chercher",
       "partOfSpeech": "verb",
-      "answers": ["to look for", "look for", "to search", "search"],
+      "answers": ["to look for", "to search"],
       "phonetic": "/ʃɛʁ.ʃe/",
       "example": {
         "text": "Je cherche mes clés.",
@@ -3354,7 +3354,7 @@
       "cardId": "fr-starter-trouver",
       "term": "trouver",
       "partOfSpeech": "verb",
-      "answers": ["to find", "find"],
+      "answers": ["to find"],
       "phonetic": "/tʁu.ve/",
       "example": {
         "text": "Je ne trouve pas mon téléphone.",
@@ -3381,7 +3381,7 @@
       "cardId": "fr-starter-appeler",
       "term": "appeler",
       "partOfSpeech": "verb",
-      "answers": ["to call", "call"],
+      "answers": ["to call"],
       "phonetic": "/a.ple/",
       "example": {
         "text": "Je t'appelle demain.",
@@ -3392,7 +3392,7 @@
       "cardId": "fr-starter-venir",
       "term": "venir",
       "partOfSpeech": "verb",
-      "answers": ["to come", "come"],
+      "answers": ["to come"],
       "phonetic": "/və.niʁ/",
       "example": {
         "text": "Tu viens à la fête ?",
@@ -3403,7 +3403,7 @@
       "cardId": "fr-starter-donner",
       "term": "donner",
       "partOfSpeech": "verb",
-      "answers": ["to give", "give"],
+      "answers": ["to give"],
       "phonetic": "/dɔ.ne/",
       "example": {
         "text": "Je te donne mon numéro.",
@@ -3414,7 +3414,7 @@
       "cardId": "fr-starter-ouvrir",
       "term": "ouvrir",
       "partOfSpeech": "verb",
-      "answers": ["to open", "open"],
+      "answers": ["to open"],
       "phonetic": "/u.vʁiʁ/",
       "example": {
         "text": "Tu peux ouvrir la fenêtre ?",
@@ -3425,7 +3425,7 @@
       "cardId": "fr-starter-fermer",
       "term": "fermer",
       "partOfSpeech": "verb",
-      "answers": ["to close", "close", "to shut", "shut"],
+      "answers": ["to close", "to shut"],
       "phonetic": "/fɛʁ.me/",
       "example": {
         "text": "La banque ferme à cinq heures.",
@@ -3436,7 +3436,7 @@
       "cardId": "fr-starter-voir",
       "term": "voir",
       "partOfSpeech": "verb",
-      "answers": ["to see", "see"],
+      "answers": ["to see"],
       "phonetic": "/vwaʁ/",
       "example": {
         "text": "On va voir un film.",
@@ -3447,7 +3447,7 @@
       "cardId": "fr-starter-ecouter",
       "term": "écouter",
       "partOfSpeech": "verb",
-      "answers": ["to listen", "listen"],
+      "answers": ["to listen"],
       "phonetic": "/e.ku.te/",
       "example": {
         "text": "J'aime écouter de la musique.",
@@ -3506,7 +3506,7 @@
       "cardId": "fr-starter-jouer",
       "term": "jouer",
       "partOfSpeech": "verb",
-      "answers": ["to play", "play"],
+      "answers": ["to play"],
       "phonetic": "/ʒwe/",
       "example": {
         "text": "Les enfants jouent dans la rue.",

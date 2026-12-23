@@ -20,7 +20,13 @@ import {
  * spelling (#147), for an answer the forgiving check calls exact.
  */
 export type NearReason =
-  "accent" | "typo" | "other-word" | "case" | "punctuation" | "spacing"
+  | "accent"
+  | "typo"
+  | "other-word"
+  | "infinitive"
+  | "case"
+  | "punctuation"
+  | "spacing"
 
 /**
  * How a typed answer compares with the expected one; `matched` is the closest
@@ -31,7 +37,10 @@ export type Evaluation =
   | {
       readonly verdict: "near"
       readonly matched: string
-      /** `other-word`: another word right for the prompt, not this card's (#247). `matched` is that word. */
+      /**
+       * `other-word`: another word right for the prompt, not this card's (#247). `matched` is that word.
+       * `infinitive`: the verb without the word that opens its infinitive, "eat" for "to eat" (#312).
+       */
       readonly reason: NearReason
       /** Edits needed once accents are ignored; 0 for `accent` and `other-word`. */
       readonly typos: number
@@ -96,12 +105,51 @@ export function evaluateAnswer(
     if (rank(result) < rank(best)) best = result
     if (best.verdict === "exact") break
   }
+  if (best.verdict !== "exact") {
+    // Before a typo: "understand" is two letters from "to understand", and the slip is the missing "to".
+    const bare = bareInfinitive(accepted, typed, actual, policy)
+    if (rank(bare) <= rank(best)) best = bare
+  }
   if (best.verdict === "wrong") {
     return otherWord(options.otherWords ?? [], typed, policy)
   }
-  return strictness === "strict"
+  return strictness === "strict" && !isBareInfinitive(best)
     ? strictly(best, actual, caseMatters, policy)
     : best
+}
+
+function isBareInfinitive(evaluation: Evaluation): boolean {
+  return evaluation.verdict === "near" && evaluation.reason === "infinitive"
+}
+
+/**
+ * The verb typed without the word that opens its infinitive: "eat" for "to eat" (#312). As forgiving
+ * of accents and typos as the answer itself is. `wrong` where the language has no such word.
+ */
+function bareInfinitive(
+  accepted: readonly string[],
+  typed: string,
+  actual: string,
+  policy: AnswerPolicy
+): Evaluation {
+  if (policy.infinitiveMarker === null) return { verdict: "wrong" }
+  const opening = `${normalizeAnswer(policy.infinitiveMarker, policy)} `
+  let best: Evaluation = { verdict: "wrong" }
+  for (const answer of accepted) {
+    const target = normalizeAnswer(answer, policy)
+    if (!target.startsWith(opening)) continue
+    const verb = compare(target.slice(opening.length), typed, actual, policy)
+    if (verb.verdict === "wrong") continue
+    const result: Evaluation = {
+      verdict: "near",
+      matched: answer,
+      reason: "infinitive",
+      typos: verb.verdict === "near" ? verb.typos : 0,
+      differences: [],
+    }
+    if (rank(result) < rank(best)) best = result
+  }
+  return best
 }
 
 /** What the forgiving check let pass, held to how it is written: "Canción" typed "cancion". */
@@ -183,7 +231,13 @@ export function spellingCheck(
   if (evaluation.verdict === "exact") {
     return { strict: strictness === "strict", errors: [] }
   }
-  if (evaluation.reason === "other-word") return null
+  // A missing "to" is no slip of spelling either.
+  if (
+    evaluation.reason === "other-word" ||
+    evaluation.reason === "infinitive"
+  ) {
+    return null
+  }
   return {
     strict: strictness === "strict",
     errors: SPELLING_DIFFERENCE_KINDS.filter((kind) =>

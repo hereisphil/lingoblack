@@ -84,6 +84,22 @@ Never use the mnemonic's picture. A mnemonic picture often shows the pun, which 
 - **No repeated ids.** Two cards can't share a `cardId`, and two mnemonics can't share a `mnemonicId`, even on different cards. The error names each one.
 - **The same limits as the API.** Language tags, ids, parts of speech, story length and picture paths follow the schemas the API already sends, so an imported course is always one the app can show.
 
+## Infinitives are answered with "to"
+
+A verb is taught in its infinitive, and its meaning is an infinitive too: *comer* is `"to eat"`, *boire* is `"to drink"`. Write every verb's `answers` with "to", and never list the bare verb beside it:
+
+```json
+{ "term": "hablar", "partOfSpeech": "verb", "answers": ["to speak", "to talk"] }
+```
+
+*Manger* isn't "eat", it's "to eat", and asking for the whole of it builds the habit of thinking of the infinitive as one thing (#312). The course file doesn't need the bare form, because the Evaluator already knows it: in English, an answer that opens with "to" is read as an infinitive, and the same answer typed without it is **near**, not wrong. The learner sees "Infinitive: to eat" and says whether they knew it, as after a typo. Listing `"eat"` would make it exact and undo the rule.
+
+A meaning that isn't an infinitive stays as it is: *poder* keeps `"can"` beside `"to be able to"`.
+
+The rule comes from the answer language, not the course: `infinitiveMarker` in the [answer policy](../packages/core/README.md#answer-policy--answerpolicy) is "to" for English and nothing for a language whose infinitive is one word. A course answered in Spanish writes `"comer"`, with nothing to leave out.
+
+Rejected: marking the bare forms as near-only in the file, which would add a field to the format and ask every author to type each verb twice; and counting the bare verb as a miss, which punishes a learner who knew the word.
+
 ## Choosing a beginner's words
 
 A first course teaches **things and actions a learner can use at once**: people, food, home, places, time, and the verbs that go with them, plus a few phrases (hello, thank you, please) and a handful of describing words.

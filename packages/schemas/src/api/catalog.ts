@@ -41,25 +41,41 @@ export const catalogParamsSchema = z.object({
 
 export type CatalogParams = z.infer<typeof catalogParamsSchema>
 
-/** A word as the overview previews it: the word and its meanings, no story. */
-export const sampleWordSchema = cardSchema.pick({
-  cardId: true,
-  term: true,
-  partOfSpeech: true,
-  gender: true,
-  answers: true,
-  phonetic: true,
+/**
+ * A word's most upvoted story as text, without its author, votes or picture.
+ * The course page shows one under each sample word (#212).
+ */
+export const sampleMnemonicSchema = mnemonicSchema.pick({
+  contentLocale: true,
+  story: true,
 })
+
+export type SampleMnemonic = z.infer<typeof sampleMnemonicSchema>
+
+/** A word as the overview previews it: the word, its meanings and its top story. */
+export const sampleWordSchema = cardSchema
+  .pick({
+    cardId: true,
+    term: true,
+    partOfSpeech: true,
+    gender: true,
+    answers: true,
+    phonetic: true,
+  })
+  .extend({
+    /** `null` while the word has no story. */
+    mnemonic: sampleMnemonicSchema.nullable(),
+  })
 
 export type SampleWord = z.infer<typeof sampleWordSchema>
 
 /**
- * A sample word's story as text, without its author, votes or picture. Sign-up
- * shows the first word's beside the form (#293).
+ * The first sample word's story, with the word it belongs to. Sign-up shows
+ * it beside the form (#293).
  */
-export const sampleStorySchema = mnemonicSchema
-  .pick({ contentLocale: true, story: true })
-  .extend({ cardId: idSchema })
+export const sampleStorySchema = sampleMnemonicSchema.extend({
+  cardId: idSchema,
+})
 
 export type SampleStory = z.infer<typeof sampleStorySchema>
 

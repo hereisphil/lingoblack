@@ -46,6 +46,8 @@ describe("submitReviewsRequestSchema", () => {
       "listening-flip",
       "term-typed",
       "picture-flip",
+      "meaning-choice",
+      "term-choice",
     ]) {
       expect(
         submitReviewsRequestSchema.safeParse({

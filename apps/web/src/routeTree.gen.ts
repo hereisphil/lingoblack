@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as CatalogRouteImport } from './routes/_catalog'
@@ -37,6 +38,11 @@ import { Route as CatalogCoursesIndexRouteImport } from './routes/_catalog/cours
 import { Route as CatalogCoursesCourseIdRouteImport } from './routes/_catalog/courses/$courseId'
 import { Route as SessionStudyCourseIdRouteImport } from './routes/_session/study.$courseId'
 
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
@@ -169,6 +175,7 @@ const SessionStudyCourseIdRoute = SessionStudyCourseIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/$': typeof SplatRoute
   '/': typeof MarketingIndexRoute
   '/dashboard': typeof AppDashboardRoute
   '/profile': typeof AppProfileRoute
@@ -193,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/courses/': typeof CatalogCoursesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/$': typeof SplatRoute
   '/': typeof MarketingIndexRoute
   '/dashboard': typeof AppDashboardRoute
   '/profile': typeof AppProfileRoute
@@ -218,6 +226,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/$': typeof SplatRoute
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
   '/_catalog': typeof CatalogRouteWithChildren
@@ -249,6 +258,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/$'
     | '/'
     | '/dashboard'
     | '/profile'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/courses/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/$'
     | '/'
     | '/dashboard'
     | '/profile'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/courses'
   id:
     | '__root__'
+    | '/$'
     | '/_app'
     | '/_auth'
     | '/_catalog'
@@ -327,6 +339,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  SplatRoute: typeof SplatRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   CatalogRoute: typeof CatalogRouteWithChildren
@@ -336,6 +349,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
@@ -617,6 +637,7 @@ const SessionRouteWithChildren =
   SessionRoute._addFileChildren(SessionRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  SplatRoute: SplatRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   CatalogRoute: CatalogRouteWithChildren,

@@ -1,4 +1,0 @@
-{
-  "extends": "@workspace/typescript-config/workers.json",
-  "include": ["worker-configuration.d.ts", "src"]
-}

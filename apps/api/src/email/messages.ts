@@ -7,9 +7,12 @@ export type AccountEmailKind =
 /** The app languages an email can be written in (`uiLocale`, docs/i18n.md). */
 type EmailLocale = "en" | "es-419"
 
+/** The footer's words. The links themselves are built in `render.ts`. */
+type FooterCopy = { privacy: string; terms: string; copyright: string }
+
 /**
- * One email's copy. `{brand}` is the product's name, never translated.
- * Each line is one paragraph; `action` is the button, which opens `{url}`.
+ * One email's copy. `{brand}`, `{owner}` and `{year}` are filled in, and
+ * names are never translated. Each line is one paragraph; `action` is the button.
  */
 export type EmailTemplate = {
   subject: string
@@ -17,13 +20,19 @@ export type EmailTemplate = {
   lines: readonly string[]
   action: string
   after: readonly string[]
+  /** Who signs it, a line each. Empty when nobody does (#331). */
+  signature: readonly string[]
+  /** Why the person got this email. Stands in for an unsubscribe link. */
+  reason: string
   /** Under the button, before the link written out. */
   linkHelp: string
+  footer: FooterCopy
 }
 
 type LocaleCopy = {
   linkHelp: string
-  emails: Record<AccountEmailKind, Omit<EmailTemplate, "linkHelp">>
+  footer: FooterCopy
+  emails: Record<AccountEmailKind, Omit<EmailTemplate, "linkHelp" | "footer">>
 }
 
 const enEmails: LocaleCopy["emails"] = {
@@ -39,6 +48,8 @@ const enEmails: LocaleCopy["emails"] = {
       "The link works for one hour.",
       "Didn't sign up? You can ignore this email.",
     ],
+    signature: [],
+    reason: "You got this email because someone signed up with this address.",
   },
   reset: {
     subject: "Reset your {brand} password",
@@ -52,6 +63,8 @@ const enEmails: LocaleCopy["emails"] = {
       "The link works for one hour.",
       "Didn't ask for this? Ignore this email. Your password stays the same.",
     ],
+    signature: [],
+    reason: "You got this email because someone asked for a password reset.",
   },
   existingAccount: {
     subject: "Someone tried to sign up with your email",
@@ -63,6 +76,8 @@ const enEmails: LocaleCopy["emails"] = {
     ],
     action: "Reset my password",
     after: ["Wasn't you? You can ignore this email."],
+    signature: [],
+    reason: "You got this email because someone used this address to sign up.",
   },
   welcome: {
     subject: "Welcome to {brand}!",
@@ -74,12 +89,22 @@ const enEmails: LocaleCopy["emails"] = {
       "A few minutes a day is enough.",
     ],
     action: "Go to my courses",
-    after: ["See you soon!"],
+    after: [
+      "Questions or ideas? Reply to this email. It reaches me.",
+      "See you soon!",
+    ],
+    signature: ["{owner}", "Developer of {brand}"],
+    reason: "We send this email once, after you confirm your address.",
   },
 }
 
 const en: LocaleCopy = {
   linkHelp: "Button not working? Paste this link into your browser:",
+  footer: {
+    privacy: "Privacy Policy",
+    terms: "Terms",
+    copyright: "© {year} {brand}",
+  },
   emails: enEmails,
 }
 
@@ -89,21 +114,22 @@ const en: LocaleCopy = {
  */
 const templates: Partial<Record<EmailLocale, LocaleCopy>> = { en }
 
-/** The values a template's `{placeholders}` take. */
-const values: Record<string, string> = { brand: BRAND.name }
+/** Who signs the welcome email. A name, so never translated. */
+const OWNER = "Phillip Cantu"
 
-function fill(text: string): string {
-  return text.replace(
-    /\{(\w+)\}/g,
-    (match, key: string) => values[key] ?? match
-  )
-}
-
-/** `kind`'s copy in `locale`, placeholders filled, or English. */
+/** `kind`'s copy in `locale`, placeholders filled, or English. `now` dates the footer. */
 export function emailCopy(
   kind: AccountEmailKind,
-  locale: string | null | undefined
+  locale: string | null | undefined,
+  now: Date = new Date()
 ): EmailTemplate {
+  const values: Record<string, string> = {
+    brand: BRAND.name,
+    owner: OWNER,
+    year: String(now.getUTCFullYear()),
+  }
+  const fill = (text: string): string =>
+    text.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match)
   const copy = templates[locale as EmailLocale] ?? en
   const template = copy.emails[kind]
   return {
@@ -112,6 +138,13 @@ export function emailCopy(
     lines: template.lines.map(fill),
     action: fill(template.action),
     after: template.after.map(fill),
+    signature: template.signature.map(fill),
+    reason: fill(template.reason),
     linkHelp: fill(copy.linkHelp),
+    footer: {
+      privacy: fill(copy.footer.privacy),
+      terms: fill(copy.footer.terms),
+      copyright: fill(copy.footer.copyright),
+    },
   }
 }

@@ -50,6 +50,7 @@ import { FormRefusal } from "@/components/form-refusal"
 import { isPreviewName } from "@/lib/preview-name"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 import { BRAND } from "@workspace/schemas/brand"
+import { pageHead } from "@/lib/seo"
 
 type AuthSearch = {
   /** Where to go once signed in: a path on this site, checked by `safeReturnPath`. */
@@ -70,6 +71,7 @@ function signUpPath(redirect: string | undefined): string {
 }
 
 export const Route = createFileRoute("/_auth/signup")({
+  head: () => pageHead("/signup"),
   validateSearch: (search: Record<string, unknown>): AuthSearch => ({
     redirect: safeReturnPath(search.redirect),
     invite:
