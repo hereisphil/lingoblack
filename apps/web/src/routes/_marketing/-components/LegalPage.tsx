@@ -6,7 +6,7 @@ import { Text } from "@workspace/ui/components/text"
 import { useFormatters } from "@/lib/formatters"
 
 /** Where learners send reports, takedown notices and questions (#170). */
-const legalEmail = "hello@phillipcantu.com"
+const legalEmail = "phil@lingoblack.com"
 
 /** A paragraph, or a bulleted list. Both may use the tags in `richTags`. */
 type LegalBlock = string | { list: readonly string[] }

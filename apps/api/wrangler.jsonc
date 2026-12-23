@@ -18,12 +18,16 @@
     // Locally, `wrangler dev` prints each email and its links instead of sending it.
     "ACCOUNT_EMAILS": "on",
   },
-  // Cloudflare Email Service (#175). Only the no-reply address may send, so
-  // no bug can mail as anyone else. Each env repeats it.
+  // Cloudflare Email Service (#175). Two addresses may send: no-reply for the
+  // automatic emails, and phil for the welcome email (#364). No bug can mail
+  // as anyone else. Each env repeats it.
   "send_email": [
     {
       "name": "EMAIL",
-      "allowed_sender_addresses": ["no-reply@lingoblack.com"],
+      "allowed_sender_addresses": [
+        "no-reply@lingoblack.com",
+        "phil@lingoblack.com",
+      ],
     },
   ],
   // Locally in .dev.vars (see .dev.vars.example). wrangler dev reads only the
@@ -68,7 +72,10 @@
       "send_email": [
         {
           "name": "EMAIL",
-          "allowed_sender_addresses": ["no-reply@lingoblack.com"],
+          "allowed_sender_addresses": [
+            "no-reply@lingoblack.com",
+            "phil@lingoblack.com",
+          ],
         },
       ],
       // Set with `wrangler secret put BETTER_AUTH_SECRET --env staging`.
@@ -105,7 +112,10 @@
       "send_email": [
         {
           "name": "EMAIL",
-          "allowed_sender_addresses": ["no-reply@lingoblack.com"],
+          "allowed_sender_addresses": [
+            "no-reply@lingoblack.com",
+            "phil@lingoblack.com",
+          ],
         },
       ],
       // Its own value, never staging's. Set with
