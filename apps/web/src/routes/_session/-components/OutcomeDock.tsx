@@ -60,6 +60,11 @@ const messages = {
     tough: "No, I wasn't sure",
     got_it: "Yes, I knew it",
   },
+  // The noun with no article or another (#311): a slip, or did they not know its gender?
+  article: {
+    tough: "No, I wasn't sure",
+    got_it: "Yes, just the article",
+  },
   wrong: {
     missed: "Continue",
   },
@@ -183,6 +188,8 @@ function nearLabels(evaluation: Evaluation): DockCopy["labels"] {
       return messages.otherWord
     case "infinitive":
       return messages.infinitive
+    case "article":
+      return messages.article
     case "accent":
       return messages.accent
     default:

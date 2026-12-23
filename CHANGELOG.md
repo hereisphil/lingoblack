@@ -8,6 +8,18 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ## 23 December 2026
 
+### `FEATURE` Nouns carry their article: le fromage, l'eau, el libro
+
+Every noun in French Starter and Spanish Starter shows its article, and the voice says it. The gender is the part learners forget, and the article is how native speakers carry it.
+
+* A card that asks for the word expects the article. Without it, or with another, the answer is close: "Almost! Check the article." A learner with strict spelling on misses the word, and it comes back
+* That card says "Noun" and waits to show the gender, which would give the article away. "Friend" still shows it, since it is *l'ami* or *l'amie*
+* "The cheese" counts as "cheese", since that is what *le fromage* says
+* Strict spelling takes a curly apostrophe for a straight one: the keyboard picks it, not the learner
+* *La mañana* means "morning" only. "Tomorrow" is *mañana*, with no article, so it is no longer an accepted answer
+* The homepage's word is *el gato*. The rule for new courses is in [docs/course-files.md](./docs/course-files.md)
+* Refs [#311](https://github.com/hereisphil/lingoblack/issues/311)
+
 ### `FEATURE` A mistyped email no longer uses up an invite code
 
 Someone on "Check your inbox" who gave the wrong address was stuck: the link went to an inbox they can't open, and their invite code was gone. Now **Use a different email** opens the form again with the code and the course kept. This applies where account emails are on, which is not production yet.

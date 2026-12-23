@@ -17,9 +17,18 @@ describe("answerPolicy", () => {
 
   it("is the default for a language with no rules, or none", () => {
     expect(answerPolicy("pt-BR")).toEqual(DEFAULT_POLICY)
-    expect(answerPolicy("es")).toEqual(DEFAULT_POLICY)
+    expect(answerPolicy("sv")).toEqual(DEFAULT_POLICY)
     expect(answerPolicy()).toEqual(DEFAULT_POLICY)
     expect(answerPolicy("")).toEqual(DEFAULT_POLICY)
+  })
+})
+
+describe("articles (#311)", () => {
+  it("names them where a noun is learned with one, and nowhere else", () => {
+    expect(answerPolicy("fr-CA").articles).toContain("l'")
+    expect(answerPolicy("es-419").articles).toContain("los")
+    expect(answerPolicy("en").articles).toEqual([])
+    expect(DEFAULT_POLICY.articles).toEqual([])
   })
 })
 

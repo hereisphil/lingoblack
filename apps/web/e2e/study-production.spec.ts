@@ -63,7 +63,9 @@ test.describe("production card", () => {
       "lang",
       "en"
     )
-    await expect(prompt).toContainText("Noun · Feminine")
+    // The gender would give the article away, so it waits for the answer (#311).
+    await expect(prompt).toContainText("Noun")
+    await expect(prompt).not.toContainText("Feminine")
     await expect(prompt).not.toContainText("casa")
     // Only a word another word shares gets a hint.
     await expect(prompt).not.toContainText("Hint:")
@@ -81,6 +83,7 @@ test.describe("production card", () => {
     await expect(page.getByRole("region", { name: "Answer" })).toContainText(
       "Correct!"
     )
+    await expect(prompt).toContainText("Noun · Feminine")
     // Revealed, the card shows the word in Spanish, with its speaker.
     await expect(prompt.getByText("casa", { exact: true })).toHaveAttribute(
       "lang",
@@ -89,6 +92,34 @@ test.describe("production card", () => {
     await expect(
       prompt.getByRole("button", { name: "Play pronunciation" })
     ).toBeVisible()
+  })
+
+  test("shows the gender first when another word shares the meaning (#311)", async ({
+    page,
+  }) => {
+    await page.goto(`${study}&preview=production-gender`, {
+      waitUntil: "networkidle",
+    })
+    // "friend" is l'ami or l'amie: only the gender says which.
+    await expect(
+      page.locator("section", { has: page.locator("#session-mode") })
+    ).toContainText("Noun · Masculine")
+  })
+
+  test("plays a noun with its article (#311)", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Runs once, in the desktop project.")
+    await recordSpeech(page)
+    await page.goto(`${study}&preview=production-gender`, {
+      waitUntil: "networkidle",
+    })
+    await answerField(page).fill("l’ami")
+    await page.keyboard.press("Enter")
+    await expect(page.getByRole("region", { name: "Answer" })).toContainText(
+      "Correct!"
+    )
+    await expect
+      .poll(() => spoken(page))
+      .toEqual([{ text: "l'ami", lang: "fr" }])
   })
 
   test("plays the word on the answer side only, even when a missed word comes back", async ({
