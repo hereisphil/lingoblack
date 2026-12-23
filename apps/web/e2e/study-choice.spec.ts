@@ -80,6 +80,7 @@ test.describe("choice card", () => {
     page,
   }) => {
     await page.goto(`${study}&preview=choice`, { waitUntil: "networkidle" })
+    await expect(options(page)).toHaveCount(4)
     const before = await options(page).allInnerTexts()
 
     await option(page, "water").click()
