@@ -17,7 +17,7 @@ export function ShortcutHint({
   shortcut?: string | undefined
   /**
    * `outside` goes after an icon button, in a `relative` wrapper of the button's size, and adds no height.
-   * `header` and `dock` leave the key out where it would squeeze the labels: a window under 768 px, a dock under 28rem.
+   * `header` and `dock` leave the key out where it would squeeze the labels: a window under 768 px or under 480 px tall, a dock under 28rem.
    */
   placement?: "inside" | "outside" | "header" | "dock"
 }): JSX.Element {
@@ -27,7 +27,7 @@ export function ShortcutHint({
       className={cn(
         "pointer-events-none hidden rounded border border-current/40 px-1.5 text-center font-sans text-sm font-semibold tabular-nums",
         placement === "header"
-          ? "md:pointer-fine:block"
+          ? "md:pointer-fine:block sideways:hidden"
           : placement === "dock"
             ? "justify-self-end @md:pointer-fine:block"
             : "pointer-fine:block",

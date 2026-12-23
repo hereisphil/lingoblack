@@ -81,10 +81,17 @@ function misplacedKeys(page: Page): Promise<string[]> {
         }
         const range = document.createRange()
         range.selectNodeContents(text)
+        // A long title ends in "…": the text past its box isn't drawn.
+        const title = text.parentElement?.closest(".truncate")
+        const clip = title?.getBoundingClientRect() ?? {
+          left: -Infinity,
+          right: Infinity,
+        }
         for (const rect of range.getClientRects()) {
+          const right = Math.min(rect.right, clip.right)
+          const left = Math.max(rect.left, clip.left)
           const covers =
-            Math.min(box.right, rect.right) - Math.max(box.left, rect.left) >
-              1 &&
+            Math.min(box.right, right) - Math.max(box.left, left) > 1 &&
             Math.min(box.bottom, rect.bottom) - Math.max(box.top, rect.top) > 1
           if (covers) problems.push(`${name} covers "${text.textContent}"`)
         }
@@ -177,6 +184,64 @@ test.describe("keys with a mouse or trackpad", () => {
         .evaluate((title) => title.scrollWidth - title.clientWidth)
       expect(cut, `at ${String(width)} px`).toBe(0)
     }
+  })
+})
+
+// Two rows would leave a phone held sideways almost no height for the word.
+test.describe("a phone held sideways", () => {
+  const sizes = [
+    { width: 667, height: 375 },
+    { width: 813, height: 251 },
+    { width: 932, height: 430 },
+  ]
+
+  for (const { width, height } of sizes) {
+    test(`the header is one row at ${String(width)}x${String(height)}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      for (const pseudo of ["", "&pseudo=long", "&pseudo=rtl"]) {
+        await open(page, "meet", pseudo)
+        const exit = await page.locator("header a").first().boundingBox()
+        const title = page.getByRole("heading", { level: 1 })
+        const titleBox = await title.boundingBox()
+        // Beside Exit, not below it.
+        expect(titleBox?.y, pseudo).toBeLessThan(
+          (exit?.y ?? 0) + (exit?.height ?? 0) / 2
+        )
+        expect(await misplacedKeys(page), pseudo).toEqual([])
+        const count = await page.locator("header h1 + p").boundingBox()
+        const pause = await page
+          .locator("header button[aria-keyshortcuts=P]:visible")
+          .boundingBox()
+        if (count === null || pause === null) throw new Error("Not on screen")
+        const apart =
+          count.x + count.width <= pause.x || pause.x + pause.width <= count.x
+        expect(apart, `the count is clear of Pause ${pseudo}`).toBe(true)
+        const overflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth
+        )
+        expect(overflow, pseudo).toBeLessThanOrEqual(0)
+      }
+      await open(page, "meet")
+      const cut = await page
+        .getByRole("heading", { level: 1 })
+        .evaluate((title) => title.scrollWidth - title.clientWidth)
+      // The smallest phones may shorten a long title.
+      if (width > 700) expect(cut).toBe(0)
+      await expect(page.getByRole("link", { name: "Exit" })).toBeVisible()
+      await expect(page.getByRole("button", { name: "Pause" })).toBeVisible()
+    })
+  }
+
+  test("an upright tablet keeps two rows", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await open(page, "meet")
+    const exit = await page.getByRole("link", { name: "Exit" }).boundingBox()
+    const title = await page.getByRole("heading", { level: 1 }).boundingBox()
+    expect(title?.y).toBeGreaterThan((exit?.y ?? 0) + (exit?.height ?? 0))
   })
 })
 

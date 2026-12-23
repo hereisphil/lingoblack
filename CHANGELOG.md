@@ -14,7 +14,7 @@ The keys on Next, Pause and the answer buttons showed only on hover, so a learne
 
 * The keys sit inside the button instead of floating over it, so a long label wraps and is never covered
 * A card with an answer field shows **Alt+R** next to the speaker, where R would type a letter
-* The session header is one row from 1024 px, where it was 768 px. Between the two, the course title was cut to its first letters
+* The session header is one row from 1024 px, where it was 768 px. Between the two, the course title was cut to its first letters. A phone held sideways keeps one row, with icons for controls, so the word keeps its room
 * A browser test checks that the keys show at rest with a mouse, are absent on touch, and cover no text in long and right-to-left languages
 * Refs [#314](https://github.com/hereisphil/lingoblack/issues/314)
 
