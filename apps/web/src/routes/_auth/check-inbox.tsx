@@ -38,7 +38,9 @@ const messages = {
   resend: "Send a new link",
   resending: "Sending…",
   resent: "Sent! Check your inbox again.",
-  confirmed: "Already confirmed?",
+  wrongAddress: "Wrong address?",
+  differentEmail: "Use a different email",
+  haveAccount: "Already have an account?",
   signIn: "Sign in",
 } as const
 
@@ -117,8 +119,15 @@ function CheckInbox(): JSX.Element {
         </Button>
       </form>
 
+      {/* Both show for everyone, so neither says who has an account (#363). */}
       <p className="mt-6 text-center text-base text-muted-foreground">
-        {messages.confirmed}{" "}
+        {messages.wrongAddress}{" "}
+        <Link to="/signup" search={{ redirect }} className={authLinkClass}>
+          {messages.differentEmail}
+        </Link>
+      </p>
+      <p className="mt-2 text-center text-base text-muted-foreground">
+        {messages.haveAccount}{" "}
         <Link to="/signin" search={{ redirect }} className={authLinkClass}>
           {messages.signIn}
         </Link>

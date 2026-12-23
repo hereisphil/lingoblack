@@ -1,6 +1,6 @@
 /**
- * The beta invite code from an invite link (#191), kept for this tab so it
- * survives a detour through the catalog before sign-up. Never sent anywhere else.
+ * The beta invite code (#191), kept for this tab: through the catalog before
+ * sign-up, and for another try with a different email after it (#363).
  */
 
 import { track } from "@/lib/analytics"
@@ -26,7 +26,7 @@ export function keptInvite(): string {
   }
 }
 
-/** Forgets the code once it has made an account. */
+/** Forgets the code once the learner is signed in, or the API refused it. */
 export function forgetInvite(): void {
   try {
     sessionStorage.removeItem(STORAGE_KEY)

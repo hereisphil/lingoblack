@@ -18,6 +18,26 @@ The keys on Next, Pause and the answer buttons showed only on hover, so a learne
 * A browser test checks that the keys show at rest with a mouse, are absent on touch, and cover no text in long and right-to-left languages
 * Refs [#314](https://github.com/hereisphil/lingoblack/issues/314)
 
+### `FEATURE` A mistyped email no longer uses up an invite code
+
+Someone on "Check your inbox" who gave the wrong address was stuck: the link went to an inbox they can't open, and their invite code was gone. Now **Use a different email** opens the form again with the code and the course kept. This applies where account emails are on, which is not production yet.
+
+* A code is used up when an account made with it confirms its email, not at sign-up. Until then it allows 3 sign-ups, and each new one deletes the unconfirmed account before it
+* The page still never says whether an address has an account. The code does the same either way, and both links show for everyone
+* A profile image the API refuses no longer tells a new address from a registered one
+* Migration `0028` adds `invites.tries` and `users.pending_invite`. Codes used before it stay used
+* The [Privacy Policy](https://lingoblack.com/privacy) says how long the code and an unconfirmed account are kept, dated 23 December 2026
+* Refs [#363](https://github.com/hereisphil/lingoblack/issues/363), [#175](https://github.com/hereisphil/lingoblack/issues/175)
+
+### `SECURITY` A failed database query no longer writes its values to the server log
+
+When a query failed, the API logged the values it was run with, so a sign-up that couldn't be saved put the new password's hash and the learner's email in the server log. Now the log keeps the SQL, the database's reason and the stack, and none of the values.
+
+* It holds for LingoBlack's own routes, for work that finishes after an answer, and for everything Better Auth logs
+* An unexpected error inside Better Auth now answers `INTERNAL_ERROR`, like every other route, where it answered an empty 500
+* [docs/security.md](./docs/security.md#logs-and-privacy) says what each kind of failure used to carry, and its issue table says which issues are closed
+* Refs [#186](https://github.com/hereisphil/lingoblack/issues/186)
+
 ## 22 December 2026
 
 ### `FEATURE` The welcome email comes from phil@lingoblack.com, and every reply goes there
