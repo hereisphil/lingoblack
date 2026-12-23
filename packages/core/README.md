@@ -71,6 +71,7 @@ Apps should schedule through **outcomes** (`applyOutcome`), not ratings. The rat
 - **`near`, `reason: "typo"`**: a few typos, counted after ignoring accents with an in-house Damerau–Levenshtein (a swap of neighbouring letters is one typo). Letters are graphemes, and a Hangul syllable counts its jamo. By default none are forgiven for 1–3 letters, 1 for 4–7, and 2 for 8 or more.
 - **`near`, `reason: "other-word"`**: none of the accepted answers is close, but the learner typed one of `otherWords`, a word right for the prompt that the card doesn't teach (#247). `estar` on ser's card, which asks for "to be". Accents may be wrong; typos are not forgiven. `matched` is that word.
 - **`near`, `reason: "infinitive"`**: the verb without the word that opens its infinitive (#312): `eat` for `to eat`. Only where the answer's language has such a word (`infinitiveMarker`, English's "to"), and only against an accepted answer that opens with it. The bare verb is forgiven the accents and typos the answer itself would be (`drnk` for `to drink`). `matched` is the whole infinitive, and `differences` is empty: the app says the infinitive, with no letters to highlight.
+- **`near`, `reason: "article"`**: the noun without its article, or with another (#311): `fromage` or `la fromage` for `le fromage`. See [Articles](#articles) below. `differences` is empty: the app says the noun with its article.
 - **`wrong`**: anything further off, or blank.
 
 `matched` is the accepted answer, as written on the card, that the learner came closest to.
@@ -93,14 +94,14 @@ What every caller, the web app today and the mobile app later, can rely on. Chan
 | `options.strictness` | `"assistive" \| "strict"`   | `strict` holds the answer to how it is written: see "Strict spelling" below (#147). Default `assistive`.                            |
 | `options.caseMatters` | `boolean`                  | Strict only: whether capitals count. Default true; false for a card marked `ignoreCase`.                                           |
 
-**Out**: an `Evaluation`, one of `exact`, `near` (`accent`, `typo`, `other-word` or `infinitive`, and with strict spelling `case`, `punctuation` or `spacing`) or `wrong`. A `near` lists its `differences`, empty for `other-word` and `infinitive`.
+**Out**: an `Evaluation`, one of `exact`, `near` (`accent`, `typo`, `other-word`, `infinitive` or `article`, and with strict spelling `case`, `punctuation` or `spacing`) or `wrong`. A `near` lists its `differences`, empty for `other-word`, `infinitive` and `article`.
 
 - **Pure.** No I/O, no clock, no randomness, no locale of the device: the same arguments give the same result on every platform.
 - **Blank is wrong.** An answer that normalizes to nothing (spaces, punctuation) is `wrong`, whatever the options.
 - **Exact means equal.** `exact` only when the typed answer and an accepted one normalize to the same text. A wrong accent is never `exact`, unless the policy's `accentMiss` is `ignored`.
 - **`matched` is written as given.** On `exact` and `near` it is one of `expected`, or of `otherWords` for `other-word`, as passed in, never normalized, so the app can show the card's spelling.
-- **`typos`** is 0 for `accent` and `other-word`, and from 1 to the policy's `typosAllowed` for `typo`. For `infinitive` it is the bare verb's typos, 0 when it is typed right.
-- **The closest answer wins.** `exact` beats `near`, a missing accent beats a typo, fewer typos beat more, and the card's own answers beat `otherWords`, which only count when every accepted answer is `wrong`. A missing "to" beats the typos it would otherwise count as: `understand` for `to understand` is `infinitive`, not two typos.
+- **`typos`** is 0 for `accent` and `other-word`, and from 1 to the policy's `typosAllowed` for `typo`. For `infinitive` and `article` it is the bare verb's or noun's typos, 0 when it is typed right.
+- **The closest answer wins.** `exact` beats `near`, a missing accent beats a typo, fewer typos beat more, and the card's own answers beat `otherWords`, which only count when every accepted answer is `wrong`, or right but for its article: `la amiga` on el amigo's card is another right word. A missing "to" beats the typos it would otherwise count as: `understand` for `to understand` is `infinitive`, not two typos.
 - **One union for every task.** `evaluateChoice` and `evaluateDictation` give the same `Evaluation`, so `outcomeChoices(evaluation, mode)` and the verdict copy cover them too.
 
 **Using it from another app**
@@ -112,6 +113,22 @@ What every caller, the web app today and the mobile app later, can rely on. Chan
 
 A `near` answer also lists its `differences` (`answer/spelling`): each slip's kind (`letters`, `accent`, `case`, `punctuation`, `spacing`), where it is in the accepted answer and in the typed one, and what was typed there, so the app can highlight the missing accent rather than only say "almost". A swap of neighbouring letters is one slip, and œ, æ or ß spelled out is an accent slip. The forgiving check lists only the accents and letters it counted. `markDifferences(answer, differences)` cuts the accepted answer into stretches with the slips in each, for highlighting. Something the learner added isn't in the accepted answer, so `markAdditions(typed, differences)` marks it in the typed one.
 
+#### Articles
+
+In French and Spanish a noun is learned with its article (`le fromage`, `el agua`), so the course stores it in `term` and the learner types it (#311). The policy's `articles` lists the words that open a noun, and a missing or wrong one is a typo, with its own reason so the app can say so.
+
+| Typed                                                   | Verdict                                                                                            |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `fromage`, `la fromage`, `un fromage` for `le fromage`  | `near`, `article`. Accents may be wrong too                                                        |
+| The same, in strict spelling                            | `wrong`: a miss, by the owner's decision                                                           |
+| `manzanna` for `la manzana`                             | `near`, `article`: the missing article counts as one typo beside the noun's, in the whole length  |
+| `la hermana` for `el hermano`                           | `wrong`: another article and a typo make another word                                              |
+| `l’eau`, `l eau` for `l'eau`                            | `exact`. In strict spelling, a `punctuation` slip                                                  |
+| `leau` for `l'eau`, `ke fromage` for `le fromage`       | `near`, `typo`: the article is there, mistyped                                                     |
+| `el sal` for `el sol`                                   | `wrong`: the article never earns a short noun a typo it wouldn't get alone                         |
+| `le manger` for `manger`                                | `wrong`: an article the word doesn't have is extra letters                                         |
+| `the cheese` for `cheese`                               | `exact`: `optionalArticle`, since "the cheese" is what `le fromage` says                           |
+
 #### Strict spelling
 
 `evaluateAnswer(expected, typed, { strictness: "strict", caseMatters })` holds the answer to how it is written (#147). Only what nobody can see is removed (`strictForm`): the Unicode form, so a composed and a decomposed ñ are the same answer, spaces at either end, and a run of spaces, which reads as one.
@@ -120,7 +137,9 @@ A `near` answer also lists its `differences` (`answer/spelling`): each slip's ki
 - **`near`** for anything the forgiving check accepts. Its reason is the forgiving one (`accent`, `typo`), or, for an answer that check calls exact, `case`, `punctuation` or `spacing`. Every slip is in `differences`.
 - **`caseMatters`** is true unless the card's author marked capitals as not mattering for that word (`ignoreCase` in the course file).
 
-Recalling a word and spelling it exactly are different skills, so they are graded apart. **Recall** goes by `recallVerdict(evaluation)`, which counts a `case`, `punctuation` or `spacing` slip as exact: strict spelling never makes a recalled word harder to schedule, and `outcomeChoices` and the timing nudges use it. **Spelling** goes to its own FSRS track per card: `spellingCheck(evaluation, strictness)` says which kinds of slip a recalled word had (`null` for a wrong answer, another right word, a verb without its "to", or nothing typed), and `spellingOutcome(check)` rates the track `got_it` when it was written exactly and `missed` when not. Every check goes in the review log, strict or not, so spelling accuracy by kind can be counted per language.
+Recalling a word and spelling it exactly are different skills, so they are graded apart. **Recall** goes by `recallVerdict(evaluation)`, which counts a `case`, `punctuation` or `spacing` slip as exact: strict spelling never makes a recalled word harder to schedule, and `outcomeChoices` and the timing nudges use it. **Spelling** goes to its own FSRS track per card: `spellingCheck(evaluation, strictness)` says which kinds of slip a recalled word had (`null` for a wrong answer, another right word, a verb without its "to", a noun without its article, or nothing typed), and `spellingOutcome(check)` rates the track `got_it` when it was written exactly and `missed` when not. Every check goes in the review log, strict or not, so spelling accuracy by kind can be counted per language.
+
+**The one exception is the article** (#311). Strict spelling makes a missing or wrong article `wrong`, so the word is missed and comes back, though the forgiving check calls it near. The article isn't a matter of how the word is written: it is the gender, the part a strict learner asked to be held to. The spelling track is left alone, as for any wrong answer.
 
 The forgiving check runs with the language's policy, so strict holds what the policy forgives to how it is written: `oclock` for `o'clock` is a `punctuation` slip in English. Where the policy leaves accents out of everyday writing (`accentMiss: "ignored"`, Arabic's vowel points), strict leaves them out too.
 
@@ -138,12 +157,16 @@ Only words typed in the learning language are held to strict spelling. A meaning
 | `spaces`             | `words`                       | `ignored` where words are written without spaces: spaces and punctuation are dropped, never counted as typos.                                                    |
 | `spelledOut`         | none beyond œ, æ, ß           | Letters writers spell out without the key. Typed that way, the answer is a missing accent, not typos.                                                            |
 | `infinitiveMarker`   | none                          | The word that opens an infinitive. An accepted answer that opens with it, typed without it, is `near` with `reason: "infinitive"` (#312).                        |
+| `articles`           | none                          | The words that open a noun. An accepted answer that opens with one, typed with another or none, is `near` with `reason: "article"` (#311).                       |
+| `optionalArticle`    | none                          | An article that adds nothing to an answer that has none: typed with it, the answer is judged without it (#311). Not in strict spelling, and never before an infinitive. |
 
 What each language changes:
 
 | Language                                  | Rule                                                                                                                         |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| English (`en`)                            | Apostrophes are ignored: `oclock` is `o'clock`, `Im sorry` is `I'm sorry`. A phone keyboard hides the key. Infinitives open with "to": `eat` for `to eat` is near. |
+| English (`en`)                            | Apostrophes are ignored: `oclock` is `o'clock`, `Im sorry` is `I'm sorry`. A phone keyboard hides the key. Infinitives open with "to": `eat` for `to eat` is near. "The" is optional: `the cheese` is `cheese`. |
+| French (`fr`)                             | Nouns open with le, la, l', les, un, une, des, du, de la or de l'.                                                           |
+| Spanish (`es`)                            | Nouns open with el, la, los, las, un, una, unos or unas.                                                                     |
 | German (`de`)                             | ä, ö and ü may be spelled `ae`, `oe` and `ue`: `Maedchen` for `Mädchen` is a missing accent.                                 |
 | Danish, Norwegian (`da`, `nb`, `nn`, `no`) | å and ø may be spelled `aa` and `oe`: `Koebenhavn` for `København`.                                                          |
 | Arabic, Persian, Urdu, Hebrew, Yiddish    | `accentMiss: "ignored"`: vowel points and the hamza's seat are left out of everyday writing, so `مرحبا` is `مَرْحَبًا` exactly. |
@@ -156,7 +179,7 @@ Rules every language shares:
 - **Letters** are graphemes, so `é` is one whether typed composed or decomposed. A Hangul syllable counts as its jamo: `사과` is 4 letters, so `사가`, one jamo off, is a typo, as one key off is in English, while `물` for `말` (3 letters) is another word.
 - **Invisible characters** are dropped: soft hyphens, zero-width spaces and joiners, direction marks, and the Arabic tatweel.
 
-Fixtures for Spanish, French, English, German, Korean, Japanese, Chinese, Arabic, Hebrew, Hindi, Polish, Danish and Turkish are in `src/answer/languages.test.ts`. Still open: whether a missing or wrong article (#311) is near.
+Fixtures for Spanish, French, English, German, Korean, Japanese, Chinese, Arabic, Hebrew, Hindi, Polish, Danish and Turkish are in `src/answer/languages.test.ts`.
 
 ### Choice and dictation — `answer/choice`, `answer/listening`
 

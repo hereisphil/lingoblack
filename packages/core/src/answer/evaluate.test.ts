@@ -448,3 +448,95 @@ describe("an infinitive without its opening word (#312)", () => {
     expect(spellingCheck(bare, "strict")).toBeNull()
   })
 })
+
+describe("a noun without its article, or with another (#311)", () => {
+  const french = { language: "fr" }
+  const strict = { ...french, strictness: "strict" } as const
+
+  it("is near, and says which article", () => {
+    const near = {
+      verdict: "near",
+      matched: "le fromage",
+      reason: "article",
+      typos: 0,
+      differences: [],
+    }
+    expect(evaluateAnswer("le fromage", "fromage", french)).toEqual(near)
+    expect(evaluateAnswer("le fromage", "la fromage", french)).toEqual(near)
+  })
+
+  it("is graded as a typo is, and says nothing about spelling", () => {
+    const bare = evaluateAnswer("le fromage", "fromage", french)
+    expect(recallVerdict(bare)).toBe("near")
+    expect(spellingCheck(bare, "assistive")).toBeNull()
+  })
+
+  it("is a miss in strict spelling", () => {
+    for (const typed of ["fromage", "la fromage", "un fromage"]) {
+      const missed = evaluateAnswer("le fromage", typed, strict)
+      expect(missed).toEqual({ verdict: "wrong" })
+      expect(recallVerdict(missed)).toBe("wrong")
+      expect(spellingCheck(missed, "strict")).toBeNull()
+    }
+  })
+
+  it("leaves strict spelling's other slips as they were", () => {
+    expect(evaluateAnswer("l'eau", "l'eau", strict).verdict).toBe("exact")
+    // The article is there; its apostrophe is written another way.
+    expect(evaluateAnswer("l'eau", "l eau", strict)).toMatchObject({
+      reason: "punctuation",
+    })
+    expect(evaluateAnswer("l'eau", "leau", strict)).toMatchObject({
+      reason: "typo",
+    })
+    expect(evaluateAnswer("le café", "le cafe", strict)).toMatchObject({
+      reason: "accent",
+    })
+  })
+
+  it("counts another right word before a wrong article", () => {
+    const spanish = { language: "es", otherWords: ["la amiga"] }
+    for (const typed of ["la amiga", "amiga"]) {
+      expect(evaluateAnswer("el amigo", typed, spanish)).toMatchObject({
+        reason: "other-word",
+        matched: "la amiga",
+      })
+    }
+    expect(evaluateAnswer("el amigo", "amigo", spanish)).toMatchObject({
+      reason: "article",
+      matched: "el amigo",
+    })
+    expect(
+      evaluateAnswer("el amigo", "la amiga", {
+        ...spanish,
+        strictness: "strict",
+      })
+    ).toMatchObject({ reason: "other-word" })
+  })
+
+  it("takes another right word without its article, but not in strict spelling", () => {
+    const time = { language: "es", otherWords: ["la hora"] }
+    expect(evaluateAnswer("el tiempo", "hora", time)).toMatchObject({
+      reason: "other-word",
+      matched: "la hora",
+    })
+    expect(
+      evaluateAnswer("el tiempo", "hora", { ...time, strictness: "strict" })
+    ).toEqual({ verdict: "wrong" })
+  })
+
+  it("applies only where the language has articles", () => {
+    expect(evaluateAnswer("le fromage", "fromage")).toEqual({
+      verdict: "wrong",
+    })
+  })
+
+  it('marks a typo beside an extra "the" where it is in the typed answer', () => {
+    expect(
+      evaluateAnswer("cheese", "the cheesse", { language: "en" })
+    ).toMatchObject({
+      reason: "typo",
+      differences: [{ kind: "letters", expected: "", typedAt: 9, typed: "s" }],
+    })
+  })
+})

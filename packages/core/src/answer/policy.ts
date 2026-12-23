@@ -15,6 +15,13 @@ export type AnswerPolicy = {
   readonly spelledOut: Readonly<Record<string, string>>
   /** The word that opens an infinitive, where the language has one: English's. An answer missing only it is `near` (#312). */
   readonly infinitiveMarker: string | null
+  /**
+   * The words that open a noun, where a noun is learned with its article: French's and Spanish's. An answer
+   * right apart from a missing or different one is `near`, and wrong in strict spelling (#311).
+   */
+  readonly articles: readonly string[]
+  /** An article that adds nothing to an answer that has none: le fromage is "the cheese" as much as "cheese" (#311). */
+  readonly optionalArticle: string | null
 }
 
 export type TypoStep = {
@@ -36,6 +43,8 @@ export const DEFAULT_POLICY: AnswerPolicy = {
   spaces: "words",
   spelledOut: {},
   infinitiveMarker: null,
+  articles: [],
+  optionalArticle: null,
 }
 
 const APOSTROPHES = ["'", "’", "ʼ"]
@@ -48,7 +57,27 @@ const NORDIC_SPELLED_OUT = { å: "aa", ø: "oe" }
 const LANGUAGE_RULES: Readonly<Record<string, Partial<AnswerPolicy>>> = {
   // "oclock" and "Im sorry" are the words asked for, without the apostrophe a phone keyboard hides.
   // And manger is "to eat": the bare verb is close, never the whole meaning (#312).
-  en: { ignoredPunctuation: APOSTROPHES, infinitiveMarker: "to" },
+  en: {
+    ignoredPunctuation: APOSTROPHES,
+    infinitiveMarker: "to",
+    optionalArticle: "the",
+  },
+  // Definite, indefinite and partitive: "de l'eau" is l'eau with another article.
+  fr: {
+    articles: [
+      "le",
+      "la",
+      "l'",
+      "les",
+      "un",
+      "une",
+      "des",
+      "du",
+      "de la",
+      "de l'",
+    ],
+  },
+  es: { articles: ["el", "la", "los", "las", "un", "una", "unos", "unas"] },
   de: { spelledOut: GERMAN_SPELLED_OUT },
   da: { spelledOut: NORDIC_SPELLED_OUT },
   nb: { spelledOut: NORDIC_SPELLED_OUT },

@@ -24,6 +24,7 @@ export type NearReason =
   | "typo"
   | "other-word"
   | "infinitive"
+  | "article"
   | "case"
   | "punctuation"
   | "spacing"
@@ -38,13 +39,13 @@ export type Evaluation =
       readonly verdict: "near"
       readonly matched: string
       /**
-       * `other-word`: another word right for the prompt, not this card's (#247). `matched` is that word.
-       * `infinitive`: the verb without the word that opens its infinitive, "eat" for "to eat" (#312).
+       * `other-word`: another word right for the prompt (#247), which `matched` is. `infinitive`: "eat" for
+       * "to eat" (#312). `article`: the noun without its article, or with another, "fromage" for "le fromage" (#311).
        */
       readonly reason: NearReason
-      /** Edits needed once accents are ignored; 0 for `accent` and `other-word`. */
+      /** Edits needed once accents are ignored; 0 for `accent` and `other-word`, the noun's own for `article`. */
       readonly typos: number
-      /** Where the answer differs from `matched`, to teach the fix (#147). None for `other-word`. */
+      /** Where the answer differs from `matched`, to teach the fix (#147). None for `other-word`, `infinitive` and `article`. */
       readonly differences: readonly SpellingDifference[]
     }
   | { readonly verdict: "wrong" }
@@ -101,25 +102,148 @@ export function evaluateAnswer(
 
   let best: Evaluation = { verdict: "wrong" }
   for (const answer of accepted) {
-    const result = compare(answer, typed, actual, policy)
+    const result = compareWithArticle(answer, typed, actual, policy)
     if (rank(result) < rank(best)) best = result
     if (best.verdict === "exact") break
+  }
+  if (best.verdict !== "exact" && strictness === "assistive") {
+    const plain = withoutOptionalArticle(accepted, typed, actual, policy)
+    if (rank(plain) < rank(best)) best = plain
   }
   if (best.verdict !== "exact") {
     // Before a typo: "understand" is two letters from "to understand", and the slip is the missing "to".
     const bare = bareInfinitive(accepted, typed, actual, policy)
     if (rank(bare) <= rank(best)) best = bare
   }
-  if (best.verdict === "wrong") {
-    return otherWord(options.otherWords ?? [], typed, policy)
+  const slip = best.verdict === "near" ? best.reason : null
+  if (best.verdict === "wrong" || slip === "article") {
+    // Before an article slip: "la amiga" on el amigo's card is another right word, not a wrong article.
+    const other = otherWord(options.otherWords ?? [], typed, policy, {
+      anyArticle:
+        strictness === "assistive" &&
+        (best.verdict !== "near" || best.typos > 0),
+    })
+    if (other.verdict !== "wrong") return other
   }
-  return strictness === "strict" && !isBareInfinitive(best)
-    ? strictly(best, actual, caseMatters, policy)
+  if (best.verdict === "wrong" || strictness === "assistive") return best
+  // Strict holds a noun to its article: without the right one it is missed, not misspelled (#311).
+  if (slip === "article") return { verdict: "wrong" }
+  return slip === "infinitive"
+    ? best
+    : strictly(best, actual, caseMatters, policy)
+}
+
+type Noun = { readonly article: string; readonly noun: string }
+
+/** Splits a normalized answer after the article that opens it: "l eau" is "l" and "eau". `null` when none does. */
+function splitArticle(normalized: string, policy: AnswerPolicy): Noun | null {
+  for (const word of policy.articles) {
+    const article = normalizeAnswer(word, policy)
+    if (normalized.startsWith(`${article} `)) {
+      return { article, noun: normalized.slice(article.length + 1) }
+    }
+  }
+  return null
+}
+
+/**
+ * `compare`, for an answer that may open with an article (#311). What each slip counts as, and why "la hermana"
+ * for "el hermano" is wrong: "Articles" in packages/core/README.md.
+ */
+function compareWithArticle(
+  answer: string,
+  typed: string,
+  actual: string,
+  policy: AnswerPolicy
+): Evaluation {
+  const target = normalizeAnswer(answer, policy)
+  const expected = splitArticle(target, policy)
+  if (expected === null) return compare(answer, typed, actual, policy)
+
+  const given = splitArticle(typed, policy)
+  let whole: Evaluation = { verdict: "wrong" }
+  // The right article, or none that is a word: "leau" and "ke fromage" are typos, as in any answer.
+  if (given === null || given.article === expected.article) {
+    whole = compare(answer, typed, actual, policy)
+    if (
+      whole.verdict === "near" &&
+      whole.typos > 0 &&
+      !endsWithNoun(typed, expected.noun, policy)
+    ) {
+      whole = { verdict: "wrong" }
+    }
+  }
+  if (given?.article === expected.article) return whole
+
+  const noun = compare(expected.noun, given?.noun ?? typed, actual, policy)
+  if (noun.verdict === "wrong") return whole
+  const typos = noun.verdict === "near" ? noun.typos : 0
+  const roomForTypo = given === null && typos < typosForgiven(target, policy)
+  if (typos > 0 && !roomForTypo) return whole
+  const slip: Evaluation = {
+    verdict: "near",
+    matched: answer,
+    reason: "article",
+    typos,
+    differences: [],
+  }
+  return rank(slip) < rank(whole) ? slip : whole
+}
+
+/** Whether what was typed ends in the noun, with no more typos than the noun alone is forgiven: "el sal" isn't "el sol". */
+function endsWithNoun(
+  typed: string,
+  noun: string,
+  policy: AnswerPolicy
+): boolean {
+  const written = letters(stripAccents(typed))
+  const allowed = typosForgiven(noun, policy)
+  return plainForms(noun, policy).some((form) => {
+    const target = letters(form)
+    return written.some(
+      (_, start) => damerauLevenshtein(target, written.slice(start)) <= allowed
+    )
+  })
+}
+
+/**
+ * An answer typed with an article it doesn't need: "the cheese" for "cheese", which is what "le fromage" says
+ * (#311). Never for an infinitive. `wrong` where the language has no such article.
+ */
+function withoutOptionalArticle(
+  accepted: readonly string[],
+  typed: string,
+  actual: string,
+  policy: AnswerPolicy
+): Evaluation {
+  let best: Evaluation = { verdict: "wrong" }
+  if (policy.optionalArticle === null) return best
+  const opening = `${normalizeAnswer(policy.optionalArticle, policy)} `
+  if (!typed.startsWith(opening)) return best
+  const written = strictForm(actual)
+  const rest = written.slice(written.indexOf(" ") + 1)
+  const skipped = Array.from(written).length - Array.from(rest).length
+  for (const answer of accepted) {
+    if (opensInfinitive(normalizeAnswer(answer, policy), policy)) continue
+    const result = compare(answer, typed.slice(opening.length), rest, policy)
+    if (rank(result) < rank(best)) best = result
+  }
+  return best.verdict === "near"
+    ? {
+        ...best,
+        differences: best.differences.map((difference) => ({
+          ...difference,
+          typedAt: difference.typedAt + skipped,
+        })),
+      }
     : best
 }
 
-function isBareInfinitive(evaluation: Evaluation): boolean {
-  return evaluation.verdict === "near" && evaluation.reason === "infinitive"
+function opensInfinitive(target: string, policy: AnswerPolicy): boolean {
+  return (
+    policy.infinitiveMarker !== null &&
+    target.startsWith(`${normalizeAnswer(policy.infinitiveMarker, policy)} `)
+  )
 }
 
 /**
@@ -231,10 +355,11 @@ export function spellingCheck(
   if (evaluation.verdict === "exact") {
     return { strict: strictness === "strict", errors: [] }
   }
-  // A missing "to" is no slip of spelling either.
+  // A missing "to" or a wrong article is no slip of spelling either.
   if (
     evaluation.reason === "other-word" ||
-    evaluation.reason === "infinitive"
+    evaluation.reason === "infinitive" ||
+    evaluation.reason === "article"
   ) {
     return null
   }
@@ -246,17 +371,28 @@ export function spellingCheck(
   }
 }
 
-/** No typos forgiven: a slip toward another word is more likely a miss than a match. */
+/**
+ * No typos forgiven: a slip toward another word is more likely a miss than a match. `anyArticle` takes a
+ * noun without its article, or with another: "hora" for "la hora" (#311).
+ */
 function otherWord(
   words: readonly string[],
   typed: string,
-  policy: AnswerPolicy
+  policy: AnswerPolicy,
+  { anyArticle }: { readonly anyArticle: boolean }
 ): Evaluation {
-  const plainTyped = stripAccents(typed)
-  const word = words.find((candidate) => {
-    const target = normalizeAnswer(candidate, policy)
-    return target !== "" && plainForms(target, policy).includes(plainTyped)
-  })
+  const matches = (target: string, written: string): boolean =>
+    target !== "" && plainForms(target, policy).includes(stripAccents(written))
+  const typedNoun = splitArticle(typed, policy)?.noun ?? typed
+  const targets = words.map((word) => normalizeAnswer(word, policy))
+  let index = targets.findIndex((target) => matches(target, typed))
+  if (index === -1 && anyArticle) {
+    index = targets.findIndex((target) => {
+      const noun = splitArticle(target, policy)?.noun
+      return noun !== undefined && matches(noun, typedNoun)
+    })
+  }
+  const word = words[index]
   return word === undefined
     ? { verdict: "wrong" }
     : {
@@ -284,10 +420,7 @@ function compare(
       ? typosBesideAccents(target, typed, policy)
       : damerauLevenshtein(letters(target), letters(typed))
   const reason = typos === 0 ? "accent" : "typo"
-  if (
-    typos > 0 &&
-    typos > typosAllowed(letters(removeAccents(target)).length, policy)
-  ) {
+  if (typos > 0 && typos > typosForgiven(target, policy)) {
     return { verdict: "wrong" }
   }
   return {
@@ -303,6 +436,11 @@ function compare(
         difference.kind === "accent" || difference.kind === "letters"
     ),
   }
+}
+
+/** Typos forgiven in a normalized answer, by its length in letters as written. */
+function typosForgiven(target: string, policy: AnswerPolicy): number {
+  return typosAllowed(letters(removeAccents(target)).length, policy)
 }
 
 /** Edits left once accents are ignored, against the closest way to type the answer without them. */
