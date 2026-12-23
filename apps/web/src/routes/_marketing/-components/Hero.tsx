@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/brand-mark"
 import { useReportHeroCta, useReportHeroLogo } from "@/components/hero-in-view"
 import { marketingSections } from "@/components/marketing-sections"
 import { useOptionalViewer } from "@/components/session-provider"
+import { scrollToOpenSection } from "@/components/site-nav"
 import { track } from "@/lib/analytics"
 import { WordDemo } from "./WordDemo"
 
@@ -107,6 +108,7 @@ export function Hero(): JSX.Element {
             <Link
               to="/"
               hash={marketingSections.whyMnemonics}
+              onClick={scrollToOpenSection}
               className={cn(
                 buttonVariants({ variant: "link", size: "touch" }),
                 "px-0 font-semibold text-hero-foreground underline"
