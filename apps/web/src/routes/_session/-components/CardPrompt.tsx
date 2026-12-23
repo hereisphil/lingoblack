@@ -157,8 +157,12 @@ export function CardPrompt({
     [card.term, learningLanguage, showing, playable]
   )
   const partOfSpeech = messages.partOfSpeech[card.partOfSpeech]
+  // The gender gives a noun's article away (#311), so a card asking for the word waits to show it, unless
+  // another word shares the meaning: "friend" is l'ami or l'amie.
+  const hidesGender =
+    face === "meaning" && (card.sameMeaning?.length ?? 0) === 0
   const grammar =
-    card.gender === undefined
+    card.gender === undefined || hidesGender
       ? partOfSpeech
       : format(messages.grammarWithGender, {
           partOfSpeech,

@@ -39,11 +39,11 @@
     },
     {
       "cardId": "es-kitchen-cuchara",
-      "term": "cuchara",
+      "term": "la cuchara",
       "partOfSpeech": "noun",
       "gender": "feminine",
       "answers": ["spoon"],
-      "phonetic": "/kuˈtʃa.ɾa/",
+      "phonetic": "/la kuˈtʃa.ɾa/",
       "example": {
         "text": "Necesito una cuchara para la sopa.",
         "translation": "I need a spoon for the soup."

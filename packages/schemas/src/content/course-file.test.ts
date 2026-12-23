@@ -43,7 +43,7 @@ describe("courseFileSchema", () => {
 
     expect(file.cards.map((card) => card.term)).toEqual([
       "cocinar",
-      "cuchara",
+      "la cuchara",
       "tengo hambre",
     ])
   })

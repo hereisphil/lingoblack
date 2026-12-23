@@ -31,8 +31,52 @@ const FIXTURES: Readonly<Record<string, readonly Fixture[]>> = {
     ["canción", "cancin", { typo: 1 }], // the accent costs nothing
     ["sol", "sal", "wrong"],
     ["perro", "gato", "wrong"],
+    // Articles (#311): a missing or different one is near.
+    ["el libro", "libro", "article"],
+    ["el libro", "la libro", "article"],
+    ["el libro", "un libro", "article"],
+    ["la mano", "el mano", "article"],
+    ["la mano", "MANO.", "article"],
+    ["los zapatos", "las zapatos", "article"],
+    ["los zapatos", "zapatos", "article"],
+    ["las manos", "los manos", "article"],
+    ["las manos", "la manos", "article"],
+    ["el agua", "la agua", "article"], // feminine, and still el
+    ["el agua", "agua", "article"],
+    ["el teléfono", "telefono", "article"], // an accent beside it costs nothing
+    ["el libro", "el libri", { typo: 1 }],
+    ["el libro", "le libro", { typo: 1 }], // no Spanish article: a slip of the keys
+    ["la manzana", "manzanna", "article"], // room for both slips in a long answer
+    ["el gato", "gatto", "wrong"], // two slips are one too many in a short one
+    ["el hermano", "la hermana", "wrong"], // another word, not two slips
+    ["el sol", "el sal", "wrong"], // the article gives a short noun no typos
+    ["el sol", "sal", "wrong"],
+    ["el sol", "elsol", { typo: 1 }],
+    ["el sol", "el", "wrong"],
+    ["comer", "el comer", "wrong"], // an article on a word that has none
+    ["grande", "la grande", "wrong"],
   ],
   fr: [
+    ["le fromage", "fromage", "article"],
+    ["le fromage", "la fromage", "article"],
+    ["le fromage", "un fromage", "article"],
+    ["la plage", "le plage", "article"],
+    ["la plage", "plage", "article"],
+    ["les toilettes", "toilettes", "article"],
+    ["les toilettes", "la toilettes", "article"],
+    ["l'eau", "eau", "article"],
+    ["l'eau", "la eau", "article"],
+    ["l'eau", "de l'eau", "article"],
+    ["l'œuf", "oeuf", "article"],
+    ["l'œuf", "l'oeuf", "accent"],
+    ["l'eau", "leau", { typo: 1 }], // the apostrophe is the slip
+    ["l'eau", "l'eua", "wrong"], // eau is 3 letters: no typos
+    ["le fromage", "le fromge", { typo: 1 }],
+    ["le fromage", "ke fromage", { typo: 1 }],
+    ["le fromage", "la fromge", "wrong"],
+    ["le lit", "le riz", "wrong"],
+    ["manger", "le manger", "wrong"],
+    ["bonjour", "le bonjour", "wrong"],
     ["l'eau", "l eau", "exact"],
     ["l'eau", "l’eau", "exact"], // curly apostrophe
     ["arc-en-ciel", "arc en ciel", "exact"],
@@ -54,6 +98,11 @@ const FIXTURES: Readonly<Record<string, readonly Fixture[]>> = {
     ["naïve", "naive", "accent"],
     ["the cheese", "the chese", { typo: 1 }],
     ["to eat", "to aet", { typo: 1 }],
+    ["cheese", "the cheese", "exact"], // what le fromage says (#311)
+    ["cheese", "The chese", { typo: 1 }],
+    ["to eat", "the to eat", "wrong"],
+    ["the bill", "the bill", "exact"],
+    ["theater", "ater", "wrong"],
     ["cat", "cut", "wrong"],
   ],
   de: [

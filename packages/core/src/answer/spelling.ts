@@ -31,11 +31,15 @@ export type SpellingDifference = {
 }
 
 /**
- * An answer as written, without what nobody can see: Unicode form (a composed and a decomposed
- * ñ are the same), spaces at either end, and a run of spaces, which reads as one.
+ * An answer as written, without what the learner can't see or choose: Unicode form, spaces at either end, a run
+ * of spaces, and which apostrophe the keyboard types: an iPhone's is curly (#311).
  */
 export function strictForm(value: string): string {
-  return value.normalize("NFC").replace(/\s+/gu, " ").trim()
+  return value
+    .normalize("NFC")
+    .replace(/[’ʼ]/gu, "'")
+    .replace(/\s+/gu, " ")
+    .trim()
 }
 
 const isSpace = (character: string): boolean => /^\s$/u.test(character)

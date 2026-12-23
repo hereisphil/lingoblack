@@ -107,6 +107,21 @@ test.describe("study session outcome dock", () => {
     await expect(page.getByRole("heading", { name: "All done!" })).toBeVisible()
   })
 
+  test("A noun without its article is near, and the verdict shows it", async ({
+    page,
+  }) => {
+    await page.goto(`${study}&preview=production-article`, {
+      waitUntil: "networkidle",
+    })
+    await expect(page.getByText("Almost! Check the article.")).toBeVisible()
+    await expect(page.getByText("With its article: le fromage")).toBeVisible()
+    const choices = dock(page, "Did you know it?")
+    await expectChoices(choices, ["No, I wasn't sure", "Yes, just the article"])
+
+    await page.keyboard.press("2")
+    await expect(page.getByRole("heading", { name: "All done!" })).toBeVisible()
+  })
+
   test("A quick typo pre-selects “just a typo” for Enter", async ({ page }) => {
     await page.goto(`${study}&preview=typo-quick`, {
       waitUntil: "networkidle",
