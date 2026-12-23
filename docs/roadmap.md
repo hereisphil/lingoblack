@@ -57,10 +57,10 @@ These are non-negotiable unless an ADR explicitly overturns them. Details live i
 
 Phases 0 and 1 are done: the beta went live on 2026-11-22, and most of what was cut to ship it has shipped since, including Google sign-in and passkeys (#107), security headers and a CSP (#168), pinned Actions (#171), power-user grading (#133) and a settings page. What comes next, in order:
 
-1. **Open sign-up.** Sign-up stays invite-only until Workers Paid is on and account emails (verification, password reset, welcome) work in production (#175). Hashing a password costs about 120 ms of CPU, far over the free plan's 10 ms (#176), and without verification the sign-up form reveals who has an account. Register a DMCA agent first ([security.md](./security.md)).
+1. **Open sign-up.** Sign-up stays invite-only until Workers Paid is on and account emails (verification, password reset, welcome) work in production (#175). Hashing a password costs about 120 ms of CPU, far over the free plan's 10 ms (#176), and without verification the sign-up form reveals who has an account. Register a DMCA agent first ([security.md](./security.md)). Studying a course's first words before signing up (#193) stays off until this step is done, so nobody finishes a session and meets a closed door.
 2. **Latin American Spanish** (Phase 2 below). The strings are already whole sentences formatted through `Intl`, and a lint rule blocks hard-coded text, so this is splitting messages by language, not a rewrite.
-3. **Static public pages** (Phase 3, decided in #178).
-4. **Community mnemonics with pictures** (#187), the original idea. It needs storage, moderation and the DMCA agent, and the starter mnemonics should show they help first.
+3. **Static public pages** (Phase 3, decided in #178), the trial (#299) included. The owner confirmed this order on 2026-12-23: being found matters little while the beta is invite-only.
+4. **Community mnemonics with pictures** (#187), the original idea. It needs storage, the owner's approval of each mnemonic before others see it ([security.md](./security.md#community-content)), and the DMCA agent, and the starter mnemonics should show they help first.
 5. **The Expo app** (Phase 4).
 
 **The question that matters most is still open:** do the mnemonics help people remember, or do they only look nice? The data is already there: 118 of the 258 starter words have no story yet, and the `reviews` table in D1 logs every review ([`apps/api/README.md`](../apps/api/README.md#review-log)), so retention on words with a mnemonic can be compared with retention on words without one. Nobody has run it yet, and it needs more learners first.

@@ -2,7 +2,7 @@
 
 **Related:** [analytics.md](./analytics.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · [i18n.md](./i18n.md) · [product-ux.md](./product-ux.md) · issue #212 · issue #178 · issue #213 · issue #214
 
-**Status:** decided 2026-11-27. Stages 1 and 2 are built (2026-12-22): the metadata table, a `head` on every route, `robots.txt` and the site-wide tags, then each page's tags and status in the first response, `/sitemap.xml` and the JSON-LD. Stage 4 is tracked in #212.
+**Status:** decided 2026-11-27. Stages 1 and 2 are built (2026-12-22): the metadata table, a `head` on every route, `robots.txt` and the site-wide tags, then each page's tags and status in the first response, `/sitemap.xml` and the JSON-LD. Stage 4 has started: Google and Bing both have the site and its sitemap (2026-12-23). The rest is tracked in #212.
 
 How LingoBlack gets found by the people it is built for: serious adult language learners who want mnemonics and spaced repetition. Covers the keywords, the metadata, the content changes, and how results are measured, on more than one search engine.
 
@@ -265,7 +265,7 @@ Allow: /
 Sitemap: https://{host}/sitemap.xml
 ```
 
-Everything is allowed, including the AI search crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot). Whether to block the training-only crawlers (GPTBot, ClaudeBot) is an open question below.
+Everything is allowed, including the AI search crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot) and the training-only crawlers (GPTBot, ClaudeBot). The owner decided the last part on 2026-12-23 ([aeo.md](./aeo.md#training-crawlers-allow-them)).
 
 ### `sitemap.xml`
 
@@ -430,8 +430,8 @@ Not planned here. #178 decided (2026-12-11) that every public page becomes a sta
 
 ### Stage 4: tell the search engines (needs the owner, and best after the domain)
 
-- **Google Search Console.** The URL-prefix property `https://lingoblack.com/` was added on 2026-12-22 and its ownership file is in `apps/web/public` (`google6ea93807625fe9be.html`). It is not verified yet: the owner presses Verify once the file is live on production, then submits the sitemap. The file has to stay for as long as the property does. The plan before the domain: a URL-prefix property can be verified with an HTML file in `apps/web/public` or a meta tag, so it likely works on the `workers.dev` address today. Google's docs don't mention `workers.dev` either way, so this is to try. A Domain property needs DNS, which waits for the real domain (#175 buys it). Then submit the sitemap and use URL Inspection to see the page as Google rendered it.
-- **Bing Webmaster Tools.** Import the site from Search Console, which verifies it and brings the sitemap. Data shows after about 48 hours.
+- **Google Search Console. Done on 2026-12-23.** The URL-prefix property `https://lingoblack.com/` is verified by its ownership file in `apps/web/public` (`google6ea93807625fe9be.html`), which has to stay for as long as the property does. The sitemap is submitted, and Google read it the same day: Success, 8 pages. For the first minutes it said "Couldn't fetch", which was only the wait. The home page is already indexed. The other public pages are still to check with URL Inspection, and the reports say to come back in a day or so.
+- **Bing Webmaster Tools. Done on 2026-12-23.** The site is imported from Search Console. The sitemap did not come with it, because Google had none yet, so it was submitted by hand: Success, 8 pages. Data shows after about 48 hours. The keyword volumes are still to pull.
 - **IndexNow.** A key file at the site root, and one POST to `api.indexnow.org` from the production deploy listing the changed URLs. It reaches Bing, Yandex, Seznam, Naver and Yep at once. Google doesn't take part.
 - **Brave.** Submit the home page through Brave's URL form.
 - **When the domain arrives:** 301 every `workers.dev` URL to the new one, keep the redirects at least a year (Google's guidance), update the origin constant, resubmit the sitemap, and use Search Console's Change of Address tool. Google says to expect a few weeks of movement on a small site.
@@ -485,9 +485,9 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 
 | Question | How it gets answered |
 | --- | --- |
-| Does Search Console verify a `workers.dev` URL-prefix property? | Try it in Stage 4 |
+| Does Search Console verify a `workers.dev` URL-prefix property? | No longer needed. `lingoblack.com` was verified on 2026-12-23 |
 | Is "LingoBlack" free of a bigger brand in search results? | Search the name on Google, Bing and DuckDuckGo before Stage 4. Not checked in this research |
-| Block the training-only AI crawlers (GPTBot, ClaudeBot) in `robots.txt`? | Owner's call. The course content is CC BY 4.0, which already allows reuse with credit. [aeo.md](./aeo.md) recommends allowing them |
+| Block the training-only AI crawlers (GPTBot, ClaudeBot) in `robots.txt`? | Answered 2026-12-23: no, they are allowed. The course content is CC BY 4.0, which already allows reuse with credit ([aeo.md](./aeo.md#training-crawlers-allow-them)) |
 | Does the "Education Q&A" flashcard markup produce a result for a course page? | Half answered: the markup is valid in the Rich Results Test (2026-12-22). Whether Google shows it is for Search Console to say, after Stage 4 |
 | Should `/courses?language=fr` become a real page ("French vocabulary courses")? | When a language has three or more courses. Until then it canonicals to `/courses` |
 | How does AlternativeTo accept a new app? | Read its submission rules before Stage 4 |

@@ -71,6 +71,8 @@ Mnemonics are the one place strangers' content will reach other learners.
 - The seed file is checked against these schemas in `apps/api/src/db/seed.test.ts`, so seeded content follows the same rules.
 - **Checked again on every read** (#170). `apps/api/src/db/content.ts` parses each card and mnemonic row with `cardSchema` and `mnemonicSchema` before a route sends it. A row that breaks a rule is left out, not sent: a bad mnemonic drops alone and its card keeps the rest. The log names the row's id and the broken field, never the learner's text. So a rule the database doesn't enforce, like the picture path or a story part's length, still holds once learners can write mnemonics. Tested in `apps/api/src/db/content.test.ts`, which also checks that every seeded row loads.
 
+- **Planned: the owner approves a learner's mnemonic before anyone else sees it** (decided 2026-12-23, #187, not built). The author sees it at once. This covers the text and the picture, so strangers' content never reaches another learner unseen. The cost is the owner's time. Rejected: showing text at once and holding only pictures, and showing everything at once with only a Report button behind it.
+
 ## The database's limits (#182)
 
 What D1 allows, so the caps in #182 can be chosen from it. Read from Cloudflare's [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) (updated 2026-11-30) and [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) (updated 2026-10-30) pages on 2026-12-02. Check them again before relying on a number here.
