@@ -84,7 +84,7 @@ It answers `{"status":"ok"}`. A `502` from that address means Vite is up but the
 | `PUT /api/courses/:courseId/enrollment`    | Adds a published course to the viewer's dashboard. Safe to repeat                        | `@workspace/schemas/api/enrollment`               |
 | `DELETE /api/courses/:courseId/enrollment` | Takes a course off the dashboard and keeps the viewer's progress. Safe to repeat         | `@workspace/schemas/api/enrollment`               |
 | `GET /api/catalog`                         | Every published course, and whether the viewer added it. Public                          | `@workspace/schemas/api/catalog`                  |
-| `GET /api/catalog/:courseId`               | One published course's overview, with a few sample words. Public                         | `@workspace/schemas/api/catalog`                  |
+| `GET /api/catalog/:courseId`               | One published course's overview, with a few sample words and their stories. Public                       | `@workspace/schemas/api/catalog`                  |
 | `POST /api/reviews`                        | Saves reviews; answers each card's new progress                                          | `@workspace/schemas/srs/review`                   |
 | `GET /api/history`                         | The viewer's week, days of study, retention, new words this month, reviews left today and spelling | `@workspace/schemas/api/history`                  |
 | `POST /api/feedback`                       | Saves a beta tester's note with the page and, in a session, the word (#243)              | `@workspace/schemas/api/feedback`                 |
@@ -219,13 +219,34 @@ The course overview: everything in the list, plus where the words came from and 
       "partOfSpeech": "noun",
       "gender": "masculine",
       "answers": ["cat"],
-      "phonetic": "/ˈɡato/"
+      "phonetic": "/ˈɡato/",
+      "mnemonic": {
+        "contentLocale": "en",
+        "story": [
+          { "kind": "plain", "text": "A cat crashes a fancy " },
+          { "kind": "keyword", "text": "gala" },
+          { "kind": "plain", "text": ". Gala-cat, " },
+          { "kind": "term", "text": "gato" },
+          { "kind": "plain", "text": "!" }
+        ]
+      }
     }
-  ]
+  ],
+  "firstStory": {
+    "cardId": "es-gato",
+    "contentLocale": "en",
+    "story": [
+      { "kind": "plain", "text": "A cat crashes a fancy " },
+      { "kind": "keyword", "text": "gala" },
+      { "kind": "plain", "text": ". Gala-cat, " },
+      { "kind": "term", "text": "gato" },
+      { "kind": "plain", "text": "!" }
+    ]
+  }
 }
 ```
 
-A sample word is the word and its meanings, without the example sentence or the stories: those are for studying. `attribution` is `null` when the license asks for no credit. A draft answers `NOT_FOUND`, the same as a course that does not exist.
+A sample word is the word, its meanings and its most upvoted story as text (`mnemonic`, #212), or `null` while it has none. The story comes without its author, votes or picture, and the example sentence is not sent: those are for studying. `firstStory` is the first sample word's story again with its `cardId`, for sign-up (#293). `attribution` is `null` when the license asks for no credit. A draft answers `NOT_FOUND`, the same as a course that does not exist.
 
 ### Time zones and "today"
 
@@ -259,7 +280,7 @@ What the dashboard's "This week" and "Your progress" show, worked out by `summar
 | Field               | Rule                                                                                                                                |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `days`              | Today and the six days before it. Different words per day: a missed word answered again counts once                                 |
-| `daysOfStudy`       | REDESIGN.md section 5.7: any study counts, one day off is forgiven, today is never a miss yet                                       |
+| `daysOfStudy`       | docs/product.md, Days of study: any study counts, one day off is forgiven, today is never a miss yet                                       |
 | `retentionPercent`  | Reviews of words already met that were not missed, last 30 days. A first sighting is not a test of memory. `null` before any        |
 | `newWordsThisMonth` | Different words met for the first time this calendar month                                                                          |
 | `reviewBudget`      | Reviews the learner may still save before `resetsAt`, out of `REVIEW_BUDGET` (#182, #231). `resetsAt` is `null` while none is spent |

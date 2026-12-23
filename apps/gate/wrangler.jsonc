@@ -1,0 +1,68 @@
+{
+  "name": "lingoblack",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-27",
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    // The Worker runs for every page and for /api/*, never for the static
+    // folders (#302). A request Cloudflare answers from a file is free. One the
+    // Worker answers counts against the free plan's 100,000 a day, and a page
+    // load was 49 of those while the Worker ran for every file.
+    // Files served without the Worker get the security headers from
+    // apps/web/public/_headers, the same ones the Worker sets (#168). Pages
+    // still go through the Worker, so a page's headers never depend on that
+    // file. A new top-level folder in apps/web/public runs the Worker until it
+    // is listed here: src/index.test.ts fails to say so.
+    // Staging keeps `true` below: its password check has to run for every path.
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/meaning-pictures/*",
+      "!/mnemonics/*",
+      "!/og/*",
+      "!/favicon.ico",
+      "!/icon.svg",
+      "!/apple-touch-icon.png",
+      "!/robots.txt"
+    ]
+  },
+  // Production (`--env=""`, Worker "lingoblack"): /api/* goes to apps/api, as on
+  // staging, so the browser stays on one origin (#114). Not inherited by env.staging.
+  "services": [{ "binding": "API", "service": "lingoblack-api-production" }],
+  // Production answers only on lingoblack.com, the one origin sign-in trusts (#175).
+  // The CI token needs Zone > Workers Routes Edit on that zone to attach it.
+  "routes": [{ "pattern": "lingoblack.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // The gate skips its password only for exactly this value (#184). Missing or
+  // mistyped, it asks for one. Not inherited by env.staging.
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+  "env": {
+    "staging": {
+      "name": "lingoblack-staging",
+      // Staging stays on workers.dev, behind its password (#165).
+      "workers_dev": true,
+      "routes": [],
+      "vars": {
+        "ENVIRONMENT": "staging"
+      },
+      // Set with `wrangler secret put --env staging`. Listed so `wrangler types` types them.
+      "secrets": {
+        "required": ["BASIC_AUTH_USER", "BASIC_AUTH_PASS"]
+      },
+      // /api/* goes to apps/api after the gate, so the browser stays on one origin (#165).
+      "services": [{ "binding": "API", "service": "lingoblack-api-staging" }],
+      "assets": {
+        "directory": "../web/dist",
+        "not_found_handling": "single-page-application",
+        "binding": "ASSETS",
+        // Every path, so nothing on staging is served without the password.
+        "run_worker_first": true
+      }
+    }
+  }
+}

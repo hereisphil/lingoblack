@@ -3,11 +3,22 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
 
+/* Arial, drawn as wide and as tall as Inter, for the moment before Inter loads:
+   the swap then changes the letters, not the widths, so nothing moves (#330). */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 @source "../**/*.{ts,tsx}";
 
 /*
-  Color tokens come in three tiers (docs/designs/REDESIGN.md, section 7):
+  Color tokens come in three tiers (docs/designs/design-system.md):
   1. Primitives: OKLCH ramps in :root. No utility class exists for them, so
      components reach colors only through roles.
   2. Roles: what a color is for (--card, --hero, --cta). One set for light,
@@ -18,7 +29,7 @@
 */
 
 @theme inline {
-  --font-sans: "Inter Variable", sans-serif;
+  --font-sans: "Inter Variable", "Inter Fallback", sans-serif;
   --font-heading: var(--font-sans);
   --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -50,6 +61,7 @@
   --color-brand: var(--brand);
   --color-link: var(--link);
   --color-emphasis: var(--emphasis);
+  --color-answer: var(--answer);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
@@ -241,6 +253,8 @@
   --link: var(--blue-700);
   /* Emphasized words inside body text, such as the study word in a mnemonic story. */
   --emphasis: var(--blue-700);
+  /* The meaning on a study card: the answer the learner checks against. */
+  --answer: var(--blue-700);
   --border: var(--neutral-300);
   --border-strong: var(--neutral-600);
   --input: var(--neutral-600);
@@ -351,6 +365,8 @@
   --link: var(--blue-200);
   /* blue-200 is too close to --foreground to stand out in a sentence; blue-400 misses the APCA target (Lc 52, needs 60). blue-300 is 9.2:1 on --card. */
   --emphasis: var(--blue-300);
+  /* blue-200 reads as body text on ink (#310). blue-400 is bluer, but Lc 53 misses the target of 60. */
+  --answer: var(--blue-300);
   --border: var(--ink-700);
   --border-strong: var(--neutral-600);
   --input: var(--neutral-600);
@@ -457,7 +473,7 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: "Inter Variable", sans-serif;
+    font-family: "Inter Variable", "Inter Fallback", sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   h1 {

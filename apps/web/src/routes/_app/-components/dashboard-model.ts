@@ -62,7 +62,7 @@ export function otherCourses(
 
 /**
  * Rows the list shows before "Show all". Past it, not every course is one
- * tap away, so the list also offers the Studying menu (REDESIGN.md 5.4).
+ * tap away, so the list also offers the Studying menu.
  */
 export const VISIBLE_COURSES = 5
 
@@ -241,7 +241,7 @@ export function studiedOn(days: readonly DailyStudy[], date: Date): number {
   return dayOn(days, date)?.cardsStudied ?? 0
 }
 
-/** How much work a day saw. The rule and the marks are in REDESIGN.md section 5.7. */
+/** How much work a day saw. The rule and the marks: docs/product.md, "Days of study". */
 export type WeekDayStatus = "met" | "partial" | "none" | "upcoming"
 
 export type WeekDay = {

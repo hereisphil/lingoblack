@@ -62,7 +62,7 @@ A tag such as `v4` can be moved to point at other code, so a hijacked action wou
 
 **Keeping them current.** [`.github/dependabot.yml`](../.github/dependabot.yml) checks for newer releases every Monday at 13:00 UTC and opens PRs into `dev`, labelled `dx`, that move the SHA and its comment together. Minor and patch releases share one PR. Each new major gets its own, since it can change an action's inputs or the Node it runs on. It covers GitHub Actions only: `bun.lock` stays with the weekly update above. Like that workflow, it starts once the file is on `main`, because Dependabot reads its config from the default branch.
 
-**Reviewing a Dependabot PR.** Read the action's release notes for changed inputs or a new Node runtime, and merge once `validate` is green. These PRs skip the project board: they link no issue, and the runs Dependabot starts get no `PROJECT_TOKEN` (`project-board-sync.yml`).
+**Reviewing a Dependabot PR.** Read the action's release notes for changed inputs or a new Node runtime, and merge once `validate` is green.
 
 **Adding an action.** Pin the commit its release tag points at, never the tag:
 
@@ -95,7 +95,7 @@ From the repository root:
 bun run deps:update
 ```
 
-It refuses to run with uncommitted `package.json` or `bun.lock` changes, since step 2 restores those files. Then run the same gate as CI: `format:check`, `typecheck`, `typecheck:worker`, `lint`, `test`, `knip`, `build`, and in `apps/web` both `bun run test:a11y` and `bun run test:e2e` (or `bun run test:browser` for both).
+It refuses to run with uncommitted `package.json` or `bun.lock` changes, since step 2 restores those files. Then run the same gate as CI: `format:check`, `typecheck`, `lint`, `test`, `knip`, `build`, and in `apps/web` both `bun run test:a11y` and `bun run test:e2e` (or `bun run test:browser` for both).
 
 **Playwright after a lockfile change.** The first run re-optimizes Vite's dependencies, and on that cold start the retry-timing tests in `api-sync.spec.ts` can fail. Run the suite again before blaming the upgrade. Don't edit `vite.config.ts` mid-run either: Vite restarts its server.
 
@@ -115,6 +115,19 @@ The `playwright image` job fails, naming what to change, when:
 **Timeouts.** Every step that downloads something (checkout, Node, Bun, `bun install`) has its own `timeout-minutes`, a few times its usual length. A slow source then fails that one step in minutes and the log names it. Re-run the job. Pulling the image happens before the first step, so it can't carry a timeout of its own.
 
 **Locally** nothing changes: `bun run playwright install chromium` in `apps/web` gets the browser, and `bash scripts/playwright-image.sh` prints the image CI will use.
+
+### gitleaks
+
+gitleaks is a Go binary, not an npm package, so neither `bun.lock` nor Dependabot covers it. [`scripts/gitleaks.sh`](../scripts/gitleaks.sh) pins it: one version, and the SHA-256 of each platform's release archive. It uses a `gitleaks` on `PATH` if that is exactly the pinned version (Homebrew's, say). Otherwise it downloads the release once into `node_modules/.cache/gitleaks/`, refuses it if the checksum differs, and runs it. CI always downloads. On Windows outside WSL it prints a notice and skips, and CI still scans.
+
+**Moving the pin.** Read the [release notes](https://github.com/gitleaks/gitleaks/releases) for changed rules or flags. Then put the new version and the four digests in the script. GitHub's API lists each archive's digest, so nothing needs downloading by hand:
+
+```bash
+gh api repos/gitleaks/gitleaks/releases/tags/v<version> \
+  --jq '.assets[] | select(.name | test("(darwin|linux)_(x64|arm64)\\.tar\\.gz$")) | "\(.name) \(.digest)"'
+```
+
+Run `bun run secrets`. A new rule can flag something old: handle it as [security.md](./security.md#secrets-in-the-repository) says, never by loosening `.gitleaks.toml`.
 
 ### A major version or an exact pin
 

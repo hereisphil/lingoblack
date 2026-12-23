@@ -44,6 +44,12 @@ describe("outcomeChoices", () => {
     ])
   })
 
+  it('treats a verb without "to" as a near answer (#312)', () => {
+    const bare = evaluateAnswer(["to eat"], "eat", { language: "en" })
+    expect(outcomeChoices(bare)).toEqual(["tough", "got_it"])
+    expect(outcomeChoices(bare, "simple")).toEqual(["missed", "got_it"])
+  })
+
   it("only allows missed for a wrong answer", () => {
     expect(outcomeChoices(evaluateAnswer("perro", "gato"))).toEqual(["missed"])
   })

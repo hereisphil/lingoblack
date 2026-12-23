@@ -49,10 +49,9 @@ import { ProgressDisclosure } from "./-components/ProgressDisclosure"
 import { StudyHero } from "./-components/StudyHero"
 import { ThisWeek } from "./-components/ThisWeek"
 import { TipCard } from "./-components/TipCard"
-import { BRAND } from "@workspace/schemas/brand"
+import { pageHead } from "@/lib/seo"
 
 const messages = {
-  title: `Dashboard · ${BRAND.name}`,
   loading: "Loading your courses",
   error: {
     heading: "We couldn't load your courses",
@@ -61,7 +60,7 @@ const messages = {
   },
 } as const
 
-// Phones: 16 px gutter and a tighter top, so both hero buttons fit the first screen (REDESIGN.md 5.2).
+// Phones: 16 px gutter and a tighter top, so both hero buttons fit the first screen.
 // Shared with the error screen, so the greeting never moves between them.
 const pageClass = "flex flex-col gap-4 px-4 pt-4 sm:gap-8 sm:px-6 sm:pt-8"
 
@@ -80,7 +79,7 @@ export const Route = createFileRoute("/_app/dashboard")({
         : undefined,
     studying: languageTagParam(search.studying),
   }),
-  head: () => ({ meta: [{ title: messages.title }] }),
+  head: () => pageHead("/dashboard"),
   // A preview is a fixed snapshot and never asks the API.
   loaderDeps: ({ search }) => ({
     preview: search.preview,
@@ -188,7 +187,7 @@ function DashboardView({
       : null
 
   // The hero, the week and the tip cover every course. The Studying menu
-  // narrows only the list of other courses (REDESIGN.md 5.4).
+  // narrows only the list of other courses.
   const today = todayState(allCourses)
   const next =
     today.status === "no-courses"

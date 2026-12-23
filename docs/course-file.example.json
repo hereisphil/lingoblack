@@ -17,7 +17,7 @@
       "cardId": "es-kitchen-cocinar",
       "term": "cocinar",
       "partOfSpeech": "verb",
-      "answers": ["to cook", "cook"],
+      "answers": ["to cook"],
       "phonetic": "/ko.θiˈnaɾ/",
       "example": {
         "text": "Me gusta cocinar los domingos.",

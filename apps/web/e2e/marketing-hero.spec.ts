@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "./api"
+import { holdSession } from "./home"
 
 /**
  * #238: the home hero's amber button. A visitor picks a first course; a
@@ -11,20 +12,6 @@ const hint = "See every course first. No account needed."
 const hero = (page: Page): Locator => page.locator("main section").first()
 const howItWorks = (page: Page): Locator =>
   page.getByRole("link", { name: "See how it works" })
-
-/** Holds `GET /api/auth/get-session` until the returned function is called. */
-async function holdSession(page: Page): Promise<() => void> {
-  let release = (): void => {}
-  const held = new Promise<void>((resolve) => {
-    release = resolve
-  })
-  // Added after the fixture's stub, so it runs first, then hands over to it.
-  await page.route(/\/api\/auth\/get-session$/, async (route) => {
-    await held
-    await route.fallback()
-  })
-  return release
-}
 
 test.describe("a visitor", () => {
   test.use({ api: { signedOut: true } })

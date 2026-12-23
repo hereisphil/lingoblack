@@ -20,7 +20,7 @@ How LingoBlack measures whether its marketing reaches the right people, without 
 | Who a visitor is | Unknown, on purpose. We never call `identify()` |
 | Cost | 0 USD. No card on file |
 
-This is the vendor's and the common reading of the GDPR and ePrivacy rules, not legal advice.
+This is the vendor's and the common reading of the GDPR and ePrivacy rules, not legal advice. The banner rule comes mostly from the ePrivacy Directive, not the GDPR ([GDPR.eu](https://gdpr.eu/cookies/)), and it is about the whole site: PostHog's cookieless mode needs no banner only while nothing else on LingoBlack sets a cookie that isn't strictly necessary. **Any new cookie, from any tool, brings the banner question back.**
 
 ---
 
@@ -61,7 +61,7 @@ Every link we share carries UTM tags, so each channel shows up by name.
 
 | Tag | Use | Example |
 | --- | --- | --- |
-| `utm_source` | Where the link is posted | `reddit`, `linkedin`, `fullsail-slack` |
+| `utm_source` | Where the link is posted | `reddit`, `linkedin`, `discord` |
 | `utm_medium` | What kind of post | `social`, `community`, `email` |
 | `utm_campaign` | Which push | `beta-launch` |
 
@@ -133,7 +133,7 @@ A route in `apps/api` (working name `/api/pulse/*`) forwards to PostHog's EU hos
 - Forwards only the methods and paths PostHog's SDK uses, with a cap on the body size.
 - The name is neutral on purpose. Blockers match words like `analytics`, `tracking` and `posthog`.
 
-It lives in the API, not the gate Worker, because every server route already sits under `/api`: no change to `wrangler.jsonc`, and the route gets the API's tests.
+It lives in the API, not the gate Worker, because every server route already sits under `/api`: no change to `apps/gate/wrangler.jsonc`, and the route gets the API's tests.
 
 ### 4. Deploy
 

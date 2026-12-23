@@ -54,7 +54,7 @@ export const studyHistorySchema = z.object({
       })
     )
     .readonly(),
-  /** Days of study, REDESIGN.md section 5.7. */
+  /** Days of study, docs/product.md, "Days of study". */
   daysOfStudy: count,
   /** Reviews remembered over the last 30 days, 0 to 100. `null` before any. */
   retentionPercent: z.int().min(0).max(100).nullable(),

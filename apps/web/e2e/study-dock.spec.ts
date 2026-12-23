@@ -90,6 +90,23 @@ test.describe("study session outcome dock", () => {
     await expect(page.getByRole("heading", { name: "All done!" })).toBeVisible()
   })
 
+  test("A verb without “to” is near, and the verdict shows the infinitive", async ({
+    page,
+  }) => {
+    await page.goto(`${study}&preview=infinitive`, {
+      waitUntil: "networkidle",
+    })
+    await expect(
+      page.getByText("Almost! Give the whole infinitive.")
+    ).toBeVisible()
+    await expect(page.getByText("Infinitive: to eat")).toBeVisible()
+    const choices = dock(page, "Did you know it?")
+    await expectChoices(choices, ["No, I wasn't sure", "Yes, I knew it"])
+
+    await page.keyboard.press("2")
+    await expect(page.getByRole("heading", { name: "All done!" })).toBeVisible()
+  })
+
   test("A quick typo pre-selects “just a typo” for Enter", async ({ page }) => {
     await page.goto(`${study}&preview=typo-quick`, {
       waitUntil: "networkidle",

@@ -1,9 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
-    ".": {
-      "project": ["src/**/*.ts"]
-    },
     "apps/web": {
       "entry": ["e2e/**/*.{ts,tsx}"],
       "project": [
@@ -11,6 +8,10 @@
         "e2e/**/*.{ts,tsx}",
         "!src/routeTree.gen.ts"
       ]
+    },
+    "apps/gate": {
+      "entry": ["src/fixtures/*.ts"],
+      "project": ["src/**/*.ts"]
     },
     "apps/api": {
       "entry": ["src/scripts/*.ts"],

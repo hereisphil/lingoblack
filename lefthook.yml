@@ -38,14 +38,17 @@ pre-commit:
       glob: "*.{ts,tsx,js,jsx,json,css}"
       run: bun run prettier --write {staged_files}
       stage_fixed: true
+    # 3. Scan what is about to be committed, after the fixes above, for secrets.
+    # Staged changes only: ignored files such as .dev.vars hold real ones.
+    secrets:
+      priority: 3
+      run: bash scripts/gitleaks.sh git --pre-commit --staged --redact --no-banner --verbose .
 
 pre-push:
   parallel: true
   commands:
     typecheck:
       run: bun run typecheck
-    typecheck-worker:
-      run: bun run typecheck:worker
     eslint-monorepo:
       run: bun run lint
     knip:

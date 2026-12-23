@@ -61,8 +61,8 @@ Other facts that matter here:
 
 - **`robots.txt` doesn't exist yet** (#212, Stage 1). With no robots file, every bot is allowed by default, so the plan in [seo.md](./seo.md) (allow everything) changes nothing for AI crawlers. It only makes it explicit.
 - **The public README disagrees with the product.** The repository is public. Its first paragraph says learners "write and share their own mnemonics" and that a session shows "a community mnemonic". Neither is built (#187). The landing page has the same problem and #212 fixes it there. An engine that reads either one repeats a feature LingoBlack doesn't have.
-- **No answer baseline exists.** Nobody has asked the five engines the 20 questions yet. That is Stage 0. The expected result for a brand-new product is zero mentions, and the useful part is who gets recommended instead and which pages get cited.
-- **The name is unchecked.** Whether "LingoBlack" already means something else to a search engine is an open question in [seo.md](./seo.md). For an answer engine the risk is sharper: it may describe a different LingoBlack with full confidence. The same check applies to the new name, LingoBlack (#215): nobody has asked an assistant what it is yet.
+- **No answer baseline exists for discovery.** Nobody has asked the five engines the 16 discovery questions yet. That is Stage 0. The four branded questions were asked on 2026-12-22 ([aeo-log.md](./aeo-log.md)). The expected result for a brand-new product is zero mentions, and the useful part is who gets recommended instead and which pages get cited.
+- **The name is unchecked.** Whether "LingoBlack" already means something else to a search engine is an open question in [seo.md](./seo.md). For an answer engine the risk is sharper: it may describe a different LingoBlack with full confidence. The same check applied to the new name, LingoBlack (#215). Asked on 2026-12-22, three of four engines found the right product, and none described the musician as the product ([aeo-log.md](./aeo-log.md)).
 - **Sign-up is invite-only (#191).** An honest recommendation today reads "it's in an invite-only beta". During the beta the goal is to be described correctly, not to be recommended widely.
 
 ---
@@ -101,7 +101,7 @@ The cost, stated plainly: CC BY asks for credit, and a model's answer usually gi
 
 ### 1. Start from the same four searchers
 
-[seo.md](./seo.md) found four kinds of searcher from the [Project Proposal](./capstone/ProjectProposal.md): the old-Memrise learner, the frustrated Anki user, the method seeker and the beginner. The same four people ask assistants. What changes is how they ask: a keyword is three or four words, and a prompt is a sentence or two with the reason in it.
+[seo.md](./seo.md) found four kinds of searcher from the [product description](./product.md): the old-Memrise learner, the frustrated Anki user, the method seeker and the beginner. The same four people ask assistants. What changes is how they ask: a keyword is three or four words, and a prompt is a sentence or two with the reason in it.
 
 ### 2. Write prompts the way a learner talks
 
@@ -197,10 +197,11 @@ Answer engines repeat facts. LingoBlack gives them one place to get the facts ri
 | Where it runs | In a web browser. No mobile app yet |
 | Status | Beta. Sign-up needs an invite code |
 | Courses | French Starter (128 words) and Spanish Starter (130 words), for English speakers |
-| Method | A mnemonic on every word. Reviews scheduled with FSRS, the open algorithm Anki also ships |
+| Method | A memory story on 140 of the 258 words, and the plan is one on every word. Reviews scheduled with FSRS, the open algorithm Anki also ships |
 | Not built yet | Community mnemonics, courses made by learners, a mobile app |
 | Course content license | CC BY 4.0 |
-| Who builds it | One developer, as a Full Sail University capstone |
+| Code license | MIT, for the code only. The name, the mark and Klopo are not covered |
+| Who builds it | One developer, in public on GitHub |
 | Ads and tracking | No ads. No cookies from other companies |
 
 Rules:
@@ -329,7 +330,7 @@ Rules that keep the runs comparable:
 
 ### The log
 
-One row per answer, in `docs/aeo-log.md` once Stage 0 starts.
+One row per answer, in [`docs/aeo-log.md`](./aeo-log.md). It began on 2026-12-22 with the four branded prompts (#224). The 16 discovery prompts start with the first monthly run.
 
 | Month | Engine | Prompt # | Mentioned | Cited | Recommended | Position | Who was recommended | URLs cited | Wrong claims |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

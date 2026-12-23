@@ -102,6 +102,19 @@ const cafe: StudyCard = {
   },
 }
 
+// A verb (#312): its meaning is an infinitive, "to eat".
+const comer: StudyCard = {
+  cardId: "preview-comer",
+  term: "comer",
+  partOfSpeech: "verb",
+  answers: ["to eat"],
+  phonetic: "/koˈmeɾ/",
+  example: {
+    text: "Vamos a comer a las dos.",
+    translation: "We're going to eat at two.",
+  },
+}
+
 const casa: StudyCard = {
   cardId: "preview-casa",
   term: "casa",
@@ -316,7 +329,7 @@ const ser: PreviewCard = {
   cardId: "preview-ser",
   term: "ser",
   partOfSpeech: "verb",
-  answers: ["to be", "be"],
+  answers: ["to be"],
   phonetic: "/seɾ/",
   example: { text: "Soy de México.", translation: "I'm from Mexico." },
   sameMeaning: ["estar"],
@@ -608,6 +621,14 @@ export const studyPreviews = {
     cards: () => [cafe],
     languages: spanish,
     events: () => submit("cafe"),
+  },
+  infinitive: {
+    group: "answer",
+    description:
+      'A verb without "to" (eat for comer): near, with the infinitive',
+    cards: () => [comer],
+    languages: spanish,
+    events: () => submit("eat"),
   },
   wrong: {
     group: "answer",

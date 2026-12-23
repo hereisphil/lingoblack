@@ -72,7 +72,7 @@ export type StudyHistory = {
   readonly dailyGoal: number
   /** Today and the six days before it, oldest first. */
   readonly days: readonly StudyDay[]
-  /** REDESIGN.md section 5.7. */
+  /** docs/product.md, "Days of study". */
   readonly daysOfStudy: number
   /**
    * Reviews of words already met that were not missed, as a whole percent,
@@ -118,7 +118,7 @@ export function shiftDate(date: string, days: number): string {
 }
 
 /**
- * Days of study (REDESIGN.md section 5.7), counting back from `today`: one day
+ * Days of study (docs/product.md, "Days of study"), counting back from `today`: one day
  * off is forgiven but not counted, and a second in a row ends the count.
  */
 export function daysOfStudy(

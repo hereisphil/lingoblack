@@ -95,6 +95,7 @@ import { useSlideOnReveal } from "./-components/use-slide-on-reveal"
 import { useSpeedCountdown } from "./-components/use-speed-countdown"
 import { useThinkTime } from "./-components/use-think-time"
 import { voicesReady } from "./-components/voices"
+import { seoHead, studySeo } from "@/lib/seo"
 
 type StudySearch = {
   mode: StudyMode
@@ -219,6 +220,7 @@ export const Route = createFileRoute("/_session/study/$courseId")({
       throw error
     }
   },
+  head: ({ params }) => seoHead(studySeo(params.courseId)),
   component: StudySession,
   notFoundComponent: CourseNotFound,
   errorComponent: SessionLoadError,

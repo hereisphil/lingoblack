@@ -4,10 +4,18 @@ import { Heading } from "@workspace/ui/components/heading"
 import { BackLink } from "@/components/back-link"
 import { Text } from "@workspace/ui/components/text"
 import { LanguageBadge } from "@/components/language-badge"
+import { StoryPart } from "@/components/story-part"
+import { useFormatters } from "@/lib/formatters"
 import { CourseFacts } from "./CourseFacts"
 
 const messages = {
   back: "All courses",
+  // What a beginner searches for, in a sentence (#212, docs/seo.md).
+  keywords: {
+    one: "{count} first {language} word for beginners, with a mnemonic story.",
+    other:
+      "{count} first {language} words for beginners, with mnemonic stories.",
+  },
   sampleHeading: "First words",
   sampleIntro: "You'll meet these first.",
   aboutHeading: "About this course",
@@ -32,6 +40,8 @@ export function CourseOverview({
   course: CatalogCourseDetail
   actions: ReactNode
 }): JSX.Element {
+  const { plural, languageName } = useFormatters()
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
@@ -42,6 +52,11 @@ export function CourseOverview({
             <Heading level={1} size="2" className="text-pretty wrap-break-word">
               {course.title}
             </Heading>
+            <Text className="text-pretty wrap-break-word">
+              {plural(course.wordCount, messages.keywords, {
+                language: languageName(course.learningLanguage),
+              })}
+            </Text>
             <Text variant="lead" className="text-pretty wrap-break-word">
               {course.description}
             </Text>
@@ -65,30 +80,44 @@ export function CourseOverview({
           </div>
           <ul className="divide-y rounded-xl border bg-card shadow-xs dark:shadow-none">
             {course.sampleWords.map((word) => (
-              <li
-                key={word.cardId}
-                className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3"
-              >
-                <span className="flex min-w-0 flex-col">
-                  <span
-                    lang={course.learningLanguage}
-                    className="text-lg font-semibold wrap-break-word text-foreground-strong"
-                  >
-                    {word.term}
+              <li key={word.cardId} className="flex flex-col gap-2 px-4 py-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <span className="flex min-w-0 flex-col">
+                    <span
+                      lang={course.learningLanguage}
+                      className="text-lg font-semibold wrap-break-word text-foreground-strong"
+                    >
+                      {word.term}
+                    </span>
+                    <span
+                      translate="no"
+                      className="text-base wrap-break-word text-muted-foreground"
+                    >
+                      {word.phonetic}
+                    </span>
                   </span>
                   <span
-                    translate="no"
-                    className="text-base wrap-break-word text-muted-foreground"
+                    lang={course.answerLanguage}
+                    className="text-base wrap-break-word text-foreground"
                   >
-                    {word.phonetic}
+                    {word.answers[0]}
                   </span>
-                </span>
-                <span
-                  lang={course.answerLanguage}
-                  className="text-base wrap-break-word text-foreground"
-                >
-                  {word.answers[0]}
-                </span>
+                </div>
+                {word.mnemonic === null ? null : (
+                  <p
+                    lang={word.mnemonic.contentLocale}
+                    className="text-base leading-relaxed wrap-break-word text-foreground"
+                  >
+                    {word.mnemonic.story.map((part, index) => (
+                      // Parts never reorder, so their position is a stable key.
+                      <StoryPart
+                        key={index}
+                        part={part}
+                        learningLanguage={course.learningLanguage}
+                      />
+                    ))}
+                  </p>
+                )}
               </li>
             ))}
           </ul>

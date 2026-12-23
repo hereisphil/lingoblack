@@ -1,5 +1,5 @@
 // Every pairing must pass WCAG 2.2 and its APCA target in both themes, using globals.css.
-// Thresholds and the first pairings: docs/designs/REDESIGN.md, section 7.
+// Why these thresholds: docs/designs/design-system.md, "Two contrast measures".
 import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import {
@@ -60,6 +60,7 @@ const pairings: readonly Pairing[] = [
   ["Link on page", "link", "background", "colored"],
   ["Link on card", "link", "card", "colored"],
   ["Study word in a mnemonic", "emphasis", "card", "colored"],
+  ["Meaning on a study card", "answer", "card", "colored"],
 
   // The hero and its controls
   ["Hero text on hero", "hero-foreground", "hero", "body"],

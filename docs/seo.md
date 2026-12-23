@@ -2,7 +2,7 @@
 
 **Related:** [analytics.md](./analytics.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · [i18n.md](./i18n.md) · [product-ux.md](./product-ux.md) · issue #212 · issue #178 · issue #213 · issue #214
 
-**Status:** decided 2026-11-27, not built yet. The work is tracked in #212.
+**Status:** decided 2026-11-27. Stages 1 and 2 are built (2026-12-22): the metadata table, a `head` on every route, `robots.txt` and the site-wide tags, then each page's tags and status in the first response, `/sitemap.xml` and the JSON-LD. Stage 4 is tracked in #212.
 
 How LingoBlack gets found by the people it is built for: serious adult language learners who want mnemonics and spaced repetition. Covers the keywords, the metadata, the content changes, and how results are measured, on more than one search engine.
 
@@ -33,11 +33,11 @@ Measured on production (`memli.thereisphil.workers.dev`) on 2026-11-27 with `cur
 | `/` | 200, 4,249 bytes, `<title>Memli</title>`, empty `<div id="root">` | No description, no link-preview tags, no content |
 | `/courses`, `/courses/french-starter` | The same 4,249 bytes | Every page looks identical until JavaScript runs |
 | `/robots.txt` | 200, `text/html`, the same shell | Not a robots file |
-| `/sitemap.xml` | 200, `text/html`, the same shell | Not a sitemap |
+| `/sitemap.xml` | 200, `text/html`, the same shell | Not a sitemap (a real one since Stage 2) |
 | `/vite.svg` (the favicon) | 200, `text/html`, the same shell | The icon file does not exist |
 | `/this-page-does-not-exist` | 200, the same shell | A "soft 404": a missing page that says it is fine |
 
-The cause is one line in `wrangler.jsonc`: `"not_found_handling": "single-page-application"` answers every unknown path with `index.html` and status 200.
+The cause is one line in `apps/gate/wrangler.jsonc`: `"not_found_handling": "single-page-application"` answers every unknown path with `index.html` and status 200.
 
 In the app itself:
 
@@ -67,7 +67,7 @@ Google can see LingoBlack today. Almost nothing else can. A link to a course pas
 
 ### 1. Start from the learner, not the product
 
-The [Project Proposal](./capstone/ProjectProposal.md) names the audience: motivated, independent adult learners, polyglots and exam students, 18 to 35, on Reddit and Discord. Its persona used to love old Memrise for the community "mems", finds Duolingo too slow and Anki "complicated and boring".
+[product.md](./product.md) names the audience: motivated, independent adult learners, polyglots and exam students, 18 to 35, on Reddit and Discord. Its persona used to love old Memrise for the community "mems", finds Duolingo too slow and Anki "complicated and boring".
 
 That gives four kinds of searcher, each with a different intent:
 
@@ -160,11 +160,12 @@ Bing suggests "how to memorize japanese vocabulary" and "how to memorize korean 
 
 1. **One table.** A typed map in the web app (`apps/web/src/lib/seo.ts`) holds every public page's title and description. Routes read it in `head`. Nothing types a title into a component.
 2. **Every public page has its own title and description.** No two are the same.
-3. **Title:** the page's main keyword first, the brand last, joined by " · " (the separator the app already uses). 60 characters or fewer.
+3. **Title:** the page's main keyword first, the brand last, joined by " · " (the separator the app already uses). 60 characters or fewer, so "Vocabulary" is "Vocab" in the two titles it would push over.
 4. **Description:** one or two plain sentences that say what the page gives the visitor. 155 characters or fewer.
 5. **No em dashes, and no claims LingoBlack can't back.** Titles and descriptions are customer-facing copy.
 6. **No keywords meta tag.**
 7. **The brand is one constant,** `BRAND` in `@workspace/schemas/brand` (#215). A name in a title or description reads it, never a literal.
+8. **A test holds the table to these rules** (`apps/web/src/lib/seo.test.ts`): every route file takes its `head` from the table, every page with a fixed address has an entry, no two titles or descriptions match, and each fits its length. It also fails if `index.html` ships a different title than the home page's, or a `noindex`.
 
 The 60 and 155 are display rules of thumb, not limits. Google says "there's no limit" on either and cuts them to fit the screen. Google also rewrites titles and snippets when it thinks it can do better, so these are requests, not guarantees.
 
@@ -197,10 +198,10 @@ Set per route: `<title>`, `<meta name="description">`, `<link rel="canonical">`,
 
 | Page | Title | Description |
 | --- | --- | --- |
-| `/` | LingoBlack: Learn Vocabulary with Mnemonics and Spaced Repetition | LingoBlack pairs every new word with a memory hook, then brings it back with spaced repetition right before you forget. Browse the courses, no account needed. |
+| `/` | Learn Vocab with Mnemonics & Spaced Repetition · LingoBlack | LingoBlack pairs every new word with a memory hook, then brings it back with spaced repetition before you forget. Browse courses, no account needed. |
 | `/courses` | Vocabulary Courses with Mnemonics · LingoBlack | Pick a vocabulary course and see its first words before you sign up. Every word comes with a mnemonic story and spaced repetition reviews. |
-| `/courses/french-starter` | French Starter: French Vocabulary with Mnemonics · LingoBlack | Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, each with a mnemonic and spaced repetition reviews. |
-| `/courses/spanish-starter` | Spanish Starter: Spanish Vocabulary with Mnemonics · LingoBlack | Your first Spanish words: people, food, home, getting around, and the verbs to use them. 130 words, each with a mnemonic and spaced repetition reviews. |
+| `/courses/french-starter` | French Starter: French Vocab with Mnemonics · LingoBlack | Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, each with a mnemonic and spaced repetition reviews. |
+| `/courses/spanish-starter` | Spanish Starter: Spanish Vocab with Mnemonics · LingoBlack | Your first Spanish words: people, food, home, getting around, and the verbs to use them. 130 words, each with a mnemonic and spaced repetition reviews. |
 | `/signin` | Sign In · LingoBlack | Sign in to LingoBlack to pick up your reviews where you left off. |
 | `/privacy` | Privacy Policy · LingoBlack | What LingoBlack collects, why, who else sees it, and how to delete it. Written in plain language. |
 | `/terms` | Terms of Service · LingoBlack | The rules for using LingoBlack, in plain language. |
@@ -209,13 +210,19 @@ Set per route: `<title>`, `<meta name="description">`, `<link rel="canonical">`,
 Course pages come from a template, because courses come from the database:
 
 ```text
-Title:        {course title}: {language} Vocabulary with Mnemonics · LingoBlack
+Title:        {course title}: {language} Vocab with Mnemonics · LingoBlack
 Description:  {course description} {word count} words, each with a mnemonic and spaced repetition reviews.
 ```
 
-If a course's own description is long, the template drops the second sentence before it cuts the first.
+If a course's own description is long, the template drops the second sentence before it cuts the first, and it cuts at a word. The language is named in English until the site has a second UI language ([i18n.md](./i18n.md)).
+
+The home title and description were first written longer ("LingoBlack: Learn Vocabulary with Mnemonics and Spaced Repetition", 65 characters). The table ships the forms above, which fit rule 3 and rule 4.
+
+Pages that stay out of the index have an entry too, so no route types its own title: `/signup`, the four email steps (`/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password`), `/dashboard`, `/profile`, `/settings`, a course's settings, a study session, the five placeholders, and the two not-found screens.
 
 **Pages this plan adds**
+
+None has an entry in the table yet. A page gets its entry in the pull request that builds it, so the table never describes a page that answers "Page not found". Three of these titles and one description run past rule 3 and rule 4, and get trimmed when their page is written.
 
 | Page | Title | Description |
 | --- | --- | --- |
@@ -229,7 +236,7 @@ If a course's own description is long, the template drops the second sentence be
 
 - **One host.** `https://lingoblack.com` is the only address that serves pages. `http://` and `www.` answer 301 to it, with the path and query kept (zone settings, [security.md](./security.md), "Origin and exposure"), so search engines see one site.
 - Every public page names itself as canonical, as an absolute URL with no query string. That drops `?invite=`, `?welcome`, `?language=` and `utm_*`, so one page never counts as several.
-- Until metadata is in the first response (Stage 2), the canonical is set with JavaScript only. Google's rule: if the canonical can't be right in the HTML source, leave it out there. A fixed canonical in the shell would tell every page it is the home page.
+- Since Stage 2 the gate writes each page's own canonical into the HTML, and the route sets the same one with JavaScript. `index.html` itself still has none: a fixed canonical in the shell would tell every page it is the home page.
 
 ### What stays out of the index
 
@@ -237,8 +244,10 @@ If a course's own description is long, the template drops the second sentence be
 | --- | --- | --- |
 | `/dashboard`, `/settings`, `/study/*` | `noindex`, set in the route's `head` | Signed-in pages. A crawler only ever sees the sign-in redirect |
 | `/signup` | `noindex` | The only way in is a course's **Start learning** (#198) |
+| `/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password` | `noindex` | Steps of an email link. Nobody should land on one from a search |
+| `/profile`, `/settings/{course}` | `noindex` | Signed-in pages, like the dashboard |
 | `/about`, `/pricing`, `/blog`, `/community`, `/contact` | `noindex` until each has real content | One-line placeholders are thin pages |
-| "Page not found" and "We couldn't find that course" | `noindex` now, a real 404 status in Stage 2 | Google's documented fix for soft 404s in a single-page app |
+| "Page not found" and "We couldn't find that course" | `noindex` and, since Stage 2, a real 404 status with `X-Robots-Tag: noindex`. Neither has a canonical: the screen has no address of its own | Google's documented fix for soft 404s in a single-page app |
 | `/api/*` | `X-Robots-Tag: noindex` response header | JSON should never be a search result |
 | Staging | Already behind basic auth (401) | Nothing to do |
 
@@ -260,7 +269,11 @@ Everything is allowed, including the AI search crawlers (OAI-SearchBot, Perplexi
 
 ### `sitemap.xml`
 
-Lists only pages that should be indexed: `/`, `/courses`, each published course, `/privacy`, `/terms`, `/code-of-conduct`, and each new page as it ships. Absolute URLs, with `lastmod` only where it is accurate (a course's last import). No `priority` or `changefreq`: Google ignores both.
+Lists only pages that should be indexed: every entry in the metadata table marked indexable (`/`, `/courses`, `/signin`, `/privacy`, `/terms`, `/code-of-conduct`, and each new page as it ships) and each published course. Absolute URLs. No `priority` or `changefreq`: Google ignores both.
+
+As built, no URL has a `lastmod`. The rule is "only where it is accurate", and the gate has no accurate date to give: the public catalog doesn't send a course's last import, and a fixed page's last change is not recorded anywhere it can read. A wrong date is worse than none, since Google stops trusting the field. Adding one means adding the import date to the catalog contract, which is a change to make when a course is edited often enough to matter.
+
+The gate builds the file on each request from the table and `GET /api/catalog`, and tells crawlers to keep it an hour. If the catalog can't be read it answers 503, never a sitemap with the courses missing.
 
 Google says a small, well-linked site may not need a sitemap, but that one helps when "your site is new and has few external links". That is LingoBlack.
 
@@ -268,10 +281,10 @@ Google says a small, well-linked site may not need a sitemap, but that one helps
 
 | Type | Where | Why | Status |
 | --- | --- | --- | --- |
-| `WebSite` (`name`, `url`) | `/` only | Tells Google the site's name is "LingoBlack", not the hostname | Ship |
-| `Organization` (`name`, `url`, `logo`) | `/` only | Logo in results. The logo must be at least 112 by 112 pixels | Ship |
-| `BreadcrumbList` | Course pages (Courses, then the course) | A readable path in the result | Ship |
-| `Quiz` with flashcard `Question`s (Google's "Education Q&A") | Course pages, for the public "First words" sample | Google lists it for flashcard pages that need no login. English pages qualify | Try it, and check with the Rich Results Test |
+| `WebSite` (`name`, `url`) | `/` only | Tells Google the site's name is "LingoBlack", not the hostname | Built |
+| `Organization` (`name`, `url`, `logo`) | `/` only | Logo in results. The logo must be at least 112 by 112 pixels. It is `apple-touch-icon.png`, 180 by 180 | Built |
+| `BreadcrumbList` | Course pages (Courses, then the course) | A readable path in the result | Built. Valid in the Rich Results Test, 2026-12-22 |
+| `Quiz` with flashcard `Question`s (Google's "Education Q&A") | Course pages, for the public "First words" sample | Google lists it for flashcard pages that need no login. English pages qualify | Built. Valid in the Rich Results Test on 2026-12-22, with one optional field missing, `educationalAlignment`, which is for school curricula. Each sample word is a `Question` with the word as its text and its first accepted answer |
 | `Course` list | Nowhere | Needs three or more courses that are instructor-led with a roster. LingoBlack is self-study | Not eligible |
 | `FAQPage` | Nowhere | Google stopped showing FAQ results on 2026-05-07. Memrise and Brainscape still ship the markup | Skip |
 
@@ -281,6 +294,8 @@ Google says a small, well-linked site may not need a sitemap, but that one helps
 
 ### The landing page
 
+> **Update 2026-12-22 (#212, Stage 1):** the hero's subhead now names keywords 1 and 2: "Mnemonic stories make new words stick. Spaced repetition brings each word back before you would forget it." The rest of the table below stays history.
+>
 > **Update 2026-12-11 (#292):** the homepage redesign replaced most of what this table rewrites. The H1 is kept. The subhead is now "Short stories make new words stick. Each word comes back right before you would forget it." It doesn't name keywords 1 and 2, so Stage 1 should fold "mnemonics" and "spaced repetition" back in, in the subhead or the How it works lede. "The Mnemonic Magic" and the three feature cards are gone. In their place: a stats strip, How it works, four ways to practice, a memory story, Learn and Review, a band on studying anywhere, six questions and a closing band. None of the untrue claims below are left. The section headings are listed in #212. `FAQPage` stays skipped, as the Structured data table says.
 
 | Now | Proposed | Why |
@@ -297,8 +312,8 @@ Half of these are SEO and half are honesty, and they are the same job. Google's 
 
 ### Course pages
 
-- Add one sentence under the H1 that uses the course's keywords: "128 first French words for beginners, each with a mnemonic."
-- The "First words" sample is the most valuable content LingoBlack has: real words with real mnemonic stories that exist nowhere else. Show the mnemonic story for each sample word, not only the word and its meaning. That is what "french visual mnemonics" is looking for.
+- Add one sentence under the H1 that uses the course's keywords. Built as "128 first French words for beginners, with mnemonic stories." It says "with", not "each with": 140 of the 258 words have a story today.
+- The "First words" sample is the most valuable content LingoBlack has: real words with real mnemonic stories that exist nowhere else. Show the mnemonic story for each sample word, not only the word and its meaning. That is what "french visual mnemonics" is looking for. Built: `GET /api/catalog/:courseId` sends each sample word's most upvoted story as text, and the page shows it under the word.
 - Link each course to the matching guide (below), and each guide back to its course.
 
 ### New pages
@@ -380,9 +395,11 @@ Four stages. Stage 1 needs nothing new. Stages 2 to 4 each wait on something nam
 
 After Stage 1, Google sees a correct title and description on every page once it renders. Everyone else sees a correct home title, a favicon and a link-preview image.
 
+Built on 2026-12-22. Two things differ from the list above. The landing page copy had already been replaced by the redesign (#292), so only the hero's subhead changed. And unknown addresses got a route of their own (`routes/$.tsx`), because the root route's not-found screen can't set a `head`.
+
 ### Stage 2: metadata in the first response (gate Worker)
 
-The gate Worker (`src/index.ts`) already sits in front of every request. Run it first for page requests too, and have it:
+The gate Worker (`apps/gate/src/index.ts`) already sits in front of every request. Run it first for page requests too, and have it:
 
 - **Write the page's own tags into the shell** with `HTMLRewriter` before it leaves: title, description, canonical, `og:title`, `og:description`, `og:url`, and the JSON-LD. It reads the same table the web app does, so the two can't disagree. For a course page it asks the API (the `API` binding it already has) for the title, description and word count.
 - **Answer a real 404** for a path that matches no route, and for a course that doesn't exist. The body is still the app, so the visitor sees the same "Page not found" screen.
@@ -392,6 +409,15 @@ The gate Worker (`src/index.ts`) already sits in front of every request. Run it 
 This is a small step on purpose. It doesn't render page content. If Phase 3 (#178) lands first and public pages arrive as static HTML, the same table feeds that build and this step is dropped.
 
 Costs to check when building: a page request the Worker handles counts toward the Workers Free allowance (100,000 requests a day), where a plain static asset request does not. Each course page also costs one API call, which can be cached at the edge.
+
+Built on 2026-12-22, in `apps/gate/src/pages.ts`. What it does, and where it differs from the list above:
+
+- **The table decides.** `seoForPath` in `apps/web/src/lib/seo.ts` matches an address the way the router does (any case, with or without a last slash). The gate writes that entry's tags into `index.html` and marks each with `data-first-response`. The app removes the marked tags as it starts, because each route's `head` writes the same ones and keeps them right as the visitor moves between pages.
+- **Status.** A page is 200. An address with no page is 404 with the "Page Not Found" tags. A course the API says doesn't exist is 404 with the "Course Not Found" tags. A course the API can't answer for is 503 with `Retry-After: 60`, so a search engine comes back instead of dropping the page. Each still sends the app, and each carries `X-Robots-Tag: noindex` and `Cache-Control: no-store`.
+- **The course lookup** goes through the `API` binding as a visitor: it sends the caller's address for the rate limit, and no cookie or password. A found course is kept for 5 minutes and a missing one for 1, in the Worker's own Cache API. That is not Workers Cache, the product that sits in front of a Worker and that [architecture.md](./architecture.md) keeps off the gate. A course imported or removed shows in the tags within those minutes. The page itself always reads the API fresh.
+- **A file of its own stays a file.** A search engine's ownership check is an HTML file in `apps/web/public`. The gate sends it as it is, at its exact address, and answers 404 for an HTML file that isn't there.
+- **The allowance.** Nothing changed in where the Worker runs, so a page view costs what it did: one gate request for the page, plus the session check (2 for the home page, [security.md](./security.md)). A course page adds one call to the API through the binding when the course isn't in the cache. Cloudflare's pricing page says a request made through a service binding has no extra request fee. It doesn't say in so many words whether one counts toward the Free plan's daily 100,000, so the cache is there either way: at most one lookup per course every 5 minutes per data center. `/sitemap.xml` is one gate request and one binding call, and crawlers are told to keep it an hour.
+- **Tested** in `apps/gate/src/pages.test.ts`, in the real Workers runtime with a stand-in API: each page's tags, the three statuses, the sitemap, the cache, the ownership file, and staging answering 401 for all of it without its password.
 
 ### Stage 3: content in the first response (Phase 3, decided in #178)
 
@@ -404,7 +430,7 @@ Not planned here. #178 decided (2026-12-11) that every public page becomes a sta
 
 ### Stage 4: tell the search engines (needs the owner, and best after the domain)
 
-- **Google Search Console.** A URL-prefix property can be verified with an HTML file in `apps/web/public` or a meta tag, so it likely works on the `workers.dev` address today. Google's docs don't mention `workers.dev` either way, so this is to try. A Domain property needs DNS, which waits for the real domain (#175 buys it). Then submit the sitemap and use URL Inspection to see the page as Google rendered it.
+- **Google Search Console.** The URL-prefix property `https://lingoblack.com/` was added on 2026-12-22 and its ownership file is in `apps/web/public` (`google6ea93807625fe9be.html`). It is not verified yet: the owner presses Verify once the file is live on production, then submits the sitemap. The file has to stay for as long as the property does. The plan before the domain: a URL-prefix property can be verified with an HTML file in `apps/web/public` or a meta tag, so it likely works on the `workers.dev` address today. Google's docs don't mention `workers.dev` either way, so this is to try. A Domain property needs DNS, which waits for the real domain (#175 buys it). Then submit the sitemap and use URL Inspection to see the page as Google rendered it.
 - **Bing Webmaster Tools.** Import the site from Search Console, which verifies it and brings the sitemap. Data shows after about 48 hours.
 - **IndexNow.** A key file at the site root, and one POST to `api.indexnow.org` from the production deploy listing the changed URLs. It reaches Bing, Yandex, Seznam, Naver and Yep at once. Google doesn't take part.
 - **Brave.** Submit the home page through Brave's URL form.
@@ -448,7 +474,7 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 
 - **Phase 3 (rendering, decided in #178).** Until public pages arrive as HTML, only Google reads LingoBlack's content. Stage 2 gets the metadata out, not the page.
 - **The domain (#175).** `lingoblack.com` is the address to promote, once the move in #215 is live.
-- **The brand.** Decided on 2026-11-28: LingoBlack (#215). Google answers "lingoblack" with "Did you mean" today and lists unrelated products, so the brand search is not ours yet ([rebranding/research.md](./rebranding/research.md)). The rename ships before Stage 4's off-site work.
+- **The brand.** Decided on 2026-11-28: LingoBlack (#215). Google answers "lingoblack" with "Did you mean" today and lists unrelated products, so the brand search is not ours yet ([the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md)). The rename ships before Stage 4's off-site work.
 - **Invite-only sign-up (#191).** Search visitors can browse but not join. During the beta, the goal of SEO is to be indexed and to learn which keywords work, not sign-ups. #193 (study a course's first words before signing up) would give a search visitor something to do.
 - **No volumes yet.** The keyword list is built on autocomplete, not numbers. The first monthly review may change it.
 - **Third-party facts.** That AI crawlers don't run JavaScript comes from one 2024 study, not from the crawlers' own docs. The subreddit rules come from aggregator sites, because Reddit blocked the fetch.
@@ -462,7 +488,7 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 | Does Search Console verify a `workers.dev` URL-prefix property? | Try it in Stage 4 |
 | Is "LingoBlack" free of a bigger brand in search results? | Search the name on Google, Bing and DuckDuckGo before Stage 4. Not checked in this research |
 | Block the training-only AI crawlers (GPTBot, ClaudeBot) in `robots.txt`? | Owner's call. The course content is CC BY 4.0, which already allows reuse with credit. [aeo.md](./aeo.md) recommends allowing them |
-| Does the "Education Q&A" flashcard markup produce a result for a course page? | Rich Results Test in Stage 2, then watch Search Console |
+| Does the "Education Q&A" flashcard markup produce a result for a course page? | Half answered: the markup is valid in the Rich Results Test (2026-12-22). Whether Google shows it is for Search Console to say, after Stage 4 |
 | Should `/courses?language=fr` become a real page ("French vocabulary courses")? | When a language has three or more courses. Until then it canonicals to `/courses` |
 | How does AlternativeTo accept a new app? | Read its submission rules before Stage 4 |
 | Does Cloudflare's Crawler Hints (automatic IndexNow) work for LingoBlack? | It is a zone feature, so check after the domain is on Cloudflare |

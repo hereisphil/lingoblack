@@ -1,5 +1,12 @@
-import { useEffect, useEffectEvent, useState, type JSX, type Ref } from "react"
-import { Volume2 } from "lucide-react"
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type JSX,
+  type Ref,
+} from "react"
+import { Volume2, VolumeX } from "lucide-react"
 import type { StudyMode } from "@workspace/core/study/course-progress"
 import {
   exerciseAsks,
@@ -12,7 +19,9 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useFormatters } from "@/lib/formatters"
 import { canPronounce, pronounce, pronounceUnasked } from "@/lib/pronunciation"
 import { promptIds } from "./prompt-ids"
+import { ShortcutHint } from "./ShortcutHint"
 import type { MeaningImage, SessionStudyCard } from "./study-cards"
+import { useShortcutKeys } from "./use-shortcut-keys"
 
 const messages = {
   // A learn session's steps (#241): meet a few new words (`meet`), then practice them (`mode.learn`).
@@ -44,6 +53,11 @@ const messages = {
   },
   grammarWithGender: "{partOfSpeech} · {gender}",
   pronounce: "Play pronunciation",
+  playKey: "R",
+  // Beside an answer field, where R is a letter.
+  playKeyTyping: "Alt+R",
+  // Shown when the key is pressed with Sound off (#313): the learner may have forgotten it.
+  soundOff: "Sound is off. Turn on Sound to play words with {key}.",
 } as const
 
 /** Where the card on screen is: a new word being met (#241) and its place in the batch, asked, or answered. */
@@ -119,6 +133,19 @@ export function CardPrompt({
   // answer, the sound would give it away, so it waits for the reveal.
   const playable =
     soundOn && (revealed || exerciseAsks(card.exercise) === "meaning")
+  // The showing whose key was pressed with Sound off (#313). The next card starts without the notice.
+  const [mutedKeyAt, setMutedKeyAt] = useState<number | null>(null)
+  // A card that shows the word and waits for its meaning has an answer field under it.
+  const typing = face === "term" && !revealed
+  const soundOffNotice =
+    !soundOn && mutedKeyAt === showing
+      ? format(messages.soundOff, {
+          key: typing ? messages.playKeyTyping : messages.playKey,
+        })
+      : null
+  const onMutedKey = (): void => {
+    setMutedKeyAt(showing)
+  }
   const onPlayUnasked = useEffectEvent(() => {
     if (face === "listening") onPlay()
   })
@@ -188,8 +215,11 @@ export function CardPrompt({
                 key={showing}
                 text={card.term}
                 lang={learningLanguage}
+                soundOn={soundOn}
+                onMutedKey={onMutedKey}
               />
             ) : null}
+            <SoundOffNotice text={soundOffNotice} />
           </>
         ) : face === "meaning" ? (
           <>
@@ -234,7 +264,10 @@ export function CardPrompt({
               label={messages.listen}
               large
               onPlay={onPlay}
+              soundOn={soundOn}
+              onMutedKey={onMutedKey}
             />
+            <SoundOffNotice text={soundOffNotice} />
           </>
         ) : (
           <>
@@ -313,12 +346,29 @@ function wait(ms: number): Promise<void> {
   })
 }
 
+/** Why the key played nothing. Always on the card, so a screen reader announces it when it fills. */
+function SoundOffNotice({ text }: { text: string | null }): JSX.Element {
+  return (
+    // The top margin leaves room for the key's hint under the speaker.
+    <div role="status" className="mt-4 empty:hidden">
+      {text === null ? null : (
+        <p className="flex items-start gap-2 text-start text-sm text-muted-foreground">
+          <VolumeX aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          {text}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function PronounceButton({
   text,
   lang,
   label = messages.pronounce,
   large = false,
   onPlay,
+  soundOn,
+  onMutedKey,
 }: {
   text: string
   /** BCP 47 tag of `text`. */
@@ -327,8 +377,13 @@ function PronounceButton({
   /** The listening card's front, where the sound is the whole prompt. */
   large?: boolean
   onPlay?: (() => void) | undefined
+  /** Whether words play on their own this session. Off, the key plays nothing; a press still plays (#269). */
+  soundOn: boolean
+  /** Called when the key is pressed with Sound off. */
+  onMutedKey: () => void
 }): JSX.Element {
   const [isStarting, setIsStarting] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   async function play(): Promise<void> {
     onPlay?.()
@@ -337,19 +392,34 @@ function PronounceButton({
     setIsStarting(false)
   }
 
+  function press(): void {
+    if (!isStarting) {
+      void play()
+    }
+  }
+
+  // The button's key (#313). A paused card is inert (#134): its button can't be pressed, and its key does nothing.
+  function pressByKey(): void {
+    const inert = buttonRef.current?.closest("[inert]") ?? null
+    if (inert !== null) return
+    // Sound off stays off: the key says why instead of playing.
+    if (soundOn) press()
+    else onMutedKey()
+  }
+  // R types in the answer field, so Alt+R plays from there.
+  useShortcutKeys({ r: pressByKey, R: pressByKey, "Alt+KeyR": pressByKey })
+
   return (
     <Button
+      ref={buttonRef}
       variant="secondary"
       size="icon-touch"
-      className={cn("rounded-full", large && "size-24")}
+      className={cn("relative rounded-full", large && "size-24")}
       aria-label={label}
+      aria-keyshortcuts="R Alt+R"
       // Not `disabled`: that would drop keyboard focus mid-press. Repeat presses are ignored instead.
       aria-busy={isStarting}
-      onClick={() => {
-        if (!isStarting) {
-          void play()
-        }
-      }}
+      onClick={press}
     >
       {/* Keyed so each icon remounts and plays the quick fade-in when they swap. */}
       <span
@@ -365,6 +435,7 @@ function PronounceButton({
           />
         )}
       </span>
+      <ShortcutHint shortcut={messages.playKey} placement="below" />
     </Button>
   )
 }
