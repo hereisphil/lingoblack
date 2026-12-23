@@ -265,6 +265,27 @@ describe("sign-up with account emails on", () => {
     expect(linkIn(notice)).toBe("http://localhost:5173/forgot-password")
   })
 
+  it("sends the welcome email from Phil, and the other three from no-reply", async () => {
+    await post("/sign-up/email", learner)
+    await open(linkIn((await sent())[0]))
+    await post("/sign-up/email", { ...learner, inviteCode: testInviteCode(2) })
+    await post("/request-password-reset", { email: learner.email })
+
+    const senders = Object.fromEntries(
+      (await sent()).map((email) => [email.subject, email.from])
+    )
+    const noReply = { email: "no-reply@lingoblack.com", name: "LingoBlack" }
+    expect(senders).toEqual({
+      "Welcome to LingoBlack!": {
+        email: "phil@lingoblack.com",
+        name: "Phil at LingoBlack",
+      },
+      "Confirm your email for LingoBlack": noReply,
+      "Reset your LingoBlack password": noReply,
+      "Someone tried to sign up with your email": noReply,
+    })
+  })
+
   it("sends all four with a reply address and a footer on this site", async () => {
     await post("/sign-up/email", learner)
     await open(linkIn((await sent())[0]))
@@ -279,7 +300,7 @@ describe("sign-up with account emails on", () => {
       "Welcome to LingoBlack!",
     ])
     for (const email of emails) {
-      expect(email.replyTo, email.subject).toBe("hello@phillipcantu.com")
+      expect(email.replyTo, email.subject).toBe("phil@lingoblack.com")
       expect(email.text).toContain("LingoBlack: http://localhost:5173/\n")
       expect(email.html).toContain('href="http://localhost:5173/privacy"')
       expect(email.html).toContain('href="http://localhost:5173/terms"')

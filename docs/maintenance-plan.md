@@ -148,7 +148,7 @@ Turn each problem into a [GitHub issue](https://github.com/hereisphil/lingoblack
 
 ### 5.2 Answer the contact inbox
 
-The Privacy Policy, the Terms and the Code of Conduct all give `hello@phillipcantu.com`. These arrive there:
+The Privacy Policy, the Terms and the Code of Conduct all give `phil@lingoblack.com`, an inbox on Zoho (#333). A reply to any account email arrives there too, and the welcome email is sent from it (#364). These arrive there:
 
 | Request | What to do | How fast |
 | --- | --- | --- |
@@ -161,7 +161,7 @@ The Privacy Policy, the Terms and the Code of Conduct all give `hello@phillipcan
 
 Before deleting an account or sending data, make sure the request comes from the email address on that account.
 
-**To change the address,** edit `apps/web/src/routes/_marketing/-components/LegalPage.tsx`, and forward the old one for a year.
+**To change the address,** edit `legalEmail` in `apps/web/src/routes/_marketing/-components/LegalPage.tsx` and `REPLY_TO` in `apps/api/src/email/send.ts`, allow the new one in `allowed_sender_addresses` in `apps/api/wrangler.jsonc`, and forward the old one for a year. Keep the address the pages gave until 2026-12-22, on `phillipcantu.com`, forwarding here until 2027-12-22: emails already sent reply to it.
 
 ### 5.3 Invites
 
@@ -533,7 +533,7 @@ The code is the small part: these accounts are the site. Every value stays out o
 | **GitHub**, [hereisphil/lingoblack](https://github.com/hereisphil/lingoblack) | The code, the issues, the checks and the deploys | The Actions secrets are below |
 | **PostHog**, EU region | The analytics | Production only ([analytics.md](./analytics.md)) |
 | **Google Cloud**, project `lingoblack` | Continue with Google | One OAuth client for each environment |
-| **The contact inbox**, `hello@phillipcantu.com` | Legal, privacy and account requests | [5.2](#52-answer-the-contact-inbox) |
+| **Zoho Mail**, the contact inbox `phil@lingoblack.com` | Legal, privacy and account requests, and replies to account emails. The welcome email is sent from this address, through Cloudflare | [5.2](#52-answer-the-contact-inbox) |
 | **Social accounts** | `lingoblackapp` on LinkedIn, YouTube and GitHub. X, Instagram and Facebook are not claimed yet | [The handle, network by network](./rebranding/decision.md#the-handle-network-by-network) |
 
 **Secrets, and where each is kept.** Cloudflare and GitHub never show a secret again, so each also has a copy in a password manager. [6.6](#66-change-a-password-or-a-key) changes them.

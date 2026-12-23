@@ -8,6 +8,15 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ## 22 December 2026
 
+### `FEATURE` The welcome email comes from phil@lingoblack.com, and every reply goes there
+
+The welcome email is signed by Phillip and asks for a reply, but it came from `no-reply@lingoblack.com`, and a reply went to `hello@phillipcantu.com`, an address on another domain. Now it comes from "Phil at LingoBlack" at `phil@lingoblack.com`, and a reply to any account email arrives there.
+
+* Confirm, reset and "someone tried to sign up" still come from `no-reply@lingoblack.com`: they are automatic, and nobody signs them
+* The [Privacy Policy](https://lingoblack.com/privacy), the [Terms](https://lingoblack.com/terms) and the [Code of Conduct](https://lingoblack.com/code-of-conduct) give the new address. `TERMS_VERSION` stays, since a contact address changes nothing a learner agreed to
+* The Email Service binding allows the two senders and no other, in every environment
+* Refs [#364](https://github.com/hereisphil/lingoblack/issues/364), [#333](https://github.com/hereisphil/lingoblack/issues/333), [#331](https://github.com/hereisphil/lingoblack/issues/331)
+
 ### `FIX` The app no longer says its mnemonics come from other learners
 
 Learners can't write or share mnemonics yet, but two screens said they could. The study card's heading is **Mnemonic**, not "Community mnemonic", and a new learner's dashboard says "Courses are word lists with memory tricks."

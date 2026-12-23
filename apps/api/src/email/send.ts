@@ -6,11 +6,22 @@ import { consume, type Limit } from "../lib/rate-limit"
 import { emailCopy, type AccountEmailKind } from "./messages"
 import { renderEmail } from "./render"
 
-/** The one address LingoBlack mails from. wrangler.jsonc allows no other. */
-const SENDER = { email: "no-reply@lingoblack.com", name: BRAND.name }
+/** Phillip's inbox (#333). Every reply goes here, whoever the sender is (#364). */
+const REPLY_TO = "phil@lingoblack.com"
 
-/** Where a reply goes, since `SENDER` reads no mail. #333's inbox replaces it here. */
-const REPLY_TO = "hello@phillipcantu.com"
+/** A sender as Email Service takes it: the address and the name shown. */
+type Sender = { email: string; name: string }
+
+/** Sends the automatic emails. Nobody signs them, and it reads no mail. */
+const NO_REPLY: Sender = { email: "no-reply@lingoblack.com", name: BRAND.name }
+
+/** Sends the welcome email, the one Phillip signs and asks a reply to. */
+const OWNER: Sender = { email: REPLY_TO, name: `Phil at ${BRAND.name}` }
+
+/** Who an email is from. wrangler.jsonc allows these two addresses only. */
+function senderOf(kind: AccountEmailKind): Sender {
+  return kind === "welcome" ? OWNER : NO_REPLY
+}
 
 /**
  * Account emails one inbox may get, of every kind together. Past it they are
@@ -85,7 +96,7 @@ async function deliver(
   const message = renderEmail(copy, email.url, site)
   try {
     await mailer.send({
-      from: SENDER,
+      from: senderOf(email.kind),
       to: email.to,
       replyTo: REPLY_TO,
       ...message,

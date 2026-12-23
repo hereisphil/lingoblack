@@ -304,7 +304,7 @@ Written for the beta launch on 2026-12-14: an email to the waitlist, a Reddit po
 
 ### Email to the waitlist
 
-- **From:** Phil at LingoBlack, `hello@lingoblack.com` (#333)
+- **From:** Phil at LingoBlack, `phil@lingoblack.com` (#333), the name and address the welcome email uses (#364)
 - **Subject:** You're in. The LingoBlack beta is open.
 - **Preview:** Join by January 12 and keep Premium free for life.
 
