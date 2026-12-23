@@ -196,13 +196,13 @@ describe("sign-up with account emails on", () => {
     expect(await api.db.select().from(users)).toHaveLength(2)
   })
 
-  // Locally about 450 ms against 480: the password is hashed either way, and
-  // emails go out after the answer. Taken in turns, so load slows both.
+  // The password is hashed either way, and emails go out after the answer. Taken
+  // in turns, and the fastest of five compared: load only ever adds time.
   it(
     "takes about as long for a registered email as for a new one",
     { timeout: 30_000 },
     async () => {
-      await addInvites(api.db, [5, 6, 7, 8].map(testInviteCode))
+      await addInvites(api.db, [5, 6, 7, 8, 9, 10, 11].map(testInviteCode))
       await confirmedLearner()
       const timed = async (body: object, address: string): Promise<number> => {
         const start = performance.now()
@@ -211,7 +211,7 @@ describe("sign-up with account emails on", () => {
       }
       const known: number[] = []
       const fresh: number[] = []
-      for (const n of [2, 3, 4]) {
+      for (const n of [2, 3, 4, 5, 6]) {
         known.push(
           await timed(
             { inviteCode: testInviteCode(n) },
@@ -222,16 +222,14 @@ describe("sign-up with account emails on", () => {
           await timed(
             {
               email: `new${String(n)}@example.com`,
-              inviteCode: testInviteCode(n + 3),
+              inviteCode: testInviteCode(n + 5),
             },
             `198.51.101.${String(n)}`
           )
         )
       }
-      const median = (times: number[]): number =>
-        [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)] ?? 0
 
-      const [faster, slower] = [median(known), median(fresh)].sort(
+      const [faster, slower] = [Math.min(...known), Math.min(...fresh)].sort(
         (a, b) => a - b
       )
       // Skipping the hash would make one several times faster. 2x leaves
