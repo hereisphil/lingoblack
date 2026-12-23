@@ -311,27 +311,36 @@ export function OutcomeDock({
               variant={isPrimary ? "cta" : "outline"}
               size={isPrimary ? "touch-xl" : "touch-lg"}
               // One size for every label, so a row of two reads as a pair.
+              // The key shares the name's line only, so the due time under them has the button's whole width.
               className={cn(
-                "relative flex-col gap-0 rounded-xl px-3 text-base font-semibold sm:px-5",
+                "grid content-center gap-0 rounded-xl px-3 text-base font-semibold sm:px-5 pointer-fine:px-3 @md:pointer-fine:gap-x-2",
+                choices.length > 1
+                  ? "grid-cols-[1fr_auto_1fr]"
+                  : "grid-cols-[1fr_auto]",
                 !isPrimary && "shadow-sm"
               )}
               aria-keyshortcuts={isPrimary ? `Enter ${digit}` : digit}
               onClick={pick(outcome)}
             >
               {/* The name is all the visible text ("Got it, back in 5 days"), so voice control and WCAG 2.5.3 match what is on screen. */}
-              <span>{labels[outcome] ?? messages.revealed[outcome]}</span>
+              <span className={cn(choices.length > 1 && "col-start-2")}>
+                {labels[outcome] ?? messages.revealed[outcome]}
+              </span>
+              <ShortcutHint
+                shortcut={isPrimary ? undefined : digit}
+                placement="dock"
+              />
               {due === null ? null : (
                 <>
                   <span className="sr-only">{messages.dueSeparator}</span>
                   <span
                     // Shown only on screens tall enough to keep the meaning in view above the dock. Screen readers always hear it.
-                    className="sr-only text-sm font-semibold [@media(min-height:45rem)]:not-sr-only"
+                    className="sr-only col-span-full text-sm font-semibold [@media(min-height:45rem)]:not-sr-only"
                   >
                     {due}
                   </span>
                 </>
               )}
-              <ShortcutHint shortcut={isPrimary ? undefined : digit} />
             </Button>
           )
         })}

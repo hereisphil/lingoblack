@@ -55,7 +55,7 @@ export function PausedPanel({
         aria-keyshortcuts="P"
         onClick={onResume}
         onKeyDown={firstPressOnly}
-        className="relative w-full gap-2 sm:w-auto sm:min-w-48"
+        className="w-full gap-2 sm:w-auto sm:min-w-48"
       >
         <Play aria-hidden="true" />
         {messages.resume}

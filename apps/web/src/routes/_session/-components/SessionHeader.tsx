@@ -18,6 +18,7 @@ import {
 } from "@/components/feedback-dialog"
 import { ThemeMenu } from "@/components/theme-control"
 import { useFormatters } from "@/lib/formatters"
+import { ShortcutHint } from "./ShortcutHint"
 import { leaveFocusMode, type FocusMode } from "./use-focus-mode"
 import { useShortcutKeys } from "./use-shortcut-keys"
 
@@ -144,12 +145,12 @@ export function SessionHeader({
 
   return (
     // The root's scroll padding keeps focused and scrolled-to content out from under this header (WCAG 2.4.11).
-    <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 [:root:has(&)]:scroll-pt-32 md:[:root:has(&)]:scroll-pt-24">
+    <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 [:root:has(&)]:scroll-pt-32 lg:[:root:has(&)]:scroll-pt-24">
       {/*
-        Below md, two rows: Exit and Theme, then the title and progress at full width, so the title isn't squeezed.
-        From md up, one row: a centered column the width of the card (max-w-xl) holds the progress, so it stays short and lines up with the card.
+        Below lg, two rows: Exit and Theme, then the title and progress at full width, so the title isn't squeezed.
+        From lg up, one row: a centered column the width of the card (max-w-xl) holds the progress, so it stays short and lines up with the card.
       */}
-      <div className="grid grid-cols-[auto_auto] items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-6 md:grid-cols-[1fr_minmax(0,36rem)_1fr] md:justify-normal md:gap-6">
+      <div className="grid grid-cols-[auto_auto] items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-6 lg:grid-cols-[1fr_minmax(0,36rem)_1fr] lg:justify-normal lg:gap-6">
         <Link
           to="/dashboard"
           // In focus mode Esc leaves focus mode first.
@@ -163,16 +164,11 @@ export function SessionHeader({
           {/* Visually hidden on phones so the control is icon-only, but still names the link. */}
           <span className="sr-only sm:not-sr-only">{messages.exit}</span>
           {focus.on ? null : (
-            <kbd
-              aria-hidden="true"
-              className="hidden rounded border border-border px-1.5 font-sans text-sm font-medium text-muted-foreground group-hover/button:inline group-focus-visible/button:inline"
-            >
-              {messages.exitKey}
-            </kbd>
+            <ShortcutHint shortcut={messages.exitKey} placement="header" />
           )}
         </Link>
         {/* Below 640 px Pause sits here, beside the progress: the top row has no room left at 320 px (#134). */}
-        <div className="col-span-2 row-start-2 flex min-w-0 items-center gap-2 md:col-span-1 md:col-start-2 md:row-start-1">
+        <div className="col-span-2 row-start-2 flex min-w-0 items-center gap-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
               <h1 className="truncate font-heading text-base font-semibold">
@@ -205,7 +201,7 @@ export function SessionHeader({
             <PauseToggle pause={pause} className="sm:hidden" />
           ) : null}
         </div>
-        <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-1 justify-self-end md:col-start-3">
+        <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-1 justify-self-end lg:col-start-3">
           {pause.available ? (
             <PauseToggle pause={pause} className="max-sm:hidden" />
           ) : null}
@@ -257,7 +253,7 @@ function PauseToggle({
       aria-keyshortcuts="P"
       onClick={pause.toggle}
       className={cn(
-        "relative max-w-32 min-w-11 shrink-0 gap-1.5 px-3 py-1 text-start text-sm leading-tight font-semibold sm:px-2",
+        "max-w-32 min-w-11 shrink-0 gap-1.5 px-3 py-1 text-start text-sm leading-tight font-semibold sm:px-2",
         className
       )}
     >
@@ -266,12 +262,7 @@ function PauseToggle({
       <span className="sr-only sm:not-sr-only">
         {pause.on ? messages.resume : messages.pause}
       </span>
-      <kbd
-        aria-hidden="true"
-        className="pointer-events-none absolute top-full left-1/2 mt-1 hidden -translate-x-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-sm font-medium text-muted-foreground opacity-0 transition-opacity group-hover/button:opacity-100 group-focus-visible/button:opacity-100 motion-reduce:transition-none pointer-fine:block"
-      >
-        {messages.pauseKey}
-      </kbd>
+      <ShortcutHint shortcut={messages.pauseKey} placement="header" />
     </Button>
   )
 }
@@ -294,7 +285,7 @@ function SoundToggle({ sound }: { sound: SessionSound }): JSX.Element {
   )
 }
 
-/** Puts the session in full screen, or takes it out. Its key shows below it on hover, so nothing beside it moves. */
+/** Puts the session in full screen, or takes it out. */
 function FocusToggle({ focus }: { focus: FocusMode }): JSX.Element {
   const Icon = focus.on ? Minimize : Maximize
   return (
@@ -304,9 +295,10 @@ function FocusToggle({ focus }: { focus: FocusMode }): JSX.Element {
       aria-keyshortcuts={focus.on ? "Escape F" : "F"}
       onClick={focus.toggle}
       className={cn(
-        "relative max-w-32 min-w-11 gap-1.5 px-3 py-1 text-start text-sm leading-tight font-semibold sm:px-2",
+        "max-w-32 min-w-11 gap-1.5 px-3 py-1 text-start text-sm leading-tight font-semibold sm:px-2",
         // Focus mode is for a desktop screen: a phone's top row has no room for it beside Feedback and Theme.
-        !focus.on && "max-sm:hidden"
+        // Leaving, the header has fewer controls, so the longer label fits beside its key.
+        focus.on ? "md:max-w-44" : "max-sm:hidden"
       )}
     >
       <Icon aria-hidden="true" />
@@ -314,12 +306,10 @@ function FocusToggle({ focus }: { focus: FocusMode }): JSX.Element {
       <span className="sr-only sm:not-sr-only">
         {focus.on ? messages.leaveFocus : messages.focus}
       </span>
-      <kbd
-        aria-hidden="true"
-        className="pointer-events-none absolute top-full left-1/2 mt-1 hidden -translate-x-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-sm font-medium text-muted-foreground opacity-0 transition-opacity group-hover/button:opacity-100 group-focus-visible/button:opacity-100 motion-reduce:transition-none pointer-fine:block"
-      >
-        {focus.on ? messages.exitKey : messages.focusKey}
-      </kbd>
+      <ShortcutHint
+        shortcut={focus.on ? messages.exitKey : messages.focusKey}
+        placement="header"
+      />
     </Button>
   )
 }
