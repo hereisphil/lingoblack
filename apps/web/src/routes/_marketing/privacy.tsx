@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_marketing/privacy")({
  */
 const messages = {
   title: "Privacy Policy",
-  updated: "2026-12-22",
+  updated: "2026-12-23",
   intro: [
     `This page explains what ${BRAND.name} stores about you, why, and how long.`,
     `We collect only what ${BRAND.name} needs to work. We never sell your data.`,
@@ -65,7 +65,7 @@ const messages = {
         "We also count the emails each address gets. We keep only a scrambled hash of the address.",
         "<strong>Visits.</strong> We count visits to understand how people find and use the site. We do this without analytics cookies, and without knowing who you are.",
         "<strong>On your device.</strong> Your browser remembers your light or dark theme. It also remembers that you were signed in, so the page can show the right header at once. It never notes who you are, and signing out removes it. Both stay on your device.",
-        "An invite link’s code is kept in this browser tab. It is removed when you sign up or close the tab.",
+        "Your invite code is kept in this browser tab, so you can sign up again if you mistyped your email. It is removed when you open your account or close the tab.",
       ],
     },
     {
@@ -120,6 +120,7 @@ const messages = {
         {
           list: [
             "Your account and learning data: until you delete your account",
+            "An account whose email was never confirmed: until you delete it, or its invite code makes another account",
             "A session: until you sign out, or 7 days after your last visit. We delete it within a day after that.",
             "A link to confirm your email or reset your password: 1 hour. We delete it within a day after that.",
             "Feedback you send: 30 days, or until you delete your account",

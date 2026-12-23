@@ -1,3 +1,5 @@
+import { INVITE_TRIES } from "../lib/invites"
+
 /**
  * The SQL and report behind `db:create-invites` and `db:invites` (#191),
  * apart from wrangler so tests can run it. README, "Invite codes".
@@ -27,7 +29,7 @@ export function revokeInviteStatement(hash: string, now: Date): string {
 export function invitesQuery(hash?: string): string {
   const where =
     hash === undefined ? "" : ` WHERE i.code_hash = ${hashLiteral(hash)}`
-  return `SELECT i.code_hash, i.created_at, i.claimed_at, i.revoked_at,
+  return `SELECT i.code_hash, i.created_at, i.claimed_at, i.revoked_at, i.tries,
   u.email AS claimed_by_email
   FROM invites i LEFT JOIN users u ON u.id = i.claimed_by${where}
   ORDER BY i.created_at, i.code_hash`
@@ -38,6 +40,8 @@ export type InviteRow = {
   created_at: number
   claimed_at: number | null
   revoked_at: number | null
+  /** Sign-ups that waited on an email, at most `INVITE_TRIES` (#363). */
+  tries: number
   claimed_by_email: string | null
 }
 
@@ -45,15 +49,23 @@ export type InviteReport = {
   open: number
   claimed: number
   revoked: number
-  /** One line per used or revoked code, by the first 8 characters of its hash. */
+  /** Three sign-ups and no confirmed email yet: only the last of them still can. */
+  outOfTries: number
+  /** One line per used, tried or revoked code, by the first 8 characters of its hash. */
   lines: string[]
 }
 
 const day = (ms: number): string => new Date(ms).toISOString().slice(0, 10)
 
-/** Counts, and what happened to each code that is no longer open. */
+/** Counts, and what happened to each code that is no longer untouched. */
 export function inviteReport(rows: readonly InviteRow[]): InviteReport {
-  const report: InviteReport = { open: 0, claimed: 0, revoked: 0, lines: [] }
+  const report: InviteReport = {
+    open: 0,
+    claimed: 0,
+    revoked: 0,
+    outOfTries: 0,
+    lines: [],
+  }
   for (const row of rows) {
     const id = row.code_hash.slice(0, 8)
     if (row.claimed_at !== null) {
@@ -64,7 +76,13 @@ export function inviteReport(rows: readonly InviteRow[]): InviteReport {
       report.revoked += 1
       report.lines.push(`${id}  revoked ${day(row.revoked_at)}`)
     } else {
-      report.open += 1
+      if (row.tries < INVITE_TRIES) report.open += 1
+      else report.outOfTries += 1
+      if (row.tries > 0) {
+        report.lines.push(
+          `${id}  ${String(row.tries)} of ${String(INVITE_TRIES)} tries, no email confirmed yet`
+        )
+      }
     }
   }
   return report

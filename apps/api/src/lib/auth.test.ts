@@ -353,6 +353,9 @@ describe("invite codes", () => {
     const invite = await inviteFor(learner.inviteCode)
     expect(invite?.claimedBy).toBe(user?.id)
     expect(invite?.claimedAt).toBeInstanceOf(Date)
+    // Account emails are off here: nothing waits for a confirmation (#363).
+    expect(invite?.tries).toBe(0)
+    expect(user?.pendingInvite).toBeNull()
   })
 
   it("accepts a code typed in lowercase, with spaces and dashes", async () => {

@@ -165,7 +165,7 @@ Before deleting an account or sending data, make sure the request comes from the
 
 ### 5.3 Invites
 
-Nobody can sign up without an invite code. Each code makes one account.
+Nobody can sign up without an invite code. Each code makes one account. Where account emails are on, a code is used up when its account confirms the email, and allows 3 sign-ups until then. "Out of tries" in the list below means all 3 were used and none is confirmed yet: send that person a new code.
 
 See how many are left and who used which:
 
