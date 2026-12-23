@@ -482,6 +482,8 @@ describe("a noun without its article, or with another (#311)", () => {
 
   it("leaves strict spelling's other slips as they were", () => {
     expect(evaluateAnswer("l'eau", "l'eau", strict).verdict).toBe("exact")
+    // An iPhone types a curly apostrophe, which the learner didn't choose.
+    expect(evaluateAnswer("l'eau", "l’eau", strict).verdict).toBe("exact")
     // The article is there; its apostrophe is written another way.
     expect(evaluateAnswer("l'eau", "l eau", strict)).toMatchObject({
       reason: "punctuation",

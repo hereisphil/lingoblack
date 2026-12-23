@@ -123,7 +123,7 @@ In French and Spanish a noun is learned with its article (`le fromage`, `el agua
 | The same, in strict spelling                            | `wrong`: a miss, by the owner's decision                                                           |
 | `manzanna` for `la manzana`                             | `near`, `article`: the missing article counts as one typo beside the noun's, in the whole length  |
 | `la hermana` for `el hermano`                           | `wrong`: another article and a typo make another word                                              |
-| `l’eau`, `l eau` for `l'eau`                            | `exact`. In strict spelling, a `punctuation` slip                                                  |
+| `l’eau`, `l eau` for `l'eau`                            | `exact`. In strict spelling, the space is a `punctuation` slip and the curly apostrophe is not     |
 | `leau` for `l'eau`, `ke fromage` for `le fromage`       | `near`, `typo`: the article is there, mistyped                                                     |
 | `el sal` for `el sol`                                   | `wrong`: the article never earns a short noun a typo it wouldn't get alone                         |
 | `le manger` for `manger`                                | `wrong`: an article the word doesn't have is extra letters                                         |
@@ -131,7 +131,7 @@ In French and Spanish a noun is learned with its article (`le fromage`, `el agua
 
 #### Strict spelling
 
-`evaluateAnswer(expected, typed, { strictness: "strict", caseMatters })` holds the answer to how it is written (#147). Only what nobody can see is removed (`strictForm`): the Unicode form, so a composed and a decomposed ñ are the same answer, spaces at either end, and a run of spaces, which reads as one.
+`evaluateAnswer(expected, typed, { strictness: "strict", caseMatters })` holds the answer to how it is written (#147). Only what the learner can't see or choose is removed (`strictForm`): the Unicode form, so a composed and a decomposed ñ are the same answer, spaces at either end, a run of spaces, which reads as one, and which apostrophe the keyboard types, since an iPhone's is curly (#311).
 
 - **`exact`** only as written: `Canción` for `Canción`.
 - **`near`** for anything the forgiving check accepts. Its reason is the forgiving one (`accent`, `typo`), or, for an answer that check calls exact, `case`, `punctuation` or `spacing`. Every slip is in `differences`.
