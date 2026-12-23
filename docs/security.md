@@ -30,7 +30,7 @@ Update this file when a rule changes. A rule listed here should have a test or a
 ### Errors never leak
 
 - Every error is `{ "error": { "code": "…" } }` with a stable code (`apps/api/src/lib/errors.ts`). No sentences, stack traces or SQL errors.
-- A thrown error is logged on the server and answered as `INTERNAL_ERROR` (`app.onError`). Unknown routes answer `NOT_FOUND`.
+- A thrown error is logged on the server, without a query's values ([Logs and privacy](#logs-and-privacy)), and answered as `INTERNAL_ERROR` (`app.onError`). An unexpected error inside Better Auth takes the same path (#186). Unknown routes answer `NOT_FOUND`.
 
 ### Origin and exposure
 
@@ -382,7 +382,18 @@ Built 2026-12-14 with Better Auth's passkey plugin (`@better-auth/passkey`, Simp
 
 ### Logs and privacy
 
-- [x] Never log passwords, tokens, cookies or the body of an `/api/auth/*` request. `handleError` logs only the thrown error, and LingoBlack logs nothing else. A test runs sign-up, refused sign-ups, wrong and right sign-ins, a cross-origin write, a rate-limited burst and sign-out, and proves no log line holds a password, a session token or a cookie name (`apps/api/src/lib/auth.test.ts`, "the logs").
+- [x] Never log passwords, tokens, cookies or the body of an `/api/auth/*` request. A test runs sign-up, refused sign-ups, wrong and right sign-ins, a cross-origin write, a rate-limited burst and sign-out, and proves no log line holds a password, a session token or a cookie name (`apps/api/src/lib/auth.test.ts`, "the logs").
+- [x] **A failed D1 statement logs no values** (#186, answered 2026-12-23). The first audit asked whether one could put a session token, an email or a password hash in the log. It could. The test above missed it: it only ran statements that worked, and it read the log as JSON, which leaves out an error's message. On the local Worker, a sign-up whose `accounts` insert failed logged the new password's hash, twice.
+
+  | What fails | What it carried | Now |
+  | --- | --- | --- |
+  | A Drizzle query | Every bound value, in the error's message, its stack and `params` | The SQL with its `?`, D1's reason and the stack |
+  | A D1 statement or batch, raw | Column names only (`UNIQUE constraint failed: users.email`) | Unchanged |
+  | A value D1 can't bind (`D1_TYPE_ERROR`) | That value, in the error and its cause | The type, without the value |
+  | Better Auth's own log | The same Drizzle error, as the message, a detail or another error's `cause` | Cleaned the same way |
+  | An error Better Auth didn't expect | The same Drizzle error, printed by its router past any logger setting | Thrown to `handleError` (`onAPIError.throw`) |
+
+  The cleaning is `loggable` in `apps/api/src/lib/loggable.ts`. `handleError`, `later` and Better Auth's `logger` all use it, and a new place that logs a caught error must too. Tested with real failing statements in `loggable.test.ts` and in "the logs".
 - [x] Better Auth's session rows keep an IP address (from `cf-connecting-ip`) and a user agent until the session ends or expires (7 days after the last visit). The daily cleanup deletes an expired row within a day. The Privacy Policy lists both (#170).
 - [x] Deleting an account removes sessions, accounts, progress and reviews, and keeps mnemonics with `author: null`. The tables cascade that way, and a test deletes a signed-up learner and checks each one (`apps/api/src/lib/auth.test.ts`, "deleting a learner"). There is no "Delete my account" button yet: Better Auth's `deleteUser` is off. The Privacy Policy tells a learner to email from their account's address, and the account is deleted by hand.
 
