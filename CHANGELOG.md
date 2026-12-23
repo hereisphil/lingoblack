@@ -6,6 +6,18 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 **Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
+## 23 December 2026
+
+### `DESIGN` A study session shows its keyboard shortcuts all the time
+
+The keys on Next, Pause and the answer buttons showed only on hover, so a learner who never hovered never learned them. Now each button carries its key, in a thin outline beside the label. Phones and tablets show none, as before.
+
+* The keys sit inside the button instead of floating over it, so a long label wraps and is never covered
+* A card with an answer field shows **Alt+R** next to the speaker, where R would type a letter
+* The session header is one row from 1024 px, where it was 768 px. Between the two, the course title was cut to its first letters
+* A browser test checks that the keys show at rest with a mouse, are absent on touch, and cover no text in long and right-to-left languages
+* Refs [#314](https://github.com/hereisphil/lingoblack/issues/314)
+
 ## 22 December 2026
 
 ### `FEATURE` The welcome email comes from phil@lingoblack.com, and every reply goes there

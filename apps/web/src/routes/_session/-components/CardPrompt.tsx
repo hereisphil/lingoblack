@@ -216,6 +216,7 @@ export function CardPrompt({
                 text={card.term}
                 lang={learningLanguage}
                 soundOn={soundOn}
+                typing={typing}
                 onMutedKey={onMutedKey}
               />
             ) : null}
@@ -349,8 +350,7 @@ function wait(ms: number): Promise<void> {
 /** Why the key played nothing. Always on the card, so a screen reader announces it when it fills. */
 function SoundOffNotice({ text }: { text: string | null }): JSX.Element {
   return (
-    // The top margin leaves room for the key's hint under the speaker.
-    <div role="status" className="mt-4 empty:hidden">
+    <div role="status" className="empty:hidden">
       {text === null ? null : (
         <p className="flex items-start gap-2 text-start text-sm text-muted-foreground">
           <VolumeX aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -368,6 +368,7 @@ function PronounceButton({
   large = false,
   onPlay,
   soundOn,
+  typing = false,
   onMutedKey,
 }: {
   text: string
@@ -379,6 +380,8 @@ function PronounceButton({
   onPlay?: (() => void) | undefined
   /** Whether words play on their own this session. Off, the key plays nothing; a press still plays (#269). */
   soundOn: boolean
+  /** Beside an answer field, where R is a letter: the hint names Alt+R, the key that works there. */
+  typing?: boolean
   /** Called when the key is pressed with Sound off. */
   onMutedKey: () => void
 }): JSX.Element {
@@ -410,32 +413,38 @@ function PronounceButton({
   useShortcutKeys({ r: pressByKey, R: pressByKey, "Alt+KeyR": pressByKey })
 
   return (
-    <Button
-      ref={buttonRef}
-      variant="secondary"
-      size="icon-touch"
-      className={cn("relative rounded-full", large && "size-24")}
-      aria-label={label}
-      aria-keyshortcuts="R Alt+R"
-      // Not `disabled`: that would drop keyboard focus mid-press. Repeat presses are ignored instead.
-      aria-busy={isStarting}
-      onClick={press}
-    >
-      {/* Keyed so each icon remounts and plays the quick fade-in when they swap. */}
-      <span
-        key={isStarting ? "loading" : "ready"}
-        className="flex animate-in duration-200 zoom-in-75 fade-in motion-reduce:animate-none"
+    <div className="relative">
+      <Button
+        ref={buttonRef}
+        variant="secondary"
+        size="icon-touch"
+        className={cn("rounded-full", large && "size-24")}
+        aria-label={label}
+        aria-keyshortcuts="R Alt+R"
+        // Not `disabled`: that would drop keyboard focus mid-press. Repeat presses are ignored instead.
+        aria-busy={isStarting}
+        onClick={press}
       >
-        {isStarting ? (
-          <Spinner className={large ? "size-10" : "size-5"} />
-        ) : (
-          <Volume2
-            aria-hidden="true"
-            className={large ? "size-10" : "size-5"}
-          />
-        )}
-      </span>
-      <ShortcutHint shortcut={messages.playKey} placement="below" />
-    </Button>
+        {/* Keyed so each icon remounts and plays the quick fade-in when they swap. */}
+        <span
+          key={isStarting ? "loading" : "ready"}
+          className="flex animate-in duration-200 zoom-in-75 fade-in motion-reduce:animate-none"
+        >
+          {isStarting ? (
+            <Spinner className={large ? "size-10" : "size-5"} />
+          ) : (
+            <Volume2
+              aria-hidden="true"
+              className={large ? "size-10" : "size-5"}
+            />
+          )}
+        </span>
+      </Button>
+      {/* Outside the button: "Alt+R" inside it would be visible text its name leaves out (WCAG 2.5.3). */}
+      <ShortcutHint
+        shortcut={typing ? messages.playKeyTyping : messages.playKey}
+        placement="outside"
+      />
+    </div>
   )
 }

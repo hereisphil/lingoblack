@@ -187,6 +187,19 @@ When UX copy is written:
 - Review and practice sessions don't meet anything. Those words were taught already.
 - **R plays the word again** (#313), on any card with a speaker button: a word being met, a card that shows the word, a turned-over card and a listening card. In the answer field R is a letter, so **Alt+R** (Option+R on a Mac) plays from there too, and types nothing. With Sound off the key plays nothing: a learner who muted the session may have forgotten, so the card says "Sound is off. Turn on Sound to play words with R." in a `status` line, or "with Alt+R." on a card with an answer field, under the speaker, once, until the next card or until Sound is on. Focus stays where it was. A press on the speaker itself still plays (#269). Paused, the key does nothing at all, and a card that asks for the word has no speaker and no key. Not a toast: the app has none, and the line belongs to the card. Rejected: a bare letter alone, which the answer field takes, and Ctrl+Space, which switches the input source on macOS. Screen readers in browse mode keep single letters for themselves, so R reaches the page only in focus mode, and the speaker button stays the way in for them.
 
+### Keyboard shortcuts on screen (#314)
+
+The keys are what make a session fast, so each button in a session shows its own, all the time.
+
+- **With a mouse or trackpad, always. On touch, never** (`ShortcutHint`). A learner who never hovers still learns the keys, and a phone has none to press.
+- **Beside the label, inside the button.** Both wrap when a language needs the room, so a key never covers a word. The speaker is a round icon with no room inside, so its key sits next to it.
+- **A key shown is a key that works.** The amber outcome shows Enter and the others their number. Next to the speaker it is R, or Alt+R on a card with an answer field.
+- **A narrow window leaves some out.** The header has its keys (Esc on Exit, P on Pause, F on Focus) from 768 px, and the bar of next steps once it is 448 px wide. Narrower, they would squeeze the labels or push the meaning off the first screen. The keys still work.
+- **The keys never squeeze the course title.** The header is one row from 1024 px. Below that the title and progress have a row of their own.
+- **Hidden from screen readers.** They get the same keys from `aria-keyshortcuts`.
+
+Rejected: showing a key on hover only, showing it until the learner has used it a few times, and a "Show keyboard shortcuts" setting.
+
 ### Multiple choice (#137)
 
 A word in review can be tested by picking from four: its meaning (`meaning-choice`), or the word from its meaning (`term-choice`). Detail: `packages/core/README.md`, "Exercises".

@@ -190,7 +190,7 @@ The floors are in `ui-design.mdc`: logical properties for right-to-left language
 
 - **Design the phone on its own.** Stacking the desktop cards is not a phone layout. The main action is on the first screen at 375 px.
 - **Check the first screen at 375 × 550 and at 320 × 450,** in English, with long titles and with pseudo-localized text. No sideways scrolling at 320 px or at 200% and 400% zoom.
-- **Shortcut hints don't exist on touch,** so nothing on a phone depends on them. With a mouse or trackpad they show all the time, muted so they don't compete with the button's label (decided 2026-12-23, #314). Until #314 is built they still show on hover and keyboard focus only. Rejected: hiding them once a learner has used each key, and a setting.
+- **Shortcut hints don't exist on touch,** so nothing on a phone depends on them. With a mouse or trackpad they show all the time, muted so they don't compete with the button's label (decided 2026-12-23, #314). Muted means small, with a thin outline and no fill, never gray: a key takes its button's label color, so it is as readable as the label on amber, white and ink. Details: `product-ux.md`, "Keyboard shortcuts on screen".
 
 ## Accessibility beyond WCAG
 

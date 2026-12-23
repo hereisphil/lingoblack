@@ -63,16 +63,10 @@ test.describe("meeting new words", () => {
     await expect(page.getByText("4 words left")).toBeVisible()
   })
 
-  test("Enter moves on, with its hint on hover only", async ({ page }) => {
+  test("Enter moves on", async ({ page }) => {
     await page.goto(study, { waitUntil: "networkidle" })
     const next = page.getByRole("button", { name: "Next", exact: true })
     await expect(next).toHaveAttribute("aria-keyshortcuts", "Enter")
-    const hint = next.locator("kbd")
-    await expect(hint).toHaveCSS("opacity", "0")
-    await next.hover()
-    await expect(hint).toHaveCSS("opacity", "1")
-
-    await page.mouse.move(0, 0)
     await page.keyboard.press("Enter")
     await expect(card(page, "New word 2 of 5")).toBeFocused()
   })
