@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { inspect } from "node:util"
 import { apiErrorSchema } from "@workspace/schemas/api/error"
 import { displayNameSchema } from "@workspace/schemas/auth/display-name"
 import { sessionResponseSchema } from "@workspace/schemas/auth/session"
@@ -8,6 +9,7 @@ import { TERMS_VERSION } from "@workspace/schemas/auth/sign-up"
 import { eq } from "drizzle-orm"
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -804,73 +806,150 @@ describe("POST /api/auth/sign-out", () => {
 })
 
 describe("the logs", () => {
-  it("never hold a password, a session token or a cookie", async () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  /** Collects every console line, so a test can read what a request logged. */
+  function captureLogs(): unknown[][] {
     const logged: unknown[][] = []
     for (const method of ["log", "info", "warn", "error", "debug"] as const) {
       vi.spyOn(console, method).mockImplementation((...args: unknown[]) => {
         logged.push(args)
       })
     }
+    return logged
+  }
+
+  /** As the console prints it. JSON would leave out an error's message and stack. */
+  const printed = (logged: unknown[][]): string =>
+    inspect(logged, {
+      depth: null,
+      maxStringLength: null,
+      maxArrayLength: null,
+    })
+
+  /** Runs `work` while the database refuses every insert into `table`. */
+  async function refusingInserts(
+    table: string,
+    work: () => Promise<void>
+  ): Promise<void> {
+    await api.env.DB.prepare(
+      `CREATE TRIGGER refuse_insert BEFORE INSERT ON ${table}
+       BEGIN SELECT RAISE(ABORT, 'refused by the test'); END`
+    ).run()
+    try {
+      await work()
+    } finally {
+      await api.env.DB.prepare("DROP TRIGGER refuse_insert").run()
+    }
+  }
+
+  it("never hold a password, a session token or a cookie", async () => {
+    const logged = captureLogs()
     const weak = "weakpassword"
     const breached = "Breached-password-1"
     const wrong = "Wrong-password-1"
     stubBreachedPasswords([breached])
 
-    try {
-      const signUp = await post("/sign-up/email", learner)
-      await post("/sign-up/email", { ...learner, password: weak })
-      await post("/sign-up/email", { ...learner, password: breached })
+    const signUp = await post("/sign-up/email", learner)
+    await post("/sign-up/email", { ...learner, password: weak })
+    await post("/sign-up/email", { ...learner, password: breached })
+    await post("/sign-in/email", { email: learner.email, password: wrong })
+    const signIn = await post("/sign-in/email", {
+      email: learner.email,
+      password: learner.password,
+    })
+    const cookie = cookiesOf(signIn)
+    await api.request("/api/auth/get-session", {
+      headers: { Cookie: cookie },
+    })
+    // A cross-origin write and a burst of tries both make Better Auth log.
+    await post("/sign-out", {}, { Cookie: cookie, Origin: "https://x.example" })
+    for (let attempt = 0; attempt < 4; attempt += 1) {
       await post("/sign-in/email", { email: learner.email, password: wrong })
-      const signIn = await post("/sign-in/email", {
-        email: learner.email,
-        password: learner.password,
-      })
-      const cookie = cookiesOf(signIn)
-      await api.request("/api/auth/get-session", {
-        headers: { Cookie: cookie },
-      })
-      // A cross-origin write and a burst of tries both make Better Auth log.
-      await post(
-        "/sign-out",
-        {},
-        { Cookie: cookie, Origin: "https://x.example" }
-      )
-      for (let attempt = 0; attempt < 4; attempt += 1) {
-        await post("/sign-in/email", { email: learner.email, password: wrong })
-      }
-      // The profile page (#244): a wrong current password, then a weak new one.
-      await changePassword(
-        { currentPassword: wrong, newPassword: "Another-horse" },
-        cookie
-      )
-      await changePassword(
-        { currentPassword: learner.password, newPassword: weak },
-        cookie
-      )
-      await updateUser({ name: "LingoBlack" }, cookie)
-      await post("/sign-out", {}, { Cookie: cookiesOf(signUp) })
-
-      const text = JSON.stringify(logged)
-      const tokens = [cookiesOf(signUp), cookie]
-        .flatMap((value) => value.split("; "))
-        .map((pair) => decodeURIComponent(pair.split("=")[1] ?? ""))
-        .map((value) => value.split(".")[0] ?? "")
-      for (const secret of [
-        learner.password,
-        weak,
-        breached,
-        wrong,
-        ...tokens,
-      ]) {
-        expect(secret.length).toBeGreaterThan(8)
-        expect(text).not.toContain(secret)
-      }
-      expect(text).not.toContain("session_token")
-      // Something was logged, so the check above looked at real output.
-      expect(logged.length).toBeGreaterThan(0)
-    } finally {
-      vi.restoreAllMocks()
     }
+    // The profile page (#244): a wrong current password, then a weak new one.
+    await changePassword(
+      { currentPassword: wrong, newPassword: "Another-horse" },
+      cookie
+    )
+    await changePassword(
+      { currentPassword: learner.password, newPassword: weak },
+      cookie
+    )
+    await updateUser({ name: "LingoBlack" }, cookie)
+    await post("/sign-out", {}, { Cookie: cookiesOf(signUp) })
+
+    const text = printed(logged)
+    const tokens = [cookiesOf(signUp), cookie]
+      .flatMap((value) => value.split("; "))
+      .map((pair) => decodeURIComponent(pair.split("=")[1] ?? ""))
+      .map((value) => value.split(".")[0] ?? "")
+    for (const secret of [learner.password, weak, breached, wrong, ...tokens]) {
+      expect(secret.length).toBeGreaterThan(8)
+      expect(text).not.toContain(secret)
+    }
+    expect(text).not.toContain("session_token")
+    // Something was logged, so the check above looked at real output.
+    expect(logged.length).toBeGreaterThan(0)
+  })
+
+  it("hold no value of a sign-up that failed to save", async () => {
+    const logged = captureLogs()
+
+    for (const table of ["users", "accounts", "sessions"]) {
+      await refusingInserts(table, async () => {
+        const res = await post("/sign-up/email", learner)
+
+        expect(res.status).toBeGreaterThanOrEqual(400)
+        const text = printed(logged)
+        // Still enough to debug with: the statement and the reason.
+        expect(text).toContain(`insert into "${table}"`)
+        expect(text).toContain("SQLITE_CONSTRAINT")
+        expect(text).not.toContain("params")
+        expect(text).not.toContain(learner.email)
+        // A password hash and a session token are both long random runs.
+        expect(text).not.toMatch(/[0-9a-f]{32}:[0-9a-f]{64}/)
+        expect(text).not.toMatch(/\b[A-Za-z0-9]{32}\b/)
+      })
+      await api.reset()
+      await addInvites(api.db, [testInviteCode()])
+      logged.length = 0
+    }
+  })
+
+  it("hold no session token or address when a sign-in fails to save", async () => {
+    const signUp = await post("/sign-up/email", learner)
+    const token = decodeURIComponent(cookiesOf(signUp).split("=")[1] ?? "")
+    const address = "203.0.113.7"
+    const logged = captureLogs()
+
+    await refusingInserts("rate_limits", async () => {
+      await post(
+        "/sign-in/email",
+        { email: learner.email, password: learner.password },
+        { "cf-connecting-ip": address }
+      )
+    })
+    expect(printed(logged)).toContain('insert into "rate_limits"')
+
+    // A session lookup is a read, so take its table away instead.
+    await api.env.DB.prepare("ALTER TABLE sessions RENAME TO gone").run()
+    try {
+      const res = await api.request("/api/courses", {
+        headers: { Cookie: cookiesOf(signUp) },
+      })
+      expect(res.status).toBe(500)
+    } finally {
+      await api.env.DB.prepare("ALTER TABLE gone RENAME TO sessions").run()
+    }
+    const text = printed(logged)
+    expect(text).toContain("no such table: sessions")
+    expect(token.length).toBeGreaterThan(32)
+    expect(text).not.toContain(token.split(".")[0])
+    expect(text).not.toContain(address)
+    expect(text).not.toContain("params")
   })
 })
 

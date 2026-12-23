@@ -19,6 +19,15 @@ Someone on "Check your inbox" who gave the wrong address was stuck: the link wen
 * The [Privacy Policy](https://lingoblack.com/privacy) says how long the code and an unconfirmed account are kept, dated 23 December 2026
 * Refs [#363](https://github.com/hereisphil/lingoblack/issues/363), [#175](https://github.com/hereisphil/lingoblack/issues/175)
 
+### `SECURITY` A failed database query no longer writes its values to the server log
+
+When a query failed, the API logged the values it was run with, so a sign-up that couldn't be saved put the new password's hash and the learner's email in the server log. Now the log keeps the SQL, the database's reason and the stack, and none of the values.
+
+* It holds for LingoBlack's own routes, for work that finishes after an answer, and for everything Better Auth logs
+* An unexpected error inside Better Auth now answers `INTERNAL_ERROR`, like every other route, where it answered an empty 500
+* [docs/security.md](./docs/security.md#logs-and-privacy) says what each kind of failure used to carry, and its issue table says which issues are closed
+* Refs [#186](https://github.com/hereisphil/lingoblack/issues/186)
+
 ## 22 December 2026
 
 ### `FEATURE` The welcome email comes from phil@lingoblack.com, and every reply goes there
