@@ -109,7 +109,7 @@ const ways: readonly Way[] = [
         >
           {demoWord.meaning}
         </span>
-        <TypedField text="gat" lang={demoWord.learningLanguage} />
+        <TypedField text="el gat" lang={demoWord.learningLanguage} />
       </>
     ),
   },
