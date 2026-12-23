@@ -58,7 +58,10 @@ export const CARD_TEXT_LIMITS = {
  */
 export const cardSchema = z.object({
   cardId: idSchema,
-  /** The word or phrase being learned, in the course's `learningLanguage`. */
+  /**
+   * The word or phrase being learned, in the course's `learningLanguage`. A noun carries its
+   * article where the language has them: "le fromage", "el agua" (#311).
+   */
   term: z.string().min(1).max(CARD_TEXT_LIMITS.term),
   partOfSpeech: partOfSpeechSchema,
   /** Only for languages and words that have one. */
