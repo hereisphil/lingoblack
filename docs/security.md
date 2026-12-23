@@ -30,7 +30,7 @@ Update this file when a rule changes. A rule listed here should have a test or a
 ### Errors never leak
 
 - Every error is `{ "error": { "code": "…" } }` with a stable code (`apps/api/src/lib/errors.ts`). No sentences, stack traces or SQL errors.
-- A thrown error is logged on the server and answered as `INTERNAL_ERROR` (`app.onError`). Unknown routes answer `NOT_FOUND`.
+- A thrown error is logged on the server, without a query's values ([Logs and privacy](#logs-and-privacy)), and answered as `INTERNAL_ERROR` (`app.onError`). An unexpected error inside Better Auth takes the same path (#186). Unknown routes answer `NOT_FOUND`.
 
 ### Origin and exposure
 
@@ -285,12 +285,13 @@ Real sign-in replaced the prototype's seeded learner. Better Auth already does m
 
 The beta is invite-only. The API enforces it wherever this code is deployed: staging once #191 reaches it, production with #114. How it works, and the scripts that make, list and revoke codes, are in `apps/api/README.md`, "Invite codes".
 
-- [x] A sign-up needs an unused, unrevoked invite code. Each code makes exactly one account: it is claimed in one `UPDATE … WHERE claimed_at IS NULL AND revoked_at IS NULL` just before the account is made, and a test races two sign-ups on one code and gets one account (`apps/api/src/lib/auth.test.ts`, "invite codes").
+- [x] A sign-up needs an unused, unrevoked invite code. Each code makes exactly one account. With account emails off, and for Google always, it is claimed in one `UPDATE … WHERE claimed_at IS NULL AND revoked_at IS NULL` just before the account is made, and a test races two sign-ups on one code and gets one account (`apps/api/src/lib/auth.test.ts`, "invite codes").
 - [x] The code is checked in `hooks.before`, before the ~110 ms scrypt hash (#176), so a guessed code costs milliseconds. Sign-up's 5-a-minute limit covers guessing, and a code is 130 random bits.
-- [x] Missing, unknown, used and revoked codes all answer `INVITE_INVALID`, so the answer never says which codes exist.
+- [x] **With account emails on, a code is used up when an email is confirmed, not at sign-up** (#363, decided by the owner). Until then the same code can sign up again with another address, 3 tries in all, so one code can't email many strangers. Each new try deletes the unconfirmed account before it, so its link stops working. The first account to confirm claims the code in one conditional statement, and only an account that never confirmed, signed in or added a course can be deleted. Tested with sign-ups and confirmations racing (`account-emails.test.ts`, "the invite code, until an email is confirmed").
+- [x] Missing, unknown, used, out-of-tries and revoked codes all answer `INVITE_INVALID`, so the answer never says which codes exist.
 - [x] Only a code's SHA-256 hash is stored, in the `invites` table. Codes are never in the repo (it is public) or in Worker secrets. `db:create-invites` prints each code once, and the owner keeps them outside the repo (the ignored `.cf/`).
 - [x] A taken email, a breached password or a refused name never uses up a code: Better Auth checks the first two, and LingoBlack the third, before the claim. If the account still can't be made after it, the sign-up gives the code back (`releaseInvite`, tested with two sign-ups racing for one email).
-- [x] A code that leaked is stopped with `db:invites --revoke`. Revoking a used code doesn't touch its account.
+- [x] A code that leaked is stopped with `db:invites --revoke`. Revoking a used code doesn't touch its account. An account still waiting to confirm its email can't confirm it once the code is revoked (#363).
 - [x] Staging's database has 50 codes (made 2026-11-22). Production has its own, made with `db:create-invites --target production --yes`: a code made for one never works on the other.
 - [x] An invite link (`/signup?invite=CODE`, what `db:create-invites` prints) still works after #198 made sign-up start from a course. The web app keeps the code in `sessionStorage` for the tab, then sends the visitor to `/courses?welcome=true` to pick one. The code fills the field at the form, and is sent nowhere else. Nothing changes on the API.
 
@@ -317,7 +318,12 @@ Production stays off because, on Free, no invitee would get the email, so none c
 **What it does, with account emails on:**
 
 - [x] Sign-up opens no session. A link goes to the address, and opening it confirms the email and signs the learner in (`autoSignInAfterVerification`). The link works for one hour. A sign-in before confirming answers `EMAIL_NOT_VERIFIED` and sends a new link, so accounts made before account emails were on confirm at their next sign-in.
-- [x] Sign-up answers `200 {"status":true}` for a new and a registered email alike: the same status, body and headers, and about the same time, since the password is hashed either way (`account-emails.test.ts` checks all four). A registered email still uses up the invite, or a code left open afterwards would tell. Its owner gets a "someone tried to sign up with your email" message with a link to reset, or a new confirmation link if they never confirmed (`onExistingUserSignUp`).
+- [x] Sign-up answers `200 {"status":true}` for a new and a registered email alike: the same status, body and headers, and about the same time, since the password is hashed either way (`account-emails.test.ts` checks all four). The invite does the same for both too (#363): its try is spent, and the account an earlier try made is deleted, before the address is looked up. A refused sign-up gives the try back for both, and two sign-ups at once for one new address both answer `200`, as they do for a registered one. Its owner gets a "someone tried to sign up with your email" message with a link to reset, or a new confirmation link if they never confirmed (`onExistingUserSignUp`).
+- [x] **What trying a code again later tells** (#363). Someone signs up with another person's address, then tries the same code again after a while:
+  - The code still works: either the address already had an account, or its owner never opened the link. The two look the same, and nothing in the answer or the tries left separates them.
+  - The code is used up, with tries left: the address had no account, and its owner has just confirmed one made with that code. This is what "used up when confirmed" means, so it can't be hidden. It takes the owner opening a link they didn't ask for, and it says nothing about an account that existed before.
+  - Rejected: using the code up at sign-up, which says nothing later but leaves someone with a mistyped address stuck. Rejected: a time limit on the code, which adds a wait and hides nothing more.
+- [ ] **A sign-in after a sign-up still tells** (found in #363, there since #175). Sign up with someone's address and a password, then sign in with both: a new address answers `403 EMAIL_NOT_VERIFIED`, a registered one `401 INVALID_EMAIL_OR_PASSWORD`. It costs an invite try, and the address's owner gets an email. Decide before account emails are on in production: the same answer for both would also stop telling a learner to confirm their email first.
 - [x] "Forgot password?" answers the same whether or not the email has an account. The new password keeps sign-up's rules and the breach check, and a reset signs out every device (`revokeSessionsOnPasswordReset`). Klopo's `authors@lingoblack.invalid` never gets a reset token: the request gets the answer anyone else would.
 - [x] One welcome email, after the first confirmation only. Transactional: what LingoBlack is and a link to the dashboard, with no promotion, so no unsubscribe link. It is the only signed one, by Phillip Cantu, and it invites a reply (#331). A password reset reads as more trustworthy without a personal note.
 - [x] **Sending never shows in an answer.** Every email goes out after the answer, on the request's `waitUntil` (`apps/api/src/lib/background.ts`), so a send's time or failure can't tell anyone whether an account exists. A failed send is logged by its Email Service code alone (`E_RECIPIENT_PLAN_RESTRICTED`, `E_DAILY_LIMIT_EXCEEDED`, `E_RATE_LIMIT_EXCEEDED`, `E_RECIPIENT_SUPPRESSED` and the rest), never with the address.
@@ -382,20 +388,37 @@ Built 2026-12-14 with Better Auth's passkey plugin (`@better-auth/passkey`, Simp
 
 ### Logs and privacy
 
-- [x] Never log passwords, tokens, cookies or the body of an `/api/auth/*` request. `handleError` logs only the thrown error, and LingoBlack logs nothing else. A test runs sign-up, refused sign-ups, wrong and right sign-ins, a cross-origin write, a rate-limited burst and sign-out, and proves no log line holds a password, a session token or a cookie name (`apps/api/src/lib/auth.test.ts`, "the logs").
+- [x] Never log passwords, tokens, cookies or the body of an `/api/auth/*` request. A test runs sign-up, refused sign-ups, wrong and right sign-ins, a cross-origin write, a rate-limited burst and sign-out, and proves no log line holds a password, a session token or a cookie name (`apps/api/src/lib/auth.test.ts`, "the logs").
+- [x] **A failed D1 statement logs no values** (#186, answered 2026-12-23). The first audit asked whether one could put a session token, an email or a password hash in the log. It could. The test above missed it: it only ran statements that worked, and it read the log as JSON, which leaves out an error's message. On the local Worker, a sign-up whose `accounts` insert failed logged the new password's hash, twice.
+
+  | What fails | What it carried | Now |
+  | --- | --- | --- |
+  | A Drizzle query | Every bound value, in the error's message, its stack and `params` | The SQL with its `?`, D1's reason and the stack |
+  | A D1 statement or batch, raw | Column names only (`UNIQUE constraint failed: users.email`) | Unchanged |
+  | A value D1 can't bind (`D1_TYPE_ERROR`) | That value, in the error and its cause | The type, without the value |
+  | Better Auth's own log | The same Drizzle error, as the message, a detail or another error's `cause` | Cleaned the same way |
+  | An error Better Auth didn't expect | The same Drizzle error, printed by its router past any logger setting | Thrown to `handleError` (`onAPIError.throw`) |
+
+  The cleaning is `loggable` in `apps/api/src/lib/loggable.ts`. `handleError`, `later` and Better Auth's `logger` all use it, and a new place that logs a caught error must too. Tested with real failing statements in `loggable.test.ts` and in "the logs".
 - [x] Better Auth's session rows keep an IP address (from `cf-connecting-ip`) and a user agent until the session ends or expires (7 days after the last visit). The daily cleanup deletes an expired row within a day. The Privacy Policy lists both (#170).
 - [x] Deleting an account removes sessions, accounts, progress and reviews, and keeps mnemonics with `author: null`. The tables cascade that way, and a test deletes a signed-up learner and checks each one (`apps/api/src/lib/auth.test.ts`, "deleting a learner"). There is no "Delete my account" button yet: Better Auth's `deleteUser` is off. The Privacy Policy tells a learner to email from their account's address, and the account is deleted by hand.
 
 ## Open issues
 
-| Issue | What |
-| --- | --- |
-| #168 | Security headers and a Content Security Policy on the Worker and the API |
-| #169 | Rate limiting, an `Origin` check, and cookie and OAuth rules before real sign-in (#108, #107) |
-| #170 | Terms of Service, Privacy Policy and a Community Code of Conduct |
-| #175 | Email verification and password reset, so sign-up stops revealing existing accounts |
-| #178 | Research: which pages are server-rendered or static, including what the public catalog may cache |
-| #176 | Measure password hashing against the Workers CPU limit on staging |
-| #191 | Invite-only sign-up: single-use invite codes for the beta |
-| #171 | Pin GitHub Actions to commit SHAs |
-| #182 | Cap how much one learner can write to and read from the database (limits above, in "The database's limits") |
+Every issue a security review of LingoBlack led to. Closed ones stay listed, with the day they closed, so a rule above can be traced to its issue. On 2026-12-23 only #186 is open.
+
+| Issue | What | State |
+| --- | --- | --- |
+| #168 | Security headers and a Content Security Policy on the Worker and the API | Closed 2026-12-02 |
+| #169 | Rate limiting, an `Origin` check, and cookie and OAuth rules before real sign-in (#108, #107) | Closed 2026-11-20 |
+| #170 | Terms of Service, Privacy Policy and a Community Code of Conduct | Closed 2026-11-22 |
+| #171 | Pin GitHub Actions to commit SHAs | Closed 2026-12-09 |
+| #175 | Email verification and password reset, so sign-up stops revealing existing accounts | Closed 2026-12-22 |
+| #176 | Measure password hashing against the Workers CPU limit on staging | Closed 2026-11-21 |
+| #178 | Research: which pages are server-rendered or static, including what the public catalog may cache | Closed 2026-12-12 |
+| #182 | Cap how much one learner can write to and read from the database (limits above, in "The database's limits") | Closed 2026-12-02 |
+| #183 | Least privilege in CI: the weekly dependency update, and which workflow may start a deploy | Closed 2026-12-11 |
+| #184 | Harden sign-up, the auth routes nothing uses and the staging gate | Closed 2026-12-02 |
+| #185 | Smaller hardening across the web app, the import script, rate-limit rows and local development | Closed 2026-12-02 |
+| #186 | The first audit's open questions, and a second audit pass | Open. The logs question is answered in [Logs and privacy](#logs-and-privacy) |
+| #191 | Invite-only sign-up: single-use invite codes for the beta | Closed 2026-11-22 |

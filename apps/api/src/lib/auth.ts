@@ -30,6 +30,7 @@ import {
 // `minimal` leaves out Kysely, which the Drizzle adapter never uses.
 import { betterAuth } from "better-auth/minimal"
 import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned"
+import { eq } from "drizzle-orm"
 
 import { database } from "../db/client"
 import {
@@ -47,10 +48,14 @@ import { CLIENT_ADDRESS_HEADER } from "../env"
 import {
   bodyInviteHash,
   claimInvite,
+  confirmInvite,
   isInviteOpen,
   recordInviteAccount,
   releaseInvite,
+  returnInviteTry,
+  spendInviteTry,
 } from "./invites"
+import { logAuth } from "./loggable"
 import { isTrustedOrigin } from "./same-origin"
 import { BRAND } from "@workspace/schemas/brand"
 
@@ -331,8 +336,12 @@ function authOptions(env: Env): BetterAuthOptions {
     GOOGLE_CLIENT_SECRET,
   } = parseApiEnv(env)
   const db = database(env.DB)
-  // The invite each sign-up request claimed, so a failed one can give it back.
-  const claims = new WeakMap<Request, { hash: string; claimedAt: Date }>()
+  // The invite each sign-up request took, so a failed one can give it back.
+  // `claimedAt` is null for a try, which a confirmed email uses up later (#363).
+  const claims = new WeakMap<
+    Request,
+    { hash: string; claimedAt: Date | null }
+  >()
   const emails = ACCOUNT_EMAILS === "on"
   const google =
     GOOGLE_CLIENT_ID !== undefined && GOOGLE_CLIENT_SECRET !== undefined
@@ -358,6 +367,45 @@ function authOptions(env: Env): BetterAuthOptions {
       requestNote(SIGN_UP_CALLBACK) ?? CONFIRMED_PATH
     )
     return `${BETTER_AUTH_URL}/api/auth/verify-email?token=${token}&callbackURL=${callbackURL}`
+  }
+
+  /**
+   * What a confirmation link answers when its account may no longer be
+   * confirmed (#363): the same as Better Auth's own answer to a dead link.
+   */
+  const deadLink = (request: Request | undefined): APIError => {
+    const callbackURL =
+      request && new URL(request.url).searchParams.get("callbackURL")
+    if (!callbackURL) {
+      return new APIError("UNAUTHORIZED", {
+        code: "INVALID_TOKEN",
+        message: "Invalid token",
+      })
+    }
+    // Better Auth's origin check vetted it before this could run.
+    const landing = new URL(callbackURL, BETTER_AUTH_URL)
+    landing.searchParams.set("error", "INVALID_TOKEN")
+    return new APIError("FOUND", undefined, { location: landing.toString() })
+  }
+
+  /** True when a sign-up failed only because another one just took its email. */
+  const lostEmailRace = async (
+    returned: unknown,
+    body: unknown
+  ): Promise<boolean> => {
+    const email = bodyField(body, "email")
+    if (
+      !(returned instanceof APIError) ||
+      returned.body?.code !== "FAILED_TO_CREATE_USER" ||
+      typeof email !== "string"
+    ) {
+      return false
+    }
+    const [user] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email.toLowerCase()))
+    return user !== undefined
   }
 
   /**
@@ -403,8 +451,14 @@ function authOptions(env: Env): BetterAuthOptions {
         !(emails && EMAIL_AUTH_PATHS.has(path)) &&
         !(google && GOOGLE_AUTH_PATHS.has(path))
     ),
-    // Where a failed Google sign-in lands when it can't say where it started.
-    onAPIError: { errorURL: `${BETTER_AUTH_URL}/signin` },
+    onAPIError: {
+      // Where a failed Google sign-in lands when it can't say where it started.
+      errorURL: `${BETTER_AUTH_URL}/signin`,
+      // Hands an unexpected error to `handleError`. Better Auth would print it
+      // with a failed query's values (docs/security.md, "Logs and privacy").
+      throw: true,
+    },
+    logger: { log: logAuth },
     database: drizzleAdapter(db, {
       provider: "sqlite",
       usePlural: true,
@@ -489,6 +543,13 @@ function authOptions(env: Env): BetterAuthOptions {
         sendVerificationEmail: async ({ user, url }) => {
           mail({ kind: "verify", to: user.email, url, locale: localeOf(user) })
         },
+        // Now the invite is used up, not at sign-up (#363). Before Better Auth
+        // marks the email confirmed, so a refusal here leaves it unconfirmed.
+        beforeEmailVerification: async (user, request) => {
+          if (!(await confirmInvite(db, user.id, new Date()))) {
+            throw deadLink(request)
+          }
+        },
         // Runs once: an address already confirmed never gets here again.
         afterEmailVerification: async (user) => {
           mail({
@@ -512,6 +573,13 @@ function authOptions(env: Env): BetterAuthOptions {
         // Which Terms the learner accepted, and when. Only the server sets them.
         termsVersion: { type: "string", required: false, input: false },
         termsAcceptedAt: { type: "date", required: false, input: false },
+        // The invite an unconfirmed account waits on (#363). Never sent out.
+        pendingInvite: {
+          type: "string",
+          required: false,
+          input: false,
+          returned: false,
+        },
       },
     },
     databaseHooks: {
@@ -541,16 +609,22 @@ function authOptions(env: Env): BetterAuthOptions {
                 "Accept the Terms of Service to sign up"
               )
             }
-            const hash = await inviteHashOf(ctx)
-            const claimedAt = new Date()
-            if (hash === null || !(await claimInvite(db, hash, claimedAt))) {
-              throw inviteInvalid()
+            // With emails on, `hooks.before` took a try and the code waits for
+            // the confirmed email. Otherwise it is used up here, at once.
+            const waiting = ctx?.request && claims.get(ctx.request)
+            if (!waiting) {
+              const hash = await inviteHashOf(ctx)
+              const claimedAt = new Date()
+              if (hash === null || !(await claimInvite(db, hash, claimedAt))) {
+                throw inviteInvalid()
+              }
+              if (ctx?.request) claims.set(ctx.request, { hash, claimedAt })
             }
-            if (ctx?.request) claims.set(ctx.request, { hash, claimedAt })
             return {
               data: {
                 ...user,
                 name,
+                ...(waiting && { pendingInvite: waiting.hash }),
                 // Nothing shows Google's picture, so its link isn't kept (#107).
                 ...(oauth && { image: null }),
                 termsVersion: TERMS_VERSION,
@@ -560,6 +634,7 @@ function authOptions(env: Env): BetterAuthOptions {
           },
           // The users row exists now, so the claimed invite can name it.
           after: async (user, ctx) => {
+            if (typeof user.pendingInvite === "string") return
             const hash = await inviteHashOf(ctx)
             if (hash !== null) await recordInviteAccount(db, hash, user.id)
           },
@@ -642,6 +717,11 @@ function authOptions(env: Env): BetterAuthOptions {
             ? refusal("NAME_REQUIRED", "Enter a name")
             : nameReserved()
         }
+        // The same: only a new account reaches the user hook, so a refusal
+        // there would tell a new address from a registered one (#363).
+        if (ctx.path === "/sign-up/email") {
+          checkProfileFields({ email, image: bodyField(ctx.body, "image") })
+        }
         const callbackURL = bodyField(ctx.body, "callbackURL")
         if (ctx.path === "/sign-up/email" && typeof callbackURL === "string") {
           noteForRequest(SIGN_UP_CALLBACK, callbackURL)
@@ -655,10 +735,20 @@ function authOptions(env: Env): BetterAuthOptions {
           )
         }
         // Before the ~110 ms password hash, so a bad code costs almost nothing (#191).
+        // A try is spent before the address is looked up, so no code tells (#363).
         if (ctx.path === "/sign-up/email") {
           const hash = await bodyInviteHash(ctx.body)
-          if (hash === null || !(await isInviteOpen(db, hash))) {
-            throw inviteInvalid()
+          if (hash === null) throw inviteInvalid()
+          const taken = emails
+            ? await spendInviteTry(
+                db,
+                hash,
+                typeof email === "string" ? email : ""
+              )
+            : await isInviteOpen(db, hash)
+          if (!taken) throw inviteInvalid()
+          if (emails && ctx.request) {
+            claims.set(ctx.request, { hash, claimedAt: null })
           }
         }
         // A new password signs out every other device, whatever the body asks:
@@ -675,31 +765,29 @@ function authOptions(env: Env): BetterAuthOptions {
       // A sign-up that claimed an invite and then failed gives it back: two
       // sign-ups racing one email, say. README, "Invite codes".
       after: createAuthMiddleware(async (ctx) => {
+        const { returned } = ctx.context
         const claim = ctx.request && claims.get(ctx.request)
+        // Two sign-ups racing on one new address: the loser answers as it would
+        // for a registered one, or two at once would tell them apart (#363).
+        const refused =
+          returned instanceof APIError &&
+          !(
+            claim?.claimedAt === null &&
+            (await lostEmailRace(returned, ctx.body))
+          )
         // Google's way back always ends in a redirect, made or not, and
         // `releaseInvite` leaves a code alone once an account holds it.
-        if (
-          claim &&
-          (ctx.context.returned instanceof APIError ||
-            ctx.path === CALLBACK_ROUTE)
-        ) {
-          await releaseInvite(db, claim.hash, claim.claimedAt)
+        if (claim && (refused || ctx.path === CALLBACK_ROUTE)) {
+          await (claim.claimedAt === null
+            ? returnInviteTry(db, claim.hash)
+            : releaseInvite(db, claim.hash, claim.claimedAt))
         }
-        if (
-          !emails ||
-          ctx.path !== "/sign-up/email" ||
-          ctx.context.returned instanceof APIError
-        ) {
+        if (!emails || ctx.path !== "/sign-up/email" || refused) {
           return undefined
         }
-        // A registered email: Better Auth made no account, so nothing claimed
-        // the invite. Claim it now, or a code still open afterwards would tell.
-        if (!claim) {
-          const hash = await bodyInviteHash(ctx.body)
-          if (hash !== null) await claimInvite(db, hash, new Date())
-        }
         // One body for both, with nothing from the request or the account in it.
-        return ctx.json({ status: true })
+        // A whole `Response`, or the race above would keep its loser's 422.
+        return Response.json({ status: true })
       }),
     },
     rateLimit: {

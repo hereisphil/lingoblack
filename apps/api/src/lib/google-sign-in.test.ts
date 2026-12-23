@@ -135,9 +135,10 @@ const signUp = {
 /** Starts at `/sign-in/social`, then comes back from Google as a browser would. */
 async function roundTrip(
   body: object,
-  profile: GoogleProfile = ana
+  profile: GoogleProfile = ana,
+  env: Env = withGoogle
 ): Promise<{ start: Response; back: Response }> {
-  const start = await startGoogle(body)
+  const start = await startGoogle(body, env)
   const { url } = (await start.clone().json()) as { url: string }
   const state = new URL(url).searchParams.get("state") ?? ""
   stubGoogle(profile)
@@ -145,7 +146,7 @@ async function roundTrip(
     `/api/auth/callback/google?code=google-code&state=${encodeURIComponent(state)}`,
     { headers: { Cookie: cookiesOf(start) }, redirect: "manual" },
     null,
-    withGoogle
+    env
   )
   return { start, back }
 }
@@ -268,6 +269,37 @@ describe("signing up with Google", () => {
       idToken: null,
       password: null,
     })
+  })
+
+  it("uses the invite up at once with account emails on, and removes the unconfirmed account", async () => {
+    const emailsOn: Env = { ...withGoogle, ACCOUNT_EMAILS: "on" }
+    await api.request(
+      "/api/auth/sign-up/email",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: TEST_ORIGIN },
+        body: JSON.stringify({
+          name: "Ana",
+          email: "typo@example.com",
+          password: "Correct-horse-battery",
+          acceptedTermsVersion: TERMS_VERSION,
+          inviteCode: testInviteCode(1),
+        }),
+      },
+      null,
+      emailsOn
+    )
+    expect(await api.db.select().from(users)).toHaveLength(1)
+
+    await roundTrip(signUp, ana, emailsOn)
+
+    const rows = await api.db.select().from(users)
+    expect(rows.map(({ email }) => email)).toEqual([ana.email])
+    const [invite] = await api.db
+      .select()
+      .from(invites)
+      .where(eq(invites.codeHash, await inviteCodeHash(testInviteCode(1))))
+    expect(invite?.claimedBy).toBe(rows[0]?.id)
   })
 
   it("never writes the invite code itself anywhere", async () => {

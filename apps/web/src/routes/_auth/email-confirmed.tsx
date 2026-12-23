@@ -9,7 +9,6 @@ import { FormRefusal } from "@/components/form-refusal"
 import { resendConfirmation } from "@/lib/auth"
 import { confirmedPath } from "@/lib/confirm-email"
 import { addFirstCourse } from "@/lib/first-course"
-import { forgetInvite } from "@/lib/invite"
 import { track } from "@/lib/analytics"
 import { coursesQuery, sessionQuery } from "@/lib/queries"
 import {
@@ -49,8 +48,7 @@ export const Route = createFileRoute("/_auth/email-confirmed")({
       .fetchQuery(coursesQuery)
       .catch(() => null)
     if (courses?.length === 0) {
-      // Google sign-up lands here too (#107), and its code is used now.
-      forgetInvite()
+      // Google sign-up lands here too (#107).
       const courseId = courseIdOf(search.redirect)
       track({
         name: "signup_completed",
