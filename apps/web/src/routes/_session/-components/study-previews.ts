@@ -299,16 +299,17 @@ function finish(cards: readonly StudyCard[], count: number): SessionEvent[] {
   ])
 }
 
-// Wrong options for a choice card (#137), as the API sends them from the course's nearest words.
-const casaChoice: PreviewCard = {
+// Wrong options for a choice card (#137), as the API sends them.
+// Functions: a production build can't drop a card spread into another at module level.
+const casaChoice = (): PreviewCard => ({
   ...casa,
   distractors: {
     meanings: ["dog", "water", "book", "coffee", "bread", "cat"],
     terms: ["perro", "agua", "libro", "café", "pan", "gato"],
   },
-}
+})
 
-const longChoice: PreviewCard = {
+const longChoice = (): PreviewCard => ({
   ...longContent,
   distractors: {
     meanings: [
@@ -322,7 +323,7 @@ const longChoice: PreviewCard = {
       "Quisiera una mesa para dos cerca de la ventana, por favor.",
     ],
   },
-}
+})
 
 // Production cards (#247): ser shares "to be" with estar, so it gets a hint; fenêtre is French.
 const ser: PreviewCard = {
@@ -872,14 +873,14 @@ export const studyPreviews = {
   choice: {
     group: "exercise",
     description: "Choice card: see the word, pick its meaning from four",
-    cards: () => [casaChoice],
+    cards: () => [casaChoice()],
     languages: spanish,
     exercises: ["meaning-choice"],
   },
   "choice-right": {
     group: "exercise",
     description: "A quick right pick: knew it or guessed, Yes is the default",
-    cards: () => [casaChoice],
+    cards: () => [casaChoice()],
     languages: spanish,
     exercises: ["meaning-choice"],
     events: () => [{ type: "CHOOSE", option: "house", elapsedMs: 2_000 }],
@@ -888,7 +889,7 @@ export const studyPreviews = {
   "choice-slow": {
     group: "exercise",
     description: "A slow right pick: the default moves to No, I guessed",
-    cards: () => [casaChoice],
+    cards: () => [casaChoice()],
     languages: spanish,
     exercises: ["meaning-choice"],
     events: () => [{ type: "CHOOSE", option: "house", elapsedMs: 15_000 }],
@@ -896,7 +897,7 @@ export const studyPreviews = {
   "choice-wrong": {
     group: "exercise",
     description: "A wrong pick: says what was picked, and the word comes back",
-    cards: () => [casaChoice],
+    cards: () => [casaChoice()],
     languages: spanish,
     exercises: ["meaning-choice"],
     events: () => [{ type: "CHOOSE", option: "water", elapsedMs: 3_000 }],
@@ -904,14 +905,14 @@ export const studyPreviews = {
   "choice-term": {
     group: "exercise",
     description: "Choice card the other way: see the meaning, pick the word",
-    cards: () => [casaChoice],
+    cards: () => [casaChoice()],
     languages: spanish,
     exercises: ["term-choice"],
   },
   "choice-long": {
     group: "exercise",
     description: "Four long phrases to pick from: each wraps in its button",
-    cards: () => [longChoice],
+    cards: () => [longChoice()],
     languages: spanish,
     exercises: ["meaning-choice"],
   },
