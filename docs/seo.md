@@ -265,7 +265,7 @@ Allow: /
 Sitemap: https://{host}/sitemap.xml
 ```
 
-Everything is allowed, including the AI search crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot). Whether to block the training-only crawlers (GPTBot, ClaudeBot) is an open question below.
+Everything is allowed, including the AI search crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot) and the training-only crawlers (GPTBot, ClaudeBot). The owner decided the last part on 2026-12-23 ([aeo.md](./aeo.md#training-crawlers-allow-them)).
 
 ### `sitemap.xml`
 
@@ -487,7 +487,7 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 | --- | --- |
 | Does Search Console verify a `workers.dev` URL-prefix property? | Try it in Stage 4 |
 | Is "LingoBlack" free of a bigger brand in search results? | Search the name on Google, Bing and DuckDuckGo before Stage 4. Not checked in this research |
-| Block the training-only AI crawlers (GPTBot, ClaudeBot) in `robots.txt`? | Owner's call. The course content is CC BY 4.0, which already allows reuse with credit. [aeo.md](./aeo.md) recommends allowing them |
+| Block the training-only AI crawlers (GPTBot, ClaudeBot) in `robots.txt`? | Answered 2026-12-23: no, they are allowed. The course content is CC BY 4.0, which already allows reuse with credit ([aeo.md](./aeo.md#training-crawlers-allow-them)) |
 | Does the "Education Q&A" flashcard markup produce a result for a course page? | Half answered: the markup is valid in the Rich Results Test (2026-12-22). Whether Google shows it is for Search Console to say, after Stage 4 |
 | Should `/courses?language=fr` become a real page ("French vocabulary courses")? | When a language has three or more courses. Until then it canonicals to `/courses` |
 | How does AlternativeTo accept a new app? | Read its submission rules before Stage 4 |

@@ -4,7 +4,7 @@
 
 What the answer engines say about LingoBlack, run by run. The plan, the 20 prompts and the rules for a run are in [aeo.md](./aeo.md), "Measuring results". This file only holds the answers.
 
-So far it holds one run: the four branded prompts on 2026-12-22 (#224), the first time anyone asked an assistant what LingoBlack is. The 16 discovery prompts and the monthly runs belong to #214.
+So far it holds one run: the four branded prompts on 2026-12-22, with Perplexity added on 2026-12-23 (#224), the first time anyone asked an assistant what LingoBlack is. The 16 discovery prompts and the monthly runs belong to #214.
 
 ---
 
@@ -30,7 +30,7 @@ Run from the owner's browser, in English, each prompt pasted exactly into a fres
 | ChatGPT | Signed out, free | A new signed-out chat for each prompt. The temporary chat needs a sign-in | On, with the "Web search" switch. The signed-out app has no way to turn search off, see below |
 | Claude | The owner's signed-in account, a paid plan, Opus 5.6 | Incognito, except prompt 18, which went into a normal chat by mistake | No switch in the composer. It searched by itself on all four |
 | Gemini | The owner's signed-in account, Pro | Temporary chat | No switch. It searched by itself on all four |
-| Perplexity | Signed out | None | Not run. The answer was replaced by "Sign up and repeat your request" |
+| Perplexity | Signed out | None | Not run. The answer was replaced by "Sign up and repeat your request". Run the next day, signed in: see 2026-12-23 below |
 | Microsoft Copilot | Signed out | Copilot Search on `bing.com/copilotsearch`, one page per prompt | Always on. `copilot.microsoft.com` showed only a sign-in page |
 
 Two of these break the rules of a monthly run, and the next run should fix them: Claude and Gemini were asked from paid plans, and the log is meant to record what a free user sees.
@@ -55,7 +55,7 @@ Two of these break the rules of a monthly run, and the next run should fix them:
 | Copilot | 18 | Nothing. "No verified evidence that it offers a free plan or an official mobile app" | No | LingoBlend, NLingo, Lingo, Ling | It said there is no verified information that LingoBlack is free. It is free |
 | Copilot | 19 | Another product. "LingoBlack (more commonly known as LingoBlend)" | No | LingoBlend, the App Store | The whole comparison is LingoBlend against Anki, under LingoBlack's name |
 | Copilot | 20 | Nothing true. It guessed from other apps: "a small curated set (10 to 20 languages)", or 25 to 35, or more than 60 | No | LingoBlend, Lingopie, Ling, Mango Languages, Vinlingo | Every number is a guess. The answer is two languages |
-| Perplexity | 17 to 20 | Not run. It asked for a sign-up before answering | | | |
+| Perplexity | 17 to 20 | Not run that day. It asked for a sign-up before answering. See 2026-12-23 below | | | |
 
 Counted: 16 answers. 2 accurate, 5 about the right product with a wrong or missing fact, and 9 with no answer or another product. By the question that matters most, "What is LingoBlack?", 3 of the 4 engines that answered found the right product (Claude, Gemini, Copilot), and 2 of those 3 added a feature that is not built.
 
@@ -85,6 +85,26 @@ Following "When an answer is wrong" in [aeo.md](./aeo.md).
 - **Traced, in part.** The root `README.md` and the repository description no longer promise community mnemonics. Claude's source was the repository, which also holds the product documents, the roadmap and the issues that describe #187 as the plan. Gemini's source was `lingoblack.com`. The site's Terms and Code of Conduct describe sharing mnemonics, and "Spanish Core 1000" is a sample course name in the app's preview screens, with sample vote counts beside it. Which page each engine read is not known.
 - **To fix:** the landing page copy, which #212 already rewrites, and the "Not built yet" row of "At a glance" on `/about`, which exists to stop this exact claim.
 - **Re-ask:** in the first monthly run (#214).
+
+### 2026-12-23: Perplexity
+
+The engine the first run could not reach. The owner's signed-in account, free plan, in English, each prompt typed exactly into a new incognito session with no follow-up. It searched by itself on all four, and no switch to turn search off was visible in the composer. On two of them it showed "Free preview of advanced search enabled", so a free user may not always get the same search.
+
+**These answers are not a stranger's.** Three of the four spoke to the owner: "Your GitHub profile", "LingoBlack looks like your own project". Incognito keeps a session out of the history, but the answer still knew who was asking. How it knew is not known. So how easily Perplexity found LingoBlack here proves little about what another person would see.
+
+| # | What it said LingoBlack is | Accurate | URLs cited | Wrong claims |
+| --- | --- | --- | --- | --- |
+| 17 | The right product: "a free web app for learning vocabulary with mnemonics and spaced repetition", the repository's description word for word. It could not say whether a live version exists | Yes | The owner's GitHub profile only | None. It set apart LingoJam, the Lingo word game and a "My LingoBlack" release on Beatport |
+| 18 | The right product. Free, and a web app. It "couldn't confirm whether it has a mobile app" | Partly | The owner's GitHub profile only | None |
+| 19 | The right product, compared with Anki from that one line. Scheduling and card creation are "Not documented", so it missed that both use FSRS | Partly | The owner's GitHub profile. For Anki: Wikipedia, Verbamor, Kardo, LingoBlend, NextLang | None about LingoBlack |
+| 20 | The right product, and no languages: "I couldn't find a list of languages" | No answer | The owner's GitHub profile only | None. It named LingoDeer, Babbel and Busuu, and kept their lists apart |
+
+Counted: 4 answers. 1 accurate, 2 with a missing fact, and 1 with no answer. With the first run that makes 20: 3 accurate, 7 about the right product with a wrong or missing fact, and 10 with no answer or another product.
+
+**What it adds.**
+
+1. **It never reached `lingoblack.com`.** It worked from one line on a GitHub profile. In three of the answers it said it could not open the repository.
+2. **One good sentence goes a long way.** The repository description was quoted in all four answers, and nothing was invented around it. No answer mentioned community mnemonics, the wrong claim Claude and Gemini made.
 
 ---
 

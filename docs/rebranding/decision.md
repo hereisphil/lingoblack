@@ -118,7 +118,7 @@ The full list, with availability, is in [the name research](https://github.com/h
 | --- | --- | --- |
 | Is LingoBlack too close to one of the live LINGO marks to register as a trademark? A search can't answer that | A trademark attorney, if and when the owner wants to register the name. It costs money and is not planned | Registering the name. Not using it |
 | Can five people read "LingoBlack" and "Klopodo" aloud, cold, and get them right? | Owner | Nothing, but Mnemno failed this test |
-| Who draws Klopo, and when? He has a [character brief](../designs/identity/klopo.md) and no art. The brief recommends hiring an illustrator when there is a budget | Owner | Klopo appearing anywhere |
+| Who draws Klopo? He has a [character brief](../designs/identity/klopo.md) and no art. The owner decided on 2026-12-23 to hire an illustrator once sign-up is open and there is a budget (#225) | Owner, after sign-up opens | Klopo appearing anywhere |
 
 ---
 
@@ -169,16 +169,16 @@ USPTO Trademark Search (`tmsearch.uspto.gov`), filtered to classes 009 (software
 
 ## The handle, network by network
 
-Three networks carry `lingoblackapp` since 2026-12-22 (#224). The other three are free or unchecked, and wait on the owner.
+Three networks carry `lingoblackapp` since 2026-12-22 (#224). The owner is claiming X next. Instagram and Facebook are not planned (decided 2026-12-23).
 
 | Network | Handle | Status | Address |
 | --- | --- | --- | --- |
 | LinkedIn | `lingoblackapp`, a Page named LingoBlack | Claimed on 2026-12-22 | [linkedin.com/company/lingoblackapp](https://www.linkedin.com/company/lingoblackapp) |
 | YouTube | `@lingoblackapp`, a channel named LingoBlack | Claimed on 2026-12-22 | [youtube.com/@lingoblackapp](https://www.youtube.com/@lingoblackapp) |
 | GitHub | `lingoblackapp`, an organization named LingoBlack | Claimed on 2026-12-22. The owner owns it, and it has no repositories. The code stays at `hereisphil/lingoblack` | [github.com/lingoblackapp](https://github.com/lingoblackapp) |
-| X | `lingoblackapp` | Not claimed yet, owner's call. The handle looked free on 2026-12-22: X answered "This account doesn't exist" | |
-| Instagram | `lingoblackapp` | Not claimed yet, owner's call. Not checked | |
-| Facebook | `lingoblackapp` | Not claimed yet, owner's call. Not checked | |
+| X | `lingoblackapp` | Being claimed by the owner. X's sign-up form said "Username is available" on 2026-12-23 | |
+| Instagram | `lingoblackapp` | Not planned any time soon (the owner, 2026-12-23). Not checked | |
+| Facebook | `lingoblackapp` | Not planned any time soon (the owner, 2026-12-23). Not checked | |
 
 No network refused the handle, so no fallback has been needed. If one does, the fallback and the reason go in this table. A free address is not a claim: a network can still refuse a name at sign-up.
 
