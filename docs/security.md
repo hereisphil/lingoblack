@@ -399,14 +399,20 @@ Built 2026-12-14 with Better Auth's passkey plugin (`@better-auth/passkey`, Simp
 
 ## Open issues
 
-| Issue | What |
-| --- | --- |
-| #168 | Security headers and a Content Security Policy on the Worker and the API |
-| #169 | Rate limiting, an `Origin` check, and cookie and OAuth rules before real sign-in (#108, #107) |
-| #170 | Terms of Service, Privacy Policy and a Community Code of Conduct |
-| #175 | Email verification and password reset, so sign-up stops revealing existing accounts |
-| #178 | Research: which pages are server-rendered or static, including what the public catalog may cache |
-| #176 | Measure password hashing against the Workers CPU limit on staging |
-| #191 | Invite-only sign-up: single-use invite codes for the beta |
-| #171 | Pin GitHub Actions to commit SHAs |
-| #182 | Cap how much one learner can write to and read from the database (limits above, in "The database's limits") |
+Every issue a security review of LingoBlack led to. Closed ones stay listed, with the day they closed, so a rule above can be traced to its issue. On 2026-12-23 only #186 is open.
+
+| Issue | What | State |
+| --- | --- | --- |
+| #168 | Security headers and a Content Security Policy on the Worker and the API | Closed 2026-12-02 |
+| #169 | Rate limiting, an `Origin` check, and cookie and OAuth rules before real sign-in (#108, #107) | Closed 2026-11-20 |
+| #170 | Terms of Service, Privacy Policy and a Community Code of Conduct | Closed 2026-11-22 |
+| #171 | Pin GitHub Actions to commit SHAs | Closed 2026-12-09 |
+| #175 | Email verification and password reset, so sign-up stops revealing existing accounts | Closed 2026-12-22 |
+| #176 | Measure password hashing against the Workers CPU limit on staging | Closed 2026-11-21 |
+| #178 | Research: which pages are server-rendered or static, including what the public catalog may cache | Closed 2026-12-12 |
+| #182 | Cap how much one learner can write to and read from the database (limits above, in "The database's limits") | Closed 2026-12-02 |
+| #183 | Least privilege in CI: the weekly dependency update, and which workflow may start a deploy | Closed 2026-12-11 |
+| #184 | Harden sign-up, the auth routes nothing uses and the staging gate | Closed 2026-12-02 |
+| #185 | Smaller hardening across the web app, the import script, rate-limit rows and local development | Closed 2026-12-02 |
+| #186 | The first audit's open questions, and a second audit pass | Open. The logs question is answered in [Logs and privacy](#logs-and-privacy) |
+| #191 | Invite-only sign-up: single-use invite codes for the beta | Closed 2026-11-22 |
