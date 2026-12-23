@@ -51,6 +51,7 @@ import {
   recordInviteAccount,
   releaseInvite,
 } from "./invites"
+import { logAuth } from "./loggable"
 import { isTrustedOrigin } from "./same-origin"
 import { BRAND } from "@workspace/schemas/brand"
 
@@ -403,8 +404,14 @@ function authOptions(env: Env): BetterAuthOptions {
         !(emails && EMAIL_AUTH_PATHS.has(path)) &&
         !(google && GOOGLE_AUTH_PATHS.has(path))
     ),
-    // Where a failed Google sign-in lands when it can't say where it started.
-    onAPIError: { errorURL: `${BETTER_AUTH_URL}/signin` },
+    onAPIError: {
+      // Where a failed Google sign-in lands when it can't say where it started.
+      errorURL: `${BETTER_AUTH_URL}/signin`,
+      // Hands an unexpected error to `handleError`. Better Auth would print it
+      // with a failed query's values (docs/security.md, "Logs and privacy").
+      throw: true,
+    },
+    logger: { log: logAuth },
     database: drizzleAdapter(db, {
       provider: "sqlite",
       usePlural: true,

@@ -6,6 +6,17 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 **Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
+## 23 December 2026
+
+### `SECURITY` A failed database query no longer writes its values to the server log
+
+When a query failed, the API logged the values it was run with, so a sign-up that couldn't be saved put the new password's hash and the learner's email in the server log. Now the log keeps the SQL, the database's reason and the stack, and none of the values.
+
+* It holds for LingoBlack's own routes, for work that finishes after an answer, and for everything Better Auth logs
+* An unexpected error inside Better Auth now answers `INTERNAL_ERROR`, like every other route, where it answered an empty 500
+* [docs/security.md](./docs/security.md#logs-and-privacy) says what each kind of failure used to carry, and its issue table says which issues are closed
+* Refs [#186](https://github.com/hereisphil/lingoblack/issues/186)
+
 ## 22 December 2026
 
 ### `FEATURE` The welcome email comes from phil@lingoblack.com, and every reply goes there
