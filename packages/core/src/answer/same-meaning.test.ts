@@ -3,8 +3,8 @@ import { sameMeaningTerms, type MeaningCard } from "./same-meaning"
 
 // Answers as the Spanish Starter has them (apps/api/courses/spanish-starter.json).
 const spanish: MeaningCard[] = [
-  { cardId: "ser", term: "ser", answers: ["to be", "be"] },
-  { cardId: "estar", term: "estar", answers: ["to be", "be"] },
+  { cardId: "ser", term: "ser", answers: ["to be"] },
+  { cardId: "estar", term: "estar", answers: ["to be"] },
   { cardId: "amigo", term: "amigo", answers: ["friend"] },
   { cardId: "amiga", term: "amiga", answers: ["friend"] },
   { cardId: "hora", term: "hora", answers: ["hour", "time"] },

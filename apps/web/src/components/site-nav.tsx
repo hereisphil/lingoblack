@@ -63,6 +63,22 @@ export function scrollWindowToTop(event?: MouseEvent<HTMLAnchorElement>): void {
   window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" })
 }
 
+/**
+ * Goes back to a section whose link is clicked again. The address already has
+ * its hash, so to the router nothing changed and it wouldn't scroll.
+ */
+export function scrollToOpenSection(
+  event: MouseEvent<HTMLAnchorElement>
+): void {
+  const { hash } = new URL(event.currentTarget.href)
+  if (hash === "" || hash !== window.location.hash) return
+  if (!isPlainClickToThisPage(event)) return
+  const section = document.getElementById(hash.slice(1))
+  if (section === null) return
+  event.preventDefault()
+  section.scrollIntoView()
+}
+
 function isPlainClickToThisPage(event: MouseEvent<HTMLAnchorElement>): boolean {
   const modified =
     event.button !== 0 ||
@@ -90,6 +106,7 @@ export function MarketingLink({
   const page = pages[id]
   const handleClick = (event: MouseEvent<HTMLAnchorElement>): void => {
     if (scrollsToTop(page)) scrollWindowToTop(event)
+    else scrollToOpenSection(event)
     onClick?.()
   }
 

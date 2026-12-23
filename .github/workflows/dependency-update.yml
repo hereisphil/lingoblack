@@ -89,7 +89,7 @@ jobs:
           out="$RUNNER_TEMP/update"
           mkdir -p "$out/files"
           cp "$RUNNER_TEMP/bumps.md" "$out/bumps.md"
-          git diff --name-only -- bun.lock worker-configuration.d.ts apps/api/worker-configuration.d.ts |
+          git diff --name-only -- bun.lock apps/gate/worker-configuration.d.ts apps/api/worker-configuration.d.ts |
             while IFS= read -r path; do
               mkdir -p "$out/files/$(dirname "$path")"
               cp "$GITHUB_WORKSPACE/$path" "$out/files/$path"
@@ -136,7 +136,7 @@ jobs:
           dir="$RUNNER_TEMP/update"
           allowed=(
             bun.lock
-            worker-configuration.d.ts
+            apps/gate/worker-configuration.d.ts
             apps/api/worker-configuration.d.ts
           )
 

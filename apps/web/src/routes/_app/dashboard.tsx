@@ -49,10 +49,9 @@ import { ProgressDisclosure } from "./-components/ProgressDisclosure"
 import { StudyHero } from "./-components/StudyHero"
 import { ThisWeek } from "./-components/ThisWeek"
 import { TipCard } from "./-components/TipCard"
-import { BRAND } from "@workspace/schemas/brand"
+import { pageHead } from "@/lib/seo"
 
 const messages = {
-  title: `Dashboard · ${BRAND.name}`,
   loading: "Loading your courses",
   error: {
     heading: "We couldn't load your courses",
@@ -80,7 +79,7 @@ export const Route = createFileRoute("/_app/dashboard")({
         : undefined,
     studying: languageTagParam(search.studying),
   }),
-  head: () => ({ meta: [{ title: messages.title }] }),
+  head: () => pageHead("/dashboard"),
   // A preview is a fixed snapshot and never asks the API.
   loaderDeps: ({ search }) => ({
     preview: search.preview,

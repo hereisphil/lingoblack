@@ -16,6 +16,7 @@ import {
 } from "./session-inputs"
 import {
   withExercises,
+  withOptions,
   type Mnemonic,
   type ProgressCard,
   type SessionStudyCard,
@@ -66,8 +67,8 @@ type StudyPreview = {
   speed?: true
 }
 
-/** A fixture card, with the other words of its meaning the API would send (#247). */
-type PreviewCard = StudyCard & Pick<ProgressCard, "sameMeaning">
+/** A fixture card, with the other words of its meaning (#247) and wrong options (#137) the API would send. */
+type PreviewCard = StudyCard & Pick<ProgressCard, "sameMeaning" | "distractors">
 
 export const studyPreviewGroups = {
   progress: "Progress",
@@ -98,6 +99,19 @@ const cafe: StudyCard = {
   example: {
     text: "¿Quieres un café con leche?",
     translation: "Do you want a coffee with milk?",
+  },
+}
+
+// A verb (#312): its meaning is an infinitive, "to eat".
+const comer: StudyCard = {
+  cardId: "preview-comer",
+  term: "comer",
+  partOfSpeech: "verb",
+  answers: ["to eat"],
+  phonetic: "/koˈmeɾ/",
+  example: {
+    text: "Vamos a comer a las dos.",
+    translation: "We're going to eat at two.",
   },
 }
 
@@ -285,12 +299,38 @@ function finish(cards: readonly StudyCard[], count: number): SessionEvent[] {
   ])
 }
 
+// Wrong options for a choice card (#137), as the API sends them.
+// Functions: a production build can't drop a card spread into another at module level.
+const casaChoice = (): PreviewCard => ({
+  ...casa,
+  distractors: {
+    meanings: ["dog", "water", "book", "coffee", "bread", "cat"],
+    terms: ["perro", "agua", "libro", "café", "pan", "gato"],
+  },
+})
+
+const longChoice = (): PreviewCard => ({
+  ...longContent,
+  distractors: {
+    meanings: [
+      "excuse me, how much does the bus ticket to the airport cost",
+      "could you please tell me what time the museum closes today",
+      "I would like a table for two near the window, please",
+    ],
+    terms: [
+      "Disculpe, ¿cuánto cuesta el billete de autobús al aeropuerto?",
+      "¿Podría decirme a qué hora cierra hoy el museo, por favor?",
+      "Quisiera una mesa para dos cerca de la ventana, por favor.",
+    ],
+  },
+})
+
 // Production cards (#247): ser shares "to be" with estar, so it gets a hint; fenêtre is French.
 const ser: PreviewCard = {
   cardId: "preview-ser",
   term: "ser",
   partOfSpeech: "verb",
-  answers: ["to be", "be"],
+  answers: ["to be"],
   phonetic: "/seɾ/",
   example: { text: "Soy de México.", translation: "I'm from Mexico." },
   sameMeaning: ["estar"],
@@ -583,6 +623,14 @@ export const studyPreviews = {
     languages: spanish,
     events: () => submit("cafe"),
   },
+  infinitive: {
+    group: "answer",
+    description:
+      'A verb without "to" (eat for comer): near, with the infinitive',
+    cards: () => [comer],
+    languages: spanish,
+    events: () => submit("eat"),
+  },
   wrong: {
     group: "answer",
     description: "A wrong answer",
@@ -821,6 +869,53 @@ export const studyPreviews = {
     events: () => submit("Café."),
     grading: strict,
   },
+  // Multiple choice (#137): pick the meaning, or the word, from four.
+  choice: {
+    group: "exercise",
+    description: "Choice card: see the word, pick its meaning from four",
+    cards: () => [casaChoice()],
+    languages: spanish,
+    exercises: ["meaning-choice"],
+  },
+  "choice-right": {
+    group: "exercise",
+    description: "A quick right pick: knew it or guessed, Yes is the default",
+    cards: () => [casaChoice()],
+    languages: spanish,
+    exercises: ["meaning-choice"],
+    events: () => [{ type: "CHOOSE", option: "house", elapsedMs: 2_000 }],
+  },
+  // `suggestChoiceOutcome` calls a pick slow from twice 2 s plus 0.1 s a letter of every option.
+  "choice-slow": {
+    group: "exercise",
+    description: "A slow right pick: the default moves to No, I guessed",
+    cards: () => [casaChoice()],
+    languages: spanish,
+    exercises: ["meaning-choice"],
+    events: () => [{ type: "CHOOSE", option: "house", elapsedMs: 15_000 }],
+  },
+  "choice-wrong": {
+    group: "exercise",
+    description: "A wrong pick: says what was picked, and the word comes back",
+    cards: () => [casaChoice()],
+    languages: spanish,
+    exercises: ["meaning-choice"],
+    events: () => [{ type: "CHOOSE", option: "water", elapsedMs: 3_000 }],
+  },
+  "choice-term": {
+    group: "exercise",
+    description: "Choice card the other way: see the meaning, pick the word",
+    cards: () => [casaChoice()],
+    languages: spanish,
+    exercises: ["term-choice"],
+  },
+  "choice-long": {
+    group: "exercise",
+    description: "Four long phrases to pick from: each wraps in its button",
+    cards: () => [longChoice()],
+    languages: spanish,
+    exercises: ["meaning-choice"],
+  },
   picture: {
     group: "exercise",
     description: "Picture card: see the meaning, think of the word, flip",
@@ -1023,13 +1118,20 @@ export function previewInputs(
         }
       )
       const forced = preview.exercises
+      // Seeded too, so a choice card's options keep their places.
+      const options = seededRandom("preview-options")
       const cards =
         forced === undefined
           ? picked
-          : picked.map((card, i) => ({
-              ...card,
-              exercise: forced[i % forced.length] ?? card.exercise,
-            }))
+          : picked.map((card, i) =>
+              withOptions(
+                {
+                  ...card,
+                  exercise: forced[i % forced.length] ?? card.exercise,
+                },
+                options
+              )
+            )
       // A preview's own cards are met only when it says so, and practiced in their order.
       const learn =
         preview.learn === true || (loaded.mode === "learn" && own === undefined)

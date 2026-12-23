@@ -75,16 +75,15 @@ Run these at the repository root.
 | `bun run dev:lan` in `apps/web` | Opens the web app to your network, for trying it on a phone on the same Wi-Fi. Anyone on that network can reach it, so use a network you trust |
 | `bun run lint` | ESLint in every workspace |
 | `bun run format` / `format:check` | Prettier, write or check |
-| `bun run typecheck` | TypeScript in every workspace |
-| `bun run typecheck:worker` | TypeScript for the gate Worker in `src/`, which is not a workspace |
-| `bun run test` | Vitest in every workspace, then the gate Worker's tests |
+| `bun run typecheck` | TypeScript in every workspace, the gate Worker in `apps/gate` included |
+| `bun run test` | Vitest in every workspace |
 | `bun run knip` | Unused dependencies, exports and files |
 | `bun run build` | The production build |
 | `bun run preview:web` | Serves the production build of the web app |
 | `bun run deps:update` | Moves every dependency to the newest release its range allows (the lockfile and the Worker types only). It also runs weekly and opens a pull request ([docs/dependencies.md](./docs/dependencies.md)) |
 | `bun run deps:audit` | Fails on a high or critical advisory in a package the web app or the API ships |
 | `bun run cf-typegen` | Regenerates both `worker-configuration.d.ts` files with `wrangler types`. Run it after editing a `wrangler.jsonc` or upgrading Wrangler, and commit the result |
-| `bun run headers:write` | Rewrites `apps/web/public/_headers` from `src/security-headers.ts`, after a security header changes |
+| `bun run headers:write` | Rewrites `apps/web/public/_headers` from `apps/gate/src/security-headers.ts`, after a security header changes |
 | `bun run check:workflows` | Checks that no GitHub Actions job that can write also runs package code |
 
 In `apps/web`, `bun run test:a11y` runs the accessibility pass and `bun run test:e2e` runs the browser tests, both with Playwright. In `apps/api`, the `db:*` scripts create, migrate and seed the local database and import courses.
@@ -95,8 +94,8 @@ In `apps/web`, `bun run test:a11y` runs the accessibility pass and `bun run test
 
 | Hook | What runs |
 | --- | --- |
-| **pre-commit** | ESLint with `--fix` on the staged files of `apps/web`, `apps/api`, `packages/ui` and `packages/core`, each from its own workspace so its config resolves. Then Prettier on the staged files, and the fixes are staged again. Last, [gitleaks](./docs/security.md#secrets-in-the-repository) scans what is about to be committed for secrets |
-| **pre-push** | `typecheck`, `typecheck:worker`, `lint`, `knip` and `test`, in parallel |
+| **pre-commit** | ESLint with `--fix` on the staged files of `apps/web`, `apps/api`, `packages/ui` and `packages/core`, each from its own workspace so its config resolves. `apps/gate` has no ESLint config (#334). Then Prettier on the staged files, and the fixes are staged again. Last, [gitleaks](./docs/security.md#secrets-in-the-repository) scans what is about to be committed for secrets |
+| **pre-push** | `typecheck`, `lint`, `knip` and `test`, in parallel |
 
 To skip them on purpose for one command:
 

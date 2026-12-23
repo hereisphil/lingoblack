@@ -20,11 +20,11 @@ The facts above are kept in one table in [docs/aeo.md](./docs/aeo.md), "One set 
 ```
 apps/web/            The web app: Vite, React 19, TanStack Router and Query, Tailwind CSS 4
 apps/api/            The API: Hono on a Cloudflare Worker, Drizzle, D1, Better Auth. Courses in courses/
+apps/gate/           The gate Worker: serves the web app, sets security headers, passes /api/* to the API
 packages/core/       Domain logic with no React: answer checking, FSRS-7 scheduling, the session reducer
 packages/schemas/    Zod contracts shared by the web app and the API
 packages/ui/         Shared components (shadcn/ui on Base UI) and the color tokens
 packages/eslint-config/  Shared ESLint config and LingoBlack's own lint rules
-src/                 The gate Worker: serves the web app, sets security headers, passes /api/* to the API
 docs/                Product and architecture decisions. Start at docs/README.md
 .cursor/rules/       The detailed rules, always on. Cursor and Claude Code both read them
 ```

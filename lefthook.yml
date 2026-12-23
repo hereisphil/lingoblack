@@ -49,8 +49,6 @@ pre-push:
   commands:
     typecheck:
       run: bun run typecheck
-    typecheck-worker:
-      run: bun run typecheck:worker
     eslint-monorepo:
       run: bun run lint
     knip:

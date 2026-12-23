@@ -11,6 +11,7 @@ import { useFormatters } from "@/lib/formatters"
 import { safeReturnPath } from "@/lib/session"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 import { AuthFrame, authLinkClass } from "./-components/AuthFrame"
+import { pageHead } from "@/lib/seo"
 
 type CheckInboxSearch = {
   /** Where the learner goes once confirmed: a path on this site. */
@@ -19,6 +20,7 @@ type CheckInboxSearch = {
 
 // After sign-up, or a sign-in before confirming: the link is on its way (#175).
 export const Route = createFileRoute("/_auth/check-inbox")({
+  head: () => pageHead("/check-inbox"),
   validateSearch: (search: Record<string, unknown>): CheckInboxSearch => ({
     redirect: safeReturnPath(search.redirect),
   }),

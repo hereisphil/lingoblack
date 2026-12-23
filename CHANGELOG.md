@@ -6,6 +6,25 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 **Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
+## 22 December 2026
+
+### `FIX` The app no longer says its mnemonics come from other learners
+
+Learners can't write or share mnemonics yet, but two screens said they could. The study card's heading is **Mnemonic**, not "Community mnemonic", and a new learner's dashboard says "Courses are word lists with memory tricks."
+
+* Refs [#187](https://github.com/hereisphil/lingoblack/issues/187), [#214](https://github.com/hereisphil/lingoblack/issues/214)
+
+### `FIX` The marketing header keeps its place while the page loads
+
+Refreshing the homepage showed the links centered with no Sign in, and about half a second later Sign in appeared and everything jumped left: up to 130 px for the links and 260 px for Theme. Now nothing moves. The header draws Sign in at once for a visitor, and holds the avatar's space for a learner, from the first paint.
+
+* The browser remembers that the last visit was signed in, as a yes and nothing else, so the header can be drawn before the session answers. Signing out removes it, and the [Privacy Policy](https://lingoblack.com/privacy) says so, dated 22 December 2026
+* The links start beside the mark now, where they were centered, and Sign in ends the row. The empty 165 px after Sign in is gone
+* **Browse courses** fades in before Theme once the hero's button has scrolled away, and moves nothing
+* Inter's Latin file is preloaded, and the fallback font is sized like Inter, so the font arriving no longer changes widths
+* A browser test holds the session back and checks the header at 375, 1100 and 1440 px, for a visitor and a learner
+* Refs [#330](https://github.com/hereisphil/lingoblack/issues/330)
+
 ## 21 December 2026
 
 ### `DOCUMENTATION` The code is MIT, and the Terms allow sharing the starter courses

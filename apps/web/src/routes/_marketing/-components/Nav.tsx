@@ -34,7 +34,10 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { cn } from "@workspace/ui/lib/utils"
-import { useOptionalViewer } from "@/components/session-provider"
+import {
+  useLikelySignedIn,
+  useOptionalViewer,
+} from "@/components/session-provider"
 import { useWindowScrolled } from "@/components/use-window-scrolled"
 import { track } from "@/lib/analytics"
 import { signOut } from "@/lib/auth"
@@ -141,8 +144,8 @@ function ViewerMenu({
 }
 
 /**
- * The account menu for a signed-in learner, a sign-in link otherwise, and
- * nothing while the session is still loading, so the header doesn't flicker.
+ * The account menu, or Sign in. Its width is final from the first paint: until the session
+ * answers, a learner's last visit holds the avatar's space (#330, docs/product-ux.md).
  */
 function AccountSlot({
   viewer,
@@ -150,10 +153,13 @@ function AccountSlot({
 }: {
   viewer: Viewer | null | undefined
   onNavigate?: () => void
-}): JSX.Element | null {
-  if (viewer === undefined) return null
-  if (viewer !== null) {
+}): JSX.Element {
+  const likelySignedIn = useLikelySignedIn()
+  if (viewer !== null && viewer !== undefined) {
     return <ViewerMenu viewer={viewer} onNavigate={onNavigate} />
+  }
+  if (likelySignedIn) {
+    return <span aria-hidden="true" className="size-11 shrink-0" />
   }
   return (
     <Link
@@ -170,16 +176,11 @@ const messages = {
   browseCourses: "Browse courses",
 } as const
 
-/**
- * The amber way into the catalog, where every sign-up starts (#198).
- * `hidden` keeps its space, so Sign in never moves when it comes and goes.
- */
+/** The amber way into the catalog, where every sign-up starts (#198). */
 function CoursesCta({
-  hidden = false,
   className,
   onNavigate,
 }: {
-  hidden?: boolean
   className?: string
   onNavigate?: () => void
 }): JSX.Element {
@@ -190,11 +191,8 @@ function CoursesCta({
         track({ name: "cta_clicked", properties: { location: "nav" } })
         onNavigate?.()
       }}
-      inert={hidden}
-      aria-hidden={hidden ? true : undefined}
       className={cn(
         buttonVariants({ variant: "cta", size: "touch" }),
-        hidden && "invisible",
         className
       )}
     >
@@ -223,6 +221,7 @@ export function Nav(): JSX.Element {
   const phoneAtTop = mobileOpen || heroLogoInView || !scrolled
   // One amber button per screen: the catalog, the hero and the closing band have their own.
   const showCoursesCta = viewer === null && !pathname.startsWith("/courses")
+  const showBarCta = showCoursesCta && !heroCtaInView && !closingCtaInView
 
   // The panel leaves when its fade ends (#123). With nothing to fade (reduced
   // motion, or the panel hidden from lg up) no transition ends, so it leaves now.
@@ -309,30 +308,29 @@ export function Nav(): JSX.Element {
       )}
     >
       {/* From lg up: seven links, Theme and Sign in don't fit a 768 px tablet (#174).
-          Both sides take what they need, and wrap rather than scroll (#198). */}
+          Only the room between the links and the account changes width (#330, docs/product-ux.md). */}
       <nav className="mx-auto hidden max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-5 lg:grid">
+        {/* A set width: the word is a few pixels narrower until Inter loads. */}
         <Link
           to="/"
-          className="flex min-h-11 items-center"
+          className="flex min-h-11 min-w-30 items-center"
           onClick={(event) => scrollWindowToTop(event)}
         >
           <BrandMark />
         </Link>
 
-        <div className="flex items-center justify-center gap-1">
+        <div className="flex items-center gap-1">
           <NavLinks className={navItemClass} />
         </div>
 
         <div className="flex items-center justify-end gap-1">
+          {showBarCta ? (
+            // It comes and goes in the room before Theme, which holds no space for it,
+            // so Theme and Sign in stay put. Below 1280 px that room is too narrow.
+            <CoursesCta className="me-2 hidden motion-safe:animate-in motion-safe:fade-in xl:inline-flex" />
+          ) : null}
           <ThemeMenu placement="topBar" />
           <AccountSlot viewer={viewer} />
-          {showCoursesCta ? (
-            // Below 1280 px it wraps Sign in to two lines; Courses is in the links.
-            <CoursesCta
-              hidden={heroCtaInView || closingCtaInView}
-              className="ms-2 hidden xl:inline-flex"
-            />
-          ) : null}
         </div>
       </nav>
 

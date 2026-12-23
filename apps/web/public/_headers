@@ -1,5 +1,5 @@
-# Written by `bun run headers:write` from src/security-headers.ts.
-# Do not edit by hand: src/security-headers.test.ts compares the two.
+# Written by `bun run headers:write` from apps/gate/src/security-headers.ts.
+# Do not edit by hand: apps/gate/src/security-headers.test.ts compares the two.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-PkSVr/HSGWmJi4/XYk9mw5oiBQmDLxzxfa/I4UU7feI='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY

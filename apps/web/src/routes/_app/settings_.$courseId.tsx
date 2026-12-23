@@ -17,7 +17,6 @@ import {
   type DesiredRetention,
   type LearnerSettings,
 } from "@workspace/schemas/api/settings"
-import { BRAND } from "@workspace/schemas/brand"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Heading } from "@workspace/ui/components/heading"
 import { Text } from "@workspace/ui/components/text"
@@ -46,10 +45,10 @@ import {
   SettingSwitch,
   settingMessages,
 } from "./-components/setting-controls"
+import { courseSettingsSeo, seoHead } from "@/lib/seo"
 
 const messages = {
   // `course` is the course's title.
-  title: `Course settings: {course} · ${BRAND.name}`,
   back: "Learning Settings",
   heading: "Course settings",
   intro:
@@ -117,13 +116,8 @@ export const Route = createFileRoute("/_app/settings_/$courseId")({
       throw error
     }
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: messages.title.replace("{course}", loaderData?.title ?? ""),
-      },
-    ],
-  }),
+  head: ({ loaderData, params }) =>
+    seoHead(courseSettingsSeo(params.courseId, loaderData?.title ?? "")),
   component: CourseSettingsPage,
   notFoundComponent: CourseNotFound,
   errorComponent: CourseSettingsError,

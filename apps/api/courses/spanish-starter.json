@@ -224,7 +224,7 @@
       "cardId": "es-starter-comer",
       "term": "comer",
       "partOfSpeech": "verb",
-      "answers": ["to eat", "eat"],
+      "answers": ["to eat"],
       "phonetic": "/koˈmeɾ/",
       "example": {
         "text": "Vamos a comer a las dos.",
@@ -263,7 +263,7 @@
       "cardId": "es-starter-beber",
       "term": "beber",
       "partOfSpeech": "verb",
-      "answers": ["to drink", "drink"],
+      "answers": ["to drink"],
       "phonetic": "/beˈβeɾ/",
       "example": {
         "text": "Me gusta beber té.",
@@ -346,7 +346,7 @@
       "cardId": "es-starter-querer",
       "term": "querer",
       "partOfSpeech": "verb",
-      "answers": ["to want", "want", "to love", "love"],
+      "answers": ["to want", "to love"],
       "phonetic": "/keˈɾeɾ/",
       "example": {
         "text": "Quiero un café.",
@@ -385,7 +385,7 @@
       "cardId": "es-starter-tener",
       "term": "tener",
       "partOfSpeech": "verb",
-      "answers": ["to have", "have"],
+      "answers": ["to have"],
       "phonetic": "/teˈneɾ/",
       "example": {
         "text": "Tengo dos hermanos.",
@@ -502,7 +502,7 @@
       "cardId": "es-starter-ser",
       "term": "ser",
       "partOfSpeech": "verb",
-      "answers": ["to be", "be"],
+      "answers": ["to be"],
       "phonetic": "/seɾ/",
       "example": {
         "text": "Soy de México.",
@@ -541,7 +541,7 @@
       "cardId": "es-starter-estar",
       "term": "estar",
       "partOfSpeech": "verb",
-      "answers": ["to be", "be"],
+      "answers": ["to be"],
       "phonetic": "/esˈtaɾ/",
       "example": {
         "text": "Estoy en casa.",
@@ -580,7 +580,7 @@
       "cardId": "es-starter-ir",
       "term": "ir",
       "partOfSpeech": "verb",
-      "answers": ["to go", "go"],
+      "answers": ["to go"],
       "phonetic": "/iɾ/",
       "example": {
         "text": "Voy al mercado.",
@@ -619,7 +619,7 @@
       "cardId": "es-starter-hablar",
       "term": "hablar",
       "partOfSpeech": "verb",
-      "answers": ["to speak", "speak", "to talk", "talk"],
+      "answers": ["to speak", "to talk"],
       "phonetic": "/aˈβlaɾ/",
       "example": {
         "text": "Hablo un poco de español.",
@@ -1270,7 +1270,7 @@
       "cardId": "es-starter-cocinar",
       "term": "cocinar",
       "partOfSpeech": "verb",
-      "answers": ["to cook", "cook"],
+      "answers": ["to cook"],
       "phonetic": "/ko.siˈnaɾ/",
       "example": {
         "text": "Me gusta cocinar los domingos.",
@@ -1861,7 +1861,7 @@
       "cardId": "es-starter-vivir",
       "term": "vivir",
       "partOfSpeech": "verb",
-      "answers": ["to live", "live"],
+      "answers": ["to live"],
       "phonetic": "/biˈβiɾ/",
       "example": {
         "text": "Vivo en una ciudad grande.",
@@ -2244,7 +2244,7 @@
       "cardId": "es-starter-dormir",
       "term": "dormir",
       "partOfSpeech": "verb",
-      "answers": ["to sleep", "sleep"],
+      "answers": ["to sleep"],
       "phonetic": "/doɾˈmiɾ/",
       "example": {
         "text": "Quiero dormir ocho horas.",
@@ -2594,7 +2594,7 @@
       "cardId": "es-starter-trabajar",
       "term": "trabajar",
       "partOfSpeech": "verb",
-      "answers": ["to work", "work"],
+      "answers": ["to work"],
       "phonetic": "/tɾa.βaˈxaɾ/",
       "example": {
         "text": "Trabajo de lunes a viernes.",
@@ -2717,7 +2717,7 @@
       "cardId": "es-starter-aprender",
       "term": "aprender",
       "partOfSpeech": "verb",
-      "answers": ["to learn", "learn"],
+      "answers": ["to learn"],
       "phonetic": "/a.pɾenˈdeɾ/",
       "example": {
         "text": "Quiero aprender español.",
@@ -2756,7 +2756,7 @@
       "cardId": "es-starter-entender",
       "term": "entender",
       "partOfSpeech": "verb",
-      "answers": ["to understand", "understand"],
+      "answers": ["to understand"],
       "phonetic": "/en.tenˈdeɾ/",
       "example": {
         "text": "No entiendo la pregunta.",
@@ -2795,7 +2795,7 @@
       "cardId": "es-starter-leer",
       "term": "leer",
       "partOfSpeech": "verb",
-      "answers": ["to read", "read"],
+      "answers": ["to read"],
       "phonetic": "/leˈeɾ/",
       "example": {
         "text": "Leo un libro cada mes.",
@@ -2878,7 +2878,7 @@
       "cardId": "es-starter-escribir",
       "term": "escribir",
       "partOfSpeech": "verb",
-      "answers": ["to write", "write"],
+      "answers": ["to write"],
       "phonetic": "/es.kɾiˈβiɾ/",
       "example": {
         "text": "Escribo una carta a mi abuela.",
@@ -2925,7 +2925,7 @@
       "cardId": "es-starter-saber",
       "term": "saber",
       "partOfSpeech": "verb",
-      "answers": ["to know", "know"],
+      "answers": ["to know"],
       "phonetic": "/saˈβeɾ/",
       "example": {
         "text": "No sé la respuesta.",
@@ -2947,7 +2947,7 @@
       "cardId": "es-starter-hacer",
       "term": "hacer",
       "partOfSpeech": "verb",
-      "answers": ["to do", "do", "to make", "make"],
+      "answers": ["to do", "to make"],
       "phonetic": "/aˈseɾ/",
       "example": {
         "text": "¿Qué vas a hacer hoy?",
@@ -3014,7 +3014,7 @@
       "cardId": "es-starter-comprar",
       "term": "comprar",
       "partOfSpeech": "verb",
-      "answers": ["to buy", "buy"],
+      "answers": ["to buy"],
       "phonetic": "/komˈpɾaɾ/",
       "example": {
         "text": "Quiero comprar zapatos.",
@@ -3025,7 +3025,7 @@
       "cardId": "es-starter-pagar",
       "term": "pagar",
       "partOfSpeech": "verb",
-      "answers": ["to pay", "pay"],
+      "answers": ["to pay"],
       "phonetic": "/paˈɣaɾ/",
       "example": {
         "text": "Quiero pagar con tarjeta.",
@@ -3162,7 +3162,7 @@
       "cardId": "es-starter-caminar",
       "term": "caminar",
       "partOfSpeech": "verb",
-      "answers": ["to walk", "walk"],
+      "answers": ["to walk"],
       "phonetic": "/ka.miˈnaɾ/",
       "example": {
         "text": "Me gusta caminar por la tarde.",
@@ -3185,7 +3185,7 @@
       "cardId": "es-starter-viajar",
       "term": "viajar",
       "partOfSpeech": "verb",
-      "answers": ["to travel", "travel"],
+      "answers": ["to travel"],
       "phonetic": "/bjaˈxaɾ/",
       "example": {
         "text": "Me gusta viajar en verano.",
@@ -3260,7 +3260,7 @@
       "cardId": "es-starter-llover",
       "term": "llover",
       "partOfSpeech": "verb",
-      "answers": ["to rain", "rain"],
+      "answers": ["to rain"],
       "phonetic": "/ʝoˈβeɾ/",
       "example": {
         "text": "Va a llover esta tarde.",
@@ -3391,7 +3391,7 @@
       "cardId": "es-starter-necesitar",
       "term": "necesitar",
       "partOfSpeech": "verb",
-      "answers": ["to need", "need"],
+      "answers": ["to need"],
       "phonetic": "/ne.se.siˈtaɾ/",
       "example": {
         "text": "Necesito un taxi.",
@@ -3402,7 +3402,7 @@
       "cardId": "es-starter-ayudar",
       "term": "ayudar",
       "partOfSpeech": "verb",
-      "answers": ["to help", "help"],
+      "answers": ["to help"],
       "phonetic": "/a.ʝuˈðaɾ/",
       "example": {
         "text": "¿Me puedes ayudar?",
@@ -3413,7 +3413,7 @@
       "cardId": "es-starter-buscar",
       "term": "buscar",
       "partOfSpeech": "verb",
-      "answers": ["to look for", "look for", "to search", "search"],
+      "answers": ["to look for", "to search"],
       "phonetic": "/busˈkaɾ/",
       "example": {
         "text": "Busco mis llaves.",
@@ -3424,7 +3424,7 @@
       "cardId": "es-starter-encontrar",
       "term": "encontrar",
       "partOfSpeech": "verb",
-      "answers": ["to find", "find"],
+      "answers": ["to find"],
       "phonetic": "/en.konˈtɾaɾ/",
       "example": {
         "text": "No encuentro mi teléfono.",
@@ -3451,7 +3451,7 @@
       "cardId": "es-starter-llamar",
       "term": "llamar",
       "partOfSpeech": "verb",
-      "answers": ["to call", "call"],
+      "answers": ["to call"],
       "phonetic": "/ʝaˈmaɾ/",
       "example": {
         "text": "Te llamo mañana.",
@@ -3462,7 +3462,7 @@
       "cardId": "es-starter-venir",
       "term": "venir",
       "partOfSpeech": "verb",
-      "answers": ["to come", "come"],
+      "answers": ["to come"],
       "phonetic": "/beˈniɾ/",
       "example": {
         "text": "¿Vienes a la fiesta?",
@@ -3473,7 +3473,7 @@
       "cardId": "es-starter-dar",
       "term": "dar",
       "partOfSpeech": "verb",
-      "answers": ["to give", "give"],
+      "answers": ["to give"],
       "phonetic": "/daɾ/",
       "example": {
         "text": "Te doy mi número.",
@@ -3484,7 +3484,7 @@
       "cardId": "es-starter-abrir",
       "term": "abrir",
       "partOfSpeech": "verb",
-      "answers": ["to open", "open"],
+      "answers": ["to open"],
       "phonetic": "/aˈβɾiɾ/",
       "example": {
         "text": "¿Puedes abrir la ventana?",
@@ -3495,7 +3495,7 @@
       "cardId": "es-starter-cerrar",
       "term": "cerrar",
       "partOfSpeech": "verb",
-      "answers": ["to close", "close", "to shut", "shut"],
+      "answers": ["to close", "to shut"],
       "phonetic": "/seˈraɾ/",
       "example": {
         "text": "El banco cierra a las cinco.",
@@ -3506,7 +3506,7 @@
       "cardId": "es-starter-ver",
       "term": "ver",
       "partOfSpeech": "verb",
-      "answers": ["to see", "see", "to watch", "watch"],
+      "answers": ["to see", "to watch"],
       "phonetic": "/beɾ/",
       "example": {
         "text": "Vamos a ver una película.",
@@ -3517,7 +3517,7 @@
       "cardId": "es-starter-escuchar",
       "term": "escuchar",
       "partOfSpeech": "verb",
-      "answers": ["to listen", "listen", "to hear", "hear"],
+      "answers": ["to listen", "to hear"],
       "phonetic": "/es.kuˈtʃaɾ/",
       "example": {
         "text": "Me gusta escuchar música.",
@@ -3576,7 +3576,7 @@
       "cardId": "es-starter-jugar",
       "term": "jugar",
       "partOfSpeech": "verb",
-      "answers": ["to play", "play"],
+      "answers": ["to play"],
       "phonetic": "/xuˈɣaɾ/",
       "example": {
         "text": "Los niños juegan en la calle.",

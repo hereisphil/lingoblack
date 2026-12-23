@@ -478,8 +478,8 @@ describe("GET /api/courses/:courseId/study", () => {
   it("sends each card the other words its meaning also translates to (#247)", async () => {
     const ids = await addPublishedCourse(api.db, "spanish", 4)
     const words = [
-      { term: "ser", answers: ["to be", "be"] },
-      { term: "estar", answers: ["to be", "be"] },
+      { term: "ser", answers: ["to be"] },
+      { term: "estar", answers: ["to be"] },
       { term: "hora", answers: ["hour", "time"] },
       { term: "tiempo", answers: ["time", "weather"] },
     ] as const
@@ -501,6 +501,58 @@ describe("GET /api/courses/:courseId/study", () => {
       { term: "hora", sameMeaning: undefined },
       { term: "tiempo", sameMeaning: ["hora"] },
     ])
+  })
+})
+
+describe("choice exercises (#137)", () => {
+  it("sends a word in review wrong options, its part of speech first, then the nearest", async () => {
+    const ids = await addPublishedCourse(api.db, "spanish", 6)
+    const words = [
+      { term: "ser", partOfSpeech: "verb", answers: ["to be"] },
+      { term: "estar", partOfSpeech: "verb", answers: ["to be"] },
+      { term: "casa", partOfSpeech: "noun", answers: ["house"] },
+      { term: "agua", partOfSpeech: "noun", answers: ["water"] },
+      { term: "libro", partOfSpeech: "noun", answers: ["book"] },
+      { term: "comer", partOfSpeech: "verb", answers: ["to eat"] },
+    ] as const
+    for (const [index, word] of words.entries()) {
+      await api.db
+        .update(cardsTable)
+        .set({ ...word, answers: [...word.answers] })
+        .where(eq(cardsTable.id, String(ids[index])))
+    }
+    const [ser = "", , , , libro = ""] = ids
+    await addProgress(api.db, [reviewed(ser, 300), reviewed(libro, 300)])
+
+    const { cards } = await getStudy("spanish/study?mode=review")
+
+    expect(
+      cards.map(({ term, distractors }) => ({ term, distractors }))
+    ).toEqual([
+      // estar also means "to be": never a wrong option for ser, either way.
+      {
+        term: "ser",
+        distractors: {
+          meanings: ["to eat", "house", "water", "book"],
+          terms: ["comer", "casa", "agua", "libro"],
+        },
+      },
+      {
+        term: "libro",
+        distractors: {
+          meanings: ["water", "house", "to eat", "to be"],
+          terms: ["agua", "casa", "comer", "estar", "ser"],
+        },
+      },
+    ])
+  })
+
+  it("sends none for a new word, which is always typed", async () => {
+    await addPublishedCourse(api.db, "spanish", 5)
+
+    const { cards } = await getStudy("spanish/study?mode=learn")
+
+    expect(cards.every((card) => card.distractors === undefined)).toBe(true)
   })
 })
 

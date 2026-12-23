@@ -1,7 +1,6 @@
 import type { JSX, ReactNode } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { Heading } from "@workspace/ui/components/heading"
-import { BRAND } from "@workspace/schemas/brand"
 import { useViewer } from "@/components/session-provider"
 import { useFormatters } from "@/lib/formatters"
 import {
@@ -21,9 +20,9 @@ import {
   PasskeySection,
   useHasPassword,
 } from "./-components/SignInSections"
+import { pageHead } from "@/lib/seo"
 
 const messages = {
-  title: `Profile · ${BRAND.name}`,
   heading: "Your profile",
   account: "Account",
   email: "Email",
@@ -43,7 +42,7 @@ type ProfileSearch = {
 }
 
 export const Route = createFileRoute("/_app/profile")({
-  head: () => ({ meta: [{ title: messages.title }] }),
+  head: () => pageHead("/profile"),
   validateSearch: (search: Record<string, unknown>): ProfileSearch => ({
     error: typeof search.error === "string" ? search.error : undefined,
   }),

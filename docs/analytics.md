@@ -133,7 +133,7 @@ A route in `apps/api` (working name `/api/pulse/*`) forwards to PostHog's EU hos
 - Forwards only the methods and paths PostHog's SDK uses, with a cap on the body size.
 - The name is neutral on purpose. Blockers match words like `analytics`, `tracking` and `posthog`.
 
-It lives in the API, not the gate Worker, because every server route already sits under `/api`: no change to `wrangler.jsonc`, and the route gets the API's tests.
+It lives in the API, not the gate Worker, because every server route already sits under `/api`: no change to `apps/gate/wrangler.jsonc`, and the route gets the API's tests.
 
 ### 4. Deploy
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { beforeAll, describe, expect, it, vi } from "vitest"
 
 import wranglerConfig from "../wrangler.jsonc?raw"
 import gate from "./index"
@@ -16,11 +16,28 @@ function wrangler(): {
 
 /** Every file in apps/web/public, as a path from that folder. `_headers` is never served. */
 function publicFiles(): string[] {
-  const prefix = "../apps/web/public/"
-  return Object.keys(import.meta.glob("../apps/web/public/**/*"))
+  const prefix = "../../web/public/"
+  return Object.keys(import.meta.glob("../../web/public/**/*"))
     .map((path) => path.slice(prefix.length))
     .filter((file) => file !== "_headers")
 }
+
+// Node has no HTMLRewriter. This one changes nothing, so these tests see the
+// gate's own work: the password, the forwarding and the headers. What the gate
+// writes into a page is tested in the real runtime, in pages.test.ts.
+beforeAll(() => {
+  vi.stubGlobal(
+    "HTMLRewriter",
+    class {
+      on(): this {
+        return this
+      }
+      transform(response: Response): Response {
+        return response
+      }
+    }
+  )
+})
 
 const USER = "beta"
 const PASS = "a-long-random-staging-password"
@@ -234,7 +251,7 @@ describe("the security headers", () => {
     "go on an HTML page on %s, which keeps its own headers and body",
     async (environment) => {
       const res = await gate.fetch(
-        get("/courses/spanish-starter", { Authorization: basic(USER, PASS) }),
+        get("/privacy", { Authorization: basic(USER, PASS) }),
         servedEnv(environment)
       )
 
@@ -259,6 +276,24 @@ describe("the security headers", () => {
       expect(await res.text()).toBe(JSON_ANSWER)
     }
   )
+
+  it.each(["production", "staging"])(
+    "come with noindex on an /api/* answer on %s: JSON is never a search result",
+    async (environment) => {
+      const res = await gate.fetch(
+        get("/api/catalog", { Authorization: basic(USER, PASS) }),
+        servedEnv(environment)
+      )
+
+      expect(res.headers.get("X-Robots-Tag")).toBe("noindex")
+    }
+  )
+
+  it("leave a page that search may list without a noindex header", async () => {
+    const res = await gate.fetch(get("/privacy"), servedEnv("production"))
+
+    expect(res.headers.get("X-Robots-Tag")).toBeNull()
+  })
 
   it("replace any the API sends, so the gate's are the ones that count", async () => {
     const env = stagingEnv({
@@ -299,6 +334,7 @@ describe("the security headers", () => {
     const res = await gate.fetch(get("/api/health"), env)
 
     expect(res.status).toBe(503)
+    expect(res.headers.get("X-Robots-Tag")).toBe("noindex")
     expectSecured(res)
   })
 
@@ -322,6 +358,7 @@ describe("which paths run the gate in production", () => {
       "!/favicon.ico",
       "!/icon.svg",
       "!/apple-touch-icon.png",
+      "!/robots.txt",
     ])
   })
 
@@ -331,6 +368,9 @@ describe("which paths run the gate in production", () => {
     const files = publicFiles()
     expect(files).toContain("favicon.ico")
     const unlisted = files
+      // A search engine's ownership file is asked for at its exact address, a
+      // few times in all. Only the gate answers it there (pages.test.ts).
+      .filter((file) => !/^[^/]+\.html$/.test(file))
       .map((file) => {
         const [first, ...rest] = file.split("/")
         return rest.length > 0 ? `!/${first}/*` : `!/${first}`

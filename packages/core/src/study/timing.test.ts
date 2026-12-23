@@ -10,6 +10,7 @@ import {
   capElapsedMs,
   defaultOutcome,
   speedReviewMs,
+  suggestChoiceOutcome,
   suggestFlipOutcome,
   suggestOutcome,
 } from "./timing"
@@ -154,6 +155,61 @@ describe("suggestFlipOutcome", () => {
   })
 })
 
+describe("suggestChoiceOutcome (#137)", () => {
+  // 17 letters across the options: quick up to 2000 + 17 × 100 = 3700 ms, slow from 7400 ms.
+  const options = ["dog", "house", "water", "book"] as const
+
+  it("suggests a soft miss for a slow pick", () => {
+    expect(suggestChoiceOutcome({ options, elapsedMs: 7_400 })).toBe("tough")
+  })
+
+  it("leaves a pick in good time to the default", () => {
+    expect(suggestChoiceOutcome({ options, elapsedMs: 1_000 })).toBeNull()
+    expect(suggestChoiceOutcome({ options, elapsedMs: 7_300 })).toBeNull()
+  })
+
+  it("says nothing without a time, or past the informative cap", () => {
+    expect(suggestChoiceOutcome({ options, elapsedMs: null })).toBeNull()
+    expect(
+      suggestChoiceOutcome({ options, elapsedMs: MAX_INFORMATIVE_MS })
+    ).toBeNull()
+  })
+})
+
+describe("defaultOutcome for a choice (#137)", () => {
+  const options = ["dog", "house", "water", "book"]
+  const right = { verdict: "exact", matched: "house" } as const
+  const pick = (evaluation: typeof right | { verdict: "wrong" } | null) =>
+    ({ kind: "choice", evaluation, options }) as const
+
+  it("is got it for a right pick, or tough when it was slow", () => {
+    expect(defaultOutcome(pick(right), 2_000, seenCard)).toBe("got_it")
+    expect(defaultOutcome(pick(right), 9_000, seenCard)).toBe("tough")
+  })
+
+  it("never suggests easy, even for a quick pick", () => {
+    expect(defaultOutcome(pick(right), 300, seenCard)).toBe("got_it")
+  })
+
+  it("is missed for a wrong pick or a reveal", () => {
+    expect(defaultOutcome(pick({ verdict: "wrong" }), 2_000, seenCard)).toBe(
+      "missed"
+    )
+    expect(defaultOutcome(pick(null), 2_000, seenCard)).toBe("missed")
+  })
+
+  it("is got it in simple mode, which has no tough", () => {
+    expect(defaultOutcome(pick(right), 9_000, seenCard, "simple")).toBe(
+      "got_it"
+    )
+  })
+
+  it("offers the recognition choices", () => {
+    expect(attemptChoices(pick(right))).toEqual(["tough", "got_it"])
+    expect(attemptChoices(pick(null))).toHaveLength(4)
+  })
+})
+
 describe("defaultOutcome", () => {
   const wrong = evaluateAnswer("gato", "perro")
   const typed = (evaluation: typeof exact | null) =>
@@ -238,6 +294,16 @@ describe("Speed Review (#134)", () => {
   it("gives a listening card time to hear its word", () => {
     // "cat": 4000 + 3 × 150 + 2000 = 6450, so 7 s.
     expect(speedReviewMs(word("listening-flip", "gato", "cat"))).toBe(7_000)
+  })
+
+  it("gives a choice card 3 s plus 0.1 s a letter of every option (#137)", () => {
+    // 17 letters: 3000 + 17 × 100 = 4700, so 5 s.
+    expect(
+      speedReviewMs({
+        ...word("meaning-choice", "casa", "house"),
+        options: ["dog", "house", "water", "book"],
+      })
+    ).toBe(5_000)
   })
 
   it("never gives more than 20 s, under the 30 s a time stops meaning anything", () => {

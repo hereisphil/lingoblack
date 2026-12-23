@@ -21,9 +21,14 @@ const messages = {
   spacing: "Almost! Check the spaces.",
   // estar on ser's card (#247): right for the meaning, but not the word the card teaches.
   otherWord: "That works too! This card asks for another word.",
+  // "eat" for manger (#312): the verb is right, but an infinitive is the whole of "to eat".
+  infinitive: "Almost! Give the whole infinitive.",
+  infinitiveIs: "Infinitive: <answer>{answer}</answer>",
   wrong: "Not quite",
   // One template so translators can move the answer within the sentence.
   youAnswered: "You answered <answer>{answer}</answer>",
+  // A choice card's pick (#137).
+  youPicked: "You picked <answer>{answer}</answer>",
   // The accepted answer, with what differed highlighted (#147).
   spelled: "It's written <answer>{answer}</answer>",
   // Read after a highlighted stretch, since a highlight alone is only seen.
@@ -71,6 +76,7 @@ const nearTitles = {
   accent: messages.accent,
   typo: messages.typo,
   "other-word": messages.otherWord,
+  infinitive: messages.infinitive,
   case: messages.case,
   punctuation: messages.punctuation,
   spacing: messages.spacing,
@@ -92,8 +98,10 @@ function verdictOf(evaluation: Evaluation): {
 
 type AnswerVerdictProps = {
   evaluation: Evaluation
-  /** What the learner typed. */
+  /** What the learner typed, or picked. */
   answer: string
+  /** The answer was picked from options, not typed (#137). */
+  picked?: boolean
   /** BCP 47 tag of `answer`: the learning language on a production card (#247). */
   answerLanguage: string
 }
@@ -105,6 +113,7 @@ type AnswerVerdictProps = {
 export function AnswerVerdict({
   evaluation,
   answer,
+  picked = false,
   answerLanguage,
 }: AnswerVerdictProps): JSX.Element {
   const { rich } = useFormatters()
@@ -122,7 +131,7 @@ export function AnswerVerdict({
         <p className={cn("font-semibold", text)}>{title}</p>
         <p className={cn("text-sm", text)}>
           {rich(
-            messages.youAnswered,
+            picked ? messages.youPicked : messages.youAnswered,
             {
               // Tags are matched in the template before `answer` is filled in, so typed "<…>" stays plain text.
               answer: (text) => (
@@ -156,6 +165,24 @@ export function AnswerVerdict({
                     differences={differences}
                     language={answerLanguage}
                   />
+                ),
+              },
+              { answer: evaluation.matched }
+            )}
+          </p>
+        ) : null}
+        {evaluation.verdict === "near" && evaluation.reason === "infinitive" ? (
+          <p className={cn("mt-1 text-base", text)}>
+            {rich(
+              messages.infinitiveIs,
+              {
+                answer: (matched) => (
+                  <span
+                    lang={answerLanguage}
+                    className="text-lg font-semibold wrap-break-word text-foreground"
+                  >
+                    {matched}
+                  </span>
                 ),
               },
               { answer: evaluation.matched }

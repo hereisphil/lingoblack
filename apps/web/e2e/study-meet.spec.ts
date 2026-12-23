@@ -11,7 +11,7 @@ function card(page: Page, label: string): Locator {
 }
 
 function mnemonic(page: Page): Locator {
-  return page.getByRole("region", { name: "Community mnemonic" })
+  return page.getByRole("region", { name: "Mnemonic", exact: true })
 }
 
 test.describe("meeting new words", () => {

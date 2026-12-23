@@ -10,6 +10,7 @@ import { FormRefusal } from "@/components/form-refusal"
 import { resetPassword } from "@/lib/auth"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 import { AuthFrame, authLinkClass } from "./-components/AuthFrame"
+import { pageHead } from "@/lib/seo"
 
 type ResetSearch = {
   /** From the emailed link, through `/api/auth/reset-password/:token`. */
@@ -20,6 +21,7 @@ type ResetSearch = {
 
 // The reset email's link lands here with its token (#175).
 export const Route = createFileRoute("/_auth/reset-password")({
+  head: () => pageHead("/reset-password"),
   validateSearch: (search: Record<string, unknown>): ResetSearch => ({
     token:
       typeof search.token === "string" && search.token !== ""

@@ -19,12 +19,9 @@ import {
   extraNewCards,
   type StudyMode,
 } from "@workspace/core/study/course-progress"
+import { exerciseLanguage, exerciseKind } from "@workspace/core/study/exercise"
 import {
-  exerciseAnswers,
-  exerciseLanguage,
-  exerciseKind,
-} from "@workspace/core/study/exercise"
-import {
+  sessionAttempt,
   sessionCounts,
   sessionReducer,
   type PausableState,
@@ -59,6 +56,7 @@ import { AnswerBreakdown } from "./-components/AnswerBreakdown"
 import { AnswerForm } from "./-components/AnswerForm"
 import { AnswerVerdict, TimeUpVerdict } from "./-components/AnswerVerdict"
 import { CardPrompt, type CardPhase } from "./-components/CardPrompt"
+import { ChoiceOptions } from "./-components/ChoiceOptions"
 import { LimitReached } from "./-components/LimitReached"
 import { FlipButton } from "./-components/FlipButton"
 import { MeetDock } from "./-components/MeetDock"
@@ -97,6 +95,7 @@ import { useSlideOnReveal } from "./-components/use-slide-on-reveal"
 import { useSpeedCountdown } from "./-components/use-speed-countdown"
 import { useThinkTime } from "./-components/use-think-time"
 import { voicesReady } from "./-components/voices"
+import { seoHead, studySeo } from "@/lib/seo"
 
 type StudySearch = {
   mode: StudyMode
@@ -221,6 +220,7 @@ export const Route = createFileRoute("/_session/study/$courseId")({
       throw error
     }
   },
+  head: ({ params }) => seoHead(studySeo(params.courseId)),
   component: StudySession,
   notFoundComponent: CourseNotFound,
   errorComponent: SessionLoadError,
@@ -658,6 +658,10 @@ function SessionWorkspace({
                           <AnswerVerdict
                             evaluation={session.evaluation}
                             answer={session.answer}
+                            picked={
+                              exerciseKind(session.queue[0].exercise) ===
+                              "choice"
+                            }
                             answerLanguage={typedLanguage}
                           />
                         ) : null
@@ -670,6 +674,31 @@ function SessionWorkspace({
                         dispatch({ type: "FLIP", elapsedMs: think.elapsedMs() })
                       }}
                     />
+                  ) : exerciseKind(session.queue[0].exercise) === "choice" ? (
+                    <>
+                      <ChoiceOptions
+                        options={session.queue[0].options ?? []}
+                        language={typedLanguage}
+                        onChoose={(option) => {
+                          beforeReveal()
+                          dispatch({
+                            type: "CHOOSE",
+                            option,
+                            elapsedMs: think.elapsedMs(),
+                            languages,
+                          })
+                        }}
+                      />
+                      <RevealButton
+                        onReveal={() => {
+                          beforeReveal()
+                          dispatch({
+                            type: "REVEAL",
+                            elapsedMs: think.elapsedMs(),
+                          })
+                        }}
+                      />
+                    </>
                   ) : (
                     <>
                       <AnswerForm
@@ -741,16 +770,7 @@ function SessionWorkspace({
       ) : null}
       {limitReached === null && !paused && session.status === "answered" ? (
         <OutcomeDock
-          attempt={
-            session.timeUp
-              ? { kind: "time_up" }
-              : exerciseKind(session.queue[0].exercise) === "flip"
-                ? {
-                    kind: "flip",
-                    answer: exerciseAnswers(session.queue[0])[0] ?? "",
-                  }
-                : { kind: "typed", evaluation: session.evaluation }
-          }
+          attempt={sessionAttempt(session)}
           elapsedMs={session.elapsedMs}
           progress={session.queue[0].progress}
           grading={inputs.grading}

@@ -4,6 +4,7 @@ import { createProgress } from "../srs/progress"
 import type { Exercise } from "./exercise"
 import {
   LEARN_BATCH_SIZE,
+  sessionAttempt,
   sessionCounts,
   sessionReducer,
   startLearnSession,
@@ -56,6 +57,10 @@ const resolve = (
   outcome: "missed" | "tough" | "got_it" | "easy",
   grading?: Grading
 ): SessionEvent => ({ type: "RESOLVE", outcome, now, grading })
+const choose = (
+  option: string,
+  elapsedMs: number | null = 3_000
+): SessionEvent => ({ type: "CHOOSE", option, elapsedMs })
 const restart: SessionEvent = { type: "RESTART" }
 const next: SessionEvent = { type: "NEXT" }
 const pause: SessionEvent = { type: "PAUSE" }
@@ -203,6 +208,7 @@ describe("prompt", () => {
   })
 
   it.each([
+    ["CHOOSE", choose("gato")],
     ["FLIP", flip()],
     ["NEXT", next],
     ["RESOLVE", resolve("got_it")],
@@ -393,6 +399,7 @@ describe("exercises", () => {
 
   it.each([
     ["SUBMIT", submit("cat")],
+    ["CHOOSE", choose("cat")],
     ["REVEAL", reveal],
     ["NEXT", next],
     ["RESOLVE", resolve("got_it")],
@@ -405,6 +412,157 @@ describe("exercises", () => {
   it("ignores FLIP once a flip card is answered", () => {
     const flipped = run(flipping, flip())
     expect(sessionReducer(flipped, flip())).toBe(flipped)
+  })
+
+  describe("choice (#137)", () => {
+    const meaningChoice = {
+      ...card("card_casa", "casa", "house", "meaning-choice"),
+      options: ["dog", "house", "water", "book"],
+    }
+    const termChoice = {
+      ...card("card_ser", "ser", "to be", "term-choice"),
+      sameMeaning: ["estar"],
+      options: ["tener", "ser", "estar", "ir"],
+    }
+    const choosing = startSession([meaningChoice, termChoice])
+
+    it("CHOOSE checks the pick against the card's answer", () => {
+      expect(run(choosing, choose("house", 2_500))).toEqual({
+        status: "answered",
+        queue: [meaningChoice, termChoice],
+        finished: [],
+        reviews: [],
+        upcoming: [],
+        answer: "house",
+        evaluation: { verdict: "exact", matched: "house" },
+        spelling: null,
+        elapsedMs: 2_500,
+        timeUp: false,
+      })
+      expect(run(choosing, choose("dog"))).toMatchObject({
+        answer: "dog",
+        evaluation: { verdict: "wrong" },
+      })
+    })
+
+    it("CHOOSE on a term-choice card asks for the word, and takes another word as near", () => {
+      const ser = startSession([termChoice])
+      expect(run(ser, choose("ser"))).toMatchObject({
+        evaluation: { verdict: "exact", matched: "ser" },
+      })
+      expect(run(ser, choose("estar"))).toMatchObject({
+        evaluation: { verdict: "near", reason: "other-word" },
+      })
+    })
+
+    it("ignores a pick that isn't one of the card's options", () => {
+      expect(sessionReducer(choosing, choose("home"))).toBe(choosing)
+    })
+
+    it("CHOOSE caps the response time and drops a broken one", () => {
+      expect(run(choosing, choose("house", 5 * 60 * 1000))).toMatchObject({
+        elapsedMs: 30_000,
+      })
+      expect(run(choosing, choose("house", Number.NaN))).toMatchObject({
+        elapsedMs: null,
+      })
+    })
+
+    it("a right pick is got it or a guess, never easy", () => {
+      const right = run(choosing, choose("house"))
+      expect(sessionReducer(right, resolve("easy"))).toBe(right)
+      expect(sessionReducer(right, resolve("missed"))).toBe(right)
+      expect(run(right, resolve("tough"))).toMatchObject({
+        status: "prompt",
+        reviews: [{ outcome: "tough", exercise: "meaning-choice" }],
+      })
+    })
+
+    it("a wrong pick is missed, and the card comes back as the same exercise", () => {
+      const wrong = run(choosing, choose("dog"))
+      expect(sessionReducer(wrong, resolve("got_it"))).toBe(wrong)
+      const after = run(wrong, resolve("missed"))
+      if (after.status !== "prompt") throw new Error("expected prompt")
+      expect(after.queue.map((c) => c.exercise)).toEqual([
+        "term-choice",
+        "meaning-choice",
+      ])
+      expect(after.queue[1]?.options).toEqual(meaningChoice.options)
+    })
+
+    it("follows the learner's grading mode", () => {
+      const right = run(choosing, choose("house"))
+      const full = { mode: "full", desiredRetention: 0.9 } as const
+      const simple = { mode: "simple", desiredRetention: 0.9 } as const
+      expect(run(right, resolve("easy", full)).status).toBe("prompt")
+      expect(sessionReducer(right, resolve("tough", simple))).toBe(right)
+      expect(run(right, resolve("got_it", simple)).status).toBe("prompt")
+    })
+
+    it("REVEAL shows the answer without a pick, and takes any outcome", () => {
+      const revealed = run(choosing, reveal)
+      expect(revealed).toMatchObject({
+        status: "answered",
+        answer: null,
+        evaluation: null,
+      })
+      for (const outcome of ["missed", "tough", "got_it", "easy"] as const) {
+        expect(run(revealed, resolve(outcome)).status).toBe("prompt")
+      }
+    })
+
+    it.each([
+      ["SUBMIT", submit("house")],
+      ["FLIP", flip()],
+      ["NEXT", next],
+      ["RESOLVE", resolve("got_it")],
+      ["RESTART", restart],
+      ["RESUME", resume],
+    ])("ignores %s on a choice card", (_, event) => {
+      expect(sessionReducer(choosing, event)).toBe(choosing)
+    })
+
+    it("ignores CHOOSE once a choice card is answered", () => {
+      const picked = run(choosing, choose("house"))
+      expect(sessionReducer(picked, choose("dog"))).toBe(picked)
+    })
+  })
+})
+
+describe("sessionAttempt", () => {
+  const answeredOf = (
+    state: SessionState<TestCard>
+  ): Extract<SessionState<TestCard>, { status: "answered" }> => {
+    if (state.status !== "answered") throw new Error("expected answered")
+    return state
+  }
+
+  it("names what turned the card over", () => {
+    expect(sessionAttempt(answeredOf(answered))).toEqual({
+      kind: "typed",
+      evaluation: { verdict: "exact", matched: "gato" },
+    })
+    expect(sessionAttempt(answeredOf(run(prompt, timeUp())))).toEqual({
+      kind: "time_up",
+    })
+    const picture = startSession([
+      card("card_dog", "perro", "dog", "picture-flip"),
+    ])
+    expect(sessionAttempt(answeredOf(run(picture, flip())))).toEqual({
+      kind: "flip",
+      answer: "perro",
+    })
+    const choice = startSession([
+      {
+        ...card("card_casa", "casa", "house", "meaning-choice"),
+        options: ["house", "dog"],
+      },
+    ])
+    expect(sessionAttempt(answeredOf(run(choice, choose("dog"))))).toEqual({
+      kind: "choice",
+      evaluation: { verdict: "wrong" },
+      options: ["house", "dog"],
+    })
   })
 })
 
@@ -515,6 +673,7 @@ describe("answered", () => {
 
   it.each([
     ["SUBMIT", submit("gato")],
+    ["CHOOSE", choose("gato")],
     ["REVEAL", reveal],
     ["FLIP", flip()],
     ["KNOW", know()],
@@ -537,6 +696,7 @@ describe("complete", () => {
 
   it.each([
     ["SUBMIT", submit("gato")],
+    ["CHOOSE", choose("gato")],
     ["REVEAL", reveal],
     ["FLIP", flip()],
     ["KNOW", know()],
@@ -694,6 +854,7 @@ describe("meet", () => {
 
   it.each([
     ["SUBMIT", submit("1")],
+    ["CHOOSE", choose("1")],
     ["REVEAL", reveal],
     ["FLIP", flip()],
     ["RESOLVE", resolve("got_it")],
@@ -781,6 +942,7 @@ describe("paused", () => {
   const paused = run(prompt, pause)
   it.each([
     ["SUBMIT", submit("gato")],
+    ["CHOOSE", choose("gato")],
     ["REVEAL", reveal],
     ["FLIP", flip()],
     ["KNOW", know()],
