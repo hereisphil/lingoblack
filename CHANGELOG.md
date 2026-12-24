@@ -8,6 +8,15 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ## 23 December 2026
 
+### `SECURITY` One command each to read feedback and to delete an account
+
+Reading learners' feedback and deleting an account were long database commands copied from the maintenance plan and filled in by hand. Each is now one script, and what a learner typed is treated as plain text all the way.
+
+* `bun run db:feedback` prints the newest notes, and `bun run db:account` shows an account, then deletes it by its id
+* A feedback note is saved as plain text, and the notes already saved were cleaned once
+* The maintenance plan says how to confirm that a deletion request came from the learner
+* Refs [#399](https://github.com/hereisphil/lingoblack/issues/399)
+
 ### `SECURITY` Account emails are ready to be turned on in production
 
 Confirming an email and resetting a password now behave the same way in every order, for every address and at any volume. Production still has account emails off. This is the list that had to be done before they go on.

@@ -369,22 +369,19 @@ It answers `201` with the note's id: `{ "id": "…" }`. The **Send feedback** di
 - **Stamped by the server's clock**, like reviews.
 - **5 a day and 20 in 30 days per learner** (`FEEDBACK_CAPS`), and 5 a minute (`FEEDBACK_LIMITS`). Past any, `429 RATE_LIMITED` with `Retry-After`.
 - A body the schema refuses answers `INVALID_REQUEST` and saves nothing.
+- **`message` and `page` are saved as plain text** (#399): a line end becomes a line feed, and every other control character is removed, except tab (`plainText` in `@workspace/schemas/api/feedback`). A message with nothing left is refused like an empty one.
 
 #### Reading feedback
 
-Nothing in the app shows the notes. Read the newest 50 with `wrangler`, from `apps/api`:
+Nothing in the app shows the notes. Read the newest 50 from `apps/api`:
 
 ```bash
-bun run wrangler d1 execute lingoblack-production --env production --remote --command "
-  SELECT datetime(f.created_at / 1000, 'unixepoch') AS sent_utc,
-         u.email, f.mood, f.page, f.course_id, c.term AS word, f.message
-  FROM feedback f
-  JOIN users u ON u.id = f.user_id
-  LEFT JOIN cards c ON c.id = f.card_id
-  ORDER BY f.created_at DESC LIMIT 50"
+bun run db:feedback --target production
 ```
 
-For staging, use `lingoblack-staging --env staging`. For your local database, `lingoblack --local`. To see only what came in since you last looked, add `WHERE f.created_at > unixepoch('2026-12-03') * 1000` before `ORDER BY`, with the date you last read them. **Read them at least every 30 days:** the daily cleanup deletes a note 30 days after it was sent. `word` is empty when the note came from outside a session, or when its card no longer exists: `course_id` and the page still say where it was sent.
+`--target` is `local` (the default), `staging` or `production`. `--since 2026-12-03` shows only what came in on or after that day, and `--limit` takes up to 500. **Read them at least every 30 days:** the daily cleanup deletes a note 30 days after it was sent. The word is left out when the note came from outside a session, or when its card no longer exists: the course and the page still say where it was sent.
+
+The script prints every field as plain text and starts each line of a message with `|` (`feedbackReport` in `src/owner/feedback-admin.ts`), so use it and not a query of your own. Notes saved before `message` and `page` were kept to plain text were cleaned once, by migration `0030`.
 
 ### `GET` and `PUT /api/settings`
 
@@ -900,8 +897,11 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `src/import/order-export.ts`   | Reorders a D1 export so it loads into an empty database.                                                                                     |
 | `src/import/ended-since.ts`    | After a restore, the SQL that ends again what was ended since the backup.                                                                    |
 | `src/invites/invite-admin.ts`  | The SQL and the reports behind the three invite scripts.                                                                                        |
+| `src/owner/feedback-admin.ts`, `src/owner/account-admin.ts` | The SQL and the printed lines behind `db:feedback` and `db:account` (#399).                                        |
+| `src/owner/sql-text.ts`        | Text as a SQL value made only of hex digits, for scripts that can't bind values.                                                             |
 | `src/scripts/d1.ts`            | What the `db:*` scripts share: which database, and how to reach it.                                                                          |
 | `src/scripts/create-invites.ts`, `src/scripts/invites.ts`, `src/scripts/invite-batches.ts` | `bun run db:create-invites`, `bun run db:invites` and `bun run db:invite-batches`.                                                             |
+| `src/scripts/feedback.ts`, `src/scripts/account.ts` | `bun run db:feedback`: the newest notes. `bun run db:account`: shows one learner's account, or deletes it by id.         |
 | `src/scripts/order-export.ts`  | `bun run db:order-export`.                                                                                                                   |
 | `src/scripts/ended-since.ts`   | `bun run db:ended-since`.                                                                                                                    |
 | `src/scripts/import-course.ts` | `bun run db:import-course`: checks, confirms and imports a course file through Wrangler.                                                     |
