@@ -2,17 +2,17 @@
 
 **Related:** [product-ux.md](../product-ux.md) · [roadmap.md](../roadmap.md) · [analytics.md](../analytics.md) · [security.md](../security.md) · issue #193
 
-**Status:** research done 2026-12-23. The proposal below waits for the owner. Nothing is built.
+**Status:** decided 2026-12-23, as proposed. **Nothing is built yet.** The build issues are #385 to #390, listed [below](#what-was-decided).
 
 Should a visitor study a course's first words before making an account? This note answers that from two kinds of evidence, kept apart: what our own code does, cited by file, and what others publish or show, cited by link. Every link was read on 2026-12-23 unless it says otherwise.
 
 ---
 
-## The proposal
+## The decision
 
 **Yes. Let a visitor study the first round of a course, its first 5 words, then ask for the account on the summary.**
 
-| Question | Proposal | Rejected |
+| Question | Decision | Rejected |
 | --- | --- | --- |
 | What a visitor gets | The real first round: 5 words met with their stories, then practiced | A shorter taste, or only the home page demo. The whole day's 10 words |
 | Where answers live | In the browser's `localStorage`, for 3 hours at most | A guest account on the server. `sessionStorage`. Keeping nothing |
@@ -38,7 +38,7 @@ It stays off until sign-up opens. That was decided on 2026-12-23 and is not reop
 - The session can run without the API. `apps/web/src/routes/_session/study.$courseId.tsx` has a path for fixtures, and a new word's progress can be made in the browser with `createProgress` from `packages/core`.
 - The home page already has a one-word demo, "el gato" (#292, `apps/web/src/routes/_marketing/-components/word-demo-data.ts`).
 
-**The issue's pitch is not what the round would show today.** It says "a mnemonic with a picture". All first five words in both courses have a story and an example, but **neither starter course has one mnemonic picture** (no `image` in any story in `apps/api/courses/french-starter.json` or `spanish-starter.json`). Only one of the first five Spanish words, "el agua", has a meaning picture, and none of the first five French words does. The first round would be a story in words. Drawing pictures for those ten words first would make it the pitch. That is the owner's call.
+**The issue's pitch is not what the round would show today.** It says "a mnemonic with a picture". All first five words in both courses have a story and an example, but **neither starter course has one mnemonic picture** (no `image` in any story in `apps/api/courses/french-starter.json` or `spanish-starter.json`). Only one of the first five Spanish words, "el agua", has a meaning picture, and none of the first five French words does. The first round would be a story in words. The frame says "Picture coming soon" instead. Pictures for those ten words would make it the pitch. They are their own issue (#389), and the launch doesn't wait for them.
 
 **Rejected:** a shorter taste, because the home page has it and one word can't come back. All 10 daily words, because the account is worth asking for once the idea has landed.
 
@@ -189,7 +189,7 @@ Duolingo's growth lead gives the same advice from the other side, in the article
 
 1. **Watch five first visits** before switching it on, and five after. Ask each person to pick a course and learn something, then say nothing. Nielsen Norman Group's [model](https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/) (2000-03-18) puts five users at about 85% of usability problems. That finds what is broken. It does not measure sign-ups.
 2. **Read the counts weekly**, as counts ("7 of 31 finished"), not percentages.
-3. **Compare before and after only as a rough look.** Sign-up opening, new posts and new pages will all change who arrives. There is only a "before" if sign-up opens for a few weeks without the first words. That delay is the owner's call.
+3. **Don't compare the counts before and after.** The first words go on together with open sign-up, so there is no clean "before": the two changes can't be told apart. The watched visits are the only before and after.
 
 Come back to an A/B test at about 1,000 course page visitors a month.
 
@@ -205,7 +205,7 @@ Seen on the desktop web in Chrome on 2026-12-23, as a new visitor choosing Spani
 | **Busuu** | Second screen | A language choice | Seen. "Sign up and start learning Spanish" |
 | **Anki** | Not to study | Everything. The desktop app and a shared collection download without one | Seen: a shared collection's page offers **Download** signed out. AnkiWeb, the web version, opens on a login form. The [manual](https://docs.ankiweb.net/syncing.html) (undated) asks for an account when you sync |
 
-Two of the five let a person study first: Duolingo with a lesson, Anki with everything. The other three ask first. So this would set LingoBlack apart from most, and the closest example, Duolingo, asks in the place proposed here. What we should not copy is the seven screens between its lesson and the question. We have one summary.
+Two of the five let a person study first: Duolingo with a lesson, Anki with everything. The other three ask first. So this would set LingoBlack apart from most, and the closest example, Duolingo, asks in the place chosen here. What we should not copy is the seven screens between its lesson and the question. We have one summary.
 
 ## 9. Does the rendering decision change it?
 
@@ -221,14 +221,27 @@ Two of the five let a person study first: Duolingo with a lesson, Anki with ever
 
 ---
 
-## What the owner decides
+## What was decided
 
-1. Yes or no to the proposal.
-2. Keep answers for 3 hours, or another time.
-3. Drop the answers when someone signs in to an existing account, or offer to add them.
-4. Draw pictures for the first five words of each course before this ships, or ship with stories in words.
-5. Five watched visits and counts in place of an A/B test.
-6. Open sign-up for a few weeks without the first words, to have a "before", or ship both together.
+The owner said yes on 2026-12-23, to the proposal as written:
+
+1. A visitor studies the first 5 words, and the summary asks for the account.
+2. The answers wait in the browser for up to 3 hours.
+3. Signing in to an existing account drops them.
+4. Pictures for the first five words are their own issue. The launch doesn't wait for them.
+5. Five watched visits before and five after, and the counts. No A/B test.
+6. No separate period of open sign-up without the first words. Both go on together, so the counts have no clean "before".
+
+**The build issues**
+
+| Issue | What it does | Depends on |
+| --- | --- | --- |
+| #385 | The public catalog sends what a first round needs | Nothing |
+| #386 | The session page for a visitor, and the ask on its summary | #385 |
+| #387 | The answers are saved to the new account, once | #386 |
+| #388 | The counts, and what Privacy says about them | #386, #387 |
+| #389 | Mnemonic pictures for the first five words of each course | Nothing. Not required for launch |
+| #390 | Five watched visits before, five after | The second five: #386 and #387 live |
 
 ## Not checked
 

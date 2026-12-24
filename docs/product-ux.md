@@ -71,9 +71,9 @@ Products that steal the homepage after login train users to fight their tools (â
 
 ### First words before sign-up (#193)
 
-**Proposed (2026-12-23), waiting for the owner.** Not built. It stays off until sign-up opens (decided 2026-12-23).
+**Decided 2026-12-23. Not built yet** (#385 to #390). Until it ships, a visitor makes an account first, as above. It stays off until sign-up opens, and goes on with it.
 
-- **A visitor can study before signing up:** a course's first 5 words, the real first round of a learn session. More words need an account.
+- **A visitor will be able to study before signing up:** a course's first 5 words, the real first round of a learn session. More words need an account.
 - **Their answers stay in their browser**, for 3 hours at most, without the text they typed. The server stores nothing new about them until they sign up. 13+ and the Terms stay at sign-up.
 - **We ask on the round's summary** ("Save your words"). A new account then saves every answer in one request, before the next session opens. Signing in to an existing account drops them.
 - **We measure** visitors who open a course, start, finish, make an account and come back the next day, plus five watched first visits.
