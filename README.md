@@ -1,6 +1,6 @@
 # LingoBlack
 
-**LingoBlack** is a free web app for learning vocabulary with mnemonics and spaced repetition. Each word comes with a memory story, and [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) decides when it comes back. Live at **[lingoblack.com](https://lingoblack.com/)**.
+**LingoBlack** is a free web app for learning vocabulary with mnemonics and spaced repetition. Every word in a course comes with a memory hook, and reviews are scheduled with [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), the open algorithm that Anki also ships. It is in an invite-only beta with two courses, French Starter and Spanish Starter, and runs in the browser. Live at **[lingoblack.com](https://lingoblack.com/)**.
 
 ![The LingoBlack homepage: the headline "Stop Brute-Forcing Your Vocabulary." beside a card that asks what the Spanish word "gato" means](./docs/images/home.png)
 
