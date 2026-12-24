@@ -81,6 +81,38 @@ describe("loggable", () => {
     expect(text).toContain("D1_TYPE_ERROR: Type 'object' not supported")
     expect(text).not.toContain(EMAIL)
   })
+
+  it("keeps the fields of a where list a library logs, and drops their values", async () => {
+    const error = await repeatEmail()
+    const logged = {
+      model: "account",
+      where: [
+        { field: "userId", value: "learner-1", operator: "eq" },
+        { field: "email", value: EMAIL },
+      ],
+      limit: 100,
+      error,
+    }
+
+    const text = inspect(loggable(logged), { depth: null })
+
+    expect(text).toContain("account")
+    expect(text).toContain("userId")
+    expect(text).toContain("limit: 100")
+    expect(text).toContain("UNIQUE constraint failed: users.email")
+    expect(text).not.toContain("learner-1")
+    expect(text).not.toContain(EMAIL)
+  })
+
+  it("cleans a list, and an object that holds itself", () => {
+    const loop: Record<string, unknown> = { name: "loop" }
+    loop.self = loop
+
+    expect(loggable([{ where: [{ field: "id", value: "x" }] }])).toEqual([
+      { where: [{ field: "id" }] },
+    ])
+    expect(loggable(loop)).toEqual({ name: "loop", self: "[circular]" })
+  })
 })
 
 describe("later", () => {
