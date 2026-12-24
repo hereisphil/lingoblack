@@ -8,7 +8,11 @@ import { FormField } from "@/components/form-field"
 import { FormRefusal } from "@/components/form-refusal"
 import { resendConfirmation } from "@/lib/auth"
 import { confirmedPath } from "@/lib/confirm-email"
-import { saveFirstAnswers, settleFirstAnswers } from "@/lib/first-answers"
+import {
+  saveFirstAnswers,
+  settleFirstAnswers,
+  signUpFollowsFirstWords,
+} from "@/lib/first-answers"
 import { addFirstCourse } from "@/lib/first-course"
 import { track } from "@/lib/analytics"
 import { coursesQuery, sessionQuery } from "@/lib/queries"
@@ -54,10 +58,14 @@ export const Route = createFileRoute("/_auth/email-confirmed")({
       const courseId = courseIdOf(search.redirect)
       track({
         name: "signup_completed",
-        properties: { course_id: courseId ?? "" },
+        properties: {
+          course_id: courseId ?? "",
+          // Read before the answers are saved, which clears them (#388).
+          after_first_words: signUpFollowsFirstWords(courseId),
+        },
       })
       // A new account's first signed-in moment: its visitor's first words are saved (#387). Before the course
-      // is added, so they are the account's by the time it stops looking new: a sign-in loads this page twice.
+      // is added, so they are the account's by the time it stops looking new.
       await saveFirstAnswers(context.queryClient, viewer.id, courseId)
       if (courseId !== null) {
         await addFirstCourse(context.queryClient, courseId)

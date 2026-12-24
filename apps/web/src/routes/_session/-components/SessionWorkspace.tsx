@@ -341,6 +341,8 @@ export function SessionWorkspace({
       ? answerLanguage
       : exerciseLanguage(session.queue[0].exercise, languages)
 
+  // Counted apart (#388): a visitor's first words, or a learner's session.
+  const studiedAs = visitor ? "visitor" : "learner"
   const startedRef = useRef(false)
   const completedRef = useRef(false)
   useEffect(() => {
@@ -348,9 +350,9 @@ export function SessionWorkspace({
     startedRef.current = true
     track({
       name: "session_started",
-      properties: { course_id: course.courseId },
+      properties: { course_id: course.courseId, studied_as: studiedAs },
     })
-  }, [course.courseId, total])
+  }, [course.courseId, total, studiedAs])
   useEffect(() => {
     if (session.status !== "complete") {
       completedRef.current = false
@@ -363,9 +365,10 @@ export function SessionWorkspace({
       properties: {
         course_id: course.courseId,
         cards_reviewed: session.reviews.length,
+        studied_as: studiedAs,
       },
     })
-  }, [course.courseId, session])
+  }, [course.courseId, session, studiedAs])
 
   // A word being met, or a card turned over, shows its mnemonic beside it on a wide screen. A prompt never does: it would give the answer away.
   const sideBySide =

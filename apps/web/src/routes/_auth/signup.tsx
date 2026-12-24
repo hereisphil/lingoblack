@@ -19,7 +19,7 @@ import { ApiError } from "@/lib/api"
 import { track } from "@/lib/analytics"
 import { signUp, type AuthResult } from "@/lib/auth"
 import { confirmedPath, rememberAddress } from "@/lib/confirm-email"
-import { saveFirstAnswers } from "@/lib/first-answers"
+import { saveFirstAnswers, signUpFollowsFirstWords } from "@/lib/first-answers"
 import { addFirstCourse } from "@/lib/first-course"
 import { useFormatters } from "@/lib/formatters"
 import { forgetInvite, keepInvite, keptInvite } from "@/lib/invite"
@@ -266,7 +266,11 @@ function SignUpForm({
       }
       track({
         name: "signup_completed",
-        properties: { course_id: courseId ?? "" },
+        properties: {
+          course_id: courseId ?? "",
+          // Read before the answers are saved, which clears them (#388).
+          after_first_words: signUpFollowsFirstWords(courseId),
+        },
       })
       // The first words they studied as a visitor, saved before the session opens: it teaches the next ones (#387).
       // First, so the answers are the account's before anything can interrupt.

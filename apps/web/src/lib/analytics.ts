@@ -10,19 +10,33 @@ import { scrubCapturedUrl } from "@/lib/scrub-url"
 /** Where a marketing CTA was clicked. `closing` is the homepage's last band (#292). The plan also names `footer`, which nothing sends yet. */
 type CtaLocation = "hero" | "nav" | "course" | "closing"
 
+/** Who studies a session: a visitor on a course's first words (#386), or a learner with an account. */
+type StudiedAs = "visitor" | "learner"
+
 /**
- * Named events LingoBlack sends. Pageviews are `$pageview` from PostHog's
- * History API capture; they are not listed here.
+ * Named events LingoBlack sends. Pageviews are `$pageview` from PostHog's History API capture, and not listed here.
+ * A property is a course id, a count or one of a few fixed words: never an id of a person, an email or typed text.
  */
 export type AnalyticsEvent =
   | { name: "cta_clicked"; properties: { location: CtaLocation } }
   | { name: "invite_link_opened"; properties?: undefined }
-  | { name: "signup_completed"; properties: { course_id: string } }
+  | {
+      name: "signup_completed"
+      /** `after_first_words`: the new learner studied this course's first words as a visitor just before (#388). */
+      properties: { course_id: string; after_first_words: boolean }
+    }
   | { name: "course_added"; properties: { course_id: string } }
-  | { name: "session_started"; properties: { course_id: string } }
+  | {
+      name: "session_started"
+      properties: { course_id: string; studied_as: StudiedAs }
+    }
   | {
       name: "session_completed"
-      properties: { course_id: string; cards_reviewed: number }
+      properties: {
+        course_id: string
+        cards_reviewed: number
+        studied_as: StudiedAs
+      }
     }
 
 let client: PostHog | null = null

@@ -63,7 +63,7 @@ const messages = {
         "If someone tries to sign up with your email, we tell you.",
         "<strong>Stopping abuse.</strong> Some actions count requests per IP address, to stop attacks. They are sign-up, sign-in, password resets, saving reviews, sending feedback, and adding or browsing courses. Browsing is public, so this includes visitors without an account.",
         "We also count the emails each address gets. We keep only a scrambled hash of the address.",
-        "<strong>Visits.</strong> We count visits to understand how people find and use the site. We do this without analytics cookies, and without knowing who you are.",
+        "<strong>Visits.</strong> We count visits to understand how people find and use the site. We also count whether a study session is started and finished, with or without an account, and whether a new account follows a course’s first words. We do this without analytics cookies, and without knowing who you are.",
         "<strong>On your device.</strong> Your browser remembers your light or dark theme. It also remembers that you were signed in, so the page can show the right header at once. It never notes who you are, and signing out removes it. Both stay on your device.",
         "If you study a course’s first words before you have an account, your browser keeps your answers for up to 3 hours: which words, how each one went, and when. It never keeps what you typed. If you make an account in that time, in the same browser, they are saved to it and removed from your device. If you don’t, they are removed.",
         "Your invite code is kept in this browser tab, so you can sign up again if you mistyped your email. It is removed when you open your account or close the tab.",

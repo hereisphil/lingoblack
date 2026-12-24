@@ -11,7 +11,12 @@ import { createAuthClient } from "better-auth/client"
  * Sign-in through Better Auth's client, on the same-origin `/api/auth/*`
  * paths. An answer is a stable code, never a sentence: screens map it to copy.
  */
-const client = createAuthClient({ plugins: [passkeyClient()] })
+const client = createAuthClient({
+  plugins: [passkeyClient()],
+  // The app moves on by itself after each answer. Better Auth's own redirect would load the sign-in's
+  // `callbackURL` as well, so `/email-confirmed` ran twice and a sign-up could be counted twice (#388).
+  disableDefaultFetchPlugins: true,
+})
 
 /** Refusals made here, before or instead of an answer from the API. */
 export type ClientRefusalCode =
@@ -43,7 +48,7 @@ async function resultOf(call: Promise<ClientAnswer>): Promise<AuthResult> {
 
 /**
  * `POST /api/auth/sign-in/email`. Sets the session cookie on success. An unconfirmed
- * email answers `EMAIL_NOT_VERIFIED` and gets a link to `confirmedPath` (#175).
+ * email answers `EMAIL_NOT_VERIFIED` and gets a link to `confirmedPath` (#175), the path's only use.
  */
 export function signIn(
   fields: SignInInput,

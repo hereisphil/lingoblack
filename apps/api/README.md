@@ -573,6 +573,29 @@ meetup-2027-02  10 code(s), 6 sign-up(s), 5 first session(s), day 7 retention 2 
 - **A first session** is an account with at least one review. It reads `study_quarter_hours`, never the review log.
 - **Day 7 retention** is the accounts that studied 7 or more days after their code was claimed, out of the sign-ups from 7 or more days ago. Until a batch has one, the line says "not known yet". A deleted account counts as one that did not stay.
 
+### New accounts
+
+`db:new-accounts` answers the one question of the first words' five that PostHog can't: how many new accounts come back the next day (#388, [analytics.md](../../docs/analytics.md#the-first-words-five-numbers)). It only reads, so it needs no `--yes`, and it prints counts, never a learner.
+
+```bash
+bun run db:new-accounts                                   # the last 30 days, in your local database
+bun run db:new-accounts --days 7 --target production      # the last 7 days on production
+```
+
+```
+Accounts made in the last 30 day(s), in local:
+
+New accounts: 12
+Studied at least once: 9
+Came back the next day: 3 of 8 (38%)
+```
+
+- **A new account** was made in the last `--days` days (1 to 365, 30 when absent) and confirmed its email or studied.
+- **Studied at least once** is an account with a row in `study_quarter_hours`.
+- **Came back the next day** is an account that studied 12 to 48 hours after it was made, out of the accounts made 48 or more hours ago. With none that old, the line says "not known yet".
+
+The SQL and the report are in `src/accounts/new-accounts.ts`, tested on the real migrations in `new-accounts.test.ts`.
+
 ### Who is asking
 
 Every route under `/api/courses`, `/api/reviews` and `/api/history` needs a session. `requireViewer` in [`src/lib/viewer.ts`](./src/lib/viewer.ts) asks Better Auth for the session behind the request's cookie. With none, or one that has ended, the route answers `401` with `UNAUTHORIZED` and never runs. Otherwise it remembers the learner's id, and the route reads it with `viewerId(c)`.
@@ -901,6 +924,7 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `src/owner/sql-text.ts`        | Text as a SQL value made only of hex digits, for scripts that can't bind values.                                                             |
 | `src/scripts/d1.ts`            | What the `db:*` scripts share: which database, and how to reach it.                                                                          |
 | `src/scripts/create-invites.ts`, `src/scripts/invites.ts`, `src/scripts/invite-batches.ts` | `bun run db:create-invites`, `bun run db:invites` and `bun run db:invite-batches`.                                                             |
+| `src/accounts/new-accounts.ts`, `src/scripts/new-accounts.ts` | `bun run db:new-accounts`: the query and its report, and the command (#388). |
 | `src/scripts/feedback.ts`, `src/scripts/account.ts` | `bun run db:feedback`: the newest notes. `bun run db:account`: shows one learner's account, or deletes it by id.         |
 | `src/scripts/order-export.ts`  | `bun run db:order-export`.                                                                                                                   |
 | `src/scripts/ended-since.ts`   | `bun run db:ended-since`.                                                                                                                    |
@@ -940,6 +964,7 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `bun run db:create-invites --count <n>` | Make invite codes in the local database, or `--target staging --yes`. `--batch <label>` names their channel. Prints each once. See "Invite codes"                        |
 | `bun run db:invites`                    | Count the invite codes left, list who claimed which, or `--revoke <code>`. See "Invite codes"                                     |
 | `bun run db:invite-batches` | Count sign-ups, first sessions and day 7 retention per invite batch (#213). See "Invite codes" |
+| `bun run db:new-accounts` | Count the new accounts, how many studied and how many came back the next day (#388). See "New accounts" |
 | `bun run db:import-course <file>`       | Import a course file into the local database, or `--target staging --yes` / `--target production --yes`. See "Importing a course" |
 | `bun run db:order-export <in> <out>`    | Reorder a D1 export so it loads into an empty database. See "Backing up and restoring"                                            |
 | `bun run db:ended-since <a> <b> <out>`  | After a restore, write the SQL that ends again what was ended since the backup. See "Backing up and restoring"                    |
