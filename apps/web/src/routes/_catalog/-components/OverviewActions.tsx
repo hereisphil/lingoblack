@@ -35,7 +35,8 @@ const messages = {
 type NextStep = { mode: "review" | "learn"; count: number }
 
 export type OverviewViewer =
-  | { signedIn: false }
+  /** `firstWords`: Start learning opens the course's first words, with no account (#386). Else it opens sign-up. */
+  | { signedIn: false; firstWords?: boolean }
   /** `next` is `null` when nothing waits today, `undefined` while it loads. */
   | { signedIn: true; next: NextStep | null | undefined }
 
@@ -52,8 +53,8 @@ const quietButtonClass = cn(
 )
 
 /**
- * The overview's buttons (#174). A visitor gets one: Start learning, through
- * sign-up. A learner can start, add, continue or remove.
+ * The overview's buttons (#174). A visitor gets one: Start learning, through sign-up, or into the
+ * first words once those are on (#386). A learner can start, add, continue or remove.
  */
 export function OverviewActions({
   courseId,
@@ -75,6 +76,24 @@ export function OverviewActions({
   onRemove: () => void
 }): JSX.Element {
   const { plural } = useFormatters()
+
+  if (!viewer.signedIn && viewer.firstWords === true) {
+    return (
+      <div className="flex flex-col items-stretch gap-2 sm:items-start">
+        {/* No account yet: the round's summary asks for one. */}
+        <Link
+          to="/first-words/$courseId"
+          params={{ courseId }}
+          onClick={() => {
+            track({ name: "cta_clicked", properties: { location: "course" } })
+          }}
+          className={mainButtonClass}
+        >
+          {messages.start}
+        </Link>
+      </div>
+    )
+  }
 
   if (!viewer.signedIn) {
     return (

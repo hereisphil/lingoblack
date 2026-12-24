@@ -9,16 +9,11 @@ import {
 import { flushSync } from "react-dom"
 import {
   Link,
-  createFileRoute,
-  notFound,
   useRouter,
   type ErrorComponentProps,
 } from "@tanstack/react-router"
 import { canMarkKnown, type Grading } from "@workspace/core/srs/outcome"
-import {
-  extraNewCards,
-  type StudyMode,
-} from "@workspace/core/study/course-progress"
+import { extraNewCards } from "@workspace/core/study/course-progress"
 import { exerciseLanguage, exerciseKind } from "@workspace/core/study/exercise"
 import {
   sessionAttempt,
@@ -30,83 +25,49 @@ import {
   type SessionState,
 } from "@workspace/core/study/session-reducer"
 import { speedReviewMs } from "@workspace/core/study/timing"
-import {
-  NO_COURSE_SETTINGS,
-  withCourseSettings,
-} from "@workspace/schemas/api/course-settings"
-import { DEFAULT_LEARNER_SETTINGS } from "@workspace/schemas/api/settings"
-import {
-  MAX_EXTRA_NEW_CARDS,
-  studyModeSchema,
-} from "@workspace/schemas/api/study"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { Heading } from "@workspace/ui/components/heading"
 import { Text } from "@workspace/ui/components/text"
-import { ApiError } from "@/lib/api"
 import { opensPhoneKeyboard } from "@/lib/phone-keyboard"
-import { isPreviewName } from "@/lib/preview-name"
 import { track } from "@/lib/analytics"
-import {
-  courseSettingsQuery,
-  sessionQuery,
-  settingsQuery,
-  studySessionQuery,
-} from "@/lib/queries"
-import { AnswerBreakdown } from "./-components/AnswerBreakdown"
-import { AnswerForm } from "./-components/AnswerForm"
-import { AnswerVerdict, TimeUpVerdict } from "./-components/AnswerVerdict"
-import { CardPrompt, type CardPhase } from "./-components/CardPrompt"
-import { ChoiceOptions } from "./-components/ChoiceOptions"
-import { LimitReached } from "./-components/LimitReached"
-import { FlipButton } from "./-components/FlipButton"
-import { MeetDock } from "./-components/MeetDock"
-import { MnemonicFrame } from "./-components/MnemonicFrame"
-import { OutcomeDock } from "./-components/OutcomeDock"
+import { AnswerBreakdown } from "./AnswerBreakdown"
+import { AnswerForm } from "./AnswerForm"
+import { AnswerVerdict, TimeUpVerdict } from "./AnswerVerdict"
+import { CardPrompt, type CardPhase } from "./CardPrompt"
+import { ChoiceOptions } from "./ChoiceOptions"
+import { LimitReached } from "./LimitReached"
+import { FlipButton } from "./FlipButton"
+import { MeetDock } from "./MeetDock"
+import { MnemonicFrame } from "./MnemonicFrame"
+import { OutcomeDock } from "./OutcomeDock"
 import { canPronounce } from "@/lib/pronunciation"
-import { PausedPanel } from "./-components/PausedPanel"
-import { RevealButton } from "./-components/RevealButton"
-import { SessionHeader, type SessionPause } from "./-components/SessionHeader"
+import { PausedPanel } from "./PausedPanel"
+import { RevealButton } from "./RevealButton"
+import { SessionHeader, type SessionPause } from "./SessionHeader"
 import {
-  gradingOf,
   loadedInputs,
+  visitorInputs,
   type LoadedSession,
   type SessionGrading,
   type SessionInputs,
-} from "./-components/session-inputs"
-import { SessionSummary } from "./-components/SessionSummary"
-import { SpeedCountdown } from "./-components/SpeedCountdown"
-import { useFocusMode, type FocusMode } from "./-components/use-focus-mode"
-import type { SessionStudyCard } from "./-components/study-cards"
+} from "./session-inputs"
+import { FirstWordsSummary, SessionSummary } from "./SessionSummary"
+import { SpeedCountdown } from "./SpeedCountdown"
+import { useFocusMode, type FocusMode } from "./use-focus-mode"
+import type { SessionStudyCard } from "./study-cards"
 import {
   PREVIEW_LIMIT_OPENS_AT,
   previewInputs,
-  previewLoadFails,
-  studyPreviewNames,
   type StudyPreviewName,
-} from "./-components/study-previews"
-import { StudyPreviewSwitcher } from "./-components/StudyPreviewSwitcher"
-import { useActiveTime } from "./-components/use-active-time"
-import {
-  usePauseWhenAway,
-  type PauseWhenAway,
-} from "./-components/use-pause-when-away"
-import { useSaveReviews } from "./-components/use-save-reviews"
-import { useSlideOnReveal } from "./-components/use-slide-on-reveal"
-import { useSpeedCountdown } from "./-components/use-speed-countdown"
-import { useThinkTime } from "./-components/use-think-time"
-import { voicesReady } from "./-components/voices"
-import { seoHead, studySeo } from "@/lib/seo"
-
-type StudySearch = {
-  mode: StudyMode
-  /** New cards to add past today's limit. Only meaningful with `mode: "learn"`. */
-  extra?: number | undefined
-  /** Speed Review (#134): each card has a countdown. Not with `mode: "learn"`, whose new words need their time. */
-  speed?: true | undefined
-  /** Development-only seeded session state. */
-  preview?: StudyPreviewName | undefined
-}
+} from "./study-previews"
+import { StudyPreviewSwitcher } from "./StudyPreviewSwitcher"
+import { useActiveTime } from "./use-active-time"
+import { usePauseWhenAway, type PauseWhenAway } from "./use-pause-when-away"
+import { useSaveReviews } from "./use-save-reviews"
+import { useSlideOnReveal } from "./use-slide-on-reveal"
+import { useSpeedCountdown } from "./use-speed-countdown"
+import { useThinkTime } from "./use-think-time"
 
 const messages = {
   empty: {
@@ -126,150 +87,6 @@ const messages = {
   retry: "Try again",
 } as const
 
-function parseMode(value: unknown): StudyMode {
-  const mode = studyModeSchema.safeParse(value)
-  return mode.success ? mode.data : "review"
-}
-
-function parseExtra(value: unknown): number | undefined {
-  return typeof value === "number" &&
-    Number.isInteger(value) &&
-    value > 0 &&
-    value <= MAX_EXTRA_NEW_CARDS
-    ? value
-    : undefined
-}
-
-export const Route = createFileRoute("/_session/study/$courseId")({
-  // Every key is always set, even to undefined, because the router merges raw params into this result.
-  validateSearch: (search: Record<string, unknown>): StudySearch => {
-    const mode = parseMode(search.mode)
-    return {
-      mode,
-      extra: mode === "learn" ? parseExtra(search.extra) : undefined,
-      speed: mode !== "learn" && search.speed === true ? true : undefined,
-      preview:
-        import.meta.env.PREVIEWS &&
-        isPreviewName(studyPreviewNames, search.preview)
-          ? search.preview
-          : undefined,
-    }
-  },
-  loaderDeps: ({ search }) => ({
-    mode: search.mode,
-    extra: search.extra,
-    preview: search.preview,
-  }),
-  // A session is what was waiting when it started. Never show an old one
-  // again: its words may have been studied since.
-  staleTime: 0,
-  gcTime: 0,
-  loader: async ({ context, params, deps: { preview, ...deps } }) => {
-    // Listening cards need the browser's voices before the session picks exercises (#246).
-    const voices = voicesReady()
-    // Signed out, a dev preview studies a fixture course instead of the API.
-    if (import.meta.env.PREVIEWS && preview !== undefined) {
-      const viewer = await context.queryClient.ensureQueryData(sessionQuery)
-      if (viewer === null) {
-        const { spanishLearnSession } =
-          await import("./-components/study-fixture")
-        const session = spanishLearnSession()
-        const { autoPlay, classroomMode } = DEFAULT_LEARNER_SETTINGS
-        const grading = gradingOf(
-          DEFAULT_LEARNER_SETTINGS,
-          session.course.learningLanguage
-        )
-        return deps.mode === "learn"
-          ? { ...session, autoPlay, classroomMode, grading }
-          : {
-              ...session,
-              mode: deps.mode,
-              cards: [],
-              autoPlay,
-              classroomMode,
-              grading,
-            }
-      }
-    }
-    try {
-      const [session, learner, course] = await Promise.all([
-        context.queryClient.fetchQuery(
-          studySessionQuery({ courseId: params.courseId, ...deps })
-        ),
-        // Read before the first card shows, so a learner who turned auto-play off never hears it (#249),
-        // and the first answer is graded their way (#133).
-        context.queryClient
-          .ensureQueryData(settingsQuery)
-          .catch(() => DEFAULT_LEARNER_SETTINGS),
-        // This course's own, over the learner's (#315). Failing, the session still runs on theirs.
-        context.queryClient
-          .ensureQueryData(courseSettingsQuery(params.courseId))
-          .catch(() => NO_COURSE_SETTINGS),
-        voices,
-      ])
-      const settings = withCourseSettings(learner, course)
-      return {
-        ...session,
-        autoPlay: settings.autoPlay,
-        classroomMode: settings.classroomMode,
-        grading: gradingOf(settings, session.course.learningLanguage),
-      }
-    } catch (error) {
-      if (error instanceof ApiError && error.code === "NOT_FOUND") {
-        throw notFound()
-      }
-      throw error
-    }
-  },
-  head: ({ params }) => seoHead(studySeo(params.courseId)),
-  component: StudySession,
-  notFoundComponent: CourseNotFound,
-  errorComponent: SessionLoadError,
-})
-
-function StudySession(): JSX.Element {
-  const { course, cards, newLeft, autoPlay, classroomMode, grading } =
-    Route.useLoaderData()
-  const { mode, extra, speed, preview } = Route.useSearch()
-
-  if (
-    import.meta.env.PREVIEWS &&
-    preview !== undefined &&
-    previewLoadFails(preview)
-  ) {
-    return (
-      <>
-        <div className="flex justify-center px-4 pt-6 sm:px-6">
-          <div className="w-full max-w-xl">
-            <StudyPreviewSwitcher
-              courseId={course.courseId}
-              current={preview}
-            />
-          </div>
-        </div>
-        <SessionLoadError error={new Error("preview")} reset={() => {}} />
-      </>
-    )
-  }
-
-  return (
-    // Keyed so switching course, session kind, preview or words starts a fresh session instead of keeping
-    // the old reducer state. "Learn 5 more" twice opens the same address with the next words (#258).
-    <SessionWorkspace
-      key={`${course.courseId}:${mode}:${String(extra)}:${String(speed)}:${preview ?? ""}:${cards.map(({ cardId }) => cardId).join(",")}`}
-      course={course}
-      cards={cards}
-      newLeft={newLeft}
-      mode={mode}
-      speed={speed === true}
-      preview={preview}
-      autoPlay={autoPlay}
-      classroomMode={classroomMode}
-      grading={grading}
-    />
-  )
-}
-
 type SessionWorkspaceProps = LoadedSession & {
   preview: StudyPreviewName | undefined
   /** The learner's auto-play setting (#249): where this session's sound starts. */
@@ -278,14 +95,21 @@ type SessionWorkspaceProps = LoadedSession & {
   classroomMode: boolean
   /** The learner's grading settings (#133), fixed for the session. */
   grading: SessionGrading
+  /**
+   * A visitor's first words (#386): no answer is sent, and what needs an account steps aside. The header and
+   * the summary ask for the account instead.
+   */
+  visitor?: boolean
 }
 
-/** Where a session's inputs come from: the loader's data, or a dev preview's. Past it, the session reads them alike. */
+/** Where a session's inputs come from: the loader's data, a visitor's first words, or a dev preview's. Past it, the session reads them alike. */
 function sessionInputs(
   loaded: LoadedSession,
   preview: StudyPreviewName | undefined,
-  grading: SessionGrading
+  grading: SessionGrading,
+  visitor: boolean
 ): SessionInputs {
+  if (visitor) return visitorInputs(loaded, grading)
   return import.meta.env.PREVIEWS && preview !== undefined
     ? previewInputs(preview, loaded, grading)
     : loadedInputs(loaded, grading)
@@ -330,15 +154,17 @@ function phaseOf(session: PausableState<SessionStudyCard>): CardPhase {
 /** What a session that sends no reviews has to save. */
 const NO_REVIEWS: readonly SessionReview[] = []
 
-function SessionWorkspace({
+/** One study session, from its first card to its summary. A learner's (`/study/$courseId`) and a visitor's first words (#386) are this one. */
+export function SessionWorkspace({
   preview,
   autoPlay,
   classroomMode,
   grading,
+  visitor = false,
   ...loaded
 }: SessionWorkspaceProps): JSX.Element {
   const { course, mode } = loaded
-  const inputs = sessionInputs(loaded, preview, grading)
+  const inputs = sessionInputs(loaded, preview, grading, visitor)
   // What the reducer schedules and checks with. The names are only the dock's.
   const scheduling: Grading = {
     mode: inputs.grading.mode,
@@ -355,6 +181,7 @@ function SessionWorkspace({
   const session = shownState(state)
   // Muting here lasts this session only and never saves (#269). The next one starts from the setting.
   const [soundOn, setSoundOn] = useState(autoPlay)
+  // A visitor's answers are "kept": none is sent. `session.reviews` is where each one settles, for whatever keeps them (#387).
   const sent = useSaveReviews(
     inputs.reviews === "sent" ? session.reviews : NO_REVIEWS
   )
@@ -550,11 +377,20 @@ function SessionWorkspace({
         title={title}
         total={total}
         completed={completed}
-        feedbackAbout={{
-          courseId: course.courseId,
-          cardId:
-            session.status === "complete" ? null : session.queue[0].cardId,
-        }}
+        account={
+          visitor
+            ? { visitor: true, courseId: course.courseId }
+            : {
+                visitor: false,
+                feedbackAbout: {
+                  courseId: course.courseId,
+                  cardId:
+                    session.status === "complete"
+                      ? null
+                      : session.queue[0].cardId,
+                },
+              }
+        }
         sound={sound}
         focus={focus}
         pause={pause}
@@ -586,6 +422,14 @@ function SessionWorkspace({
               unsaved={saving.unsaved}
               finished={session.status === "complete"}
               onResume={saving.resume}
+            />
+          ) : session.status === "complete" && visitor ? (
+            <FirstWordsSummary
+              finished={session.finished}
+              reviews={session.reviews}
+              activeMs={roundMs}
+              learningLanguage={learningLanguage}
+              courseId={course.courseId}
             />
           ) : session.status === "complete" ? (
             <SessionSummary
@@ -739,6 +583,7 @@ function SessionWorkspace({
                     learningLanguage={learningLanguage}
                     answerLanguage={answerLanguage}
                     remembersChoice={session.status === "meet"}
+                    votes={!visitor}
                     className={
                       session.status === "meet"
                         ? undefined
@@ -840,7 +685,7 @@ function SaveFailedNotice({ onRetry }: { onRetry: () => void }): JSX.Element {
   )
 }
 
-function SessionLoadError({ reset }: ErrorComponentProps): JSX.Element {
+export function SessionLoadError({ reset }: ErrorComponentProps): JSX.Element {
   const router = useRouter()
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16 sm:px-6">
@@ -876,7 +721,7 @@ function SessionLoadError({ reset }: ErrorComponentProps): JSX.Element {
   )
 }
 
-function CourseNotFound(): JSX.Element {
+export function CourseNotFound(): JSX.Element {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16 sm:px-6">
       <div className="w-full max-w-xl">

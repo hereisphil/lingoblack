@@ -21,6 +21,7 @@ import {
   seoForPath,
   seoHead,
   studySeo,
+  firstWordsSeo,
   type SeoEntry,
 } from "./seo"
 
@@ -74,6 +75,7 @@ const entries: SeoEntry[] = [
   courseSeo(french),
   courseSeo(spanish),
   studySeo("french-starter"),
+  firstWordsSeo("french-starter"),
   courseSettingsSeo("french-starter", "French Starter"),
 ]
 
@@ -124,6 +126,11 @@ describe("the routes", () => {
     expect(seoForPath("/settings/french-starter")).toMatchObject({
       kind: "page",
       entry: { path: "/settings/french-starter", indexable: false },
+    })
+    // A visitor's first words (#386): a session, never a page to find in a search.
+    expect(seoForPath("/first-words/french-starter")).toMatchObject({
+      kind: "page",
+      entry: { path: "/first-words/french-starter", indexable: false },
     })
   })
 

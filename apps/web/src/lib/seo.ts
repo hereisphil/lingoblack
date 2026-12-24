@@ -229,6 +229,8 @@ const messages = {
     "{count} words, each with a mnemonic and spaced repetition reviews.",
   studyTitle: `Study · ${BRAND.name}`,
   studyDescription: `A ${BRAND.name} study session.`,
+  firstWordsTitle: `First Words · ${BRAND.name}`,
+  firstWordsDescription: `Study a course's first words on ${BRAND.name}, with no account.`,
   courseSettingsTitle: `Course settings: {course} · ${BRAND.name}`,
   courseSettingsDescription: `How ${BRAND.name} teaches and reviews one course.`,
   coursesCrumb: "Courses",
@@ -345,6 +347,16 @@ export function studySeo(courseId: string): SeoEntry {
   }
 }
 
+/** A visitor's first words (#386). A session, not a page to land on from a search: never indexed, never prerendered. */
+export function firstWordsSeo(courseId: string): SeoEntry {
+  return {
+    path: `/first-words/${courseId}`,
+    title: messages.firstWordsTitle,
+    description: messages.firstWordsDescription,
+    indexable: false,
+  }
+}
+
 /** One course's settings. Signed-in, so never indexed. */
 export function courseSettingsSeo(
   courseId: string,
@@ -427,6 +439,8 @@ export function seoForPath(pathname: string): SeoMatch {
       return { kind: "course", courseId: id }
     case "study":
       return { kind: "page", entry: studySeo(id) }
+    case "first-words":
+      return { kind: "page", entry: firstWordsSeo(id) }
     case "settings":
       // The course's name needs a session to read, so the page's own head adds it.
       return {
