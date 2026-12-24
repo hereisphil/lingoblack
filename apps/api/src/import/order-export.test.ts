@@ -74,4 +74,45 @@ describe("orderExport", () => {
       "Unexpected statement"
     )
   })
+
+  /** A child table first, as exported, with one learner's saved text in each. */
+  const withText = (name: string, note: string): string =>
+    `PRAGMA defer_foreign_keys=TRUE;
+CREATE TABLE \`logins\` (\`id\` text PRIMARY KEY, \`user_id\` text NOT NULL,
+  FOREIGN KEY (\`user_id\`) REFERENCES \`people\`(\`id\`) ON DELETE cascade);
+INSERT INTO "logins" ("id","user_id") VALUES('l-1','p-1');
+CREATE TABLE \`people\` (\`id\` text PRIMARY KEY, \`name\` text, \`note\` text);
+INSERT INTO "people" ("id","name","note") VALUES('p-1','${name}','${note}');
+CREATE INDEX \`logins_user_idx\` ON \`logins\` (\`user_id\`);
+`
+
+  const loaded = (sql: string): unknown =>
+    load(orderExport(sql).replace("PRAGMA defer_foreign_keys=TRUE;", ""))
+      .prepare("SELECT name, note FROM people")
+      .get()
+
+  it.each([
+    ["a line separator", "one\u2028CREATE INDEX x ON y (z);\u2028two"],
+    ["a paragraph separator", "one\u2029CREATE TRIGGER t; it''s here"],
+    ["a line feed", "one\nCREATE UNIQUE INDEX x ON y (z);"],
+    ["a carriage return", "one\r\nCREATE TRIGGER t;"],
+  ])("keeps saved text whole when it holds %s before SQL words", (_, note) => {
+    expect(loaded(withText("Ana", note))).toEqual({
+      name: "Ana",
+      note: note.replace("''", "'"),
+    })
+  })
+
+  it("orders a row by its table, whatever its text names", () => {
+    const sql = withText("sqlite_sequence", "DELETE FROM sqlite_sequence")
+    const ordered = orderExport(sql)
+
+    expect(ordered.indexOf('INSERT INTO "people"')).toBeLessThan(
+      ordered.indexOf('INSERT INTO "logins"')
+    )
+    expect(loaded(sql)).toEqual({
+      name: "sqlite_sequence",
+      note: "DELETE FROM sqlite_sequence",
+    })
+  })
 })

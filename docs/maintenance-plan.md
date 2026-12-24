@@ -343,11 +343,42 @@ The courses need no backup. They are files in this repository.
 
 4. Delete the `practice` folder and `ordered.sql`. They hold real people's data.
 
-**For real, when the damage is less than 7 days old,** use Time Travel. It replaces the whole database with how it was at that minute, so **everything since then is lost**. Export the damaged database first (6.3). Then look up the moment, in UTC:
+**A restore also brings back access that was ended.** A backup is older than the moment you need it. Whatever a learner or you ended after it was made is in force again in the restored database: a session that was signed out, the password from before a change, a removed passkey or sign-in method, a deleted account, and an invite that was revoked or used. So both real restores below end with **the access steps**. They need the export of the damaged database, which is why each restore starts with one:
+
+1. **Change the key that signs sessions** ([6.6](#66-change-a-password-or-a-key)). It signs everyone out. It is not enough alone, because old passwords and passkeys would still work.
+2. **Empty the sessions and the emailed links:**
+
+   ```bash
+   bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "DELETE FROM sessions; DELETE FROM verifications"
+   ```
+
+3. **Write out what was ended.** The first file is an export of the database as restored, the second is the export of the damaged database, and the third is written for you:
+
+   ```bash
+   bun run --cwd apps/api db:ended-since "/full/path/to/backups/restored.sql" "/full/path/to/backups/damaged.sql" "/full/path/to/backups/ended.sql"
+   ```
+
+   It prints how many accounts were deleted, passwords changed, sign-in methods and passkeys removed, and invites used or revoked between the two. **Read `ended.sql` before you load it.** If the damage itself deleted accounts or passkeys, those lines would repeat the damage, so remove them.
+
+4. **Load it,** then delete the three files:
+
+   ```bash
+   bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --file "/full/path/to/backups/ended.sql"
+   ```
+
+The access steps only end things. An account or an invite made after the backup is still lost, and an invite used by a lost account stays used, so those learners need a new code ([5.3](#53-invites)).
+
+**Without an export of the damaged database** nobody can know what was ended. Do steps 1 and 2, then write to every learner: ask them to choose a new password in Settings and to look at their passkeys there. Compare `bun run --cwd apps/api db:invites --target production` with your own notes of who got which code, and revoke the ones you had revoked.
+
+**Practiced once, on a local database, on 2026-12-23** (#398). Two learners, three sessions, two passkeys and four invites went into the backup. After it, a password was changed, a passkey removed, an invite revoked, another used and an account deleted. Loading the backup alone made the old password, the deleted account and both invites work again. After the access steps, only the new password signed in, the removed passkey and the deleted account were gone, no old session answered, and both invites were refused. The commands ran for 6 seconds to order and load the backup, and 8 seconds for steps 2 to 4. On the real site each command also crosses the network, and step 1 and reading `ended.sql` take a few minutes of your own time.
+
+**For real, when the damage is less than 7 days old,** use Time Travel. It replaces the whole database with how it was at that minute, so **everything since then is lost**. Export the damaged database first (6.3), as `damaged.sql`. Then look up the moment, in UTC:
 
 ```bash
 bun run --cwd apps/api wrangler d1 time-travel info lingoblack-production --env production --timestamp="2026-12-16T09:00:00Z"
 ```
+
+Do access step 1 now, right before the restore, because the site stays up through it. Then restore:
 
 ```bash
 bun run --cwd apps/api wrangler d1 time-travel restore lingoblack-production --env production --timestamp="2026-12-16T09:00:00Z"
@@ -355,9 +386,15 @@ bun run --cwd apps/api wrangler d1 time-travel restore lingoblack-production --e
 
 It asks before it starts. When it is done it prints a **bookmark that undoes the restore**. Save it.
 
+Then, without a break, because until they are done an old password works:
+
+1. Do access step 2.
+2. Export the database again (6.3), as `restored.sql`.
+3. Do access steps 3 and 4.
+
 **For real, when it is older, or the database is gone,** load the backup into a **new** database, and point the site at it. The old one stays untouched until you are sure. This has not been rehearsed on the real site:
 
-1. Export what is left, if anything is.
+1. Export what is left, if anything is, as `damaged.sql`.
 2. Make a new database. Cloudflare prints its `database_id`:
 
    ```bash
@@ -372,8 +409,10 @@ It asks before it starts. When it is done it prints a **bookmark that undoes the
    bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --file "/full/path/to/backups/ordered.sql"
    ```
 
-6. Release the new id through `dev`, `stage` and `main`. The site uses the new database once `main` deploys.
-7. Check the site. Delete the old database in the dashboard only after a week without problems.
+6. Do access steps 2 to 4 on the new database, which nobody can reach yet. The backup file itself is the first file for step 3, in place of `restored.sql`.
+7. Do access step 1.
+8. Release the new id through `dev`, `stage` and `main`. The site uses the new database once `main` deploys.
+9. Check the site. Delete the old database in the dashboard only after a week without problems.
 
 ### 6.5 Install updates and release them
 

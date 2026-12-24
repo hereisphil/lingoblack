@@ -18,6 +18,7 @@
     "db:create-invites": "bun src/scripts/create-invites.ts",
     "db:invites": "bun src/scripts/invites.ts",
     "db:order-export": "bun src/scripts/order-export.ts",
+    "db:ended-since": "bun src/scripts/ended-since.ts",
     "db:migrate:staging": "wrangler d1 migrations apply lingoblack-staging --env staging --remote",
     "db:migrate:production": "wrangler d1 migrations apply lingoblack-production --env production --remote",
     "db:seed:staging": "wrangler d1 execute lingoblack-staging --env staging --remote --file=seed/prototype.sql",
