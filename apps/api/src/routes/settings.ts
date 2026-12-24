@@ -7,6 +7,7 @@ import { Hono } from "hono"
 import { database } from "../db/client"
 import { readSettings, saveSettings } from "../db/settings"
 import type { AppEnv } from "../env"
+import { errorResponse } from "../lib/errors"
 import { limitReads, limitRequests } from "../lib/rate-limit"
 import { validate } from "../lib/validate"
 import { requireViewer, viewerId } from "../lib/viewer"
@@ -38,8 +39,14 @@ settingsRoutes.put(
   limitRequests("settings", SETTINGS_LIMITS),
   validate("json", updateLearnerSettingsRequestSchema),
   async (c) => {
-    const settings = c.req.valid("json")
-    await saveSettings(database(c.env.DB), viewerId(c), settings, new Date())
+    const userId = viewerId(c)
+    const { learnerId, ...settings } = c.req.valid("json")
+    // Chosen on a page that showed someone else's settings: never saved over
+    // this learner's, as with reviews (routes/reviews.ts).
+    if (learnerId !== undefined && learnerId !== userId) {
+      return errorResponse(c, "UNAUTHORIZED")
+    }
+    await saveSettings(database(c.env.DB), userId, settings, new Date())
     const body: LearnerSettings = settings
     return c.json(body)
   }

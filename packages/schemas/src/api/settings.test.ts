@@ -29,6 +29,23 @@ describe("updateLearnerSettingsRequestSchema", () => {
     }
   )
 
+  it("accepts the learner the page showed them for (#396)", () => {
+    const body = { ...DEFAULT_LEARNER_SETTINGS, learnerId: "usr_01" }
+    expect(updateLearnerSettingsRequestSchema.parse(body)).toEqual(body)
+  })
+
+  it.each(["", "u".repeat(65), 1, null])(
+    "refuses %s as that learner",
+    (learnerId) => {
+      expect(
+        updateLearnerSettingsRequestSchema.safeParse({
+          ...DEFAULT_LEARNER_SETTINGS,
+          learnerId,
+        }).success
+      ).toBe(false)
+    }
+  )
+
   it.each(["anki", "", null])("refuses grading mode %s", (gradingMode) => {
     expect(
       updateLearnerSettingsRequestSchema.safeParse({

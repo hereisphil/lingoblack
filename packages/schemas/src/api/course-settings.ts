@@ -4,6 +4,7 @@ import { idSchema } from "../content/id"
 import {
   desiredRetentionSchema,
   newWordsPerDaySchema,
+  savingLearnerIdSchema,
   type LearnerSettings,
 } from "./settings"
 
@@ -40,7 +41,9 @@ export const NO_COURSE_SETTINGS = {
  * `PUT /api/courses/:courseId/settings`: every setting, every time, `null` to
  * follow Learning Settings again. A key the API does not know is refused.
  */
-export const updateCourseSettingsRequestSchema = courseSettingsSchema.strict()
+export const updateCourseSettingsRequestSchema = courseSettingsSchema
+  .extend({ learnerId: savingLearnerIdSchema })
+  .strict()
 
 export type UpdateCourseSettingsRequest = z.infer<
   typeof updateCourseSettingsRequestSchema
