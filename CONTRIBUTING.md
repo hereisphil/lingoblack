@@ -84,7 +84,9 @@ Run these at the repository root.
 | `bun run deps:audit` | Fails on a high or critical advisory in a package the web app or the API ships |
 | `bun run cf-typegen` | Regenerates both `worker-configuration.d.ts` files with `wrangler types`. Run it after editing a `wrangler.jsonc` or upgrading Wrangler, and commit the result |
 | `bun run headers:write` | Rewrites `apps/web/public/_headers` from `apps/gate/src/security-headers.ts`, after a security header changes |
-| `bun run check:workflows` | Checks that no GitHub Actions job that can write also runs package code |
+| `bun run check:workflows` | Checks that no GitHub Actions job that can write also runs package code, and that no job beside a deploy secret runs a build |
+| `bun run check:lockfile` | Checks that every `bun.lock` entry is a workspace or a registry package with a sha512 hash |
+| `bun run test:workflows` | Runs the tests of those two checks |
 
 In `apps/web`, `bun run test:a11y` runs the accessibility pass and `bun run test:e2e` runs the browser tests, both with Playwright. In `apps/api`, the `db:*` scripts create, migrate and seed the local database and import courses.
 
@@ -111,7 +113,7 @@ bun run lefthook install
 
 ### Checks in CI
 
-Every pull request into `dev`, `stage` or `main` runs [verify.yml](./.github/workflows/verify.yml). Its jobs are `checks` (format, the workflow check, stale Worker types, typecheck, lint, tests, migrations that match the schema, knip, advisories, the build and a dry-run deploy of all four Workers), `secrets` (gitleaks over the whole history), `axe`, and `e2e` in four shards. The last job, `validate`, passes only when all of them did, and it is the one check the protected branches require.
+Every pull request into `dev`, `stage` or `main` runs [verify.yml](./.github/workflows/verify.yml). Its jobs are `checks` (the workflow check, the lockfile check, format, stale Worker types, typecheck, lint, tests, migrations that match the schema, knip, advisories, the build and a dry-run deploy of all four Workers), `secrets` (gitleaks over the whole history), `axe`, and `e2e` in four shards. The last job, `validate`, passes only when all of them did, and it is the one check the protected branches require.
 
 Other workflows:
 
@@ -120,7 +122,7 @@ Other workflows:
 | [staging.yml](./.github/workflows/staging.yml) | A push to `stage` | Migrates the staging database, deploys the API, then the gate Worker with the web app |
 | [production.yml](./.github/workflows/production.yml) | A push to `main` | The same, for production |
 | [dependency-update.yml](./.github/workflows/dependency-update.yml) | Mondays, 13:00 UTC | Opens or refreshes one pull request with in-range dependency updates |
-| [close-finished-issues.yml](./.github/workflows/close-finished-issues.yml) | A pull request merges into `stage` | Closes each issue its commits name with `Refs #N`, once every box in it is checked |
+| [close-finished-issues.yml](./.github/workflows/close-finished-issues.yml) | A pull request merges into `stage` | Closes each issue its commits name with `Refs #N`, once every box in it is checked. It reads commit messages only, never a pull request's title or body |
 | [delete-merged-branch.yml](./.github/workflows/delete-merged-branch.yml) | A pull request merges | Deletes the feature branch |
 
 ### Tests
@@ -151,6 +153,7 @@ How the owner works day to day. A contributor needs none of it: a pull request i
 | `stage` | The rehearsal before production. Takes only pull requests from `dev` |
 | `dev` | Where features are combined and checked |
 
+- Branch protection makes `stage` and `main` take pull requests only. Which branch a pull request comes from is the owner's check when merging: no workflow refuses another source, since `main` is merged back into `stage` now and then.
 - A release is two more pull requests: `dev` into `stage`, then `stage` into `main`. Every merge is a merge commit: squash is off, so the three branches keep the same history.
 - A change that touches only documentation (Markdown and rule files, with no code, config or workflows) is committed straight to `dev`.
 - Issues have no milestones. Each has a type (Bug, Feature or Task), labels for its area, and `up-next` or `backlog` for when.

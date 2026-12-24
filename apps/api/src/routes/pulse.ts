@@ -62,7 +62,7 @@ export function preparePulseUpstream(
   request: Request,
   pathWithSearch: string,
   body: ArrayBuffer | null,
-  projectKey: string
+  projectKey: string | undefined
 ): PulseUpstream | { status: ContentfulStatusCode; error: string } {
   const method = request.method.toUpperCase()
   if (!ALLOWED_METHODS.has(method)) {
@@ -78,7 +78,11 @@ export function preparePulseUpstream(
     return { status: 413, error: "PAYLOAD_TOO_LARGE" }
   }
 
-  if (!isOwnProject(pathWithSearch, body, projectKey)) {
+  // Where the owner has set the key, only that project's events pass.
+  if (
+    projectKey !== undefined &&
+    !isOwnProject(pathWithSearch, body, projectKey)
+  ) {
     return { status: 403, error: "FORBIDDEN" }
   }
 
@@ -97,6 +101,11 @@ export function preparePulseUpstream(
 export const pulseRoutes = new Hono<AppEnv>()
 
 pulseRoutes.all("/*", async (c) => {
+  // Off everywhere but production: no other environment sends analytics (#397).
+  if (c.env.ANALYTICS_PROXY !== "on") {
+    return c.json({ error: { code: "NOT_FOUND" } }, 404)
+  }
+
   const url = new URL(c.req.url)
   // Mounted at `/api/pulse`, so strip that prefix for the upstream path.
   const stripped = url.pathname.replace(/^\/api\/pulse/, "") || "/"

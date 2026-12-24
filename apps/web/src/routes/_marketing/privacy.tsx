@@ -32,7 +32,7 @@ const messages = {
             "Your email address, and whether you confirmed it",
             "Your password, only as a scrambled hash. We never see the password itself.",
             `The language you use ${BRAND.name} in`,
-            "When you used your invite code. The code itself is stored only as a hash.",
+            "When you used your invite code, and which batch of codes it came from, such as a meetup or a class. The code itself is stored only as a hash.",
           ],
         },
         "<strong>Signing in with Google.</strong> If you use Google, we store your Google account’s ID.",

@@ -1,7 +1,9 @@
 // The mnemonic a learner chose while meeting a word (#241), shown first on later reveals.
-// Kept in this browser: a choice is a convenience, and LingoBlack has no API for it yet.
+// Kept in this browser until sign-out: a choice is a convenience, and LingoBlack has no API for it yet.
 
-const STORAGE_KEY = "lingoblack.mnemonic-choice"
+import { LEARNER_STORAGE_KEYS } from "@/lib/learner-storage"
+
+const STORAGE_KEY = LEARNER_STORAGE_KEYS.mnemonicChoice
 
 type Choices = Record<string, string>
 

@@ -7,6 +7,15 @@ import { BRAND } from "@workspace/schemas/brand"
 export const SITE_ORIGIN = "https://lingoblack.com"
 
 /**
+ * The one description (docs/aeo.md, "One description, everywhere"), pasted
+ * unchanged wherever LingoBlack is described. seo.test.ts holds the README to it.
+ */
+export const BRAND_DESCRIPTION = {
+  short: `${BRAND.name} is a free web app for learning vocabulary with mnemonics and spaced repetition.`,
+  long: `${BRAND.name} is a free web app for learning vocabulary. Every word in a course comes with a memory hook, and reviews are scheduled with FSRS, the open algorithm that Anki also ships. It is in an invite-only beta with two courses, French Starter and Spanish Starter, and runs in the browser.`,
+} as const
+
+/**
  * Marks a tag the gate Worker wrote into the first response (apps/gate/src/pages.ts).
  * The app removes those as it starts: each route's `head` writes the same ones.
  */
@@ -378,7 +387,8 @@ export function seoHead(entry: SeoEntry): SeoHead {
   if (entry.structuredData !== undefined) {
     head.scripts = entry.structuredData.map((data) => ({
       type: "application/ld+json",
-      // A "<" written as it is could end the script early.
+      // A "<" written as it is could end the script early. The gate's `headTags`
+      // writes this text as it is, so the escape stays here.
       children: JSON.stringify(data).replaceAll("<", "\\u003c"),
     }))
   }

@@ -17,8 +17,8 @@
     "BETTER_AUTH_URL": "http://localhost:5173",
     // Locally, `wrangler dev` prints each email and its links instead of sending it.
     "ACCOUNT_EMAILS": "on",
-    // No PostHog project here, so /api/pulse forwards nothing (#397).
-    "POSTHOG_PROJECT_KEY": "",
+    // No analytics here, so /api/pulse forwards nothing (#397).
+    "ANALYTICS_PROXY": "off",
   },
   // Cloudflare Email Service (#175). Two addresses may send: no-reply for the
   // automatic emails, and phil for the welcome email (#364). No bug can mail
@@ -71,7 +71,7 @@
         // On Workers Free, mail reaches only the owner's verified addresses.
         "ACCOUNT_EMAILS": "on",
         // Staging sends no analytics, so /api/pulse forwards nothing (#397).
-        "POSTHOG_PROJECT_KEY": "",
+        "ANALYTICS_PROXY": "off",
       },
       "send_email": [
         {
@@ -112,9 +112,9 @@
         // Off until Workers Paid: on Free, no learner would get the email, so
         // none could confirm and sign in (docs/security.md, "Account emails").
         "ACCOUNT_EMAILS": "off",
-        // The one PostHog project /api/pulse forwards to (#397). production.yml sets
-        // it at deploy, from the variable the web build reads (docs/analytics.md).
-        "POSTHOG_PROJECT_KEY": "",
+        // /api/pulse forwards events here only. The secret POSTHOG_PROJECT_KEY
+        // names the one project it forwards for (#397, docs/analytics.md).
+        "ANALYTICS_PROXY": "on",
       },
       "send_email": [
         {

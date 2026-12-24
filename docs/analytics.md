@@ -97,7 +97,7 @@ These hold for every change that touches analytics.
 - Create a PostHog Cloud project in the **EU** region (Frankfurt). No card.
 - Turn on **Enable cookieless tracking** (Settings → Project → Web analytics). Without it PostHog drops cookieless events.
 - Confirm IP capture is off (the EU default for new projects) and accept the data processing agreement, which is self-serve on the free plan.
-- Store the project key as the GitHub Actions variable `VITE_POSTHOG_KEY` on the `production` environment. It is a public, write-only key, so a variable, not a secret.
+- Store the project key as the GitHub Actions repository variable `VITE_POSTHOG_KEY`. It is a public, write-only key, so a variable, not a secret. It is a repository variable, not one of the `production` environment, because the job that builds names no environment (#394).
 
 ### 2. Web: one analytics module
 
@@ -133,7 +133,7 @@ By default `posthog-js` asks PostHog for the project's settings on every page lo
 
 Two things the options can't do, so the module does them:
 
-- **The toolbar's entry in storage.** PostHog's toolbar can't load, since it is an external script. The SDK may still keep one entry for it in local storage, so the module deletes that entry right after the SDK starts, which keeps privacy rule 1.
+- **The toolbar's entry in storage.** PostHog's toolbar can't load, since it is an external script. The SDK may still keep one entry for it in local storage, so the module deletes that entry right after the SDK starts, and again at sign-out (`endSession`), which keeps privacy rule 1.
 - **A key for the browser test.** No build under test has a project key. Where previews exist (the dev server and CI's browser-test build), the module also accepts a dummy key the test puts on the page. The production build drops that branch.
 
 `apps/web/e2e/analytics-options.spec.ts` hands the SDK a project with every feature on and expects only the events in the table above, no request but events, no script, and nothing in storage. It opens invite links and expects no request to hold the code, and it checks that the toolbar's entry is gone. It also runs each body the SDK sends through the proxy's own project check, so a `posthog-js` update that changes the body format fails in CI, not in production. The stand-in in the test answers every request, so the test sends nothing to PostHog.
@@ -148,16 +148,17 @@ A route in `apps/api` (working name `/api/pulse/*`) forwards to PostHog's EU hos
 - Hands the browser two of PostHog's response headers (`Content-Type`, `Retry-After`) and no others, so no `Set-Cookie` from PostHog reaches the browser.
 - Skips the database: no rate-limit row and no session lookup.
 - Forwards only `POST` to the two paths the SDK sends events to (`/e/` and `/i/v0/e/`), with a cap on the body size. The paths for settings, flags, recordings and PostHog's scripts are refused, because the SDK no longer asks for them (#397).
-- Forwards only LingoBlack's own project. The proxy reads each body and refuses it (`403`) unless every event names the project key in `POSTHOG_PROJECT_KEY`, a variable the production deploy sets (see Deploy). The variable is empty locally and on staging, so nothing is forwarded there. A body the proxy can't read is refused too, which is why the SDK's compression is off.
+- Runs on production only. `ANALYTICS_PROXY` in `apps/api/wrangler.jsonc` is `on` there and `off` locally and on staging, where the route answers `404`.
+- Forwards only LingoBlack's own project, once the owner has set the key (see Deploy). The proxy reads each body and refuses it (`403`) unless every event names the project key in the Worker secret `POSTHOG_PROJECT_KEY`. A body the proxy can't read is refused too, which is why the SDK's compression is off. Until the secret is set, the proxy checks no project.
 - The name is neutral on purpose. Blockers match words like `analytics`, `tracking` and `posthog`.
 
 It lives in the API, not the gate Worker, because every server route already sits under `/api`: no change to `apps/gate/wrangler.jsonc`, and the route gets the API's tests.
 
 ### 4. Deploy
 
-- `production.yml` passes `VITE_POSTHOG_KEY` to the web build. `staging.yml` and `verify.yml` do not.
-- `production.yml` passes the same variable to the API's deploy as `POSTHOG_PROJECT_KEY` (`wrangler deploy --var`), for the proxy's project check. The key so lives in one place, the GitHub variable, and a new key reaches the web app and the proxy in the same run. In `apps/api/wrangler.jsonc` the variable is empty for every environment. A production deploy made by hand must pass `--var` too, or the proxy refuses every event until the next run of `production.yml`.
-- **Rejected:** writing the key into `wrangler.jsonc`. It is public, but it would live in two places, and the secret scan rightly stops a key in a commit.
+- `production.yml` passes `VITE_POSTHOG_KEY` to the web build, in its `build` job. `staging.yml` and `verify.yml` do not.
+- **Owner step, once:** set the same key as a secret on the production API Worker, for the proxy's project check: `bunx wrangler secret put POSTHOG_PROJECT_KEY --env production` in `apps/api`, with the value of `VITE_POSTHOG_KEY`. A secret stays across deploys. Without it everything works as before and the proxy checks no project. If the key ever changes, change the variable and the secret together, or the proxy refuses every event.
+- **Rejected:** writing the key into `wrangler.jsonc` (it is public, but the secret scan rightly stops a key in a commit), and passing it from `production.yml` at deploy (the deploy job may run only fixed Wrangler commands, #394).
 - The Content Security Policy (#168) needs no PostHog hostname, because every request is same-origin.
 
 ### 5. Privacy Policy

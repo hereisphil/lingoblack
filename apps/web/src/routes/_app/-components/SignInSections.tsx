@@ -57,10 +57,21 @@ const messages = {
   },
 } as const
 
-/** Unwraps an auth call for a mutation, so a refusal lands in `error`. */
-async function orThrow(call: Promise<AuthResult>): Promise<void> {
-  const result = await call
-  if (!result.ok) throw new Error(result.code)
+/**
+ * An auth call as a mutation, so a refusal lands in `error`. It shows at
+ * once: a retry never passes, and would open a passkey prompt again (#402).
+ */
+function authMutation(call: () => Promise<AuthResult>): {
+  mutationFn: () => Promise<void>
+  retry: false
+} {
+  return {
+    mutationFn: async () => {
+      const result = await call()
+      if (!result.ok) throw new Error(result.code)
+    },
+    retry: false,
+  }
 }
 
 function codeOf(error: Error | null): string {
@@ -78,7 +89,7 @@ export function PasskeySection({
     typeof window !== "undefined" && "PublicKeyCredential" in window
   const list = useQuery({ ...passkeysQuery, enabled: supported })
   const add = useMutation({
-    mutationFn: () => orThrow(addPasskey()),
+    ...authMutation(addPasskey),
     onSuccess: () => queryClient.invalidateQueries(passkeysQuery),
   })
 
@@ -163,7 +174,7 @@ function PasskeyRow({
   const queryClient = useQueryClient()
   const { day, format } = useFormatters()
   const remove = useMutation({
-    mutationFn: () => orThrow(deletePasskey(passkey.id)),
+    ...authMutation(() => deletePasskey(passkey.id)),
     onSuccess: async () => {
       onRemoved()
       await queryClient.invalidateQueries(passkeysQuery)
@@ -222,15 +233,11 @@ export function GoogleSection({
     ...signInAccountsQuery,
     enabled: google,
   })
-  const connect = useMutation({
-    mutationFn: () =>
-      orThrow(
-        connectGoogle({
-          callbackURL: "/profile",
-          errorCallbackURL: "/profile",
-        })
-      ),
-  })
+  const connect = useMutation(
+    authMutation(() =>
+      connectGoogle({ callbackURL: "/profile", errorCallbackURL: "/profile" })
+    )
+  )
 
   if (!google || providers === undefined) return null
   const connected = providers.has("google")
@@ -282,11 +289,7 @@ export function DevicesSection({
 }: {
   className: string
 }): JSX.Element {
-  const signOut = useMutation({
-    mutationFn: () => orThrow(signOutOtherDevices()),
-    // A refusal shows at once. The button is right there to try again.
-    retry: false,
-  })
+  const signOut = useMutation(authMutation(signOutOtherDevices))
 
   return (
     <section aria-labelledby="devices-heading" className={className}>

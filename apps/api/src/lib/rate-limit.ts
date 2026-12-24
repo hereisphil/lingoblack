@@ -54,6 +54,19 @@ export async function consume(
   return { allowed: false, retryAfter: Math.max(1, retryAfter) }
 }
 
+/** Returns `cost` to `key`, for work `consume` counted that then saved nothing. */
+export async function giveBack(
+  db: Database,
+  key: string,
+  cost: number
+): Promise<void> {
+  const { count } = requestCounts
+  await db
+    .update(requestCounts)
+    .set({ count: sql`max(0, ${count} - ${cost})` })
+    .where(eq(requestCounts.key, key))
+}
+
 /** What is left of a limit, and when it is whole again (`null`: nothing spent). */
 export type Standing = { remaining: number; resetsAt: number | null }
 

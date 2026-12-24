@@ -10,6 +10,7 @@ import {
 
 import { app } from "../app"
 import { startTestApi, type TestApi } from "../db/test-d1"
+import type { ApiBindings } from "../env"
 import { isOwnProject } from "../lib/pulse-project"
 import {
   preparePulseUpstream,
@@ -194,7 +195,7 @@ describe("isOwnProject", () => {
     expect(isOwnProject("/e/", null, KEY)).toBe(false)
   })
 
-  it("forwards nothing where no project key is set", () => {
+  it("matches no body against an empty key", () => {
     expect(isOwnProject("/e/", bytes(batch("")), "")).toBe(false)
     expect(isOwnProject("/e/", bytes(batch(KEY)), "")).toBe(false)
   })
@@ -217,10 +218,12 @@ describe("pulseResponseHeaders", () => {
 })
 
 describe("POST /api/pulse", () => {
-  /** The API with a PostHog project, as production has. */
-  const withProject = (): Env =>
-    // Typed from wrangler.jsonc, where the key is empty: the deploy sets it.
-    ({ ...api.env, POSTHOG_PROJECT_KEY: KEY }) as unknown as Env
+  /** The API as production runs it: the proxy on, and the project's key set. */
+  const withProject = (): ApiBindings => ({
+    ...api.env,
+    ANALYTICS_PROXY: "on",
+    POSTHOG_PROJECT_KEY: KEY,
+  })
 
   /** Stands in for PostHog, so no test reaches the real host. */
   function standInForPostHog(): {
@@ -314,15 +317,30 @@ describe("POST /api/pulse", () => {
     expect(sent).toEqual([])
   })
 
-  it("forwards nothing where no project key is set, as locally and on staging", async () => {
+  it("forwards nothing where the proxy is off, as locally and on staging", async () => {
     const sent = standInForPostHog()
     const res = await api.request(
       "/api/pulse/e/",
       { method: "POST", body: batch(KEY) },
-      null
+      null,
+      { ...withProject(), ANALYTICS_PROXY: "off" }
     )
-    expect(res.status).toBe(403)
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({ error: { code: "NOT_FOUND" } })
+    expect(api.env.ANALYTICS_PROXY).toBe("off")
     expect(sent).toEqual([])
+  })
+
+  it("checks no project until the key is set", async () => {
+    const sent = standInForPostHog()
+    const res = await api.request(
+      "/api/pulse/e/",
+      { method: "POST", body: batch("phc_someoneElse") },
+      null,
+      { ...api.env, ANALYTICS_PROXY: "on" }
+    )
+    expect(res.status).toBe(202)
+    expect(sent).toHaveLength(1)
   })
 
   it("forwards this project's events to PostHog, without the learner's cookie", async () => {

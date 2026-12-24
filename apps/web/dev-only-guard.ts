@@ -45,8 +45,18 @@ export function devOnlyGuard({
             const name = id.replace(/^.*\/(?:src|node_modules)\//, "")
             if (id.includes("router-devtools"))
               return [`${chunk.fileName}: ${name}`]
-            return [...source(id).matchAll(LITERAL)]
-              .map((match) => match[1] ?? "")
+            const literals = [...source(id).matchAll(LITERAL)].map(
+              (match) => match[1] ?? ""
+            )
+            // Rendered before minifying, so it may yet be dropped. With no
+            // text to look for, the guard can't tell: refuse, never guess (#401).
+            const rendered = chunk.modules[id]?.renderedLength ?? 0
+            if (literals.length === 0 && rendered > 0) {
+              return [
+                `${chunk.fileName}: ${name} reached the bundle and has no text of 12 or more characters in double quotes, so this check can't see whether it shipped. Give it one, or keep the module out of the build`,
+              ]
+            }
+            return literals
               .filter((text) => chunk.code.includes(text) && !shared(text))
               .map((text) => `${chunk.fileName}: "${text}" from ${name}`)
           })

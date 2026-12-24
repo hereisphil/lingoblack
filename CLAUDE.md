@@ -20,6 +20,7 @@ How the project is written, for everyone:
 @.cursor/rules/browser-verification.mdc
 @.cursor/rules/git-workflow.mdc
 @.cursor/rules/commit-messages.mdc
+@.cursor/rules/untrusted-text.mdc
 
 How the owner works, in his own checkout:
 

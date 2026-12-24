@@ -31,10 +31,7 @@ function eventProject(event: unknown): unknown {
     : (event.token ?? event.api_key)
 }
 
-/**
- * Whether every event in the body is for LingoBlack's own PostHog project
- * (#397). No key set, as locally and on staging, means nothing is forwarded.
- */
+/** Whether the body holds events, and every one is for the PostHog project `projectKey` (#397). */
 export function isOwnProject(
   pathWithSearch: string,
   body: ArrayBuffer | null,

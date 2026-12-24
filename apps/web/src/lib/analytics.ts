@@ -101,10 +101,10 @@ function sdkOptions(): Partial<PostHogConfig> {
   }
 }
 
-/** The one entry the SDK may keep for its toolbar, which never loads. Nothing stays on the device. */
-function forgetToolbarLink(): void {
+/** Deletes the one entry the SDK may keep for its toolbar, which never loads. Sign-out calls it too. */
+export function forgetToolbarEntry(): void {
   try {
-    window.localStorage.removeItem("_postHogToolbarParams")
+    localStorage.removeItem("_postHogToolbarParams")
   } catch {
     // Storage is blocked, so nothing was kept.
   }
@@ -124,7 +124,7 @@ async function loadSdk(): Promise<void> {
   try {
     const { default: posthog } = await import("posthog-js")
     posthog.init(key, sdkOptions())
-    forgetToolbarLink()
+    forgetToolbarEntry()
     client = posthog
     flushQueue(posthog)
   } catch {
