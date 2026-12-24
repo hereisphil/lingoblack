@@ -33,6 +33,7 @@ import {
 } from "../db/schema"
 import { applyReviews } from "../lib/review-batch"
 import { MAX_JSON_BODY_BYTES } from "../lib/validate"
+import { REVIEW_BUDGET } from "./reviews"
 import {
   AUTHOR_ID,
   VIEWER_ID,
@@ -384,6 +385,24 @@ describe("POST /api/reviews", () => {
 
     expect(res.status).toBe(400)
     expect(await loggedRows()).toEqual([])
+  })
+
+  it("saves a body that declares its length, as a browser sends it", async () => {
+    // Without the header, the size check reads and rebuilds the body first.
+    const [cardId = ""] = await addPublishedCourse(api.db, "spanish", 1)
+    const body = JSON.stringify({ reviews: [review(cardId)] })
+
+    const res = await api.request("/api/reviews", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": String(new TextEncoder().encode(body).length),
+      },
+      body,
+    })
+
+    expect(res.status).toBe(200)
+    expect(await loggedRows()).toHaveLength(1)
   })
 
   it("accepts a JSON content type with a charset", async () => {
@@ -770,6 +789,31 @@ describe("a request sent twice", () => {
 
     expect((await savedRows()).map(progressFromRow)).toEqual([saved])
     expect(await loggedRows()).toHaveLength(1)
+  })
+
+  it("answers every copy sent at once with the saved progress, and counts it once", async () => {
+    await addPublishedCourse(api.db, "spanish", 2)
+    const sent = [review("spanish-1"), review("spanish-2", "easy")]
+
+    const answers = await Promise.all(
+      Array.from({ length: 4 }, () => post({ reviews: sent }))
+    )
+
+    expect(answers.map((res) => res.status)).toEqual([200, 200, 200, 200])
+    const bodies = await Promise.all(
+      answers.map(async (res) =>
+        submitReviewsResponseSchema.parse(await res.json())
+      )
+    )
+    const saved = (await savedRows()).map(progressFromRow)
+    for (const body of bodies) {
+      expect(body.progress).toEqual(saved)
+    }
+    expect(await loggedRows()).toHaveLength(2)
+    // Only the copy that saved spent any of the day's budget.
+    const res = await api.request("/api/history")
+    const { reviewBudget } = studyHistorySchema.parse(await res.json())
+    expect(reviewBudget.remaining).toBe(REVIEW_BUDGET.max - 2)
   })
 
   it("counts a review once when one request names it twice", async () => {

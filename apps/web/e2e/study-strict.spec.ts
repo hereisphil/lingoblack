@@ -104,6 +104,20 @@ test.describe("strict spelling", () => {
     )
   })
 
+  test("a wrong article is a miss, and the word comes back (#311)", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto(`${review}&preview=strict-article`, {
+      waitUntil: "networkidle",
+    })
+    await expect(verdict(page)).toContainText("Not quite")
+    await page.getByRole("button", { name: /Continue/ }).click()
+    await expect(answerField(page)).toBeVisible()
+    // A phone waits for a tap.
+    if (!isMobile) await expect(answerField(page)).toBeFocused()
+  })
+
   test("something added is highlighted where it was typed, never a right letter", async ({
     page,
   }) => {

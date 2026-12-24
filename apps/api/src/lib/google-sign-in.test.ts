@@ -135,9 +135,10 @@ const signUp = {
 /** Starts at `/sign-in/social`, then comes back from Google as a browser would. */
 async function roundTrip(
   body: object,
-  profile: GoogleProfile = ana
+  profile: GoogleProfile = ana,
+  env: Env = withGoogle
 ): Promise<{ start: Response; back: Response }> {
-  const start = await startGoogle(body)
+  const start = await startGoogle(body, env)
   const { url } = (await start.clone().json()) as { url: string }
   const state = new URL(url).searchParams.get("state") ?? ""
   stubGoogle(profile)
@@ -145,7 +146,7 @@ async function roundTrip(
     `/api/auth/callback/google?code=google-code&state=${encodeURIComponent(state)}`,
     { headers: { Cookie: cookiesOf(start) }, redirect: "manual" },
     null,
-    withGoogle
+    env
   )
   return { start, back }
 }
@@ -215,6 +216,9 @@ describe("starting a Google sign-in", () => {
     ["callbackURL", "https://evil.example/dashboard"],
     ["errorCallbackURL", "https://evil.example/signin"],
     ["newUserCallbackURL", "//evil.example/welcome"],
+    ["callbackURL", "/.//evil.example/dashboard"],
+    ["errorCallbackURL", "/x/..//evil.example/signin"],
+    ["newUserCallbackURL", "/%2e//evil.example/welcome"],
   ])("refuses a %s on another site", async (field, url) => {
     const res = await startGoogle({ ...signIn, [field]: url })
 
@@ -270,6 +274,37 @@ describe("signing up with Google", () => {
     })
   })
 
+  it("uses the invite up at once with account emails on, and removes the unconfirmed account", async () => {
+    const emailsOn: Env = { ...withGoogle, ACCOUNT_EMAILS: "on" }
+    await api.request(
+      "/api/auth/sign-up/email",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: TEST_ORIGIN },
+        body: JSON.stringify({
+          name: "Ana",
+          email: "typo@example.com",
+          password: "Correct-horse-battery",
+          acceptedTermsVersion: TERMS_VERSION,
+          inviteCode: testInviteCode(1),
+        }),
+      },
+      null,
+      emailsOn
+    )
+    expect(await api.db.select().from(users)).toHaveLength(1)
+
+    await roundTrip(signUp, ana, emailsOn)
+
+    const rows = await api.db.select().from(users)
+    expect(rows.map(({ email }) => email)).toEqual([ana.email])
+    const [invite] = await api.db
+      .select()
+      .from(invites)
+      .where(eq(invites.codeHash, await inviteCodeHash(testInviteCode(1))))
+    expect(invite?.claimedBy).toBe(rows[0]?.id)
+  })
+
   it("never writes the invite code itself anywhere", async () => {
     await startGoogle(signUp)
 
@@ -287,6 +322,40 @@ describe("signing up with Google", () => {
     expect(landing(back).pathname).toBe("/dashboard")
     expect(await api.db.select().from(users)).toHaveLength(1)
     expect(await api.db.select().from(sessions)).toHaveLength(2)
+  })
+
+  it("lets a learner with no password sign out everywhere else", async () => {
+    const elsewhere = cookiesOf((await roundTrip(signUp)).back)
+    const here = cookiesOf((await roundTrip(signIn)).back)
+
+    const res = await api.request(
+      "/api/auth/revoke-other-sessions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: TEST_ORIGIN,
+          Cookie: here,
+        },
+        body: "{}",
+      },
+      null,
+      withGoogle
+    )
+    expect(res.status).toBe(200)
+
+    const left = await Promise.all(
+      [elsewhere, here].map(async (cookie) => {
+        const session = await api.request(
+          "/api/auth/get-session",
+          { headers: { Cookie: cookie } },
+          null,
+          withGoogle
+        )
+        return (await session.json()) !== null
+      })
+    )
+    expect(left).toEqual([false, true])
   })
 
   it.each([
@@ -328,6 +397,37 @@ describe("signing up with Google", () => {
     expect(landing(back).searchParams.get("error")).toBe("NAME_REQUIRED")
     expect(await api.db.select().from(users)).toHaveLength(0)
   })
+
+  it.each([
+    ["off", "off"],
+    ["on", "on"],
+  ] as const)(
+    "refuses an address Google hasn't verified, with account emails %s",
+    async (_label, accountEmails) => {
+      const env: Env = { ...withGoogle, ACCOUNT_EMAILS: accountEmails }
+
+      const { back } = await roundTrip(
+        signUp,
+        { ...ana, email_verified: false },
+        env
+      )
+      await api.settle()
+
+      expect(landing(back).pathname).toBe("/signup")
+      expect(landing(back).searchParams.get("error")).toBe(
+        "GOOGLE_EMAIL_UNVERIFIED"
+      )
+      expect(cookiesOf(back)).not.toContain("session_token")
+      expect(await api.db.select().from(users)).toEqual([])
+      expect(await api.db.select().from(sessions)).toEqual([])
+      expect(api.emails).toEqual([])
+      const [invite] = await api.db
+        .select()
+        .from(invites)
+        .where(eq(invites.codeHash, await inviteCodeHash(testInviteCode(1))))
+      expect(invite).toMatchObject({ claimedAt: null, claimedBy: null })
+    }
+  )
 
   it("gives the invite back when the account can't be made", async () => {
     await roundTrip(signUp, { ...ana, name: "LingoBlack" })

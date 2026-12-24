@@ -18,12 +18,16 @@ import {
 } from "@/components/feedback-dialog"
 import { ThemeMenu } from "@/components/theme-control"
 import { useFormatters } from "@/lib/formatters"
+import { learnReturnPath } from "@/lib/session"
+import { ShortcutHint } from "./ShortcutHint"
 import { leaveFocusMode, type FocusMode } from "./use-focus-mode"
 import { useShortcutKeys } from "./use-shortcut-keys"
 
 const messages = {
   exit: "Exit",
   feedback: "Feedback",
+  // A visitor's quiet way to the sign-up form (#386). The summary asks out loud.
+  createAccount: "Create an account",
   // A toggle: its pressed state says on or off, so the name stays the same.
   sound: "Sound",
   focus: "Focus",
@@ -50,11 +54,29 @@ type SessionHeaderProps = {
   total: number
   /** Cards finished so far. */
   completed: number
-  /** The course and the word on screen, sent with a feedback note (#243). */
-  feedbackAbout: FeedbackAbout
+  account: SessionAccount
   sound: SessionSound
   focus: FocusMode
   pause: SessionPause
+}
+
+/**
+ * Who studies. A learner sends feedback about the course and the word on screen (#243), and exits to the dashboard.
+ * A visitor on the first words (#386) exits to the course's page, and a quiet link to sign-up stands where Feedback does.
+ */
+type SessionAccount =
+  | { visitor: false; feedbackAbout: FeedbackAbout }
+  | { visitor: true; courseId: string }
+
+/** Where Exit and Esc lead. Spread it into a `<Link>` or `navigate`. */
+type ExitLink =
+  | { to: "/dashboard" }
+  | { to: "/courses/$courseId"; params: { courseId: string } }
+
+function exitLink(visitorCourseId: string | null): ExitLink {
+  return visitorCourseId === null
+    ? { to: "/dashboard" }
+    : { to: "/courses/$courseId", params: { courseId: visitorCourseId } }
 }
 
 /** Pausing hides the card and stops the clock until the learner resumes (#134). */
@@ -76,7 +98,7 @@ type SessionSound = {
 /** An Esc this soon after the browser ends full screen on its own is the key that ended it. */
 const ESC_AFTER_FULL_SCREEN_MS = 500
 
-function useExitOnEscape(): void {
+function useExitOnEscape(visitorCourseId: string | null): void {
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -111,7 +133,7 @@ function useExitOnEscape(): void {
         return
       }
       if (event.timeStamp - leftFullScreenAt < ESC_AFTER_FULL_SCREEN_MS) return
-      void navigate({ to: "/dashboard" })
+      void navigate(exitLink(visitorCourseId))
     }
 
     document.addEventListener("fullscreenchange", onFullScreenChange)
@@ -120,20 +142,21 @@ function useExitOnEscape(): void {
       document.removeEventListener("fullscreenchange", onFullScreenChange)
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [navigate])
+  }, [navigate, visitorCourseId])
 }
 
 export function SessionHeader({
   title,
   total,
   completed,
-  feedbackAbout,
+  account,
   sound,
   focus,
   pause,
 }: SessionHeaderProps): JSX.Element {
   const { plural } = useFormatters()
-  useExitOnEscape()
+  const visitorCourseId = account.visitor ? account.courseId : null
+  useExitOnEscape(visitorCourseId)
   useShortcutKeys({
     ...(focus.available ? { f: focus.toggle, F: focus.toggle } : {}),
     ...(pause.available ? { p: pause.toggle, P: pause.toggle } : {}),
@@ -144,14 +167,14 @@ export function SessionHeader({
 
   return (
     // The root's scroll padding keeps focused and scrolled-to content out from under this header (WCAG 2.4.11).
-    <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 [:root:has(&)]:scroll-pt-32 md:[:root:has(&)]:scroll-pt-24">
+    <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 [:root:has(&)]:scroll-pt-32 lg:[:root:has(&)]:scroll-pt-24 sideways:[:root:has(&)]:scroll-pt-24">
       {/*
-        Below md, two rows: Exit and Theme, then the title and progress at full width, so the title isn't squeezed.
-        From md up, one row: a centered column the width of the card (max-w-xl) holds the progress, so it stays short and lines up with the card.
+        Two rows below lg, so the title isn't squeezed. One row from lg, and on a phone held sideways, where controls are icons.
+        Why: docs/product-ux.md, "Keyboard shortcuts on screen". From lg the middle column is the card's width, so they line up.
       */}
-      <div className="grid grid-cols-[auto_auto] items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-6 md:grid-cols-[1fr_minmax(0,36rem)_1fr] md:justify-normal md:gap-6">
+      <div className="grid grid-cols-[auto_auto] items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-6 lg:grid-cols-[1fr_minmax(0,36rem)_1fr] lg:justify-normal lg:gap-6 sideways:grid-cols-[auto_minmax(0,1fr)_auto] sideways:justify-normal sideways:gap-4 sideways:px-4">
         <Link
-          to="/dashboard"
+          {...exitLink(visitorCourseId)}
           // In focus mode Esc leaves focus mode first.
           aria-keyshortcuts={focus.on ? undefined : "Escape"}
           className={cn(
@@ -161,24 +184,21 @@ export function SessionHeader({
         >
           <X aria-hidden="true" className="size-5" />
           {/* Visually hidden on phones so the control is icon-only, but still names the link. */}
-          <span className="sr-only sm:not-sr-only">{messages.exit}</span>
+          <span className="sr-only sm:not-sr-only sideways:sr-only">
+            {messages.exit}
+          </span>
           {focus.on ? null : (
-            <kbd
-              aria-hidden="true"
-              className="hidden rounded border border-border px-1.5 font-sans text-sm font-medium text-muted-foreground group-hover/button:inline group-focus-visible/button:inline"
-            >
-              {messages.exitKey}
-            </kbd>
+            <ShortcutHint shortcut={messages.exitKey} placement="header" />
           )}
         </Link>
         {/* Below 640 px Pause sits here, beside the progress: the top row has no room left at 320 px (#134). */}
-        <div className="col-span-2 row-start-2 flex min-w-0 items-center gap-2 md:col-span-1 md:col-start-2 md:row-start-1">
+        <div className="col-span-2 row-start-2 flex min-w-0 items-center gap-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 sideways:col-span-1 sideways:col-start-2 sideways:row-start-1">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
               <h1 className="truncate font-heading text-base font-semibold">
                 {title}
               </h1>
-              <p className="shrink-0 text-sm text-muted-foreground tabular-nums">
+              <p className="shrink-0 text-sm text-muted-foreground tabular-nums sideways:shrink">
                 {plural(remaining, messages.remaining)}
               </p>
             </div>
@@ -205,7 +225,7 @@ export function SessionHeader({
             <PauseToggle pause={pause} className="sm:hidden" />
           ) : null}
         </div>
-        <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-1 justify-self-end md:col-start-3">
+        <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-1 justify-self-end lg:col-start-3 sideways:col-start-3">
           {pause.available ? (
             <PauseToggle pause={pause} className="max-sm:hidden" />
           ) : null}
@@ -214,22 +234,36 @@ export function SessionHeader({
           {/* Focus mode keeps only what studying needs: Feedback and Theme step aside. */}
           {focus.on ? null : (
             <>
-              <FeedbackDialog
-                about={feedbackAbout}
-                trigger={
-                  <Button
-                    variant="ghost"
-                    size="touch"
-                    className="max-w-32 gap-1.5 px-2 py-1 text-start text-sm leading-tight font-semibold"
-                  />
-                }
-                triggerContent={
-                  <>
-                    <MessageSquare aria-hidden="true" />
-                    {messages.feedback}
-                  </>
-                }
-              />
+              {account.visitor ? (
+                // Sign-up returns to the course's learn session, as the course page's Start learning does (#174).
+                <Link
+                  to="/signup"
+                  search={{ redirect: learnReturnPath(account.courseId) }}
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "touch" }),
+                    "max-w-32 px-2 py-1 text-start text-sm leading-tight font-semibold"
+                  )}
+                >
+                  {messages.createAccount}
+                </Link>
+              ) : (
+                <FeedbackDialog
+                  about={account.feedbackAbout}
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="touch"
+                      className="max-w-32 gap-1.5 px-2 py-1 text-start text-sm leading-tight font-semibold"
+                    />
+                  }
+                  triggerContent={
+                    <>
+                      <MessageSquare aria-hidden="true" />
+                      {messages.feedback}
+                    </>
+                  }
+                />
+              )}
               {/* Same "Theme" menu as the app's phone header, so it reads the same everywhere. */}
               <ThemeMenu placement="topBar" />
             </>
@@ -257,21 +291,16 @@ function PauseToggle({
       aria-keyshortcuts="P"
       onClick={pause.toggle}
       className={cn(
-        "relative max-w-32 min-w-11 shrink-0 gap-1.5 px-3 py-1 text-start text-sm leading-tight font-semibold sm:px-2",
+        "max-w-32 min-w-11 shrink-0 gap-1.5 px-3 py-1 text-start text-sm leading-tight font-semibold sm:px-2",
         className
       )}
     >
       <Icon aria-hidden="true" />
       {/* Icon only on phones, as Sound is. */}
-      <span className="sr-only sm:not-sr-only">
+      <span className="sr-only sm:not-sr-only sideways:sr-only">
         {pause.on ? messages.resume : messages.pause}
       </span>
-      <kbd
-        aria-hidden="true"
-        className="pointer-events-none absolute top-full left-1/2 mt-1 hidden -translate-x-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-sm font-medium text-muted-foreground opacity-0 transition-opacity group-hover/button:opacity-100 group-focus-visible/button:opacity-100 motion-reduce:transition-none pointer-fine:block"
-      >
-        {messages.pauseKey}
-      </kbd>
+      <ShortcutHint shortcut={messages.pauseKey} placement="header" />
     </Button>
   )
 }
@@ -289,12 +318,14 @@ function SoundToggle({ sound }: { sound: SessionSound }): JSX.Element {
     >
       <Icon aria-hidden="true" />
       {/* Icon only on phones, as Exit is, so the top row still fits at 375 px. */}
-      <span className="sr-only sm:not-sr-only">{messages.sound}</span>
+      <span className="sr-only sm:not-sr-only sideways:sr-only">
+        {messages.sound}
+      </span>
     </Button>
   )
 }
 
-/** Puts the session in full screen, or takes it out. Its key shows below it on hover, so nothing beside it moves. */
+/** Puts the session in full screen, or takes it out. */
 function FocusToggle({ focus }: { focus: FocusMode }): JSX.Element {
   const Icon = focus.on ? Minimize : Maximize
   return (
@@ -304,22 +335,21 @@ function FocusToggle({ focus }: { focus: FocusMode }): JSX.Element {
       aria-keyshortcuts={focus.on ? "Escape F" : "F"}
       onClick={focus.toggle}
       className={cn(
-        "relative max-w-32 min-w-11 gap-1.5 px-3 py-1 text-start text-sm leading-tight font-semibold sm:px-2",
+        "max-w-32 min-w-11 gap-1.5 px-3 py-1 text-start text-sm leading-tight font-semibold sm:px-2",
         // Focus mode is for a desktop screen: a phone's top row has no room for it beside Feedback and Theme.
-        !focus.on && "max-sm:hidden"
+        // Leaving, the header has fewer controls, so the longer label fits beside its key.
+        focus.on ? "md:max-w-44" : "max-sm:hidden"
       )}
     >
       <Icon aria-hidden="true" />
       {/* Icon only on phones, as Sound is. */}
-      <span className="sr-only sm:not-sr-only">
+      <span className="sr-only sm:not-sr-only sideways:sr-only">
         {focus.on ? messages.leaveFocus : messages.focus}
       </span>
-      <kbd
-        aria-hidden="true"
-        className="pointer-events-none absolute top-full left-1/2 mt-1 hidden -translate-x-1/2 rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-sm font-medium text-muted-foreground opacity-0 transition-opacity group-hover/button:opacity-100 group-focus-visible/button:opacity-100 motion-reduce:transition-none pointer-fine:block"
-      >
-        {focus.on ? messages.exitKey : messages.focusKey}
-      </kbd>
+      <ShortcutHint
+        shortcut={focus.on ? messages.exitKey : messages.focusKey}
+        placement="header"
+      />
     </Button>
   )
 }

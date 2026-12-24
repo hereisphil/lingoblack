@@ -2,7 +2,7 @@
 
 **Related:** [seo.md](./seo.md) · [marketing.md](./marketing.md) · [analytics.md](./analytics.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · issue #214 · issue #212 · issue #213 · issue #211 · issue #178 · issue #175
 
-**Status:** decided 2026-11-28, not built yet. The work is tracked in #214.
+**Status:** decided 2026-11-28. Built on 2026-12-23: the description constant, the README's opening, and the gate Worker's count of AI agents. The rest is tracked in #214.
 
 How LingoBlack gets named, cited and described correctly when a learner asks an AI assistant instead of a search engine, and how an AI agent that visits the site gets something it can read. Covers the questions we test, what changes on the site, what changes off it, Cloudflare's Search for Agents, and how results are measured by hand at 0 USD.
 
@@ -20,7 +20,7 @@ This plan adds to [seo.md](./seo.md) and [marketing.md](./marketing.md). It does
 | The questions | 20 prompts, written the way a learner talks to an assistant: 16 discovery prompts across the four searchers from [seo.md](./seo.md), and 4 branded prompts that are checked for accuracy and kept out of the score |
 | How it is measured | By hand, once a month, in each engine's free app: 100 answers, logged in a table. Plus the free first-party reports (Bing's AI Performance report, Search Console) and PostHog referrers (#211) |
 | Paid AEO tools | None. The cheapest plan of the vendor whose checklist this plan borrows from is 144 USD a month |
-| AI crawlers | Allowed. Search and user-request bots must be. Training bots are recommended to be, and stay the owner's call |
+| AI crawlers | Allowed, training bots included (the owner, 2026-12-23). Search and user-request bots must be |
 | On the site | One set of facts on `/about`, one description used everywhere, answers and sources in the new pages, and a count of AI agent visits in the gate Worker |
 | Cloudflare Search for Agents | Turn it on when LingoBlack has a domain on Cloudflare (#175). It is on every plan, Free included, but it needs a zone, so it can't run on `workers.dev` |
 | `llms.txt` and special AI markup | Still no ([seo.md](./seo.md)). No engine's documentation asks for either |
@@ -60,7 +60,7 @@ The last row is the odd one. The most readable thing LingoBlack serves to a mach
 Other facts that matter here:
 
 - **`robots.txt` doesn't exist yet** (#212, Stage 1). With no robots file, every bot is allowed by default, so the plan in [seo.md](./seo.md) (allow everything) changes nothing for AI crawlers. It only makes it explicit.
-- **The public README disagrees with the product.** The repository is public. Its first paragraph says learners "write and share their own mnemonics" and that a session shows "a community mnemonic". Neither is built (#187). The landing page has the same problem and #212 fixes it there. An engine that reads either one repeats a feature LingoBlack doesn't have.
+- **The public README disagreed with the product,** and no longer does: its opening is the description below, and a test keeps the two the same (2026-12-23). The repository is public. Its first paragraph said learners "write and share their own mnemonics" and that a session shows "a community mnemonic". Neither is built (#187). The landing page has the same problem and #212 fixes it there. An engine that reads either one repeats a feature LingoBlack doesn't have.
 - **No answer baseline exists for discovery.** Nobody has asked the five engines the 16 discovery questions yet. That is Stage 0. The four branded questions were asked on 2026-12-22 ([aeo-log.md](./aeo-log.md)). The expected result for a brand-new product is zero mentions, and the useful part is who gets recommended instead and which pages get cited.
 - **The name is unchecked.** Whether "LingoBlack" already means something else to a search engine is an open question in [seo.md](./seo.md). For an answer engine the risk is sharper: it may describe a different LingoBlack with full confidence. The same check applied to the new name, LingoBlack (#215). Asked on 2026-12-22, three of four engines found the right product, and none described the musician as the product ([aeo-log.md](./aeo-log.md)).
 - **Sign-up is invite-only (#191).** An honest recommendation today reads "it's in an invite-only beta". During the beta the goal is to be described correctly, not to be recommended widely.
@@ -87,7 +87,7 @@ Three points that shape the plan:
 
 ### Training crawlers: allow them
 
-[seo.md](./seo.md) leaves "block GPTBot and ClaudeBot?" as the owner's call. This plan recommends allowing them, and it is still the owner's call.
+The owner decided on 2026-12-23 to allow GPTBot and ClaudeBot, as this plan recommended. `robots.txt` already allows everything, so nothing changed.
 
 - What a model says with no web search comes from its training data. A product that isn't in it doesn't exist to that model.
 - The course content is already CC BY 4.0, which permits reuse.
@@ -214,7 +214,7 @@ Rules:
 
 ### One description, everywhere
 
-One sentence and one paragraph, held as a constant next to the brand name in `apps/web/src/lib/seo.ts`, and pasted unchanged wherever LingoBlack is described.
+One sentence and one paragraph, held as the constant `BRAND_DESCRIPTION` next to the brand name in `apps/web/src/lib/seo.ts`, and pasted unchanged wherever LingoBlack is described. A test in `seo.test.ts` fails when the constant, this doc and the README's opening stop saying the same thing. The long one opens by saying the short one again, so the README has the short one and then the rest of the long one.
 
 ```text
 Short:  LingoBlack is a free web app for learning vocabulary with mnemonics
@@ -241,14 +241,31 @@ What these rules are not: writing for a model. Google says there is no need to "
 
 ### Counting AI agents
 
-The site can't see who reads it today: a static asset request never runs the Worker, so it leaves no log. Once the gate Worker runs first for page requests (#212, Stage 2), it can count.
+Built on 2026-12-23 in `apps/gate/src/agents.ts`. A static file never runs the Worker, so it leaves no line. A page and `/api/*` do (#212, Stage 2).
 
-- **Log one line per page request from a known AI agent:** the bot's name, its kind (training, search or user request), the path and the status. No IP address and no full user agent string. A bot is not a person, but the habit of logging less is the same one as in [analytics.md](./analytics.md).
-- **The list of names** is one typed constant, taken from each vendor's bot page: GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, bingbot, Googlebot.
-- **Two paths are counted for any caller:** `/llms.txt` and `/.well-known/search`. Requests for them are free evidence of whether anything is looking, before building either.
+- **One log line per request from a known AI agent:** the agent's name, its kind (training, search or user request), the path and the status. No IP address and no user agent string. A bot is not a person, but the habit of logging less is the same one as in [analytics.md](./analytics.md).
+- **The path has no query string,** which may hold a token. Under `/api` only the public catalog is named, and every other route is written `/api/*`. The catalog is named because a bot that asks for `/api/catalog` after a course page runs JavaScript (see Open questions).
+- **The list of names** is one typed constant, `AI_AGENTS`, each with the vendor's own page it was read from: GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Googlebot, Google-Agent, bingbot. Google-Agent was added on 2026-12-23: Google's page on user-triggered fetchers lists it as the agent that browses when a user asks. A name goes in only from its vendor's page.
+- **Two paths are counted for any caller:** `/llms.txt` and `/.well-known/search`. Requests for them are free evidence of whether anything is looking, before building either. Their line names no agent unless the caller is a listed one.
 - **A user agent string can be faked.** These are counts to watch a trend, not proof.
+- **The count costs nothing and changes nothing.** It runs after the answer is made, reads the user agent and the path, and makes no request and no write of its own. Staging counts too, and still answers 401 without its password.
 
-After the domain exists, Cloudflare's AI Crawl Control shows the same thing at the edge (see Stage 4).
+A line looks like this:
+
+```text
+{ event: "aeo_request", agent: "GPTBot", kind: "training", path: "/courses", status: 200 }
+{ event: "aeo_request", path: "/llms.txt", status: 404 }
+```
+
+**Where to read it.** Live, while the command runs:
+
+```bash
+bun run --cwd apps/gate wrangler tail --env="" --search aeo_request
+```
+
+Nothing stores the lines yet ([maintenance-plan.md](./maintenance-plan.md), "Known gaps"), so this is a look, not a 30-day count. Keeping them means turning on Workers Logs for the gate: `"observability": { "enabled": true, "logs": { "invocation_logs": false } }` in `apps/gate/wrangler.jsonc`. The free plan keeps 3 days and 200,000 lines a day. That is the owner's call, and it was left out on purpose: check first what Cloudflare adds to a stored line by itself, because a request's address or user agent in that metadata would undo the rule above.
+
+Cloudflare's AI Crawl Control shows the same thing at the edge, for the past 24 hours on the free plan (see Stage 4).
 
 ### Markdown for agents: try it, then decide
 
@@ -322,7 +339,7 @@ All 20 prompts, on all five engines, in each engine's free app: 100 answers, abo
 
 Rules that keep the runs comparable:
 
-1. **A fresh, signed-out or temporary chat for every prompt,** so earlier questions and saved memory don't steer the answer.
+1. **A fresh, signed-out or temporary chat for every prompt,** so earlier questions and saved memory don't steer the answer. Perplexity is the exception: it doesn't answer without an account, so it runs in incognito on the owner's free one. It still knew who was asking on 2026-12-23 ([aeo-log.md](./aeo-log.md)), so its rows are marked as signed in. Before the scored prompts, look for a way to turn that off. If there is none, count its "recommended" apart, since it may favor the owner's own app.
 2. **Web search on,** where the app has a switch. The run is also done once with it off for the four branded prompts, to see what the model knows by itself.
 3. **The prompt is pasted exactly.** No follow-up question.
 4. **One run is a sample.** The same prompt can give a different answer an hour later. A single month proves little. The trend over three or more does.
@@ -348,10 +365,13 @@ The score is three plain counts out of 80 (16 discovery prompts on 5 engines): m
 | Question | Measured by | Where |
 | --- | --- | --- |
 | Does Copilot cite LingoBlack's pages, and for what? | Total citations, cited pages, and "grounding queries" (the phrases the AI used to retrieve content) | Bing Webmaster Tools, AI Performance report. A public preview since February 2026 |
-| Does Google's AI show LingoBlack? | Google's guide names a "Generative AI performance report". Its older AI features page says this traffic is counted inside the normal Performance report | Search Console. Which one LingoBlack gets is to see |
+| Does Google's AI show LingoBlack? | Clicks, impressions and average CTR in AI Overviews and AI Mode, with a separate report for Discover. Clicks and CTR were added on 2026-12-01 ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights)). The same traffic is also counted inside the normal Performance report | Search Console, Generative AI performance report. Open to every property since 2026-08-31 ([Google](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports)) |
+| Which topics bring Google's AI to LingoBlack? | Query groups, each with its impressions and its impression share: how often the AI answers for that group link to LingoBlack, in five ranges from 0-20% to 80-100% ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01) | Search Console, Insights report, "Generative AI features" card. Rolling out to some properties first |
 | Do people arrive from an assistant? | Visits by referrer (`chatgpt.com`, `perplexity.ai`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`) and by `utm_source=chatgpt.com`, through to `session_started` | PostHog (#211) |
-| Which AI agents visit, and what do they ask for? | The gate Worker's count by bot name and kind | Workers Logs, then AI Crawl Control after the domain |
+| Which AI agents visit, and what do they ask for? | The gate Worker's count by bot name and kind | `wrangler tail` on the gate, Workers Logs once the owner turns them on, and AI Crawl Control |
 | Does anything call the search endpoint? | Requests to `/.well-known/search` | The Worker's count, then AI Search's own usage figures |
+
+**A blank report in Search Console isn't a fault.** The site was verified on 2026-12-23, so expect little or no data at first. The generative AI report stays away until a property has enough impressions in AI features, and Google gives no number ([help page](https://support.google.com/webmasters/answer/16984139), read 2026-12-23). Impression share shows only for a query group with more than 100 impressions ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01). Google never shows the single queries.
 
 The URL scrubbing in [analytics.md](./analytics.md) keeps `utm_*` parameters, so ChatGPT's tag survives it. Some assistants send no referrer at all, and those visits count as direct. The number is a floor.
 
@@ -387,22 +407,22 @@ Five stages. Stage 0 needs nothing. Each later stage names what it waits on.
 
 - **Run the 20 prompts on the five engines** and start `aeo-log.md`.
 - **Check the name.** "What is LingoBlack?" on each engine, alongside the search check in #212. Record what else the name means, if anything.
-- **Write the description** (short and long) and fix the root `README.md` and the repository description to match it. The README stops promising community mnemonics.
+- **Write the description** (short and long) and fix the root `README.md` and the repository description to match it. The README stops promising community mnemonics. Done for the README on 2026-12-23. The repository description is a GitHub setting, set by the owner to the short description.
 
 ### Stage 1: facts and answers (web app, with #212 Stage 1 and Content)
 
 - **`robots.txt`** from [seo.md](./seo.md), unchanged: everything allowed. No AI bot is named, because none is blocked.
-- **The description constant** in `apps/web/src/lib/seo.ts`.
+- **The description constant** in `apps/web/src/lib/seo.ts`. Built on 2026-12-23.
 - **At a glance** on `/about`, with word counts from the catalog.
 - **The three writing rules** applied to `/about`, `/alternatives/*` and `/blog/*` as each is written.
 - **The landing page copy** in #212 already removes the claims an engine would repeat.
 
 ### Stage 2: see the agents (gate Worker, with #212 Stage 2)
 
-- **Count AI agent page requests** by name and kind, plus any request for `/llms.txt` or `/.well-known/search`.
+- **Count AI agent page requests** by name and kind, plus any request for `/llms.txt` or `/.well-known/search`. Built on 2026-12-23.
 - **Real 404s** (#212) also end the soft 404 on those two paths.
-- **Test:** a request with a known bot's user agent is counted once, with no IP address in the log line. An unknown agent isn't counted as a bot.
-- **Decide on Markdown** after 30 days of counts.
+- **Test:** a request with a known bot's user agent is counted once, with no IP address in the log line. An unknown agent isn't counted as a bot. Staging still answers 401 without its password. In `apps/gate/src/agents.test.ts`.
+- **Decide on Markdown** after 30 days of counts. The 30 days start when the lines are stored.
 
 ### Stage 3: content in the first response (Phase 3, decided in #178)
 
@@ -462,17 +482,19 @@ Not planned here. It is the change that matters most for answer engines, because
 | Does Search for Agents work on a Worker's custom domain, and does its rendered mode read the app? | Try it in Stage 4 |
 | Can the search endpoint be rate limited, and what happens past 1,000 queries on the Free plan? | Cloudflare's docs don't say. Ask or test before moving to a paid plan |
 | Do the `agent:*` meta tags reach a page served by a Worker? | Check the HTML in Stage 4 |
-| Which report does Search Console show for AI features? | Open it once the site is verified (#212) |
-| Allow the training crawlers? | Owner's call. This plan recommends yes |
+| Which report does Search Console show for AI features? | Answered 2026-12-23: the Generative AI performance report, for clicks, impressions and CTR, and the Insights report for query groups and impression share ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01). What they show for LingoBlack is recorded in #214 |
+| Verify the owner's X profile in Search Console, as a platform property? | Decided 2026-12-23: yes. The owner added it the same day, and Search Console shows him as its verified owner. It shows how the X posts do in Google, not on X, and had no data yet that day. Google's own screen asks only for basic profile info, like the username and follower count. What X's login grants is not recorded, and Google's help pages don't say ([help page](https://support.google.com/webmasters/answer/34592), read 2026-12-23) |
+| Allow the training crawlers? | Answered 2026-12-23: yes |
 | How long do engines take to pick up a change? | The log, over several months. Only OpenAI gives a figure, and only for `robots.txt` (about 24 hours) |
 
 ---
 
 ## Sources
 
-Read on 2026-11-28.
+Read on 2026-11-28. The crawler pages were read again on 2026-12-23 for the list in `apps/gate/src/agents.ts`, with Google's [user-triggered fetchers](https://developers.google.com/search/docs/crawling-indexing/google-user-triggered-fetchers) and Bing's [bingbot user agent post](https://blogs.bing.com/webmaster/april-2022/Announcing-user-agent-change-for-Bing-crawler-bingbot).
 
 - Google Search Central: [Optimizing your website for generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features), [common crawlers](https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers)
+- Google Search Console, read on 2026-12-23: [clicks, query groups and impression share](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) (2026-12-01), [the generative AI performance reports](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports) (2026-06-03, updated 2026-08-31), help pages on [the generative AI report](https://support.google.com/webmasters/answer/16984139), [the Insights report](https://support.google.com/webmasters/answer/16308503), [platform properties](https://support.google.com/webmasters/answer/17148418) and [adding a property](https://support.google.com/webmasters/answer/34592)
 - Crawler documentation: [OpenAI](https://developers.openai.com/api/docs/bots), [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Perplexity](https://docs.perplexity.ai/guides/bots), [Anthropic's subprocessors](https://trust.anthropic.com/subprocessors), [OpenAI publishers and developers FAQ](https://help.openai.com/en/articles/12627856-publishers-and-developers-faq) (search preview only)
 - Bing: [AI Performance in Bing Webmaster Tools](https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview)
 - Cloudflare: [Search for Agents changelog](https://developers.cloudflare.com/changelog/post/2026-11-25-search-for-agents/), [blog post](https://blog.cloudflare.com/search-for-agents), [how-to](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/), [website data source](https://developers.cloudflare.com/ai-search/configuration/data-source/website/), [AI Search limits and pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/), [AI Crawl Control](https://developers.cloudflare.com/ai-crawl-control/), [AI crawler and agent access policies](https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/), [managed robots.txt](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/), [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/), [single-page application routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/), [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)

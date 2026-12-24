@@ -42,7 +42,10 @@ export default defineConfig(({ command }) => {
         deny: [
           ".env",
           ".env.*",
-          "*.{crt,pem}",
+          "*.{crt,pem,key,p12,pfx,cer,der}",
+          ".npmrc",
+          ".yarnrc.yml",
+          "*.local",
           "**/.git/**",
           ".dev.vars",
           ".dev.vars.*",

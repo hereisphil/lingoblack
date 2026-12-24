@@ -8,6 +8,8 @@ import { cn } from "@workspace/ui/lib/utils"
 import { FormField } from "@/components/form-field"
 import { FormRefusal } from "@/components/form-refusal"
 import { resetPassword } from "@/lib/auth"
+import { confirmedPath } from "@/lib/confirm-email"
+import { safeReturnPath } from "@/lib/session"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 import { AuthFrame, authLinkClass } from "./-components/AuthFrame"
 import { pageHead } from "@/lib/seo"
@@ -17,6 +19,8 @@ type ResetSearch = {
   token?: string | undefined
   /** Set by the API instead when the link had expired or was used. */
   error?: string | undefined
+  /** Where a new learner was going, when the link also confirms their email (#393). */
+  redirect?: string | undefined
 }
 
 // The reset email's link lands here with its token (#175).
@@ -28,6 +32,7 @@ export const Route = createFileRoute("/_auth/reset-password")({
         ? search.token
         : undefined,
     error: typeof search.error === "string" ? search.error : undefined,
+    redirect: safeReturnPath(search.redirect),
   }),
   component: ResetPassword,
 })
@@ -39,7 +44,7 @@ const messages = {
   submit: "Save new password",
   submitting: "Saving…",
   doneTitle: "Your password is changed",
-  done: "We signed you out on every device. Sign in with your new password.",
+  done: "We signed you out on every device and removed any passkeys. Sign in with your new password.",
   signIn: "Sign in",
   badTitle: "That link doesn't work",
   bad: "It may have expired, or it was already used.",
@@ -57,9 +62,9 @@ type Field = "newPassword"
 const reducer = createFormReducer<Field>(validateWith(resetPasswordSchema))
 
 function ResetPassword(): JSX.Element {
-  const { token, error } = Route.useSearch()
+  const { token, error, redirect } = Route.useSearch()
   if (token === undefined || error !== undefined) return <BadLink />
-  return <ResetForm token={token} />
+  return <ResetForm token={token} returnTo={redirect} />
 }
 
 function BadLink(): JSX.Element {
@@ -77,7 +82,13 @@ function BadLink(): JSX.Element {
   )
 }
 
-function ResetForm({ token }: { token: string }): JSX.Element {
+function ResetForm({
+  token,
+  returnTo,
+}: {
+  token: string
+  returnTo: string | undefined
+}): JSX.Element {
   const { state, dispatch, submit, busy, fieldErrors } = useAuthForm(
     reducer,
     { newPassword: "" },
@@ -95,7 +106,15 @@ function ResetForm({ token }: { token: string }): JSX.Element {
         <p role="status" className="text-base">
           {messages.done}
         </p>
-        <Link to="/signin" className={linkButtonClass}>
+        <Link
+          to="/signin"
+          search={{
+            // Through the confirmed page, which adds a new learner's course.
+            redirect:
+              returnTo === undefined ? undefined : confirmedPath(returnTo),
+          }}
+          className={linkButtonClass}
+        >
           {messages.signIn}
         </Link>
       </AuthFrame>

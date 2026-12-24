@@ -6,8 +6,8 @@ const messages = {
 } as const
 
 /**
- * A button's shortcut key, shown on hover or keyboard focus and only with a mouse or trackpad.
- * Absolutely placed so the label never shifts: the button needs `relative`.
+ * A button's key, always shown with a mouse or trackpad and never on touch (#314). It takes the label's color, so it
+ * reads on every button. Why it looks and sits as it does: docs/product-ux.md, "Keyboard shortcuts on screen".
  */
 export function ShortcutHint({
   shortcut,
@@ -15,17 +15,24 @@ export function ShortcutHint({
 }: {
   /** The key: a digit, or a letter like P. Left out, the key is Enter. */
   shortcut?: string | undefined
-  /** `below` is for an icon button, which has no room for the key beside its icon. */
-  placement?: "inside" | "below"
+  /**
+   * `outside` goes after an icon button, in a `relative` wrapper of the button's size, and adds no height.
+   * `header` and `dock` leave the key out where it would squeeze the labels: a window under 768 px or under 480 px tall, a dock under 28rem.
+   */
+  placement?: "inside" | "outside" | "header" | "dock"
 }): JSX.Element {
   return (
     <kbd
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute hidden rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-sm font-medium text-muted-foreground opacity-0 transition-opacity group-hover/button:opacity-100 group-focus-visible/button:opacity-100 motion-reduce:transition-none pointer-fine:block",
-        placement === "inside"
-          ? "end-3"
-          : "top-full left-1/2 mt-1 -translate-x-1/2"
+        "pointer-events-none hidden rounded border border-current/40 px-1.5 text-center font-sans text-sm font-semibold tabular-nums",
+        placement === "header"
+          ? "md:pointer-fine:block sideways:hidden"
+          : placement === "dock"
+            ? "justify-self-end @md:pointer-fine:block"
+            : "pointer-fine:block",
+        placement === "outside" &&
+          "absolute start-full top-1/2 ms-2 -translate-y-1/2"
       )}
     >
       {shortcut ?? messages.enterKey}

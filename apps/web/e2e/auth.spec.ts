@@ -658,6 +658,28 @@ test.describe("signing out", () => {
     await expect(page).toHaveURL(/\/signin\?redirect=%2Fdashboard/)
   })
 
+  test("clears what the browser kept for the learner, and keeps the theme (#401)", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard", { waitUntil: "networkidle" })
+    await page.evaluate(() => {
+      localStorage.setItem("lingoblack.mnemonic-choice", '{"casa":"m1"}')
+      localStorage.setItem("lingoblack.next-course-dismissed", '["spanish"]')
+      localStorage.setItem("theme", "dark")
+    })
+
+    await page
+      .getByRole("button", { name: /^Account menu, Ana/ })
+      .filter({ visible: true })
+      .click()
+    await page.getByRole("menuitem", { name: "Sign out" }).click()
+
+    await expect(page).toHaveURL(/\/$/)
+    await expect
+      .poll(() => page.evaluate(() => Object.keys(localStorage).sort()))
+      .toEqual(["theme"])
+  })
+
   test("from the homepage's header, stays on the homepage signed out (#292)", async ({
     page,
   }) => {

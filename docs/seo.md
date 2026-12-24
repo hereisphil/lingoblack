@@ -2,7 +2,7 @@
 
 **Related:** [analytics.md](./analytics.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · [i18n.md](./i18n.md) · [product-ux.md](./product-ux.md) · issue #212 · issue #178 · issue #213 · issue #214
 
-**Status:** decided 2026-11-27. Stages 1 and 2 are built (2026-12-22): the metadata table, a `head` on every route, `robots.txt` and the site-wide tags, then each page's tags and status in the first response, `/sitemap.xml` and the JSON-LD. Stage 4 is tracked in #212.
+**Status:** decided 2026-11-27. Stages 1 and 2 are built (2026-12-22): the metadata table, a `head` on every route, `robots.txt` and the site-wide tags, then each page's tags and status in the first response, `/sitemap.xml` and the JSON-LD. Stage 4 has started: Google and Bing both have the site and its sitemap (2026-12-23). The rest is tracked in #212.
 
 How LingoBlack gets found by the people it is built for: serious adult language learners who want mnemonics and spaced repetition. Covers the keywords, the metadata, the content changes, and how results are measured, on more than one search engine.
 
@@ -243,6 +243,7 @@ None has an entry in the table yet. A page gets its entry in the pull request th
 | Page | How | Why |
 | --- | --- | --- |
 | `/dashboard`, `/settings`, `/study/*` | `noindex`, set in the route's `head` | Signed-in pages. A crawler only ever sees the sign-in redirect |
+| `/first-words/*` | `noindex`, set in the route's `head` | A visitor's first round of a course (#386). A session, not a page to land on from a search. The course's own page is the one to find |
 | `/signup` | `noindex` | The only way in is a course's **Start learning** (#198) |
 | `/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password` | `noindex` | Steps of an email link. Nobody should land on one from a search |
 | `/profile`, `/settings/{course}` | `noindex` | Signed-in pages, like the dashboard |
@@ -265,7 +266,7 @@ Allow: /
 Sitemap: https://{host}/sitemap.xml
 ```
 
-Everything is allowed, including the AI search crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot). Whether to block the training-only crawlers (GPTBot, ClaudeBot) is an open question below.
+Everything is allowed, including the AI search crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot) and the training-only crawlers (GPTBot, ClaudeBot). The owner decided the last part on 2026-12-23 ([aeo.md](./aeo.md#training-crawlers-allow-them)).
 
 ### `sitemap.xml`
 
@@ -430,8 +431,8 @@ Not planned here. #178 decided (2026-12-11) that every public page becomes a sta
 
 ### Stage 4: tell the search engines (needs the owner, and best after the domain)
 
-- **Google Search Console.** The URL-prefix property `https://lingoblack.com/` was added on 2026-12-22 and its ownership file is in `apps/web/public` (`google6ea93807625fe9be.html`). It is not verified yet: the owner presses Verify once the file is live on production, then submits the sitemap. The file has to stay for as long as the property does. The plan before the domain: a URL-prefix property can be verified with an HTML file in `apps/web/public` or a meta tag, so it likely works on the `workers.dev` address today. Google's docs don't mention `workers.dev` either way, so this is to try. A Domain property needs DNS, which waits for the real domain (#175 buys it). Then submit the sitemap and use URL Inspection to see the page as Google rendered it.
-- **Bing Webmaster Tools.** Import the site from Search Console, which verifies it and brings the sitemap. Data shows after about 48 hours.
+- **Google Search Console. Done on 2026-12-23.** The URL-prefix property `https://lingoblack.com/` is verified by its ownership file in `apps/web/public` (`google6ea93807625fe9be.html`), which has to stay for as long as the property does. The sitemap is submitted, and Google read it the same day: Success, 8 pages. For the first minutes it said "Couldn't fetch", which was only the wait. The home page is already indexed. The other public pages are still to check with URL Inspection, and the reports say to come back in a day or so.
+- **Bing Webmaster Tools. Done on 2026-12-23.** The site is imported from Search Console. The sitemap did not come with it, because Google had none yet, so it was submitted by hand: Success, 8 pages. Data shows after about 48 hours. The keyword volumes are still to pull.
 - **IndexNow.** A key file at the site root, and one POST to `api.indexnow.org` from the production deploy listing the changed URLs. It reaches Bing, Yandex, Seznam, Naver and Yep at once. Google doesn't take part.
 - **Brave.** Submit the home page through Brave's URL form.
 - **When the domain arrives:** 301 every `workers.dev` URL to the new one, keep the redirects at least a year (Google's guidance), update the origin constant, resubmit the sitemap, and use Search Console's Change of Address tool. Google says to expect a few weeks of movement on a small site.
@@ -445,6 +446,7 @@ Not planned here. #178 decided (2026-12-11) that every public page becomes a sta
 | Are the pages indexed? | Indexed pages against pages in the sitemap | Search Console (Pages), Bing Webmaster Tools, and a `site:` search |
 | Do we show up for the 14 keywords? | Impressions and average position per query | Search Console (Performance), Bing (Search Performance) |
 | Do people click? | Clicks and click-through rate per page | The same reports. A page with impressions and few clicks needs a better title or description |
+| Do Google's AI answers send people? | Clicks, impressions and average CTR in AI Overviews, AI Mode and the AI features in Discover. Clicks and CTR were added on 2026-12-01 ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights)) | Search Console (Generative AI performance report). Query groups and impression share are in its Insights report ([aeo.md](./aeo.md#free-first-party-reports)) |
 | Which engine sends learners who study? | Visits by referrer (google, bing, duckduckgo, search.brave, chatgpt.com, perplexity.ai), through to `session_started` | PostHog (#211), "LingoBlack marketing" dashboard |
 | Where do we rank elsewhere? | A monthly check of the 14 keywords on DuckDuckGo and Brave, in a private window | A table in this doc |
 | Is the page fast enough? | LCP within 2.5 s, INP under 200 ms, CLS under 0.1 | PageSpeed Insights. Lab numbers only, until there is enough traffic for field data |
@@ -452,6 +454,8 @@ Not planned here. #178 decided (2026-12-11) that every public page becomes a sta
 | Is the structured data valid? | Google's Rich Results Test on `/` and one course page | By hand, after Stage 2 |
 
 Search Console marks its newest data as preliminary, and its 24-hour view runs a few hours behind. Bing's data shows after about 48 hours.
+
+Impression share needs more than 100 impressions in a query group ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01), and the query groups are still rolling out, so a blank one isn't a fault.
 
 ### Targets
 
@@ -485,9 +489,9 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 
 | Question | How it gets answered |
 | --- | --- |
-| Does Search Console verify a `workers.dev` URL-prefix property? | Try it in Stage 4 |
+| Does Search Console verify a `workers.dev` URL-prefix property? | No longer needed. `lingoblack.com` was verified on 2026-12-23 |
 | Is "LingoBlack" free of a bigger brand in search results? | Search the name on Google, Bing and DuckDuckGo before Stage 4. Not checked in this research |
-| Block the training-only AI crawlers (GPTBot, ClaudeBot) in `robots.txt`? | Owner's call. The course content is CC BY 4.0, which already allows reuse with credit. [aeo.md](./aeo.md) recommends allowing them |
+| Block the training-only AI crawlers (GPTBot, ClaudeBot) in `robots.txt`? | Answered 2026-12-23: no, they are allowed. The course content is CC BY 4.0, which already allows reuse with credit ([aeo.md](./aeo.md#training-crawlers-allow-them)) |
 | Does the "Education Q&A" flashcard markup produce a result for a course page? | Half answered: the markup is valid in the Rich Results Test (2026-12-22). Whether Google shows it is for Search Console to say, after Stage 4 |
 | Should `/courses?language=fr` become a real page ("French vocabulary courses")? | When a language has three or more courses. Until then it canonicals to `/courses` |
 | How does AlternativeTo accept a new app? | Read its submission rules before Stage 4 |
@@ -500,7 +504,7 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 Read on 2026-11-27.
 
 - Google Search Central: [JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), [title links](https://developers.google.com/search/docs/appearance/title-link), [snippets](https://developers.google.com/search/docs/appearance/snippet), [meta tags Google supports](https://developers.google.com/search/docs/crawling-indexing/special-tags), [sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview), [robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro), [canonical URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), [site moves](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes), [structured data gallery](https://developers.google.com/search/docs/appearance/structured-data/search-gallery), [Course list](https://developers.google.com/search/docs/appearance/structured-data/course), [Education Q&A](https://developers.google.com/search/docs/appearance/structured-data/education-qa), [site names](https://developers.google.com/search/docs/appearance/site-names), [favicons](https://developers.google.com/search/docs/appearance/favicon-in-search), [helpful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content), [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals), [AI features](https://developers.google.com/search/docs/appearance/ai-features), [documentation updates](https://developers.google.com/search/updates)
-- Google Search Console help: [verification](https://support.google.com/webmasters/answer/9008080), [Performance report](https://support.google.com/webmasters/answer/7576553), [Change of Address](https://support.google.com/webmasters/answer/9370220)
+- Google Search Console help: [verification](https://support.google.com/webmasters/answer/9008080), [Performance report](https://support.google.com/webmasters/answer/7576553), [Change of Address](https://support.google.com/webmasters/answer/9370220). Read on 2026-12-23: [clicks and CTR for generative AI features](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) (2026-12-01)
 - Bing: [Webmaster Guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a), [how Bing delivers search results](https://support.microsoft.com/en-us/topic/how-bing-delivers-search-results-d18fc815-ac37-4723-bc67-9229ce3eb6a3), [add and verify a site](https://www.bing.com/webmasters/help/add-and-verify-site-12184f8b), [IndexNow](https://www.indexnow.org/documentation)
 - Other engines: [StatCounter](https://gs.statcounter.com/search-engine-market-share/all/united-states-of-america), [DuckDuckGo sources](https://duckduckgo.com/duckduckgo-help-pages/results/sources), [Brave Search index](https://search.brave.com/help/index), [Ecosia providers](https://support.ecosia.org/article/579-search-results-providers), [Kagi sources](https://help.kagi.com/kagi/search-details/search-sources.html)
 - AI crawlers: [OpenAI bots](https://developers.openai.com/api/docs/bots), [Perplexity bots](https://docs.perplexity.ai/guides/bots), [Anthropic subprocessors](https://trust.anthropic.com/subprocessors), [Vercel and MERJ crawler study](https://vercel.com/blog/the-rise-of-the-ai-crawler), [Ahrefs llms.txt study](https://ahrefs.com/blog/llmstxt-study/)

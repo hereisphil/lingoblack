@@ -55,6 +55,7 @@ async function expectStudying(page: Page): Promise<void> {
 test.describe("pausing a session", () => {
   test("Pause hides the card, and Resume brings it back with the answer half typed", async ({
     page,
+    isMobile,
   }) => {
     await openPractice(page, study)
     await answerField(page).fill("ca")
@@ -73,7 +74,9 @@ test.describe("pausing a session", () => {
 
     await expectStudying(page)
     await expect(answerField(page)).toHaveValue("ca")
-    await expect(answerField(page)).toBeFocused()
+    // On a phone, focus from code would bring the keyboard up over the field.
+    if (isMobile) await expect(card(page)).toBeFocused()
+    else await expect(answerField(page)).toBeFocused()
     await expect(pauseButton(page)).toBeVisible()
   })
 

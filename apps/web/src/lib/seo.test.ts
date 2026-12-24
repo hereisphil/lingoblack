@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest"
 import { BRAND } from "@workspace/schemas/brand"
 
 import indexHtml from "../../index.html?raw"
+import agentsGuide from "../../../../AGENTS.md?raw"
+import readme from "../../../../README.md?raw"
+import aeoPlan from "../../../../docs/aeo.md?raw"
 import {
+  BRAND_DESCRIPTION,
   COURSE_FALLBACK_SEO,
   COURSE_NOT_FOUND_SEO,
   DESCRIPTION_MAX,
@@ -17,6 +21,7 @@ import {
   seoForPath,
   seoHead,
   studySeo,
+  firstWordsSeo,
   type SeoEntry,
 } from "./seo"
 
@@ -70,6 +75,7 @@ const entries: SeoEntry[] = [
   courseSeo(french),
   courseSeo(spanish),
   studySeo("french-starter"),
+  firstWordsSeo("french-starter"),
   courseSettingsSeo("french-starter", "French Starter"),
 ]
 
@@ -120,6 +126,11 @@ describe("the routes", () => {
     expect(seoForPath("/settings/french-starter")).toMatchObject({
       kind: "page",
       entry: { path: "/settings/french-starter", indexable: false },
+    })
+    // A visitor's first words (#386): a session, never a page to find in a search.
+    expect(seoForPath("/first-words/french-starter")).toMatchObject({
+      kind: "page",
+      entry: { path: "/first-words/french-starter", indexable: false },
     })
   })
 
@@ -339,5 +350,46 @@ describe("the head", () => {
     expect(head.links).toBeUndefined()
     expect(head.meta).toContainEqual({ name: "robots", content: "noindex" })
     expect(JSON.stringify(head)).not.toContain("og:url")
+  })
+})
+
+/** Markdown as a reader sees it: no bold marks, a link as its text, one space between words. */
+function plainText(markdown: string): string {
+  return markdown
+    .replaceAll("**", "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\s+/g, " ")
+}
+
+describe("the one description (docs/aeo.md)", () => {
+  // The long one opens by saying the short one again, so a page that has both says it once.
+  const [, ...restOfLong] = BRAND_DESCRIPTION.long.split(/(?<=\.) /)
+
+  it("is written the same in the plan", () => {
+    const plan = plainText(aeoPlan)
+    expect(plan).toContain(BRAND_DESCRIPTION.short)
+    expect(plan).toContain(BRAND_DESCRIPTION.long)
+  })
+
+  it("opens the README: the short one, then the rest of the long one", () => {
+    const opening = plainText(readme.split("\n\n")[1] ?? "")
+    expect(
+      opening.startsWith(`${BRAND_DESCRIPTION.short} ${restOfLong.join(" ")}`),
+      opening
+    ).toBe(true)
+  })
+
+  it("is what AGENTS.md tells an agent to say", () => {
+    expect(plainText(agentsGuide)).toContain(
+      BRAND_DESCRIPTION.short.replace(/\.$/, "")
+    )
+  })
+
+  it("promises nothing that isn't built (#187)", () => {
+    const opening = plainText(readme.split("## Status")[0] ?? "")
+    for (const text of [opening, ...Object.values(BRAND_DESCRIPTION)]) {
+      expect(text).not.toMatch(/community mnemonic/i)
+      expect(text).not.toMatch(/write and share/i)
+    }
   })
 })

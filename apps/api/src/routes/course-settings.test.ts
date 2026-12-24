@@ -166,6 +166,26 @@ describe("PUT /api/courses/:courseId/settings", () => {
     expect(await get("korean-starter")).toEqual(NO_COURSE_SETTINGS)
   })
 
+  it("saves settings that name the session's learner, and answers them without the name", async () => {
+    const res = await put({ ...changed, learnerId: VIEWER_ID })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual(changed)
+    expect(await get()).toEqual(changed)
+  })
+
+  it("answers UNAUTHORIZED for settings that name another learner, and saves nothing", async () => {
+    // A tab left open as the author, after the viewer signed in on another.
+    const res = await put({ ...changed, learnerId: AUTHOR_ID })
+
+    expect(res.status).toBe(401)
+    expect(apiErrorSchema.parse(await res.json())).toEqual({
+      error: { code: "UNAUTHORIZED" },
+    })
+    expect(await get()).toEqual(NO_COURSE_SETTINGS)
+    expect(await get(COURSE, AUTHOR_ID)).toEqual(NO_COURSE_SETTINGS)
+  })
+
   it("saves for the viewer only", async () => {
     await put(changed)
 

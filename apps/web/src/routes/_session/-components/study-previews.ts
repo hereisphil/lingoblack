@@ -359,6 +359,31 @@ const oeuf: PreviewCard = {
   },
 }
 
+// Nouns with their article (#311), as the French Starter course writes them.
+const fromage: PreviewCard = {
+  cardId: "preview-fromage",
+  term: "le fromage",
+  partOfSpeech: "noun",
+  gender: "masculine",
+  answers: ["cheese"],
+  phonetic: "/lə fʁɔ.maʒ/",
+  example: { text: "J'aime le fromage.", translation: "I like cheese." },
+}
+
+const ami: PreviewCard = {
+  cardId: "preview-ami",
+  term: "l'ami",
+  partOfSpeech: "noun",
+  gender: "masculine",
+  answers: ["friend"],
+  phonetic: "/la.mi/",
+  example: {
+    text: "Mon ami habite à Paris.",
+    translation: "My friend lives in Paris.",
+  },
+  sameMeaning: ["l'amie"],
+}
+
 const french = { learning: "fr", answer: "en" } as const
 
 const coracao: PreviewCard = {
@@ -787,6 +812,21 @@ export const studyPreviews = {
     exercises: ["term-typed"],
     events: () => submit("cafe"),
   },
+  "production-article": {
+    group: "exercise",
+    description: "A noun without its article (fromage): near, with the article",
+    cards: () => [fromage],
+    languages: french,
+    exercises: ["term-typed"],
+    events: () => submit("fromage"),
+  },
+  "production-gender": {
+    group: "exercise",
+    description: "Friend is l'ami or l'amie, so the front shows the gender",
+    cards: () => [ami],
+    languages: french,
+    exercises: ["term-typed"],
+  },
   "production-other-word": {
     group: "exercise",
     description: "estar on ser's card: near, never wrong",
@@ -867,6 +907,15 @@ export const studyPreviews = {
     languages: spanish,
     exercises: ["term-typed"],
     events: () => submit("Café."),
+    grading: strict,
+  },
+  "strict-article": {
+    group: "spelling",
+    description: "Strict spelling: la fromage is a miss, and comes back",
+    cards: () => [fromage],
+    languages: french,
+    exercises: ["term-typed"],
+    events: () => submit("la fromage"),
     grading: strict,
   },
   // Multiple choice (#137): pick the meaning, or the word, from four.

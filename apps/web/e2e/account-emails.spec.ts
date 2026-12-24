@@ -9,8 +9,10 @@ const COURSE_PATH = "/study/spanish-core-1000?mode=learn"
 const inCourse = (url: URL): boolean =>
   `${url.pathname}${url.search}` === COURSE_PATH
 
+const INVITE = "7K3QM9XW2HJ5RTV8BNCF4PZ6YD"
+
 async function fillSignUp(page: Page): Promise<void> {
-  await page.getByLabel("Invite code").fill("7K3QM9XW2HJ5RTV8BNCF4PZ6YD")
+  await page.getByLabel("Invite code").fill(INVITE)
   await page.getByLabel("Display name").fill("Ana")
   await page.getByLabel("Email address").fill("ana@example.com")
   await page.getByLabel("Password").fill("Correct-horse-battery")
@@ -66,6 +68,57 @@ test.describe("confirming an email", () => {
     await expect(page.getByText("ana@example.com")).toBeVisible()
   })
 
+  test("a different email signs up with the same code and course, even after a reload", async ({
+    page,
+  }) => {
+    await page.goto(`/signup?redirect=${encodeURIComponent(COURSE_PATH)}`, {
+      waitUntil: "networkidle",
+    })
+    await fillSignUp(page)
+    await page.getByRole("button", { name: "Create account" }).click()
+    await expect(page.getByText("ana@example.com")).toBeVisible()
+
+    // The code is kept for the tab, the address is not.
+    await page.reload({ waitUntil: "networkidle" })
+    await expect(page.getByLabel("Email address")).toHaveValue("")
+    await expect(page.getByText("ana@example.com")).toBeHidden()
+    expect(page.url()).not.toContain(INVITE)
+
+    await page.getByRole("link", { name: "Use a different email" }).click()
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/signup" &&
+        url.searchParams.get("redirect") === COURSE_PATH &&
+        !url.searchParams.has("invite")
+    )
+    await expect(page.getByLabel("Invite code")).toHaveValue(INVITE)
+
+    await fillSignUp(page)
+    await page.getByLabel("Email address").fill("ana.right@example.com")
+    const request = page.waitForRequest("**/api/auth/sign-up/email")
+    await page.getByRole("button", { name: "Create account" }).click()
+    expect((await request).postDataJSON()).toMatchObject({
+      email: "ana.right@example.com",
+      inviteCode: INVITE,
+    })
+    await expect(page.getByText("ana.right@example.com")).toBeVisible()
+  })
+
+  test("offers a different email and a sign-in to everyone, however they got here", async ({
+    page,
+  }) => {
+    await page.goto(`/check-inbox?redirect=${encodeURIComponent(COURSE_PATH)}`)
+
+    await expect(page.getByText("Wrong address?")).toBeVisible()
+    await expect(page.getByText("Already have an account?")).toBeVisible()
+    await page.getByRole("link", { name: "Sign in" }).click()
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/signin" &&
+        url.searchParams.get("redirect") === COURSE_PATH
+    )
+  })
+
   test("sends a new link from the inbox page, with where the learner was going", async ({
     page,
   }) => {
@@ -104,12 +157,17 @@ test.describe("confirming an email", () => {
 
   test.describe("with a session", () => {
     test.describe("a brand-new learner", () => {
-      test.use({
-        api: { signedOut: true, accountEmails: true, newLearner: true },
-      })
+      // Not `signedOut`: the link opened a session, so the stand-in lets the course be added.
+      test.use({ api: { accountEmails: true, newLearner: true } })
 
       test("goes straight to the course, and adds it", async ({ page }) => {
         await signedInByLink(page)
+        // Left by the sign-up in this tab: done with once signed in (#363).
+        await page.addInitScript((code) => {
+          if (window.sessionStorage.getItem("seeded") !== null) return
+          window.sessionStorage.setItem("seeded", "yes")
+          window.sessionStorage.setItem("lingoblack.invite", code)
+        }, INVITE)
         const added = page.waitForRequest(
           (request) =>
             request
@@ -123,6 +181,53 @@ test.describe("confirming an email", () => {
 
         await added
         await expect(page).toHaveURL(inCourse)
+        expect(
+          await page.evaluate(() =>
+            window.sessionStorage.getItem("lingoblack.invite")
+          )
+        ).toBeNull()
+      })
+
+      test("leaves the first lesson before any answer, and the course is on the dashboard", async ({
+        page,
+        sentReviews,
+      }) => {
+        await signedInByLink(page)
+        await page.goto(
+          `/email-confirmed?redirect=${encodeURIComponent(COURSE_PATH)}`
+        )
+        await expect(page).toHaveURL(inCourse)
+
+        // Left by the lesson's own link: a reload would hide a stale list (#362).
+        await page.getByRole("link", { name: /Exit/ }).click()
+        await expect(page).toHaveURL(/\/dashboard$/)
+        expect(sentReviews).toHaveLength(0)
+        const hero = page.locator("section[aria-labelledby=study-hero-heading]")
+        await expect(hero).toContainText("Spanish Core 1000")
+        await expect(
+          hero.getByRole("link", { name: "Start learning" })
+        ).toBeVisible()
+      })
+
+      test("still opens the lesson when adding the course fails", async ({
+        page,
+      }) => {
+        await signedInByLink(page)
+        // Registered after the stand-in's own route, so this one answers.
+        await page.route("**/api/courses/*/enrollment", (route) =>
+          route.fulfill({
+            status: 500,
+            json: { error: { code: "INTERNAL_ERROR" } },
+          })
+        )
+        await page.goto(
+          `/email-confirmed?redirect=${encodeURIComponent(COURSE_PATH)}`
+        )
+
+        await expect(page).toHaveURL(inCourse)
+        await expect(
+          page.getByRole("button", { name: "Next", exact: true })
+        ).toBeVisible()
       })
     })
 
@@ -144,15 +249,22 @@ test.describe("confirming an email", () => {
     })
   })
 
-  test("a confirmed link in a browser with no session asks to sign in", async ({
+  // The link opens no session (#393), so this is what every new learner sees.
+  test("a confirmed link asks to sign in, then comes back here to add the course", async ({
     page,
   }) => {
-    await page.goto("/email-confirmed", { waitUntil: "networkidle" })
+    const confirmed = `/email-confirmed?redirect=${encodeURIComponent(COURSE_PATH)}`
+    await page.goto(confirmed, { waitUntil: "networkidle" })
 
     await expect(
       page.getByRole("heading", { name: "Your email is confirmed!" })
     ).toBeVisible()
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible()
+    await page.getByRole("link", { name: "Sign in" }).click()
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/signin" &&
+        url.searchParams.get("redirect") === confirmed
+    )
   })
 
   test("an expired link offers a new one", async ({ page }) => {
@@ -215,6 +327,26 @@ test.describe("resetting a password", () => {
     ).toBeVisible()
     await page.getByRole("link", { name: "Sign in" }).click()
     await expect(page).toHaveURL((url) => url.pathname === "/signin")
+  })
+
+  // A link that sets the password of an account not confirmed yet (#393).
+  test("a link that also confirms the email keeps where the learner was going", async ({
+    page,
+  }) => {
+    await page.goto(
+      `/reset-password?redirect=${encodeURIComponent(COURSE_PATH)}&token=e2e-token`,
+      { waitUntil: "networkidle" }
+    )
+    await page.getByLabel("New password").fill("Brand-new-password")
+    await page.getByRole("button", { name: "Save new password" }).click()
+
+    await page.getByRole("link", { name: "Sign in" }).click()
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/signin" &&
+        url.searchParams.get("redirect") ===
+          `/email-confirmed?redirect=${encodeURIComponent(COURSE_PATH)}`
+    )
   })
 
   test("a used or expired link says so and offers a new one", async ({

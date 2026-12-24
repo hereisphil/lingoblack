@@ -11,7 +11,12 @@ import { createAuthClient } from "better-auth/client"
  * Sign-in through Better Auth's client, on the same-origin `/api/auth/*`
  * paths. An answer is a stable code, never a sentence: screens map it to copy.
  */
-const client = createAuthClient({ plugins: [passkeyClient()] })
+const client = createAuthClient({
+  plugins: [passkeyClient()],
+  // The app moves on by itself after each answer. Better Auth's own redirect would load the sign-in's
+  // `callbackURL` as well, so `/email-confirmed` ran twice and a sign-up could be counted twice (#388).
+  disableDefaultFetchPlugins: true,
+})
 
 /** Refusals made here, before or instead of an answer from the API. */
 export type ClientRefusalCode =
@@ -43,7 +48,7 @@ async function resultOf(call: Promise<ClientAnswer>): Promise<AuthResult> {
 
 /**
  * `POST /api/auth/sign-in/email`. Sets the session cookie on success. An unconfirmed
- * email answers `EMAIL_NOT_VERIFIED` and gets a link to `confirmedPath` (#175).
+ * email answers `EMAIL_NOT_VERIFIED` and gets a link to `confirmedPath` (#175), the path's only use.
  */
 export function signIn(
   fields: SignInInput,
@@ -90,7 +95,7 @@ export function requestPasswordReset(email: string): Promise<AuthResult> {
   )
 }
 
-/** `POST /api/auth/reset-password`. Signs out every device; then sign in again. */
+/** `POST /api/auth/reset-password`. Signs out every device and removes every passkey. */
 export function resetPassword(
   token: string,
   newPassword: string
@@ -109,8 +114,8 @@ export function rename(fields: RenameInput): Promise<AuthResult> {
 }
 
 /**
- * `POST /api/auth/change-password`. The API signs out every other device
- * whatever this sends, and gives this one a new session cookie (#244).
+ * `POST /api/auth/change-password`. The API signs out every other device and
+ * removes every passkey, and gives this one a new session cookie (#244).
  */
 export function changePassword(
   fields: ChangePasswordInput
@@ -118,6 +123,11 @@ export function changePassword(
   return resultOf(
     client.changePassword({ ...fields, revokeOtherSessions: true })
   )
+}
+
+/** `POST /api/auth/revoke-other-sessions`: signs out every device but this one. */
+export function signOutOtherDevices(): Promise<AuthResult> {
+  return resultOf(client.revokeOtherSessions())
 }
 
 /** Where Google sends the learner back: a path on this site, each one (#107). */

@@ -5,6 +5,7 @@ import { renderEmail } from "./render"
 
 const KINDS: AccountEmailKind[] = [
   "verify",
+  "choosePassword",
   "reset",
   "existingAccount",
   "welcome",

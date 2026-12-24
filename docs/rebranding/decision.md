@@ -118,7 +118,7 @@ The full list, with availability, is in [the name research](https://github.com/h
 | --- | --- | --- |
 | Is LingoBlack too close to one of the live LINGO marks to register as a trademark? A search can't answer that | A trademark attorney, if and when the owner wants to register the name. It costs money and is not planned | Registering the name. Not using it |
 | Can five people read "LingoBlack" and "Klopodo" aloud, cold, and get them right? | Owner | Nothing, but Mnemno failed this test |
-| Who draws Klopo, and when? He has a [character brief](../designs/identity/klopo.md) and no art. The brief recommends hiring an illustrator when there is a budget | Owner | Klopo appearing anywhere |
+| Who draws Klopo? He has a [character brief](../designs/identity/klopo.md) and no art. The owner decided on 2026-12-23 to hire an illustrator once sign-up is open and there is a budget (#225) | Owner, after sign-up opens | Klopo appearing anywhere |
 
 ---
 
@@ -169,22 +169,22 @@ USPTO Trademark Search (`tmsearch.uspto.gov`), filtered to classes 009 (software
 
 ## The handle, network by network
 
-Three networks carry `lingoblackapp` since 2026-12-22 (#224). The other three are free or unchecked, and wait on the owner.
+Four networks carry `lingoblackapp`: three since 2026-12-22, and X since 2026-12-23 (#224). Instagram and Facebook are not planned (decided 2026-12-23).
 
 | Network | Handle | Status | Address |
 | --- | --- | --- | --- |
 | LinkedIn | `lingoblackapp`, a Page named LingoBlack | Claimed on 2026-12-22 | [linkedin.com/company/lingoblackapp](https://www.linkedin.com/company/lingoblackapp) |
 | YouTube | `@lingoblackapp`, a channel named LingoBlack | Claimed on 2026-12-22 | [youtube.com/@lingoblackapp](https://www.youtube.com/@lingoblackapp) |
 | GitHub | `lingoblackapp`, an organization named LingoBlack | Claimed on 2026-12-22. The owner owns it, and it has no repositories. The code stays at `hereisphil/lingoblack` | [github.com/lingoblackapp](https://github.com/lingoblackapp) |
-| X | `lingoblackapp` | Not claimed yet, owner's call. The handle looked free on 2026-12-22: X answered "This account doesn't exist" | |
-| Instagram | `lingoblackapp` | Not claimed yet, owner's call. Not checked | |
-| Facebook | `lingoblackapp` | Not claimed yet, owner's call. Not checked | |
+| X | `@lingoblackapp`, a professional account named LingoBlack, in the Education category | Claimed on 2026-12-23 | [x.com/lingoblackapp](https://x.com/lingoblackapp) |
+| Instagram | `lingoblackapp` | Not planned any time soon (the owner, 2026-12-23). Not checked | |
+| Facebook | `lingoblackapp` | Not planned any time soon (the owner, 2026-12-23). Not checked | |
 
 No network refused the handle, so no fallback has been needed. If one does, the fallback and the reason go in this table. A free address is not a claim: a network can still refuse a name at sign-up.
 
 **What each profile says.** The display name is LingoBlack, the link is `https://lingoblack.com/`, and the description is the short one from [aeo.md](../aeo.md), "One description, everywhere", word for word. On LinkedIn it is both the tagline and the overview.
 
-**The picture.** A profile picture is the app icon, the backlit diamond on a black ground (`apps/web/public/apple-touch-icon.png`, drawn in [`app-icon.svg`](../designs/identity/app-icon.svg)). It holds up in a round frame and in a square one. The link-preview image (`og/default.png`) is too wide for a profile picture: a square frame shrinks it and adds bars above and below. On 2026-12-22 YouTube shows the app icon, LinkedIn shows the link-preview image, and GitHub shows its generated default picture. The last two are the owner's to change.
+**The picture.** A profile picture is the app icon, the backlit diamond on a black ground (`apps/web/public/apple-touch-icon.png`, drawn in [`app-icon.svg`](../designs/identity/app-icon.svg)). It holds up in a round frame and in a square one. The link-preview image (`og/default.png`) is too wide for a profile picture: a square frame shrinks it and adds bars above and below. X and YouTube show the app icon. On 2026-12-22 LinkedIn shows the link-preview image, and GitHub shows its generated default picture. The last two are the owner's to change.
 
 ---
 

@@ -43,8 +43,10 @@ function escapeHtml(text: string): string {
     .replaceAll('"', "&quot;")
 }
 
-/** JSON that can sit in a `<script>`: no `<`, so nothing in it can close the tag. */
-/** An entry's tags as HTML, the same ones `seoHead` gives the page's route. */
+/**
+ * An entry's tags as HTML, the same ones `seoHead` gives the page's route. A
+ * script's JSON arrives already safe for a `<script>`: `seoHead` escapes it.
+ */
 export function headTags(entry: SeoEntry): { title: string; html: string } {
   const head = seoHead(entry)
   const mark = FIRST_RESPONSE_ATTRIBUTE
@@ -120,9 +122,19 @@ function edgeCache(): Cache | null {
 }
 
 /**
+ * What the gate sends when it asks the public catalog itself: no cookie, and
+ * the visitor's address, or every visitor would share one count in the API.
+ */
+function apiHeaders(request: Request): Headers {
+  const headers = new Headers({ Accept: "application/json" })
+  const address = request.headers.get("CF-Connecting-IP")
+  if (address !== null) headers.set("CF-Connecting-IP", address)
+  return headers
+}
+
+/**
  * The public catalog's answer for one course, asked as a visitor: no cookie,
- * so the answer is the same for everyone and safe to keep. Only the visitor's
- * address goes along, for the API's own rate limit.
+ * so the answer is the same for everyone and safe to keep.
  */
 async function lookUpCourse(
   request: Request,
@@ -144,9 +156,7 @@ async function lookUpCourse(
   const kept = await cache?.match(cacheKey)
   if (kept !== undefined) return (await kept.json()) as CourseLookup
 
-  const headers = new Headers({ Accept: "application/json" })
-  const address = request.headers.get("CF-Connecting-IP")
-  if (address !== null) headers.set("CF-Connecting-IP", address)
+  const headers = apiHeaders(request)
 
   let lookup: CourseLookup
   try {
@@ -245,7 +255,7 @@ async function sitemap(request: Request, env: Env): Promise<Response> {
   try {
     const answer = await api?.fetch(
       new Request(new URL("/api/catalog", request.url), {
-        headers: { Accept: "application/json" },
+        headers: apiHeaders(request),
       })
     )
     courses = answer?.ok === true ? await answer.json() : undefined

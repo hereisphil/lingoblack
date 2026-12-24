@@ -2,6 +2,8 @@ import type { ApiError, ApiErrorCode } from "@workspace/schemas/api/error"
 import type { Context, ErrorHandler, NotFoundHandler } from "hono"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
 
+import { loggable } from "./loggable"
+
 // One HTTP status per code, decided here once. `satisfies` makes TypeScript
 // fail the build when a new code is added to the schema without a status.
 const STATUS = {
@@ -30,10 +32,10 @@ export const handleNotFound: NotFoundHandler = (c) =>
   errorResponse(c, "NOT_FOUND")
 
 /**
- * A route threw. The details go to the log; the client gets only the code,
- * so a stack trace or SQL error never leaks into a response.
+ * A route threw. The client gets only the code. The log gets the details,
+ * without a failed query's values (docs/security.md, "Logs and privacy").
  */
 export const handleError: ErrorHandler = (err, c) => {
-  console.error(err)
+  console.error(loggable(err))
   return errorResponse(c, "INTERNAL_ERROR")
 }

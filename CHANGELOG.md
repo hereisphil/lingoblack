@@ -6,7 +6,108 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 **Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
+## 23 December 2026
+
+### `SECURITY` One command each to read feedback and to delete an account
+
+Reading learners' feedback and deleting an account were long database commands copied from the maintenance plan and filled in by hand. Each is now one script, and what a learner typed is treated as plain text all the way.
+
+* `bun run db:feedback` prints the newest notes, and `bun run db:account` shows an account, then deletes it by its id
+* A feedback note is saved as plain text, and the notes already saved were cleaned once
+* The maintenance plan says how to confirm that a deletion request came from the learner
+* Refs [#399](https://github.com/hereisphil/lingoblack/issues/399)
+
+### `SECURITY` Account emails are ready to be turned on in production
+
+Confirming an email and resetting a password now behave the same way in every order, for every address and at any volume. Production still has account emails off. This is the list that had to be done before they go on.
+
+* A confirmation link confirms the email and signs nobody in. The page asks for a sign-in, then goes on to the course the learner picked
+* An account that was already waiting is confirmed by a link that lets its opener choose the password, so whoever reads the inbox decides it. Accounts made while account emails were off confirm this way at their next sign-in
+* A new password ends every reset link asked for earlier, and every reset link opens the reset page
+* One inbox gets at most 5 emails an hour of each kind, and the whole site sends at most 100 a day
+* Signing up with Google needs an address Google has verified
+* Refs [#393](https://github.com/hereisphil/lingoblack/issues/393)
+
+### `FEATURE` Invite codes are made in labeled batches
+
+The owner can now tell which channel brought learners. Invite codes are made in batches, one per meetup, class or thread, and a new script counts the sign-ups, first sessions and day 7 retention of each batch.
+
+* `db:create-invites --batch <label>` labels the codes it makes, and `db:invite-batches` counts by label
+* The Privacy Policy says a claimed code also records which batch it came from
+* Migration `0029` adds `invites.batch`. Codes made before it have no batch
+* Refs [#213](https://github.com/hereisphil/lingoblack/issues/213)
+
+### `SECURITY` Sign out everywhere else, and a new password removes passkeys
+
+The profile page has an **Other devices** section with one button, "Sign out everywhere else". A learner who signs in with Google has no password to change, so until now they had no way to do it.
+
+* Changing or resetting a password now removes the account's passkeys as well as signing out its other devices. The page says so, and a learner adds their passkey again afterwards
+* The address a sign-in or an emailed link lands on is checked more strictly, so it is always a page of LingoBlack
+* One learner sending too many requests no longer slows down others on the same network, and the sitemap has a limit for each visitor
+* Refs [#186](https://github.com/hereisphil/lingoblack/issues/186)
+
+### `FIX` The phone's keyboard no longer covers the answer
+
+On a phone, a typing card opened its keyboard by itself, and the keyboard covered the answer field. Now the card opens with no keyboard. The learner reads the word, taps the field, and the field moves above the keyboard.
+
+* Resume after a pause, and an accent key pressed before the field, no longer open the keyboard either
+* Switching from the Russian, Ukrainian, Greek or Korean keys to the phone's own keyboard keeps the field in sight on Android
+* Nothing changes on a computer: the cursor is in the field as the card appears
+* Checked on an Android phone with Chrome and in the iPhone simulator with Safari
+* Refs [#239](https://github.com/hereisphil/lingoblack/issues/239)
+
+### `DESIGN` A study session shows its keyboard shortcuts all the time
+
+The keys on Next, Pause and the answer buttons showed only on hover, so a learner who never hovered never learned them. Now each button carries its key, in a thin outline beside the label. Phones and tablets show none, as before.
+
+* The keys sit inside the button instead of floating over it, so a long label wraps and is never covered
+* A card with an answer field shows **Alt+R** next to the speaker, where R would type a letter
+* The session header is one row from 1024 px, where it was 768 px. Between the two, the course title was cut to its first letters. A phone held sideways keeps one row, with icons for controls, so the word keeps its room
+* A browser test checks that the keys show at rest with a mouse, are absent on touch, and cover no text in long and right-to-left languages
+* Refs [#314](https://github.com/hereisphil/lingoblack/issues/314)
+
+### `FEATURE` Nouns carry their article: le fromage, l'eau, el libro
+
+Every noun in French Starter and Spanish Starter shows its article, and the voice says it. The gender is the part learners forget, and the article is how native speakers carry it.
+
+* A card that asks for the word expects the article. Without it, or with another, the answer is close: "Almost! Check the article." A learner with strict spelling on misses the word, and it comes back
+* That card says "Noun" and waits to show the gender, which would give the article away. "Friend" still shows it, since it is *l'ami* or *l'amie*
+* "The cheese" counts as "cheese", since that is what *le fromage* says
+* Strict spelling takes a curly apostrophe for a straight one: the keyboard picks it, not the learner
+* *La mañana* means "morning" only. "Tomorrow" is *mañana*, with no article, so it is no longer an accepted answer
+* The homepage's word is *el gato*. The rule for new courses is in [docs/course-files.md](./docs/course-files.md)
+* Refs [#311](https://github.com/hereisphil/lingoblack/issues/311)
+
+### `FEATURE` A mistyped email no longer uses up an invite code
+
+Someone on "Check your inbox" who gave the wrong address was stuck: the link went to an inbox they can't open, and their invite code was gone. Now **Use a different email** opens the form again with the code and the course kept. This applies where account emails are on, which is not production yet.
+
+* A code is used up when an account made with it confirms its email, not at sign-up. Until then it allows 3 sign-ups, and each new one deletes the unconfirmed account before it
+* The page still never says whether an address has an account. The code does the same either way, and both links show for everyone
+* A profile image the API refuses no longer tells a new address from a registered one
+* Migration `0028` adds `invites.tries` and `users.pending_invite`. Codes used before it stay used
+* The [Privacy Policy](https://lingoblack.com/privacy) says how long the code and an unconfirmed account are kept, dated 23 December 2026
+* Refs [#363](https://github.com/hereisphil/lingoblack/issues/363), [#175](https://github.com/hereisphil/lingoblack/issues/175)
+
+### `SECURITY` A failed database query no longer writes its values to the server log
+
+When a query failed, the API logged the values it was run with, so a sign-up that couldn't be saved put the new password's hash and the learner's email in the server log. Now the log keeps the SQL, the database's reason and the stack, and none of the values.
+
+* It holds for LingoBlack's own routes, for work that finishes after an answer, and for everything Better Auth logs
+* An unexpected error inside Better Auth now answers `INTERNAL_ERROR`, like every other route, where it answered an empty 500
+* [docs/security.md](./docs/security.md#logs-and-privacy) says what each kind of failure used to carry, and its issue table says which issues are closed
+* Refs [#186](https://github.com/hereisphil/lingoblack/issues/186)
+
 ## 22 December 2026
+
+### `FEATURE` The welcome email comes from phil@lingoblack.com, and every reply goes there
+
+The welcome email is signed by Phillip and asks for a reply, but it came from `no-reply@lingoblack.com`, and a reply went to `hello@phillipcantu.com`, an address on another domain. Now it comes from "Phil at LingoBlack" at `phil@lingoblack.com`, and a reply to any account email arrives there.
+
+* Confirm, reset and "someone tried to sign up" still come from `no-reply@lingoblack.com`: they are automatic, and nobody signs them
+* The [Privacy Policy](https://lingoblack.com/privacy), the [Terms](https://lingoblack.com/terms) and the [Code of Conduct](https://lingoblack.com/code-of-conduct) give the new address. `TERMS_VERSION` stays, since a contact address changes nothing a learner agreed to
+* The Email Service binding allows the two senders and no other, in every environment
+* Refs [#364](https://github.com/hereisphil/lingoblack/issues/364), [#333](https://github.com/hereisphil/lingoblack/issues/333), [#331](https://github.com/hereisphil/lingoblack/issues/331)
 
 ### `FIX` The app no longer says its mnemonics come from other learners
 

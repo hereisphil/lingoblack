@@ -1,4 +1,4 @@
-import { test as base, type Page } from "@playwright/test"
+import { test as base, type BrowserContext } from "@playwright/test"
 import type { CatalogCourse } from "@workspace/schemas/api/catalog"
 import {
   NO_COURSE_SETTINGS,
@@ -134,8 +134,12 @@ export type ApiStub = {
    * `extra` adds the next unseen ones, and `newLeft` counts the rest, as `apps/api` does.
    */
   moreWords?: number
+  /** With `moreWords`, how many new words make a day. The fixture's five otherwise. */
+  wordsADay?: number
   /** Answers `POST /api/reviews` with a server error. */
   reviewsFail?: boolean
+  /** Saves the first `POST /api/reviews` and never answers it, as when the page is left before the answer comes (#387). */
+  reviewsUnansweredOnce?: boolean
   /**
    * Saves this many reviews, then refuses the rest with the daily limit's
    * `429 RATE_LIMITED`, as `apps/api` does past `REVIEW_BUDGET` (#231).
@@ -181,13 +185,24 @@ export type ApiStub = {
   renameRefusal?: AuthRefusal
   /** Refuses `POST /api/auth/change-password` (#244). */
   changePasswordRefusal?: AuthRefusal
+  /** Refuses `POST /api/auth/revoke-other-sessions`, the profile's "Sign out everywhere else". */
+  signOutOthersRefusal?: AuthRefusal
   /** Google's keys are set: `/api/auth/sign-in-methods` says so (#107). */
   google?: boolean
+  /** Starting the trip to Google opens a session, as coming back from Google does (#387). */
+  googleSignsIn?: boolean
   /** How the learner signs in, as `/api/auth/list-accounts` answers. `credential` alone otherwise. */
   providers?: string[]
   /** The learner's passkeys, as `/api/auth/passkey/list-user-passkeys` answers. None otherwise. */
   passkeys?: { id: string; name?: string | null; createdAt: string }[]
+  /** Refuses `POST /api/auth/passkey/delete-passkey` (#402). */
+  removePasskeyRefusal?: AuthRefusal
+  /** Refuses `POST /api/auth/link-social`, the profile's "Connect Google" (#402). */
+  connectGoogleRefusal?: AuthRefusal
 }
+
+/** A settings save as the page sends it: the settings, and who the page showed them for (#396). */
+type Saved<T> = T & { learnerId?: string }
 
 /** A request the profile page sent to change the account (#244). */
 export type AccountChange = { path: string; body: unknown }
@@ -266,9 +281,12 @@ const session = {
   },
 }
 
-/** Answers every `/api/*` request the app makes. */
+/**
+ * Answers every `/api/*` request the app makes, for every tab of the test's
+ * browser: two tabs share one stand-in, as they share one real API (#396).
+ */
 async function stubApi(
-  page: Page,
+  tabs: BrowserContext,
   stub: ApiStub,
   reviews: ReviewSubmission[],
   learnerIds: (string | undefined)[],
@@ -291,25 +309,38 @@ async function stubApi(
   // For `reviewLimitAfter` and `reviewsBusyOnce`.
   let savedCount = 0
   let busyOnce = false
+  let unansweredOnce = false
   // When the daily limit resets, once a review is refused.
   let limitResetsAt: number | null = null
 
-  // Saving changes what the next GET answers, as the real API does.
-  let settings: LearnerSettings = {
-    ...DEFAULT_LEARNER_SETTINGS,
-    ...stub.settings,
+  // Saving changes what the next GET answers, as the real API does. Each
+  // learner has their own: the stub's are Ana's, and Bea starts with none (#396).
+  const settingsByLearner = new Map<string, LearnerSettings>([
+    [learner.id, { ...DEFAULT_LEARNER_SETTINGS, ...stub.settings }],
+  ])
+  const settingsNow = (): LearnerSettings =>
+    settingsByLearner.get(current.id) ?? DEFAULT_LEARNER_SETTINGS
+  const courseSettingsByLearner = new Map<string, Map<string, CourseSettings>>([
+    [
+      learner.id,
+      new Map(
+        Object.entries(stub.courseSettings ?? {}).map(([courseId, changed]) => [
+          courseId,
+          { ...NO_COURSE_SETTINGS, ...changed },
+        ])
+      ),
+    ],
+  ])
+  const courseSettingsNow = (): Map<string, CourseSettings> => {
+    const own = courseSettingsByLearner.get(current.id) ?? new Map()
+    courseSettingsByLearner.set(current.id, own)
+    return own
   }
-  const courseSettings = new Map<string, CourseSettings>(
-    Object.entries(stub.courseSettings ?? {}).map(([courseId, changed]) => [
-      courseId,
-      { ...NO_COURSE_SETTINGS, ...changed },
-    ])
-  )
   /** One course's new words a day: its own if changed (#315), else the learner's. */
   const newWordsIn = (courseId: string): number =>
     withCourseSettings(
-      settings,
-      courseSettings.get(courseId) ?? NO_COURSE_SETTINGS
+      settingsNow(),
+      courseSettingsNow().get(courseId) ?? NO_COURSE_SETTINGS
     ).newWordsPerDay
 
   // Which courses are on the dashboard. Adding one, or a first review, changes it.
@@ -347,10 +378,10 @@ async function stubApi(
         }))
 
   // Anything not stubbed below is a missing route, so a spec fails loudly.
-  await page.route(path(/^\/api\//), (route) =>
+  await tabs.route(path(/^\/api\//), (route) =>
     route.fulfill(apiError(404, "NOT_FOUND"))
   )
-  await page.route(path(/^\/api\/courses$/), (route) => {
+  await tabs.route(path(/^\/api\/courses$/), (route) => {
     if (stub.sessionEnds) {
       signedInNow = false
       return route.fulfill(apiError(401, "UNAUTHORIZED"))
@@ -366,7 +397,7 @@ async function stubApi(
     )
   })
   // Public, like the real routes: a visitor gets the same courses, none added.
-  await page.route(path(/^\/api\/catalog$/), (route) => {
+  await tabs.route(path(/^\/api\/catalog$/), (route) => {
     if (stub.catalogFail) return route.fulfill(serverError)
     return route.fulfill({
       json: {
@@ -377,7 +408,7 @@ async function stubApi(
       },
     })
   })
-  await page.route(path(/^\/api\/catalog\/[^/]+$/), (route) => {
+  await tabs.route(path(/^\/api\/catalog\/[^/]+$/), (route) => {
     const courseId = decodeURIComponent(
       new URL(route.request().url()).pathname.split("/").at(-1) ?? ""
     )
@@ -394,7 +425,7 @@ async function stubApi(
       },
     })
   })
-  await page.route(path(/^\/api\/courses\/[^/]+\/enrollment$/), (route) => {
+  await tabs.route(path(/^\/api\/courses\/[^/]+\/enrollment$/), (route) => {
     if (!signedInNow) {
       return route.fulfill(apiError(401, "UNAUTHORIZED"))
     }
@@ -414,7 +445,7 @@ async function stubApi(
   })
   const resetsAt =
     stub.limitResetsIn === undefined ? null : Date.now() + stub.limitResetsIn
-  await page.route(path(/^\/api\/history$/), (route) => {
+  await tabs.route(path(/^\/api\/history$/), (route) => {
     const reached = resetsAt !== null && Date.now() < resetsAt
     const reviewBudget = reached
       ? { remaining: 0, resetsAt: new Date(resetsAt).toISOString() }
@@ -427,7 +458,7 @@ async function stubApi(
       },
     })
   })
-  await page.route(path(/^\/api\/courses\/[^/]+\/study$/), (route) => {
+  await tabs.route(path(/^\/api\/courses\/[^/]+\/study$/), (route) => {
     const url = new URL(route.request().url())
     if (url.pathname !== "/api/courses/spanish-core-1000/study") {
       return route.fulfill(apiError(404, "NOT_FOUND"))
@@ -469,7 +500,7 @@ async function stubApi(
         // The fixture's five words are a full day, whatever the setting allows.
         dailyLimit: Math.min(
           newWordsIn(session.course.courseId),
-          session.cards.length
+          stub.wordsADay ?? session.cards.length
         ),
       })
       return route.fulfill({
@@ -481,7 +512,7 @@ async function stubApi(
       json: mode === "learn" ? session : { ...session, mode, cards: [] },
     })
   })
-  await page.route(path(/^\/api\/auth\/get-session$/), (route) =>
+  await tabs.route(path(/^\/api\/auth\/get-session$/), (route) =>
     route.fulfill(
       signedInNow
         ? {
@@ -493,12 +524,28 @@ async function stubApi(
         : { json: null }
     )
   )
-  await page.route(path(/^\/api\/auth\/sign-in\/email$/), (route) => {
+  await tabs.route(path(/^\/api\/auth\/sign-in\/email$/), (route) => {
     if (stub.signInRefusal) return route.fulfill(refusal(stub.signInRefusal))
     signedInNow = true
-    return route.fulfill(signedIn)
+    // Bea's email signs Bea in. Any other is Ana, as before.
+    const body = route.request().postDataJSON() as {
+      email?: string
+      callbackURL?: string
+    }
+    const bea = body.email === otherLearner.email
+    if (bea) current = otherLearner
+    else if (current.id === otherLearner.id) current = learner
+    // Better Auth answers with where to go. Its client would load that page, so the app turns that off (#388).
+    return route.fulfill({
+      json: {
+        ...signedIn.json,
+        user: current,
+        redirect: body.callbackURL !== undefined,
+        url: body.callbackURL,
+      },
+    })
   })
-  await page.route(path(/^\/api\/auth\/sign-up\/email$/), (route) => {
+  await tabs.route(path(/^\/api\/auth\/sign-up\/email$/), (route) => {
     if (stub.signUpRefusal) return route.fulfill(refusal(stub.signUpRefusal))
     // The same body for a new and a registered email, and no session yet.
     if (stub.accountEmails) return route.fulfill({ json: { status: true } })
@@ -506,7 +553,7 @@ async function stubApi(
     return route.fulfill(signedIn)
   })
   // Better Auth answers these the same whatever the email (#175).
-  await page.route(path(/^\/api\/auth\/request-password-reset$/), (route) =>
+  await tabs.route(path(/^\/api\/auth\/request-password-reset$/), (route) =>
     route.fulfill({
       json: {
         status: true,
@@ -515,10 +562,10 @@ async function stubApi(
       },
     })
   )
-  await page.route(path(/^\/api\/auth\/send-verification-email$/), (route) =>
+  await tabs.route(path(/^\/api\/auth\/send-verification-email$/), (route) =>
     route.fulfill({ json: { status: true } })
   )
-  await page.route(path(/^\/api\/auth\/reset-password$/), (route) =>
+  await tabs.route(path(/^\/api\/auth\/reset-password$/), (route) =>
     route.fulfill(
       stub.resetRefusal
         ? refusal(stub.resetRefusal)
@@ -526,14 +573,15 @@ async function stubApi(
     )
   )
   // A rename changes the name the session answers, as the real API does.
-  await page.route(path(/^\/api\/auth\/update-user$/), (route) => {
+  await tabs.route(path(/^\/api\/auth\/update-user$/), (route) => {
     const body = route.request().postDataJSON() as { name?: string }
     accountChanges.push({ path: "/update-user", body })
     if (stub.renameRefusal) return route.fulfill(refusal(stub.renameRefusal))
     current = { ...current, name: body.name ?? current.name }
     return route.fulfill({ json: { status: true } })
   })
-  await page.route(path(/^\/api\/auth\/change-password$/), (route) => {
+  let passkeys = [...(stub.passkeys ?? [])]
+  await tabs.route(path(/^\/api\/auth\/change-password$/), (route) => {
     accountChanges.push({
       path: "/change-password",
       body: route.request().postDataJSON(),
@@ -541,24 +589,58 @@ async function stubApi(
     if (stub.changePasswordRefusal) {
       return route.fulfill(refusal(stub.changePasswordRefusal))
     }
+    passkeys = []
     return route.fulfill({ json: { token: "e2e-new-token", user: current } })
   })
+  await tabs.route(path(/^\/api\/auth\/revoke-other-sessions$/), (route) => {
+    accountChanges.push({
+      path: "/revoke-other-sessions",
+      body: route.request().postDataJSON(),
+    })
+    if (stub.signOutOthersRefusal) {
+      return route.fulfill(refusal(stub.signOutOthersRefusal))
+    }
+    return route.fulfill({ json: { status: true } })
+  })
   // Google and passkeys (#107). The trip to Google ends at a stand-in page.
-  await page.route(path(/^\/api\/auth\/sign-in-methods$/), (route) =>
+  await tabs.route(path(/^\/api\/auth\/sign-in-methods$/), (route) =>
     route.fulfill({ json: { google: stub.google === true } })
   )
-  let passkeys = [...(stub.passkeys ?? [])]
-  await page.route(
+  await tabs.route(
     path(/^\/api\/auth\/passkey\/list-user-passkeys$/),
-    (route) => route.fulfill({ json: passkeys })
+    // They are Ana's: Bea has none.
+    (route) =>
+      route.fulfill({ json: current.id === learner.id ? passkeys : [] })
   )
-  await page.route(path(/^\/api\/auth\/passkey\/delete-passkey$/), (route) => {
+  await tabs.route(path(/^\/api\/auth\/passkey\/delete-passkey$/), (route) => {
     const body = route.request().postDataJSON() as { id?: string }
     accountChanges.push({ path: "/passkey/delete-passkey", body })
+    if (stub.removePasskeyRefusal) {
+      return route.fulfill(refusal(stub.removePasskeyRefusal))
+    }
     passkeys = passkeys.filter((passkey) => passkey.id !== body.id)
     return route.fulfill({ json: { status: true } })
   })
-  await page.route(path(/^\/api\/auth\/list-accounts$/), (route) =>
+  // What a device needs to make a passkey. No spec finishes one (#402).
+  await tabs.route(
+    path(/^\/api\/auth\/passkey\/generate-register-options$/),
+    (route) => {
+      accountChanges.push({
+        path: "/passkey/generate-register-options",
+        body: null,
+      })
+      return route.fulfill({
+        json: {
+          challenge: "ZTJlLWNoYWxsZW5nZQ",
+          rp: { name: "LingoBlack", id: "127.0.0.1" },
+          user: { id: "ZTJlLXVzZXI", name: current.email, displayName: "" },
+          pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+          excludeCredentials: [],
+        },
+      })
+    }
+  )
+  await tabs.route(path(/^\/api\/auth\/list-accounts$/), (route) =>
     route.fulfill({
       json: (stub.providers ?? ["credential"]).map((providerId) => ({
         providerId,
@@ -566,30 +648,40 @@ async function stubApi(
     })
   )
   for (const google of ["sign-in/social", "link-social"]) {
-    await page.route(path(new RegExp(`^/api/auth/${google}$`)), (route) => {
+    await tabs.route(path(new RegExp(`^/api/auth/${google}$`)), (route) => {
       accountChanges.push({
         path: `/${google}`,
         body: route.request().postDataJSON(),
       })
+      if (google === "link-social" && stub.connectGoogleRefusal) {
+        return route.fulfill(refusal(stub.connectGoogleRefusal))
+      }
+      if (stub.googleSignsIn === true) signedInNow = true
       return route.fulfill({
         json: { url: `${GOOGLE_STAND_IN}?state=e2e`, redirect: true },
       })
     })
   }
-  await page.route(`${GOOGLE_STAND_IN}**`, (route) =>
+  await tabs.route(`${GOOGLE_STAND_IN}**`, (route) =>
     route.fulfill({ contentType: "text/html", body: "<h1>Google</h1>" })
   )
-  await page.route(path(/^\/api\/auth\/sign-out$/), (route) => {
+  await tabs.route(path(/^\/api\/auth\/sign-out$/), (route) => {
     signedInNow = false
     return route.fulfill({ json: { success: true } })
   })
-  await page.route(path(/^\/api\/reviews$/), async (route) => {
+  await tabs.route(path(/^\/api\/reviews$/), async (route) => {
     const body = route.request().postDataJSON() as {
       reviews: ReviewSubmission[]
       learnerId?: string
     }
     reviews.push(...body.reviews)
     learnerIds.push(body.learnerId)
+    if (stub.reviewsUnansweredOnce === true && !unansweredOnce) {
+      unansweredOnce = true
+      for (const review of body.reviews) learned.add(review.cardId)
+      added.add("spanish-core-1000")
+      return
+    }
     if (stub.reviewsBusyOnce === true && !busyOnce) {
       busyOnce = true
       return route.fulfill({
@@ -626,32 +718,43 @@ async function stubApi(
       stub.reviewsFail ? serverError : { json: { progress: [] } }
     )
   })
-  await page.route(path(/^\/api\/settings$/), async (route) => {
+  await tabs.route(path(/^\/api\/settings$/), async (route) => {
     if (route.request().method() !== "PUT") {
-      return route.fulfill({ json: settings })
+      return route.fulfill({ json: settingsNow() })
     }
-    const body = route.request().postDataJSON() as LearnerSettings
+    const { learnerId, ...body } = route
+      .request()
+      .postDataJSON() as Saved<LearnerSettings>
     sentSettings.push(body)
     if (stub.settingsFail) return route.fulfill(serverError)
-    settings = body
-    return route.fulfill({ json: settings })
+    // Chosen on a page that showed someone else's: the API saves nothing.
+    if (learnerId !== undefined && learnerId !== current.id) {
+      return route.fulfill(apiError(401, "UNAUTHORIZED"))
+    }
+    settingsByLearner.set(current.id, body)
+    return route.fulfill({ json: body })
   })
-  await page.route(path(/^\/api\/courses\/[^/]+\/settings$/), async (route) => {
+  await tabs.route(path(/^\/api\/courses\/[^/]+\/settings$/), async (route) => {
     const courseId = decodeURIComponent(
       new URL(route.request().url()).pathname.split("/")[3] ?? ""
     )
     if (route.request().method() !== "PUT") {
       return route.fulfill({
-        json: courseSettings.get(courseId) ?? NO_COURSE_SETTINGS,
+        json: courseSettingsNow().get(courseId) ?? NO_COURSE_SETTINGS,
       })
     }
-    const body = route.request().postDataJSON() as CourseSettings
+    const { learnerId, ...body } = route
+      .request()
+      .postDataJSON() as Saved<CourseSettings>
     sentCourseSettings.push({ courseId, settings: body })
     if (stub.courseSettingsFail) return route.fulfill(serverError)
-    courseSettings.set(courseId, body)
+    if (learnerId !== undefined && learnerId !== current.id) {
+      return route.fulfill(apiError(401, "UNAUTHORIZED"))
+    }
+    courseSettingsNow().set(courseId, body)
     return route.fulfill({ json: body })
   })
-  await page.route(path(/^\/api\/feedback$/), async (route) => {
+  await tabs.route(path(/^\/api\/feedback$/), async (route) => {
     feedback.push(route.request().postDataJSON() as SubmitFeedbackRequest)
     await route.fulfill(
       stub.feedbackFail
@@ -735,9 +838,10 @@ export const test = base.extend<{
     },
     provide
   ) => {
-    await page.addInitScript(silenceSpeech)
+    // On the browser, not the tab, so a second tab a spec opens gets both too.
+    await page.context().addInitScript(silenceSpeech)
     await stubApi(
-      page,
+      page.context(),
       api,
       sentReviews,
       sentLearnerIds,

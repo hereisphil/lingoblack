@@ -1,5 +1,5 @@
 import type { RateLimitName } from "@workspace/schemas/api/error"
-import { eq, sql } from "drizzle-orm"
+import { and, eq, gt, lte, sql } from "drizzle-orm"
 import type { Context, MiddlewareHandler } from "hono"
 
 import { database, type Database } from "../db/client"
@@ -52,6 +52,26 @@ export async function consume(
     ((current?.windowStart ?? now) + windowMs - now) / 1000
   )
   return { allowed: false, retryAfter: Math.max(1, retryAfter) }
+}
+
+/**
+ * Returns `cost` to `key`, for work `consume` counted that then saved nothing.
+ * A count that would reach 0 loses its row: the table keeps none at 0.
+ */
+export async function giveBack(
+  db: Database,
+  key: string,
+  cost: number
+): Promise<void> {
+  const { count } = requestCounts
+  const ofKey = eq(requestCounts.key, key)
+  await db.batch([
+    db.delete(requestCounts).where(and(ofKey, lte(count, cost))),
+    db
+      .update(requestCounts)
+      .set({ count: sql`${count} - ${cost}` })
+      .where(and(ofKey, gt(count, cost))),
+  ])
 }
 
 /** What is left of a limit, and when it is whole again (`null`: nothing spent). */
@@ -142,11 +162,22 @@ export function limitRequests(
     const db = database(c.env.DB)
     const now = Date.now()
 
-    const decisions = await Promise.all([
-      consume(db, learnerKey(route, viewerId(c)), limits.perLearner, now),
-      consume(db, addressKey(c, route), limits.perAddress, now),
-    ])
-    return refusal(c, decisions) ?? next()
+    // One after the other: a refused learner never spends what their network shares.
+    const learner = await consume(
+      db,
+      learnerKey(route, viewerId(c)),
+      limits.perLearner,
+      now
+    )
+    const refused = refusal(c, [learner])
+    if (refused !== null) return refused
+    const address = await consume(
+      db,
+      addressKey(c, route),
+      limits.perAddress,
+      now
+    )
+    return refusal(c, [address]) ?? next()
   }
 }
 

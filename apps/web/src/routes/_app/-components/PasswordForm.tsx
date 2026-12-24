@@ -14,18 +14,21 @@ import { FormField } from "@/components/form-field"
 import { FormRefusal } from "@/components/form-refusal"
 import { useViewer } from "@/components/session-provider"
 import { changePassword } from "@/lib/auth"
-import { refetchViewer } from "@/lib/queries"
+import { passkeysQuery, refetchViewer } from "@/lib/queries"
+import { sendAsLearner } from "@/lib/session"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 
 const messages = {
   heading: "Password",
-  signsOut: "Changing it signs you out on your other devices.",
+  signsOut:
+    "Changing it signs you out on your other devices and removes your passkeys.",
   current: "Current password",
   new: "New password",
   newHint: `Use ${String(PASSWORD_MIN_LENGTH)} or more characters. Include a capital letter, a lowercase letter and a symbol.`,
   submit: "Change password",
   submitting: "Changing your password…",
-  changed: "Password changed. Your other devices are signed out.",
+  changed:
+    "Password changed. Your other devices are signed out, and any passkeys are removed.",
 } as const
 
 type Field = "currentPassword" | "newPassword"
@@ -34,8 +37,8 @@ const reducer = createFormReducer<Field>(validateWith(changePasswordSchema))
 const emptyForm = { currentPassword: "", newPassword: "" }
 
 /**
- * Changes the learner's password (#244). The API signs out every other device
- * and gives this one a new session, so the session is read again after.
+ * Changes the learner's password (#244). The API signs out every other device,
+ * removes the passkeys and gives this one a new session, so both are read again.
  */
 export function PasswordSection({
   className,
@@ -93,9 +96,13 @@ function PasswordForm({
   const { state, dispatch, submit, busy, fieldErrors } = useAuthForm(
     reducer,
     emptyForm,
-    changePassword,
+    (fields) =>
+      sendAsLearner(queryClient, viewer.id, () => changePassword(fields)),
     async () => {
-      await refetchViewer(queryClient)
+      await Promise.all([
+        refetchViewer(queryClient),
+        queryClient.invalidateQueries(passkeysQuery),
+      ])
       onChanged()
     }
   )

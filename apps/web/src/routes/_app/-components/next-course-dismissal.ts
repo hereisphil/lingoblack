@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from "react"
 
-// The finished courses whose next-course invitation the learner set aside (#179).
-// Kept in this browser: it only quiets a suggestion, so losing it costs nothing.
+import { LEARNER_STORAGE_KEYS } from "@/lib/learner-storage"
 
-const STORAGE_KEY = "lingoblack.next-course-dismissed"
+// The finished courses whose next-course invitation the learner set aside (#179).
+// Kept in this browser until sign-out: it only quiets a suggestion, so losing it costs nothing.
+
+const STORAGE_KEY = LEARNER_STORAGE_KEYS.nextCourseDismissed
 
 const listeners = new Set<() => void>()
 // Also kept here, for a browser that blocks storage: then it hides until reload.
@@ -36,7 +38,6 @@ function subscribe(onChange: () => void): () => void {
 }
 
 function dismiss(courseId: string): void {
-  dismissedThisPage.add(courseId)
   try {
     localStorage.setItem(
       STORAGE_KEY,
@@ -44,6 +45,7 @@ function dismiss(courseId: string): void {
     )
   } catch {
     // Storage can be blocked (private windows, strict settings).
+    dismissedThisPage.add(courseId)
   }
   for (const listener of listeners) listener()
 }

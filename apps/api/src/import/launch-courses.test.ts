@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { basename, join } from "node:path"
+import { evaluateAnswer } from "@workspace/core/answer/evaluate"
 import {
   courseFileSchema,
   type CourseFile,
@@ -39,6 +40,20 @@ const meaningPictures = join(apiRoot, "../web/public/meaning-pictures")
  * words like "week" or "name" don't, and get no picture card.
  */
 const MIN_PICTURED_NOUNS = 0.5
+
+/**
+ * A noun as a course writes it, by language and gender (#311). l' stands before a vowel sound, and Spanish says
+ * "el" before a stressed a: el agua is feminine. A course in another language with articles adds its own line.
+ */
+const ARTICLES: Readonly<
+  Record<string, { masculine: RegExp; feminine: RegExp } | undefined>
+> = {
+  fr: {
+    masculine: /^(?:l'[aeiouyhàâéèêëîïôûœ]|le [^aeiouyàâéèêëîïôûœ]|les )/,
+    feminine: /^(?:l'[aeiouyhàâéèêëîïôûœ]|la [^aeiouyàâéèêëîïôûœ]|les )/,
+  },
+  es: { masculine: /^(?:el|los) /, feminine: /^(?:las? |el h?[aá])/ },
+}
 
 /** A beginner's first words should be things and actions, not grammar. */
 const MIN_NOUNS_AND_VERBS = 0.75
@@ -97,6 +112,46 @@ describe.each(files)("%s", (name) => {
       (card) => (card.partOfSpeech === "noun") !== (card.gender !== undefined)
     )
     expect(wrong.map((card) => card.term)).toEqual([])
+  })
+
+  it("writes every noun with its article (#311)", () => {
+    const articles = ARTICLES[course.learningLanguage]
+    if (articles === undefined) return
+    const wrong = cards.filter(
+      (card) =>
+        card.partOfSpeech === "noun" &&
+        !(
+          card.gender === "feminine" ? articles.feminine : articles.masculine
+        ).test(card.term)
+    )
+    expect(wrong.map((card) => card.term)).toEqual([])
+  })
+
+  it("asks for the article when a noun is typed, as the Evaluator reads it (#311)", () => {
+    if (ARTICLES[course.learningLanguage] === undefined) return
+    const language = course.learningLanguage
+    const strict = { language, strictness: "strict" } as const
+    const nouns = cards.filter((card) => card.partOfSpeech === "noun")
+    const graded = nouns.map(({ term }) => {
+      const bare = term.replace(/^(?:\p{L}+ |l')/u, "")
+      return {
+        term,
+        bare,
+        whole: evaluateAnswer(term, term, strict).verdict,
+        lenient: evaluateAnswer(term, bare, { language }),
+        strict: evaluateAnswer(term, bare, strict).verdict,
+      }
+    })
+    expect(graded.filter(({ term, bare }) => bare === term)).toEqual([])
+    expect(
+      graded.filter(
+        (noun) =>
+          noun.whole !== "exact" ||
+          noun.lenient.verdict !== "near" ||
+          noun.lenient.reason !== "article" ||
+          noun.strict !== "wrong"
+      )
+    ).toEqual([])
   })
 
   it("writes each pronunciation in IPA slashes", () => {

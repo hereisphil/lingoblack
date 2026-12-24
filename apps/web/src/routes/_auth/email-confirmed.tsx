@@ -8,8 +8,12 @@ import { FormField } from "@/components/form-field"
 import { FormRefusal } from "@/components/form-refusal"
 import { resendConfirmation } from "@/lib/auth"
 import { confirmedPath } from "@/lib/confirm-email"
+import {
+  saveFirstAnswers,
+  settleFirstAnswers,
+  signUpFollowsFirstWords,
+} from "@/lib/first-answers"
 import { addFirstCourse } from "@/lib/first-course"
-import { forgetInvite } from "@/lib/invite"
 import { track } from "@/lib/analytics"
 import { coursesQuery, sessionQuery } from "@/lib/queries"
 import {
@@ -30,8 +34,8 @@ type ConfirmedSearch = {
 }
 
 /**
- * Where a confirmation link lands (#175). The API has confirmed the email and
- * opened a session, so this goes straight on, to the course sign-up started from.
+ * Where a confirmation link lands (#175). It opens no session (#393): this asks
+ * for a sign-in, then goes on from here. A Google sign-up arrives signed in.
  */
 export const Route = createFileRoute("/_auth/email-confirmed")({
   head: () => pageHead("/email-confirmed"),
@@ -42,21 +46,33 @@ export const Route = createFileRoute("/_auth/email-confirmed")({
   beforeLoad: async ({ context, search }) => {
     if (search.error !== undefined) return
     await startSession(context.queryClient)
-    const viewer = context.queryClient.getQueryData(sessionQuery.queryKey)
-    if ((viewer ?? null) === null) return
+    const viewer =
+      context.queryClient.getQueryData(sessionQuery.queryKey) ?? null
+    if (viewer === null) return
     // No courses yet means a first confirmation, not the link opened again.
     const courses = await context.queryClient
       .fetchQuery(coursesQuery)
       .catch(() => null)
     if (courses?.length === 0) {
-      // Google sign-up lands here too (#107), and its code is used now.
-      forgetInvite()
+      // Google sign-up lands here too (#107).
       const courseId = courseIdOf(search.redirect)
       track({
         name: "signup_completed",
-        properties: { course_id: courseId ?? "" },
+        properties: {
+          course_id: courseId ?? "",
+          // Read before the answers are saved, which clears them (#388).
+          after_first_words: signUpFollowsFirstWords(courseId),
+        },
       })
-      if (courseId !== null) await addFirstCourse(courseId)
+      // A new account's first signed-in moment: its visitor's first words are saved (#387). Before the course
+      // is added, so they are the account's by the time it stops looking new.
+      await saveFirstAnswers(context.queryClient, viewer.id, courseId)
+      if (courseId !== null) {
+        await addFirstCourse(context.queryClient, courseId)
+      }
+    } else {
+      // An account from before, whose visitor's answers are dropped. Or this page again, for answers it took already.
+      await settleFirstAnswers(context.queryClient, viewer.id)
     }
     throw redirect({ href: search.redirect ?? HOME_PATH, replace: true })
   },
@@ -82,7 +98,7 @@ const linkButtonClass = cn(
 
 function EmailConfirmed(): JSX.Element {
   const { redirect: returnTo, error } = Route.useSearch()
-  // Confirmed, but opened in a browser with no session: a mail app's own, say.
+  // Confirmed. Back here once signed in, so the first course is still added.
   if (error === undefined) {
     return (
       <AuthFrame
@@ -93,7 +109,7 @@ function EmailConfirmed(): JSX.Element {
         <p className="text-base">{messages.done}</p>
         <Link
           to="/signin"
-          search={{ redirect: returnTo }}
+          search={{ redirect: confirmedPath(returnTo) }}
           className={linkButtonClass}
         >
           {messages.signIn}

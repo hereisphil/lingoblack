@@ -19,6 +19,7 @@ import { ApiError } from "@/lib/api"
 import { track } from "@/lib/analytics"
 import { signUp, type AuthResult } from "@/lib/auth"
 import { confirmedPath, rememberAddress } from "@/lib/confirm-email"
+import { saveFirstAnswers, signUpFollowsFirstWords } from "@/lib/first-answers"
 import { addFirstCourse } from "@/lib/first-course"
 import { useFormatters } from "@/lib/formatters"
 import { forgetInvite, keepInvite, keptInvite } from "@/lib/invite"
@@ -162,14 +163,17 @@ const emptyForm = {
 
 /**
  * Signs up, and forgets a kept invite code the API refused, so it is not
- * offered again. Keeps the address for /check-inbox (#175).
+ * offered again. Keeps the address and the code for /check-inbox (#175, #363).
  */
 async function signUpOnce(
   fields: Parameters<typeof signUp>[0],
   returnTo: string | undefined
 ): Promise<AuthResult> {
   const result = await signUp(fields, confirmedPath(returnTo))
-  if (result.ok) rememberAddress(fields.email)
+  if (result.ok) {
+    rememberAddress(fields.email)
+    keepInvite(fields.inviteCode)
+  }
   if (
     !result.ok &&
     result.code === ("INVITE_INVALID" satisfies AuthRefusalCode)
@@ -248,11 +252,11 @@ function SignUpForm({
       ? (fields) => signUpOnce(fields, redirect)
       : neverAnswers,
     async () => {
-      forgetInvite()
       await startSession(queryClient)
       // No session where account emails are on: the emailed link opens one, and
       // /email-confirmed counts the sign-up, as only a confirmed one is real (#175).
-      if ((queryClient.getQueryData(sessionQuery.queryKey) ?? null) === null) {
+      const viewer = queryClient.getQueryData(sessionQuery.queryKey) ?? null
+      if (viewer === null) {
         await navigate({
           to: "/check-inbox",
           search: { redirect },
@@ -262,10 +266,17 @@ function SignUpForm({
       }
       track({
         name: "signup_completed",
-        properties: { course_id: courseId ?? "" },
+        properties: {
+          course_id: courseId ?? "",
+          // Read before the answers are saved, which clears them (#388).
+          after_first_words: signUpFollowsFirstWords(courseId),
+        },
       })
+      // The first words they studied as a visitor, saved before the session opens: it teaches the next ones (#387).
+      // First, so the answers are the account's before anything can interrupt.
+      await saveFirstAnswers(queryClient, viewer.id, courseId)
       // On the dashboard now, so a tab closed before any answer still finds it (#198).
-      if (courseId !== null) await addFirstCourse(courseId)
+      if (courseId !== null) await addFirstCourse(queryClient, courseId)
       await navigate({ href: redirect ?? HOME_PATH, replace: true })
     },
     seeded === undefined ? undefined : previewState(reducer, emptyForm, seeded)

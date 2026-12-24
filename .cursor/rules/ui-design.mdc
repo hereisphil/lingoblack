@@ -34,6 +34,7 @@ These are floors, not a style guide. Each one exists because a real screen broke
 - DOM order is reading order. No `order-*`. Place things with grid rows and columns (`dashboard.tsx`), or write the parts in each layout's order (`MnemonicNav` in `MnemonicFrame.tsx`).
 - Components respond to their container (`@container`, `@[34rem]:`). Only page shells use viewport breakpoints.
 - Design the phone layout on its own. The main action is on the first screen at 375 px. One exception: a form longer than a phone screen, such as sign-up (#293). There the form starts on the first screen and its button follows the last field. No sticky button: it would cover the field being typed in once the keyboard is open. From 64 rem the button is on the first screen (`floors.spec.ts`).
+- A button's shortcut key shows all the time with a mouse or trackpad, never on hover only and never on touch (#314). Use `ShortcutHint`, not a new `<kbd>`: it sits beside the label, inside the button, in the label's color. Next to an icon button, it sits outside, since text inside the button must be in its name.
 - Translated text is up to three times longer. Let labels wrap: no `whitespace-nowrap`, and `truncate` only on learner content that is shown in full somewhere else.
 
 ## Copy
@@ -67,6 +68,7 @@ These are floors, not a style guide. Each one exists because a real screen broke
 | Em dashes in strings | `no-restricted-syntax` in `apps/web/eslint.config.js` |
 | Rendered text size, target height, capitals, retired words, em dashes | `apps/web/e2e/floors.spec.ts` |
 | Contrast of every token, in both themes | `packages/ui/src/styles/tokens.test.ts` |
+| Shortcut keys: shown at rest, absent on touch, never over a label | `apps/web/e2e/study-shortcut-hints.spec.ts` |
 | Long, CJK and right-to-left text never scrolls sideways | `apps/web/e2e/pseudo.spec.ts` |
 | WCAG 2.2 AA on every preview state | `apps/web/e2e/*.a11y.spec.ts` |
 

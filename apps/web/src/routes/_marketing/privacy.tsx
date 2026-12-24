@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_marketing/privacy")({
  */
 const messages = {
   title: "Privacy Policy",
-  updated: "2026-12-22",
+  updated: "2026-12-24",
   intro: [
     `This page explains what ${BRAND.name} stores about you, why, and how long.`,
     `We collect only what ${BRAND.name} needs to work. We never sell your data.`,
@@ -32,7 +32,7 @@ const messages = {
             "Your email address, and whether you confirmed it",
             "Your password, only as a scrambled hash. We never see the password itself.",
             `The language you use ${BRAND.name} in`,
-            "When you used your invite code. The code itself is stored only as a hash.",
+            "When you used your invite code, and which batch of codes it came from, such as a meetup or a class. The code itself is stored only as a hash.",
           ],
         },
         "<strong>Signing in with Google.</strong> If you use Google, we store your Google account’s ID.",
@@ -63,9 +63,10 @@ const messages = {
         "If someone tries to sign up with your email, we tell you.",
         "<strong>Stopping abuse.</strong> Some actions count requests per IP address, to stop attacks. They are sign-up, sign-in, password resets, saving reviews, sending feedback, and adding or browsing courses. Browsing is public, so this includes visitors without an account.",
         "We also count the emails each address gets. We keep only a scrambled hash of the address.",
-        "<strong>Visits.</strong> We count visits to understand how people find and use the site. We do this without analytics cookies, and without knowing who you are.",
+        "<strong>Visits.</strong> We count visits to understand how people find and use the site. We also count whether a study session is started and finished, with or without an account, and whether a new account follows a course’s first words. We do this without analytics cookies, and without knowing who you are.",
         "<strong>On your device.</strong> Your browser remembers your light or dark theme. It also remembers that you were signed in, so the page can show the right header at once. It never notes who you are, and signing out removes it. Both stay on your device.",
-        "An invite link’s code is kept in this browser tab. It is removed when you sign up or close the tab.",
+        "If you study a course’s first words before you have an account, your browser keeps your answers for up to 3 hours: which words, how each one went, and when. It never keeps what you typed. If you make an account in that time, in the same browser, they are saved to it and removed from your device. If you don’t, they are removed.",
+        "Your invite code is kept in this browser tab, so you can sign up again if you mistyped your email. It is removed when you open your account or close the tab.",
       ],
     },
     {
@@ -120,6 +121,7 @@ const messages = {
         {
           list: [
             "Your account and learning data: until you delete your account",
+            "An account whose email was never confirmed: until you delete it, or its invite code makes another account",
             "A session: until you sign out, or 7 days after your last visit. We delete it within a day after that.",
             "A link to confirm your email or reset your password: 1 hour. We delete it within a day after that.",
             "Feedback you send: 30 days, or until you delete your account",

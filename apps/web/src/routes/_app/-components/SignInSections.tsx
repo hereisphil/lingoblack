@@ -10,6 +10,7 @@ import {
   addPasskey,
   connectGoogle,
   deletePasskey,
+  signOutOtherDevices,
   type AuthResult,
 } from "@/lib/auth"
 import { refusalMessage } from "@/lib/auth-messages"
@@ -19,6 +20,7 @@ import {
   signInAccountsQuery,
   signInMethodsQuery,
 } from "@/lib/queries"
+import { sendAsLearner } from "@/lib/session"
 
 const messages = {
   passkeys: {
@@ -46,12 +48,43 @@ const messages = {
     connect: "Connect Google",
     connecting: "Opening Google…",
   },
+  devices: {
+    heading: "Other devices",
+    intro:
+      "Left your account open somewhere? Sign out everywhere except here. A passkey keeps working until you remove it.",
+    signOut: "Sign out everywhere else",
+    signingOut: "Signing out…",
+    signedOut: "Your other devices are signed out.",
+  },
 } as const
 
-/** Unwraps an auth call for a mutation, so a refusal lands in `error`. */
-async function orThrow(call: Promise<AuthResult>): Promise<void> {
-  const result = await call
-  if (!result.ok) throw new Error(result.code)
+/**
+ * An auth call as a mutation, so a refusal lands in `error`. It shows at
+ * once: a retry never passes, and would open a passkey prompt again (#402).
+ */
+function authMutation(call: () => Promise<AuthResult>): {
+  mutationFn: () => Promise<void>
+  retry: false
+} {
+  return {
+    mutationFn: async () => {
+      const result = await call()
+      if (!result.ok) throw new Error(result.code)
+    },
+    retry: false,
+  }
+}
+
+/**
+ * Sends an account change only while the browser is still signed in as the
+ * learner this page shows, never for someone who signed in from another tab (#396).
+ */
+function useSendAsViewer(): (
+  send: () => Promise<AuthResult>
+) => Promise<AuthResult> {
+  const viewer = useViewer()
+  const queryClient = useQueryClient()
+  return (send) => sendAsLearner(queryClient, viewer.id, send)
 }
 
 function codeOf(error: Error | null): string {
@@ -68,8 +101,9 @@ export function PasskeySection({
   const supported =
     typeof window !== "undefined" && "PublicKeyCredential" in window
   const list = useQuery({ ...passkeysQuery, enabled: supported })
+  const asViewer = useSendAsViewer()
   const add = useMutation({
-    mutationFn: () => orThrow(addPasskey()),
+    ...authMutation(() => asViewer(addPasskey)),
     onSuccess: () => queryClient.invalidateQueries(passkeysQuery),
   })
 
@@ -153,8 +187,9 @@ function PasskeyRow({
 }): JSX.Element {
   const queryClient = useQueryClient()
   const { day, format } = useFormatters()
+  const asViewer = useSendAsViewer()
   const remove = useMutation({
-    mutationFn: () => orThrow(deletePasskey(passkey.id)),
+    ...authMutation(() => asViewer(() => deletePasskey(passkey.id))),
     onSuccess: async () => {
       onRemoved()
       await queryClient.invalidateQueries(passkeysQuery)
@@ -213,15 +248,14 @@ export function GoogleSection({
     ...signInAccountsQuery,
     enabled: google,
   })
-  const connect = useMutation({
-    mutationFn: () =>
-      orThrow(
-        connectGoogle({
-          callbackURL: "/profile",
-          errorCallbackURL: "/profile",
-        })
-      ),
-  })
+  const asViewer = useSendAsViewer()
+  const connect = useMutation(
+    authMutation(() =>
+      asViewer(() =>
+        connectGoogle({ callbackURL: "/profile", errorCallbackURL: "/profile" })
+      )
+    )
+  )
 
   if (!google || providers === undefined) return null
   const connected = providers.has("google")
@@ -263,6 +297,49 @@ export function GoogleSection({
           )}
         </>
       )}
+    </section>
+  )
+}
+
+/** Signs out every other device. The only way to, for a learner with no password. */
+export function DevicesSection({
+  className,
+}: {
+  className: string
+}): JSX.Element {
+  const asViewer = useSendAsViewer()
+  const signOut = useMutation(authMutation(() => asViewer(signOutOtherDevices)))
+
+  return (
+    <section aria-labelledby="devices-heading" className={className}>
+      <Heading id="devices-heading" level={2} size="3">
+        {messages.devices.heading}
+      </Heading>
+      <Text variant="muted" className="mt-1">
+        {messages.devices.intro}
+      </Text>
+      <Button
+        type="button"
+        variant="outline"
+        size="touch"
+        className="mt-4 self-start"
+        disabled={signOut.isPending}
+        onClick={() => {
+          signOut.mutate()
+        }}
+      >
+        {signOut.isPending
+          ? messages.devices.signingOut
+          : messages.devices.signOut}
+      </Button>
+      <p role="status" className="mt-3 text-base empty:hidden">
+        {signOut.isSuccess ? messages.devices.signedOut : ""}
+      </p>
+      {signOut.isError ? (
+        <p role="alert" className="mt-3 text-base text-destructive">
+          {refusalMessage(codeOf(signOut.error))}
+        </p>
+      ) : null}
     </section>
   )
 }

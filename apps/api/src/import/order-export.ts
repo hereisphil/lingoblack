@@ -3,12 +3,31 @@
  * empty database. Why: docs/rebranding/decision.md, "How the move was done".
  */
 
-/** Splits SQL on `;` outside single-quoted strings. Not for trigger bodies. */
-function statements(sql: string): string[] {
+const tailStart = /\s*CREATE (?:(?:UNIQUE )?INDEX|TRIGGER)/iy
+
+interface SplitExport {
+  /** Every statement before the indexes and triggers. */
+  statements: string[]
+  /** The indexes and triggers, as written. Empty when there are none. */
+  tail: string
+}
+
+/**
+ * Splits an export on `;` and stops at its first index or trigger. Both are
+ * read outside single-quoted strings only, so no saved text is taken for SQL.
+ */
+export function splitExport(sql: string): SplitExport {
+  const tailAt = (index: number): boolean => {
+    tailStart.lastIndex = index
+    return tailStart.test(sql)
+  }
   const found: string[] = []
   let start = 0
   let quoted = false
   for (let index = 0; index < sql.length; index++) {
+    if (index === start && tailAt(index)) {
+      return { statements: found, tail: sql.slice(index).trimStart() }
+    }
     const char = sql[index]
     if (char === "'") quoted = !quoted
     else if (char === ";" && !quoted) {
@@ -20,7 +39,7 @@ function statements(sql: string): string[] {
   if (quoted || sql.slice(start).trim() !== "") {
     throw new Error("The export ends inside a string or without a semicolon.")
   }
-  return found
+  return { statements: found, tail: "" }
 }
 
 const tableName = (statement: string): string =>
@@ -54,9 +73,7 @@ function parentsFirst(creates: readonly string[]): string[] {
  * indexes and triggers as written. Rows keep their order within a table.
  */
 export function orderExport(sql: string): string {
-  const tail = /^CREATE (?:UNIQUE )?INDEX|^CREATE TRIGGER/im.exec(sql)
-  const head = tail === null ? sql : sql.slice(0, tail.index)
-  const all = statements(head)
+  const { statements: all, tail } = splitExport(sql)
 
   const pragmas = all.filter((s) => /^PRAGMA/i.test(s))
   const creates = all.filter((s) => /^CREATE TABLE/i.test(s))
@@ -71,9 +88,8 @@ export function orderExport(sql: string): string {
   // The sequence reset and its rows go last, after the tables they count.
   const order = parentsFirst(creates)
   const rank = (s: string): number => {
-    const table = tableName(s)
-    const at = order.indexOf(table)
-    return /sqlite_sequence/i.test(s) || at === -1 ? order.length : at
+    const at = order.indexOf(tableName(s))
+    return at === -1 ? order.length : at
   }
   const sortedRows = rows
     .map((statement, index) => ({ statement, index }))
@@ -81,5 +97,5 @@ export function orderExport(sql: string): string {
     .map(({ statement }) => statement)
 
   const body = [...pragmas, ...creates, ...sortedRows].join("\n")
-  return tail === null ? `${body}\n` : `${body}\n${sql.slice(tail.index)}`
+  return `${body}\n${tail}`
 }

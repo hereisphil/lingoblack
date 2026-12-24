@@ -37,7 +37,7 @@ Decline the offer to add the database to your config, and copy the `database_id`
 | --- | --- |
 | `vars.BETTER_AUTH_URL` | `https://lingoblack.you.workers.dev`: the exact origin learners will use, with no trailing slash. Sign-in fails on any other origin |
 | `d1_databases[0].database_id` | Your id from step 1 |
-| `send_email` | Delete the block. It sends from `no-reply@lingoblack.com`, which your account can't use. `ACCOUNT_EMAILS` is already `"off"` in production, so nothing sends mail |
+| `send_email` | Delete the block. It sends from `no-reply@lingoblack.com` and `phil@lingoblack.com`, which your account can't use. `ACCOUNT_EMAILS` is already `"off"` in production, so nothing sends mail |
 
 **`apps/gate/wrangler.jsonc`** (the gate):
 
@@ -100,12 +100,12 @@ Open the link it prints, sign up and study a word. With emails off there is noth
 
 ## Deploying from GitHub Actions
 
-`staging.yml` and `production.yml` run the same three steps as section 4 on a push to `stage` and `main`. In a fork they need:
+`staging.yml` and `production.yml` do the same work as section 4 on a push to `stage` and `main`, split in two jobs: one builds the web app with no secret, and one holds the token and runs the three Wrangler commands on the files the first handed over ([security.md](./security.md)). In a fork they need:
 
 | Where | Name | What |
 | --- | --- | --- |
 | Repository secret | `CLOUDFLARE_API_TOKEN` | A token with **Workers Scripts: Edit** and **D1: Edit**. Add **Workers Routes: Edit** on your zone if the gate has a custom domain |
-| Repository variable | `VITE_POSTHOG_KEY` | Optional. Your PostHog project key, built into production only. Without it the app sends no analytics |
+| Repository variable | `VITE_POSTHOG_KEY` | Optional. Your PostHog project key, built into production only. Without it the app sends no analytics. To make the API forward analytics for that project only, also run `bunx wrangler secret put POSTHOG_PROJECT_KEY --env production` in `apps/api` with the same key |
 
 If the token can reach more than one Cloudflare account, also set `CLOUDFLARE_ACCOUNT_ID` in the deploy steps' `env`.
 

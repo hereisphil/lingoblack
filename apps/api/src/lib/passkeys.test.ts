@@ -157,6 +157,17 @@ describe("adding a passkey", () => {
     expect(await api.db.select().from(passkeys)).toHaveLength(0)
   })
 
+  it("refuses a passkey that is already on an account, by name", async () => {
+    const key = await makeTestPasskey()
+    await addPasskey(await signUp(1), key)
+
+    const { res } = await addPasskey(await signUp(2), key)
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toMatchObject({ code: "PASSKEY_TAKEN" })
+    expect(await api.db.select().from(passkeys)).toHaveLength(1)
+  })
+
   it("lists and removes only the learner's own", async () => {
     const ana = await signUp(1)
     await addPasskey(ana, await makeTestPasskey())
@@ -230,6 +241,63 @@ describe("signing in with a passkey", () => {
 
     expect(statuses.slice(0, 3)).not.toContain(429)
     expect(statuses[3]).toBe(429)
+  })
+
+  it("stops working when the learner changes their password", async () => {
+    const session = await signUp()
+    const key = await makeTestPasskey()
+    const { userHandle } = await addPasskey(session, key)
+    const other = cookiesOf(await signInWith(key, userHandle))
+
+    const changed = await post(
+      "/change-password",
+      {
+        currentPassword: "Correct-horse-battery",
+        newPassword: "Another-horse",
+      },
+      session
+    )
+    expect(changed.status).toBe(200)
+
+    expect(await api.db.select().from(passkeys)).toHaveLength(0)
+    expect((await signInWith(key, userHandle)).ok).toBe(false)
+    expect(await (await get("/get-session", other)).json()).toBeNull()
+    // The device that changed it stays signed in.
+    const mine = await get("/get-session", cookiesOf(changed))
+    expect(await mine.json()).not.toBeNull()
+  })
+
+  it("keeps working when a password change is refused", async () => {
+    const session = await signUp()
+    const key = await makeTestPasskey()
+    const { userHandle } = await addPasskey(session, key)
+
+    const refused = await post(
+      "/change-password",
+      { currentPassword: "Not-my-password", newPassword: "Another-horse" },
+      session
+    )
+    expect(refused.status).toBe(400)
+
+    expect((await signInWith(key, userHandle)).status).toBe(200)
+  })
+
+  it("leaves another learner's passkeys alone when a password changes", async () => {
+    const ana = await signUp(1)
+    const bea = await signUp(2)
+    await addPasskey(bea, await makeTestPasskey())
+
+    await post(
+      "/change-password",
+      {
+        currentPassword: "Correct-horse-battery",
+        newPassword: "Another-horse",
+      },
+      ana
+    )
+
+    expect(await api.db.select().from(passkeys)).toHaveLength(1)
+    expect(await (await get("/get-session", bea)).json()).not.toBeNull()
   })
 
   it("goes when the learner's account is deleted", async () => {

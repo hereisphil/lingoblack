@@ -20,6 +20,7 @@ const usage = `Usage: bun run db:invites [--target local|staging|production] [--
 
   --target  Which database: local (the default), staging or production.
   --revoke  Stop this code working. It still counts as used if it made an account.
+            An account still waiting on its confirmation email can't confirm it any more.
   --yes     Needed to revoke on staging or production. Without it, nothing changes.`
 
 const argv = process.argv.slice(2)
@@ -59,7 +60,7 @@ const report = inviteReport(query<InviteRow>(target, invitesQuery()))
 console.log(
   [
     "",
-    `Invites in ${target}: ${String(report.open)} open, ${String(report.claimed)} claimed, ${String(report.revoked)} revoked.`,
+    `Invites in ${target}: ${String(report.open)} open, ${String(report.claimed)} claimed, ${String(report.outOfTries)} out of tries, ${String(report.revoked)} revoked.`,
     ...(report.lines.length > 0 ? ["", ...report.lines] : []),
     "",
   ].join("\n")

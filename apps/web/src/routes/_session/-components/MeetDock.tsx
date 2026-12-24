@@ -33,14 +33,14 @@ export function MeetDock({ onNext, onKnow }: MeetDockProps): JSX.Element {
       <Button
         variant="cta"
         size="touch-xl"
-        className="relative flex-1 rounded-xl px-5 text-base font-semibold sm:max-w-1/2"
+        className="flex-1 rounded-xl px-5 text-base font-semibold sm:max-w-1/2"
         aria-keyshortcuts="Enter"
         onKeyDown={firstPressOnly}
         onClick={onNext}
       >
         {messages.next}
         <ArrowRight aria-hidden="true" className="rtl:rotate-180" />
-        <ShortcutHint />
+        <ShortcutHint placement="dock" />
       </Button>
     </SessionDock>
   )

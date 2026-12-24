@@ -115,7 +115,7 @@ export function sessionReducer<T extends SessionCard>(
 ```
 
 ```tsx
-// apps/web/src/routes/_session/study.$courseId.tsx — thin wrapper, no logic
+// apps/web/src/routes/_session/-components/SessionWorkspace.tsx — thin wrapper, no logic
 const [session, dispatch] = useReducer(sessionReducer, cards, startSession)
 
 <Button onClick={() => dispatch({ type: "RESOLVE", outcome: "got_it", now: new Date() })}>
@@ -137,7 +137,7 @@ Rules of thumb:
 | Data | Owner | Where |
 | --- | --- | --- |
 | The dashboard's courses | `useSuspenseQuery(coursesQuery)`, loaded first by the route's `loader` | `apps/web/src/lib/queries.ts`, `routes/_app/dashboard.tsx` |
-| A session's cards | `queryClient.fetchQuery(studySessionQuery(...))` in the route's `loader`, always fresh | `routes/_session/study.$courseId.tsx` |
+| A session's cards | `queryClient.fetchQuery(studySessionQuery(...))` in the route's `loader`, always fresh | `routes/_session/study/$courseId.tsx` |
 | The session itself | `useReducer(sessionReducer)` from `@workspace/core`, started from those cards | same |
 | Saving reviews | `useMutation` in `useSaveReviews`, which watches `session.reviews` | `routes/_session/-components/use-save-reviews.ts` |
 
@@ -145,7 +145,9 @@ The reducer stays pure: it collects `reviews` and knows nothing about the networ
 
 That is an effect that syncs a list, not a side effect of one transition, so it does not meet the bar for `use-effect-reducer` below. A sync is idempotent: running it again sends nothing new. Install the library when a transition needs a one-shot effect, such as playing audio on reveal.
 
-Every fetch goes through `src/lib/api.ts`, which checks the answer against its contract in `@workspace/schemas` and turns a failure into an `ApiError` with the API's code. Requests that fail with a network or server error are retried three times; a 4xx is not.
+The cache belongs to one learner (#396). `followLearner` in `src/lib/session.ts` watches the session query: when it answers a different learner than before, or none, because another tab signed in or out, it drops every other query and the router loads the page again. `_app` keys its pages by the viewer's id, so a reducer or a form's state never outlives its learner. Rejected: clearing only where this tab signs in or out, which leaves an open tab with the last learner's data.
+
+Every fetch goes through `src/lib/api.ts`, which checks the answer against its contract in `@workspace/schemas` and turns a failure into an `ApiError` with the API's code. Requests that fail with a network or server error are retried three times; a 4xx is not. An account change on the profile page (a passkey, Google, signing out the other devices) is never retried (#402): the refusal shows at once with its button beside it, and a retry would open the device's passkey prompt again. They share `authMutation` in `SignInSections.tsx`.
 
 ---
 

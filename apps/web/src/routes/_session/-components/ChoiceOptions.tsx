@@ -57,15 +57,15 @@ export function ChoiceOptions({
             key={option}
             variant="outline"
             size="touch-lg"
-            // Long phrases wrap inside the button; with a mouse, the end padding keeps them clear of the key hint.
-            className="relative justify-start rounded-xl bg-card ps-5 pe-5 text-start font-semibold text-pretty shadow-sm hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:text-primary hover:shadow-md active:shadow-sm motion-reduce:transition-none motion-reduce:hover:translate-y-0 pointer-fine:pe-10"
+            // Long phrases wrap inside the button, clear of the key at its end.
+            className="justify-start rounded-xl bg-card ps-5 pe-5 text-start font-semibold text-pretty shadow-sm hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:text-primary hover:shadow-md active:shadow-sm motion-reduce:transition-none motion-reduce:hover:translate-y-0 pointer-fine:pe-3"
             aria-keyshortcuts={digit}
             onKeyDown={firstPressOnly}
             onClick={() => {
               onChoose(option)
             }}
           >
-            <span lang={language} className="min-w-0 wrap-break-word">
+            <span lang={language} className="min-w-0 flex-1 wrap-break-word">
               {option}
             </span>
             <ShortcutHint shortcut={digit} />
