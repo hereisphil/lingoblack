@@ -132,6 +132,20 @@ test.describe("the profile page", () => {
     ).toBeVisible()
   })
 
+  test("empties the passkey list once the password changes", async ({
+    page,
+  }) => {
+    await page.goto("/profile", { waitUntil: "networkidle" })
+    const passkeys = page.getByRole("region", { name: "Passkeys" })
+    await expect(passkeys.getByText("Google Password Manager")).toBeVisible()
+
+    await page.getByLabel("Current password").fill("Correct-horse-battery")
+    await page.getByLabel("New password").fill("Another-horse")
+    await page.getByRole("button", { name: "Change password" }).click()
+
+    await expect(passkeys.getByText("You have no passkeys yet.")).toBeVisible()
+  })
+
   test("has no Google section where Google isn't set up", async ({ page }) => {
     await page.goto("/profile", { waitUntil: "networkidle" })
 

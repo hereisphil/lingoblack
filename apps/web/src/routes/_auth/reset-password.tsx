@@ -39,7 +39,7 @@ const messages = {
   submit: "Save new password",
   submitting: "Saving…",
   doneTitle: "Your password is changed",
-  done: "We signed you out on every device. Sign in with your new password.",
+  done: "We signed you out on every device and removed any passkeys. Sign in with your new password.",
   signIn: "Sign in",
   badTitle: "That link doesn't work",
   bad: "It may have expired, or it was already used.",
