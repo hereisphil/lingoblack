@@ -541,11 +541,25 @@ bun run db:create-invites --count 5                       # 5 codes in your loca
 bun run db:create-invites --count 50 --target staging     # shows what would happen
 bun run db:create-invites --count 50 --target staging --yes
 bun run db:create-invites --count 20 --target production --yes
+bun run db:create-invites --count 10 --batch meetup-2027-02 --target production --yes
 bun run db:invites [--target staging|production]          # how many are left, and who claimed which
 bun run db:invites --target staging --revoke <code> --yes # a code that leaked stops working
+bun run db:invite-batches [--target staging|production]   # sign-ups, first sessions and day 7 retention per batch
 ```
 
 `db:create-invites` prints each code once, with its invite link, and stores only hashes: copy them somewhere safe before closing the terminal. Staging and production have their own codes: a code made for one never works on the other. Changing either needs `--yes`.
+
+**Batches (#213).** `--batch <label>` marks every code of one run with the channel it is handed out in, in `invites.batch`: one batch per meetup, class or thread ([marketing.md](../../docs/marketing.md#invite-batches)). A label is 1 to 40 lowercase letters, digits and dashes, and starts with a letter or digit. Anything else is refused before the database is touched. A code made without `--batch` has none, as every code made before migration `0029` does. The label is set when the code is made and sign-up never reads it. `/privacy` says it is stored.
+
+`db:invite-batches` only reads, so it needs no `--yes`. It prints one line per batch:
+
+```
+meetup-2027-02  10 code(s), 6 sign-up(s), 5 first session(s), day 7 retention 2 of 4 (50%)
+```
+
+- **A sign-up** is a code that made an account, counted even if the account was deleted since.
+- **A first session** is an account with at least one review. It reads `study_quarter_hours`, never the review log.
+- **Day 7 retention** is the accounts that studied 7 or more days after their code was claimed, out of the sign-ups from 7 or more days ago. Until a batch has one, the line says "not known yet". A deleted account counts as one that did not stay.
 
 ### Who is asking
 
@@ -641,7 +655,7 @@ src/db/schema.ts ──(bun run db:generate)──► drizzle/migrations/*.sql �
 | `verifications`       | short-lived token                   | Better Auth's `verification`, for things like a password reset                                                                                                                                                             |
 | `rate_limits`         | client address and path             | Better Auth's `rateLimit`: how many tries, and when the last one was (#169). Better Auth deletes rows older than its own longest window                                                                                    |
 | `request_counts`      | route and learner or address        | LingoBlack's own limits, per address or per learner, and the daily review budget (#182). Apart from `rate_limits` so Better Auth's pruning can't reset them (#185)                                                         |
-| `invites`             | beta invite code                    | Only the code's SHA-256 hash, when it was made, when and by whom it was claimed or revoked (#191), and `tries`, the sign-ups that waited on an email (#363). See "Invite codes"                                                                                                  |
+| `invites`             | beta invite code                    | Only the code's SHA-256 hash, when it was made, when and by whom it was claimed or revoked (#191), `tries`, the sign-ups that waited on an email (#363), and `batch`, the channel it was handed out in (#213). See "Invite codes"                                                                                                  |
 | `courses`             | course                              | `learning_language` and `answer_language`, never one `language`. Catalog details below                                                                                                                                     |
 | `enrollments`         | learner and course they added       | What their dashboard lists, and `added_at` (#174). Removing a course deletes this row only, so progress stays                                                                                                              |
 | `cards`               | word in a course                    | `position` orders new words; `answers` is a JSON array; `meaning_image_src` and `meaning_image_alt` as a pair, or neither (#248); `ignore_case` when capitals don't matter for the word (#147, migration 0026)              |
@@ -862,9 +876,9 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `src/db/content.ts`            | Reads courses, cards and mnemonics as `@workspace/schemas` shapes.                                                                           |
 | `src/import/course-import.ts`  | Turns a course file into import SQL, and the checks to run first.                                                                            |
 | `src/import/order-export.ts`   | Reorders a D1 export so it loads into an empty database.                                                                                     |
-| `src/invites/invite-admin.ts`  | The SQL and the report behind the two invite scripts.                                                                                        |
+| `src/invites/invite-admin.ts`  | The SQL and the reports behind the three invite scripts.                                                                                        |
 | `src/scripts/d1.ts`            | What the `db:*` scripts share: which database, and how to reach it.                                                                          |
-| `src/scripts/create-invites.ts`, `src/scripts/invites.ts` | `bun run db:create-invites` and `bun run db:invites`.                                                             |
+| `src/scripts/create-invites.ts`, `src/scripts/invites.ts`, `src/scripts/invite-batches.ts` | `bun run db:create-invites`, `bun run db:invites` and `bun run db:invite-batches`.                                                             |
 | `src/scripts/order-export.ts`  | `bun run db:order-export`.                                                                                                                   |
 | `src/scripts/import-course.ts` | `bun run db:import-course`: checks, confirms and imports a course file through Wrangler.                                                     |
 | `src/db/progress.ts`           | Reads and saves `user_progress` as core's `CardProgress`.                                                                                    |
@@ -899,8 +913,9 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `bun run db:migrate:staging`            | Apply new migrations to `lingoblack-staging`. The staging deploy runs it first                                                    |
 | `bun run db:migrate:production`         | Apply new migrations to `lingoblack-production`. The production deploy runs it first                                              |
 | `bun run db:seed:staging`               | Seed `lingoblack-staging`. Run by hand after changing the seed; deploys don't                                                     |
-| `bun run db:create-invites --count <n>` | Make invite codes in the local database, or `--target staging --yes`. Prints each once. See "Invite codes"                        |
+| `bun run db:create-invites --count <n>` | Make invite codes in the local database, or `--target staging --yes`. `--batch <label>` names their channel. Prints each once. See "Invite codes"                        |
 | `bun run db:invites`                    | Count the invite codes left, list who claimed which, or `--revoke <code>`. See "Invite codes"                                     |
+| `bun run db:invite-batches` | Count sign-ups, first sessions and day 7 retention per invite batch (#213). See "Invite codes" |
 | `bun run db:import-course <file>`       | Import a course file into the local database, or `--target staging --yes` / `--target production --yes`. See "Importing a course" |
 | `bun run db:order-export <in> <out>`    | Reorder a D1 export so it loads into an empty database. See "Backing up and restoring"                                            |
 | `bun run deploy:staging`                | Deploy `lingoblack-api-staging`. The staging deploy runs it before the gate Worker                                                |

@@ -179,6 +179,13 @@ Make 20 more. Each code is printed **once**, with its link, so save them in a pa
 bun run --cwd apps/api db:create-invites --count 20 --target production --yes
 ```
 
+To see later which channel brought learners, give each run a batch label, and count the batches ([marketing.md](./marketing.md#invite-batches)):
+
+```bash
+bun run --cwd apps/api db:create-invites --count 20 --batch meetup-2027-02 --target production --yes
+bun run --cwd apps/api db:invite-batches --target production
+```
+
 Stop a code that leaked:
 
 ```bash
