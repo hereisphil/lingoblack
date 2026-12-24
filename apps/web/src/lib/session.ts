@@ -5,6 +5,7 @@ import { ApiError } from "./api"
 import type { AuthResult } from "./auth"
 import { forgetAddress } from "./confirm-email"
 import { forgetInvite } from "./invite"
+import { forgetToolbarEntry } from "./analytics"
 import { forgetLearnerStorage } from "./learner-storage"
 import { sessionQuery } from "./queries"
 
@@ -158,6 +159,7 @@ export function endSession(queryClient: QueryClient): void {
   }
   forgetLearnerData(queryClient)
   forgetLearnerStorage()
+  forgetToolbarEntry()
   forgetAddress()
 }
 

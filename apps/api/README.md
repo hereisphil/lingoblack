@@ -92,7 +92,7 @@ It answers `{"status":"ok"}`. A `502` from that address means Vite is up but the
 | `PUT /api/settings`                        | Saves the viewer's Learning Settings and answers them (#249)                             | `@workspace/schemas/api/settings`                 |
 | `GET /api/courses/:courseId/settings`      | What the viewer changed for one course, `null` for each setting they didn't (#315)       | `@workspace/schemas/api/course-settings`          |
 | `PUT /api/courses/:courseId/settings`      | Saves the viewer's settings for one course and answers them (#315)                       | `@workspace/schemas/api/course-settings`          |
-| `/api/pulse/*`                             | Forwards anonymous analytics to PostHog, without cookies (#211). No session, no database. A body is at most 1 MB (#395) | None: PostHog's own format. See [`docs/analytics.md`](../../docs/analytics.md) |
+| `/api/pulse/*`                             | Forwards anonymous analytics events to PostHog, on production only, with a short list of headers, and for LingoBlack's own project once its key is set (#211, #397). No session, no database. A body is at most 1 MB (#395) | None: PostHog's own format. See [`docs/analytics.md`](../../docs/analytics.md) |
 | `GET`, `POST /api/auth/*`                  | Sign-up, sign-in, the session and sign out, by Better Auth                               | `@workspace/schemas/auth/sign-up`, `auth/sign-in` |
 
 `/api/health` is a liveness check: the Worker is up and routing. It does not touch the database.
@@ -879,6 +879,7 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `src/routes/course-settings.ts` | `GET` and `PUT /api/courses/:courseId/settings` (#315).                                                                                     |
 | `src/routes/feedback.ts`       | `POST /api/feedback`.                                                                                                                        |
 | `src/routes/pulse.ts`          | `/api/pulse/*`: the first-party proxy to PostHog (#211).                                                                                     |
+| `src/lib/pulse-project.ts`     | `isOwnProject`: whether a body's events are all for the project in the secret `POSTHOG_PROJECT_KEY` (#397).                                             |
 | `src/lib/errors.ts`            | `errorResponse`, plus the app-wide not-found and error handlers.                                                                             |
 | `src/lib/validate.ts`          | `validate`: checks a body or query string against a schema.                                                                                  |
 | `src/lib/viewer.ts`            | `requireViewer`, which needs a session, and `viewerId`, who is asking.                                                                       |

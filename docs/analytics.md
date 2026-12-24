@@ -1,8 +1,8 @@
 # Analytics
 
-**Related:** [roadmap.md](./roadmap.md) · [security.md](./security.md) · [mobile.md](./mobile.md) · [architecture.md](./architecture.md) · [seo.md](./seo.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · issue #211 · issue #213 · issue #214
+**Related:** [roadmap.md](./roadmap.md) · [security.md](./security.md) · [mobile.md](./mobile.md) · [architecture.md](./architecture.md) · [seo.md](./seo.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · issue #211 · issue #213 · issue #214 · issue #397
 
-**Status:** built 2026-11-30 (issue #211). Decided 2026-11-27.
+**Status:** built 2026-11-30 (issue #211). Decided 2026-11-27. Since 2026-12-23 (issue #397) the SDK's options decide what is collected, not the PostHog project's settings.
 
 How LingoBlack measures whether its marketing reaches the right people, without a cookie banner and without knowing who a visitor is.
 
@@ -17,6 +17,7 @@ How LingoBlack measures whether its marketing reaches the right people, without 
 | Cookie banner | None. LingoBlack's only cookie is the sign-in session, which is strictly necessary |
 | Where it runs | Production only. Local, CI and staging send nothing |
 | How the browser reaches it | Through LingoBlack's own `/api`, never a PostHog hostname |
+| What decides what is collected | This repository: the options in `analytics.ts`. PostHog's project settings can't add to it (#397) |
 | Who a visitor is | Unknown, on purpose. We never call `identify()` |
 | Cost | 0 USD. No card on file |
 
@@ -41,11 +42,12 @@ Retention is the one stage PostHog can't answer in cookieless mode, because a vi
 
 ### Events
 
-Pageviews are captured automatically on every route change. Everything else is an explicit event from this list. Autocapture is off.
+Pageviews are captured automatically on every route change, and so is the moment a page is left. Everything else is an explicit event from this list. Autocapture is off. A browser test fails if the SDK sends an event that is not in this table (`apps/web/e2e/analytics-options.spec.ts`).
 
 | Event | Sent when | Properties |
 | --- | --- | --- |
 | `$pageview` | A route loads or changes | The path, with the query string scrubbed (see Privacy rules) |
+| `$pageleave` | A page is left or closed. PostHog's web analytics counts bounces and time on a page from it | The same as `$pageview` |
 | `cta_clicked` | A visitor clicks a marketing call to action | `location` (`hero`, `nav`, `course`, `closing`: the homepage's last band, #292) |
 | `invite_link_opened` | A visitor lands with an invite link | None. Never the code |
 | `signup_completed` | Sign-up succeeds. Where account emails are on, when the learner first confirms their email instead, since sign-up answers the same for a registered email (#175) | `course_id` |
@@ -79,10 +81,10 @@ These hold for every change that touches analytics.
 
 1. **Nothing on the device.** No analytics cookie, nothing in local or session storage. If a PostHog option needs storage, it stays off.
 2. **No identity.** Never call `identify()` or `alias()`. `person_profiles` is `"never"`, which makes `identify()` do nothing. Never send a name, an email, a user ID or a session ID.
-3. **No typed content.** Autocapture, session replay, heatmaps and surveys are off. The Privacy Policy says we do not store the answers a learner types, and that includes sending them to someone else.
-4. **Scrubbed URLs.** An invite link keeps its code in the address (`?invite=`), and PostHog records the address of every page. Captured URLs keep only `utm_*` parameters. Everything else is dropped before the event leaves the browser.
+3. **No typed content.** Autocapture, session replay, heatmaps and surveys are off, and so is every other feature that reads the page: clicks that do nothing, console lines, errors, web vitals. Each is turned off by name in the SDK's options, so a setting in the PostHog project can't turn it on (see SDK options). The Privacy Policy says we do not store the answers a learner types, and that includes sending them to someone else.
+4. **Scrubbed URLs.** An invite link keeps its code in the address (`?invite=`), and PostHog records the address of every page. Captured URLs keep only `utm_*` parameters. Everything else is dropped before the event leaves the browser. The scrubber cleans every address in an event, however deep the SDK puts it, and the SDK sends nothing but events, so no request goes around the scrubber.
 5. **Production only.** No project key, no analytics. Local builds, CI and staging have no key, so the analytics module does nothing there.
-6. **First-party only.** The browser talks to LingoBlack's origin. The proxy removes the `Cookie` and `Authorization` headers before forwarding, so the sign-in cookie never reaches PostHog.
+6. **First-party only.** The browser talks to LingoBlack's origin, and no script comes from PostHog. The proxy forwards a short list of headers (`Accept`, `Content-Type`, `User-Agent`) and adds the visitor's IP. Every other header stays with LingoBlack, `Cookie`, `Authorization` and `Referer` among them, so the sign-in cookie never reaches PostHog. The answer is filtered the same way (`Content-Type`, `Retry-After`), so no cookie from PostHog reaches the browser.
 7. **Analytics can't break LingoBlack.** A blocked or failed load is ignored. Nothing a learner does waits on it.
 8. **The Privacy Policy says so.** PostHog is named in `/privacy`, and the policy changes in the same commit as the code ([security.md](./security.md), Compliance).
 
@@ -106,31 +108,48 @@ These hold for every change that touches analytics.
 - **Never throws.** A failed import or a blocked request is swallowed.
 - **One package.** `posthog-js` only, with a caret range like the other web dependencies so the weekly update covers it. No `@posthog/react`: the module needs no provider or hooks.
 
-Starting configuration. Confirm each option against PostHog's config reference when building:
+With the `defaults` date `2026-08-30`, PostHog captures a pageview on every History API navigation, which is how TanStack Router moves between routes. No router code is needed.
 
-```ts
-posthog.init(key, {
-  api_host: "/api/pulse",
-  ui_host: "https://eu.posthog.com",
-  defaults: "2026-08-30",
-  cookieless_mode: "always",
-  person_profiles: "never",
-  autocapture: false,
-  disable_session_recording: true,
-  disable_surveys: true,
-  before_send: scrubUrls,
-})
-```
+#### SDK options
 
-With that `defaults` date, PostHog captures a pageview on every History API navigation, which is how TanStack Router moves between routes. No router code is needed.
+By default `posthog-js` asks PostHog for the project's settings on every page load, and those settings can start features and load more scripts from PostHog. LingoBlack turns that off, so what is collected is decided here, where it is reviewed and tested (#397). The options are in `sdkOptions()` in `analytics.ts`. The names were checked against `posthog-js` 1.467.1. Check them again when the package moves a long way.
+
+| Option | Value | Why |
+| --- | --- | --- |
+| `api_host` | `"/api/pulse"` | Every request goes to LingoBlack's origin |
+| `ui_host` | `"https://eu.posthog.com"` | Where links from the SDK to PostHog's app point |
+| `defaults` | `"2026-08-30"` | Pageviews on History API navigation |
+| `cookieless_mode` | `"always"` | No cookie, nothing in storage |
+| `person_profiles` | `"never"` | No identity. `identify()` does nothing |
+| `before_send` | `scrubEvent` | Scrubs every address in an event |
+| `advanced_disable_flags` | `true` | No request for the project's settings or for feature flags. Only events go out, and every event passes the scrubber |
+| `disable_external_dependency_loading` | `true` | The SDK loads no script from PostHog, whatever asks for one: a feature, a setting or a link |
+| `opt_in_site_apps` | `false` | No site apps, which are scripts kept in the PostHog project |
+| `disable_compression` | `true` | Bodies stay readable, so the proxy can check which project they are for |
+| `autocapture`, `rageclick`, `capture_heatmaps`, `capture_dead_clicks` | `false` | No clicks and no text from the page |
+| `capture_performance`, `capture_exceptions`, `capture_webmcp` | `false` | No web vitals, no network timing, no errors, no tool calls |
+| `enable_recording_console_log`, `logs.captureConsoleLogs` | `false` | No console lines |
+| `disable_session_recording`, `disable_surveys`, `disable_product_tours`, `disable_conversations`, `disable_web_experiments` | `true` | None of these products runs |
+
+Two things the options can't do, so the module does them:
+
+- **The toolbar's entry in storage.** PostHog's toolbar can't load, since it is an external script. The SDK may still keep one entry for it in local storage, so the module deletes that entry right after the SDK starts, and again at sign-out (`endSession`), which keeps privacy rule 1.
+- **A key for the browser test.** No build under test has a project key. Where previews exist (the dev server and CI's browser-test build), the module also accepts a dummy key the test puts on the page. The production build drops that branch.
+
+`apps/web/e2e/analytics-options.spec.ts` hands the SDK a project with every feature on and expects only the events in the table above, no request but events, no script, and nothing in storage. It opens invite links and expects no request to hold the code, and it checks that the toolbar's entry is gone. It also runs each body the SDK sends through the proxy's own project check, so a `posthog-js` update that changes the body format fails in CI, not in production. The stand-in in the test answers every request, so the test sends nothing to PostHog.
+
+**Rejected:** trusting the project's settings to stay off (one click in PostHog would change what LingoBlack collects, with no review), and the `no-external` build of `posthog-js` alone (it stops the scripts, but not the settings request, the flags request or the features that need no script).
 
 ### 3. API: a first-party proxy
 
 A route in `apps/api` (working name `/api/pulse/*`) forwards to PostHog's EU hosts, following PostHog's Cloudflare Workers guide.
 
-- Removes `Cookie` and `Authorization`, and passes the visitor's IP (`CF-Connecting-IP`) on as `X-Forwarded-For`. PostHog needs the IP to tell visitors apart, and it is not stored.
+- Forwards three request headers (`Accept`, `Content-Type`, `User-Agent`) and no others, so `Cookie`, `Authorization` and `Referer` stay with LingoBlack. Passes the visitor's IP (`CF-Connecting-IP`) on as `X-Forwarded-For`. PostHog needs the IP and the user agent to tell visitors apart, and the IP is not stored.
+- Hands the browser two of PostHog's response headers (`Content-Type`, `Retry-After`) and no others, so no `Set-Cookie` from PostHog reaches the browser.
 - Skips the database: no rate-limit row and no session lookup.
-- Forwards only the methods and paths PostHog's SDK uses, and refuses any other before reading its body. A body is at most 1 MB, refused by its `Content-Length` or as it streams in (#395).
+- Forwards only `POST` to the two paths the SDK sends events to (`/e/` and `/i/v0/e/`), and refuses any other before reading its body. A body is at most 1 MB, refused by its `Content-Length` or as it streams in (#395). The paths for settings, flags, recordings and PostHog's scripts are refused, because the SDK no longer asks for them (#397).
+- Runs on production only. `ANALYTICS_PROXY` in `apps/api/wrangler.jsonc` is `on` there and `off` locally and on staging, where the route answers `404`.
+- Forwards only LingoBlack's own project, once the owner has set the key (see Deploy). The proxy reads each body and refuses it (`403`) unless every event names the project key in the Worker secret `POSTHOG_PROJECT_KEY`. A body the proxy can't read is refused too, which is why the SDK's compression is off. Until the secret is set, the proxy checks no project.
 - The name is neutral on purpose. Blockers match words like `analytics`, `tracking` and `posthog`.
 
 It lives in the API, not the gate Worker, because every server route already sits under `/api`: no change to `apps/gate/wrangler.jsonc`, and the route gets the API's tests.
@@ -138,6 +157,8 @@ It lives in the API, not the gate Worker, because every server route already sit
 ### 4. Deploy
 
 - `production.yml` passes `VITE_POSTHOG_KEY` to the web build, in its `build` job. `staging.yml` and `verify.yml` do not.
+- **Owner step, once:** set the same key as a secret on the production API Worker, for the proxy's project check: `bunx wrangler secret put POSTHOG_PROJECT_KEY --env production` in `apps/api`, with the value of `VITE_POSTHOG_KEY`. A secret stays across deploys. Without it everything works as before and the proxy checks no project. If the key ever changes, change the variable and the secret together, or the proxy refuses every event.
+- **Rejected:** writing the key into `wrangler.jsonc` (it is public, but the secret scan rightly stops a key in a commit), and passing it from `production.yml` at deploy (the deploy job may run only fixed Wrangler commands, #394).
 - The Content Security Policy (#168) needs no PostHog hostname, because every request is same-origin.
 
 ### 5. Privacy Policy
@@ -156,7 +177,7 @@ It lives in the API, not the gate Worker, because every server route already sit
 Checked on https://lingoblack.com on 2026-11-30:
 
 - DevTools: only the better-auth session cookie; no PostHog cookie and nothing new in local or session storage.
-- Every analytics request goes to `/api/pulse/*` on LingoBlack's origin (config + `e/`).
+- Every analytics request goes to `/api/pulse/*` on LingoBlack's origin (config + `e/`). Since #397 there is no config request, only `e/`.
 - Activity → Live shows `$pageview`, `cta_clicked`, `invite_link_opened`, `signup_completed`, `session_started`, and `session_completed`. Live labels people as `$posthog_cookieless` until ingestion finishes the server hash; that is expected, and "No profile associated with this ID" matches `person_profiles: "never"`.
 - An invite signup's URL/Screen is `https://lingoblack.com/signup` with no `?invite=` code.
 - Two browsers (normal + incognito) produced separate Live activity; Activity → Events can lag Live while cookieless hashing runs.
@@ -227,7 +248,7 @@ Answered 2026-11-30 while verifying production (#211).
 | Does cookieless mode give country data? | **No.** PostHog strips the IP before GeoIP and bot detection run ([cookieless tracking](https://posthog.com/tutorials/cookieless-tracking)). The world map stays empty. |
 | How long does a cookieless visitor hash last? | **One calendar day.** The hash is `hash(team_id, daily_salt, ip, user_agent, hostname)`; the salt rotates daily and is deleted after that day is processed. |
 | Honor Do Not Track and Global Privacy Control? | **No.** In `cookieless_mode: "always"`, PostHog ignores `opt_out_capturing()`. Honoring DNT/GPC would mean not loading the SDK at all. We did not add that gate; analytics stays on for every production visit. |
-| Can the slim or `no-external` build of `posthog-js` replace the full one? | **Not now.** Keep the default dynamic import. Slim is still experimental and needs extension bundles for pageviews; `no-external` is optional hardening later. Replay, surveys and heatmaps are already off. |
+| Can the slim or `no-external` build of `posthog-js` replace the full one? | **Not needed.** Keep the default dynamic import. Slim is still experimental and needs extension bundles for pageviews. `no-external` would stop the SDK loading scripts from PostHog, and since #397 the option `disable_external_dependency_loading` does that already, along with the options that stop the settings request and every feature it could start (see SDK options). This replaces the earlier answer, which left `no-external` as optional hardening. |
 
 ---
 

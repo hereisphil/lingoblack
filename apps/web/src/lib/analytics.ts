@@ -3,7 +3,7 @@
  * Plan: `docs/analytics.md`.
  */
 
-import type { CaptureResult, PostHog } from "posthog-js"
+import type { CaptureResult, PostHog, PostHogConfig } from "posthog-js"
 
 import { scrubCapturedUrl } from "@/lib/scrub-url"
 
@@ -30,27 +30,84 @@ let loadStarted = false
 const queue: AnalyticsEvent[] = []
 
 function projectKey(): string | undefined {
-  const value = import.meta.env.VITE_POSTHOG_KEY
+  const value: unknown = import.meta.env.PREVIEWS
+    ? (import.meta.env.VITE_POSTHOG_KEY ?? window.__analyticsTestKey)
+    : import.meta.env.VITE_POSTHOG_KEY
   return typeof value === "string" && value.length > 0 ? value : undefined
 }
 
-function scrubEvent(event: CaptureResult): CaptureResult | null {
-  const properties = event.properties
-  if (!properties) return event
-
-  for (const key of ["$current_url", "$referrer"] as const) {
-    const value = properties[key]
-    if (typeof value === "string") {
-      properties[key] = scrubCapturedUrl(value)
-    }
+/** Scrubs every address in a value, however deep the SDK nests it. */
+function scrubValue(value: unknown): unknown {
+  if (typeof value === "string") {
+    return /^https?:\/\//i.test(value) ? scrubCapturedUrl(value) : value
   }
+  if (Array.isArray(value)) return value.map(scrubValue)
+  if (typeof value === "object" && value !== null) {
+    const record = value as Record<string, unknown>
+    for (const key of Object.keys(record)) record[key] = scrubValue(record[key])
+  }
+  return value
+}
 
-  if (typeof properties.$pathname === "string") {
+function scrubEvent(event: CaptureResult): CaptureResult | null {
+  scrubValue(event.properties)
+  scrubValue(event.$set)
+  scrubValue(event.$set_once)
+
+  const properties = event.properties
+  if (properties && typeof properties.$pathname === "string") {
     // Path only; search params never belong on a pathname field.
     properties.$pathname = properties.$pathname.split("?")[0]
   }
 
   return event
+}
+
+/**
+ * What LingoBlack decides here, so PostHog's project settings can't
+ * (docs/analytics.md, "SDK options"). `analytics-options.spec.ts` proves it.
+ */
+function sdkOptions(): Partial<PostHogConfig> {
+  return {
+    api_host: "/api/pulse",
+    ui_host: "https://eu.posthog.com",
+    // defaults 2026-08-30 → capture_pageview "history_change": pathname
+    // changes only, so ?invite= / ?preview= / utm-only updates are not views.
+    defaults: "2026-08-30",
+    cookieless_mode: "always",
+    person_profiles: "never",
+    before_send: scrubEvent,
+    // No request for the project's settings or flags, and no script from PostHog.
+    advanced_disable_flags: true,
+    disable_external_dependency_loading: true,
+    opt_in_site_apps: false,
+    // Readable bodies, so the proxy can check whose project they are for.
+    disable_compression: true,
+    // Each feature the settings could start is off by name too.
+    autocapture: false,
+    rageclick: false,
+    capture_heatmaps: false,
+    capture_dead_clicks: false,
+    capture_performance: false,
+    capture_exceptions: false,
+    capture_webmcp: false,
+    enable_recording_console_log: false,
+    logs: { captureConsoleLogs: false },
+    disable_session_recording: true,
+    disable_surveys: true,
+    disable_product_tours: true,
+    disable_conversations: true,
+    disable_web_experiments: true,
+  }
+}
+
+/** Deletes the one entry the SDK may keep for its toolbar, which never loads. Sign-out calls it too. */
+export function forgetToolbarEntry(): void {
+  try {
+    localStorage.removeItem("_postHogToolbarParams")
+  } catch {
+    // Storage is blocked, so nothing was kept.
+  }
 }
 
 function flushQueue(posthog: PostHog): void {
@@ -66,20 +123,8 @@ async function loadSdk(): Promise<void> {
 
   try {
     const { default: posthog } = await import("posthog-js")
-    // defaults 2026-08-30 → capture_pageview "history_change": pathname
-    // changes only, so ?invite= / ?preview= / utm-only updates are not views.
-    posthog.init(key, {
-      api_host: "/api/pulse",
-      ui_host: "https://eu.posthog.com",
-      defaults: "2026-08-30",
-      cookieless_mode: "always",
-      person_profiles: "never",
-      autocapture: false,
-      capture_heatmaps: false,
-      disable_session_recording: true,
-      disable_surveys: true,
-      before_send: scrubEvent,
-    })
+    posthog.init(key, sdkOptions())
+    forgetToolbarEntry()
     client = posthog
     flushQueue(posthog)
   } catch {
