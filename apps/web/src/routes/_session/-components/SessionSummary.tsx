@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Heading } from "@workspace/ui/components/heading"
 import { Text } from "@workspace/ui/components/text"
 import { cn } from "@workspace/ui/lib/utils"
+import { learnReturnPath } from "@/lib/session"
 import { learnMoreLink } from "@/lib/study-links"
 import { useFormatters } from "@/lib/formatters"
 import { MnemonicImage } from "@/components/mnemonic-image"
@@ -38,6 +39,13 @@ const messages = {
       one: "Learn {count} more new word",
       other: "Learn {count} more new words",
     },
+  },
+  // A visitor's first words (#386). Never "trial": docs/research/study-before-signup.md.
+  firstWords: {
+    heading: "Save your words",
+    body: "Create a free account to keep the words you just learned. LingoBlack brings each one back just before you would forget it. Your answers wait on this device for 3 hours.",
+    createAccount: "Create an account",
+    backToCourse: "Back to the course",
   },
 } as const
 
@@ -75,24 +83,23 @@ function focusOnMount(element: HTMLElement | null): void {
   element?.focus()
 }
 
-/** The end of a session (`07 - Study session final page.png`): what got done, and what's next. */
-export function SessionSummary({
+type SummaryResultProps = Pick<
+  SessionSummaryProps,
+  "finished" | "reviews" | "activeMs" | "learningLanguage"
+> & {
+  /** When the words come back. Not for a visitor, who has no schedule until there is an account (#386). */
+  showsNextReview: boolean
+}
+
+/** What got done: the picture, the heading and three numbers. A learner's summary and a visitor's both open with it. */
+function SummaryResult({
   finished,
   reviews,
   activeMs,
   learningLanguage,
-  onRestart,
-  learnMore,
-  courseId,
-}: SessionSummaryProps): JSX.Element {
+  showsNextReview,
+}: SummaryResultProps): JSX.Element {
   const { number, percent, plural, format, relativeTime } = useFormatters()
-  const navigate = useNavigate()
-  // Enter goes back to the dashboard, like the amber button in the outcome dock.
-  useShortcutKeys({
-    Enter: () => {
-      void navigate({ to: "/dashboard" })
-    },
-  })
   const { words, rememberedFirstTime, nextDue } = summarizeSession(
     finished,
     reviews
@@ -123,53 +130,82 @@ export function SessionSummary({
   ]
 
   return (
+    <section
+      ref={focusOnMount}
+      tabIndex={-1}
+      aria-labelledby="session-summary-heading"
+      className="flex animate-in flex-col items-center gap-3 rounded-xl border border-border bg-card p-5 text-center duration-300 outline-none fade-in slide-in-from-bottom-2 motion-reduce:animate-none sm:gap-4 sm:p-8"
+    >
+      {pictured !== undefined && picture !== undefined ? (
+        <MnemonicImage
+          image={picture.image}
+          term={pictured.term}
+          learningLanguage={learningLanguage}
+          imageLanguage={picture.contentLocale}
+          className="w-28 rounded-xl sm:w-40"
+        />
+      ) : null}
+      <Heading id="session-summary-heading" level={2} size="1">
+        {messages.heading}
+      </Heading>
+      <div className="flex flex-col gap-1">
+        <Text variant="muted">{plural(words, messages.body)}</Text>
+        {nextDue === null || !showsNextReview ? null : (
+          <Text variant="muted">
+            {format(messages.nextReview, {
+              time: relativeTime(new Date(nextDue), endedAt.at),
+            })}
+          </Text>
+        )}
+      </div>
+      {/* One row of three on every width, divided by rules, so the phone keeps its buttons on screen. */}
+      <ul
+        aria-label={messages.stats}
+        className="mt-1 grid w-full grid-cols-3 divide-x divide-border border-t border-border pt-4 sm:mt-2 sm:pt-6"
+      >
+        {stats.map(({ value, label }) => (
+          <li key={label} className="flex flex-col items-center gap-1 px-2">
+            <span className="font-heading text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl">
+              {value}
+            </span>
+            <span className="text-sm font-semibold text-balance text-foreground">
+              {label}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** The end of a session (`07 - Study session final page.png`): what got done, and what's next. */
+export function SessionSummary({
+  finished,
+  reviews,
+  activeMs,
+  learningLanguage,
+  onRestart,
+  learnMore,
+  courseId,
+}: SessionSummaryProps): JSX.Element {
+  const navigate = useNavigate()
+  // Enter goes back to the dashboard, like the amber button in the outcome dock.
+  useShortcutKeys({
+    Enter: () => {
+      void navigate({ to: "/dashboard" })
+    },
+  })
+
+  return (
     // Built for a 375 px phone first: the result, the main action, then the way to go again, all on the first screen.
     <div className="flex flex-col gap-4 sm:gap-6">
-      <section
-        ref={focusOnMount}
-        tabIndex={-1}
-        aria-labelledby="session-summary-heading"
-        className="flex animate-in flex-col items-center gap-3 rounded-xl border border-border bg-card p-5 text-center duration-300 outline-none fade-in slide-in-from-bottom-2 motion-reduce:animate-none sm:gap-4 sm:p-8"
-      >
-        {pictured !== undefined && picture !== undefined ? (
-          <MnemonicImage
-            image={picture.image}
-            term={pictured.term}
-            learningLanguage={learningLanguage}
-            imageLanguage={picture.contentLocale}
-            className="w-28 rounded-xl sm:w-40"
-          />
-        ) : null}
-        <Heading id="session-summary-heading" level={2} size="1">
-          {messages.heading}
-        </Heading>
-        <div className="flex flex-col gap-1">
-          <Text variant="muted">{plural(words, messages.body)}</Text>
-          {nextDue === null ? null : (
-            <Text variant="muted">
-              {format(messages.nextReview, {
-                time: relativeTime(new Date(nextDue), endedAt.at),
-              })}
-            </Text>
-          )}
-        </div>
-        {/* One row of three on every width, divided by rules, so the phone keeps its buttons on screen. */}
-        <ul
-          aria-label={messages.stats}
-          className="mt-1 grid w-full grid-cols-3 divide-x divide-border border-t border-border pt-4 sm:mt-2 sm:pt-6"
-        >
-          {stats.map(({ value, label }) => (
-            <li key={label} className="flex flex-col items-center gap-1 px-2">
-              <span className="font-heading text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl">
-                {value}
-              </span>
-              <span className="text-sm font-semibold text-balance text-foreground">
-                {label}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <SummaryResult
+        finished={finished}
+        reviews={reviews}
+        activeMs={activeMs}
+        learningLanguage={learningLanguage}
+        showsNextReview
+      />
 
       {/* The main action first in reading order: on a phone it sits right under the result. */}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -226,6 +262,76 @@ function LearnMoreOffer({ courseId, count, ready }: LearnMore): JSX.Element {
         className="inline-flex min-h-11 items-center text-base font-semibold text-link underline underline-offset-4 aria-disabled:cursor-progress"
       >
         {plural(count, messages.learnMore.start)}
+      </Link>
+    </div>
+  )
+}
+
+/**
+ * The end of a visitor's first words (#386): the same result, then the ask. "Save your words" is true, not a
+ * gate: a new account takes the answers (#387). Nothing here needs one: no dashboard, no settings, no more words.
+ */
+export function FirstWordsSummary({
+  finished,
+  reviews,
+  activeMs,
+  learningLanguage,
+  courseId,
+}: Pick<
+  SessionSummaryProps,
+  "finished" | "reviews" | "activeMs" | "learningLanguage" | "courseId"
+>): JSX.Element {
+  const navigate = useNavigate()
+  // Sign-up returns to the course's learn session, as the course page's Start learning does (#174).
+  const signUp = {
+    to: "/signup",
+    search: { redirect: learnReturnPath(courseId) },
+  } as const
+  // Enter takes the main action, as it does on a learner's summary.
+  useShortcutKeys({
+    Enter: () => {
+      void navigate(signUp)
+    },
+  })
+
+  return (
+    <div className="flex flex-col gap-4 sm:gap-6">
+      <SummaryResult
+        finished={finished}
+        reviews={reviews}
+        activeMs={activeMs}
+        learningLanguage={learningLanguage}
+        showsNextReview={false}
+      />
+      <section
+        aria-labelledby="save-your-words-heading"
+        className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-5 text-center sm:gap-4 sm:p-8"
+      >
+        <Heading id="save-your-words-heading" level={2} size="3">
+          {messages.firstWords.heading}
+        </Heading>
+        <Text variant="muted" className="max-w-md text-pretty">
+          {messages.firstWords.body}
+        </Text>
+        <Link
+          {...signUp}
+          className={cn(
+            buttonVariants({ variant: "cta", size: "touch-xl" }),
+            "w-full rounded-xl text-base sm:w-auto sm:min-w-60 pointer-fine:px-4"
+          )}
+          aria-keyshortcuts="Enter"
+        >
+          {messages.firstWords.createAccount}
+          <ShortcutHint />
+        </Link>
+      </section>
+      <Link
+        to="/courses/$courseId"
+        params={{ courseId }}
+        className="inline-flex min-h-11 items-center gap-1.5 self-center text-base font-semibold text-link underline underline-offset-4"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
+        {messages.firstWords.backToCourse}
       </Link>
     </div>
   )

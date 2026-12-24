@@ -249,15 +249,22 @@ test.describe("confirming an email", () => {
     })
   })
 
-  test("a confirmed link in a browser with no session asks to sign in", async ({
+  // The link opens no session (#393), so this is what every new learner sees.
+  test("a confirmed link asks to sign in, then comes back here to add the course", async ({
     page,
   }) => {
-    await page.goto("/email-confirmed", { waitUntil: "networkidle" })
+    const confirmed = `/email-confirmed?redirect=${encodeURIComponent(COURSE_PATH)}`
+    await page.goto(confirmed, { waitUntil: "networkidle" })
 
     await expect(
       page.getByRole("heading", { name: "Your email is confirmed!" })
     ).toBeVisible()
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible()
+    await page.getByRole("link", { name: "Sign in" }).click()
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/signin" &&
+        url.searchParams.get("redirect") === confirmed
+    )
   })
 
   test("an expired link offers a new one", async ({ page }) => {
@@ -320,6 +327,26 @@ test.describe("resetting a password", () => {
     ).toBeVisible()
     await page.getByRole("link", { name: "Sign in" }).click()
     await expect(page).toHaveURL((url) => url.pathname === "/signin")
+  })
+
+  // A link that sets the password of an account not confirmed yet (#393).
+  test("a link that also confirms the email keeps where the learner was going", async ({
+    page,
+  }) => {
+    await page.goto(
+      `/reset-password?redirect=${encodeURIComponent(COURSE_PATH)}&token=e2e-token`,
+      { waitUntil: "networkidle" }
+    )
+    await page.getByLabel("New password").fill("Brand-new-password")
+    await page.getByRole("button", { name: "Save new password" }).click()
+
+    await page.getByRole("link", { name: "Sign in" }).click()
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/signin" &&
+        url.searchParams.get("redirect") ===
+          `/email-confirmed?redirect=${encodeURIComponent(COURSE_PATH)}`
+    )
   })
 
   test("a used or expired link says so and offers a new one", async ({

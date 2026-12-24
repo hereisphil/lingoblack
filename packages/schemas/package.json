@@ -49,6 +49,7 @@
     "./locale/accent-characters": "./src/locale/accent-characters.ts",
     "./locale/keyboard-layouts": "./src/locale/keyboard-layouts.ts",
     "./locale/language-tag": "./src/locale/language-tag.ts",
+    "./srs/first-answers": "./src/srs/first-answers.ts",
     "./srs/progress": "./src/srs/progress.ts",
     "./srs/review": "./src/srs/review.ts"
   }

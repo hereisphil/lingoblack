@@ -35,6 +35,8 @@ type MnemonicFrameProps = {
   answerLanguage: string
   /** While meeting a word (#241), the story the learner moves to is the one shown first from then on. */
   remembersChoice?: boolean
+  /** Whether the story's upvotes show. Not for a visitor's first words (#386): the public catalog sends none. */
+  votes?: boolean
   /** Extra classes for the frame, such as its entrance after a reveal. */
   className?: string
 }
@@ -59,6 +61,7 @@ export function MnemonicFrame({
   learningLanguage,
   answerLanguage,
   remembersChoice = false,
+  votes = true,
   className,
 }: MnemonicFrameProps): JSX.Element {
   const headingId = useId()
@@ -174,17 +177,21 @@ export function MnemonicFrame({
               ))}
             </Text>
           </blockquote>
-          <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {byline !== null ? (
-              <Text variant="small" className="min-w-0 wrap-break-word">
-                {byline}
-              </Text>
-            ) : null}
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-sm font-medium text-muted-foreground tabular-nums">
-              <ArrowBigUp aria-hidden="true" className="size-3.5" />
-              {plural(mnemonic.upvotes, messages.upvotes)}
-            </span>
-          </figcaption>
+          {byline !== null || votes ? (
+            <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              {byline !== null ? (
+                <Text variant="small" className="min-w-0 wrap-break-word">
+                  {byline}
+                </Text>
+              ) : null}
+              {votes ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-sm font-medium text-muted-foreground tabular-nums">
+                  <ArrowBigUp aria-hidden="true" className="size-3.5" />
+                  {plural(mnemonic.upvotes, messages.upvotes)}
+                </span>
+              ) : null}
+            </figcaption>
+          ) : null}
         </figure>
       </div>
       {total > 1 ? (

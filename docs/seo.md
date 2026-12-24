@@ -243,6 +243,7 @@ None has an entry in the table yet. A page gets its entry in the pull request th
 | Page | How | Why |
 | --- | --- | --- |
 | `/dashboard`, `/settings`, `/study/*` | `noindex`, set in the route's `head` | Signed-in pages. A crawler only ever sees the sign-in redirect |
+| `/first-words/*` | `noindex`, set in the route's `head` | A visitor's first round of a course (#386). A session, not a page to land on from a search. The course's own page is the one to find |
 | `/signup` | `noindex` | The only way in is a course's **Start learning** (#198) |
 | `/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password` | `noindex` | Steps of an email link. Nobody should land on one from a search |
 | `/profile`, `/settings/{course}` | `noindex` | Signed-in pages, like the dashboard |

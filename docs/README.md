@@ -11,7 +11,7 @@ Start with the [roadmap](./roadmap.md): where LingoBlack stands, the plan, and t
 | [roadmap.md](./roadmap.md) | Where it stands today, the plan, the phases and what each must not do yet, and the decision log |
 | [product.md](./product.md) | Who LingoBlack is for, the problem it solves, the persona, how it is used, and the competition |
 | [product-ux.md](./product-ux.md) | The rules the screens follow: the one-site rule, `/`, sign-in, onboarding, study sessions, accessibility |
-| [research/study-before-signup.md](./research/study-before-signup.md) | Why a visitor will study a course's first words before making an account, with the research behind it (#193). Decided, not built |
+| [research/study-before-signup.md](./research/study-before-signup.md) | Why a visitor will study a course's first words before making an account, with the research behind it (#193). Decided. The session page is built and switched off (#386) |
 | [rebranding/decision.md](./rebranding/decision.md) | Why LingoBlack and Klopo, how each name is written and said, and how the move from Memli was done (#215) |
 
 ## Building it

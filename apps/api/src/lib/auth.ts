@@ -23,14 +23,13 @@ import {
   addOAuthServerContext,
   createAuthEndpoint,
   createAuthMiddleware,
-  createEmailVerificationToken,
   getOAuthState,
   getSessionFromCtx,
 } from "better-auth/api"
 // `minimal` leaves out Kysely, which the Drizzle adapter never uses.
 import { betterAuth } from "better-auth/minimal"
 import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned"
-import { and, eq, ne } from "drizzle-orm"
+import { and, eq, gt, like, ne } from "drizzle-orm"
 
 import {
   database,
@@ -48,7 +47,7 @@ import {
 } from "../db/schema"
 import type { AccountEmail } from "../email/send"
 import { sendLater } from "../email/send"
-import { noteForRequest, requestNote } from "./background"
+import { later, noteForRequest, requestNote } from "./background"
 import { CLIENT_ADDRESS_HEADER } from "../env"
 import {
   bodyInviteHash,
@@ -123,6 +122,15 @@ const OAUTH_TERMS = "lingoblackTermsVersion"
 /** The reset email's link opens this, which reads `/reset-password` from the API. */
 const RESET_ROUTE = "/reset-password/:token"
 
+/** The web page every reset link lands on, whatever the request asked for (#393). */
+const RESET_PATH = "/reset-password"
+
+/** Better Auth's name for a reset token's row: `value` is the learner's id. */
+const RESET_TOKEN = "reset-password:"
+
+/** Marks an unconfirmed account someone else signed up for again (#393). */
+const SIGNED_UP_AGAIN = "sign-up-again:"
+
 // Per address, like sign-up's. Per inbox, `INBOX_LIMIT` drops the extra emails.
 const EMAIL_REQUEST_LIMIT = { window: 60, max: 3 }
 
@@ -136,10 +144,7 @@ const RESET_ANSWER = {
 /** How long a confirmation or reset link works: Better Auth's default, said out loud. */
 const LINK_SECONDS = 60 * 60
 
-/** Where a confirmation link lands when sign-up didn't say (the web's `/email-confirmed`). */
-const CONFIRMED_PATH = "/email-confirmed"
-
-/** The sign-up's `callbackURL`, kept for the link `onExistingUserSignUp` makes. */
+/** The sign-up's `callbackURL`, kept for the email `onExistingUserSignUp` sends. */
 const SIGN_UP_CALLBACK = "sign-up-callback"
 
 // New accounts from one address: room for a household, not for a script.
@@ -180,15 +185,20 @@ const LANDING_FIELDS = [
   "redirectTo",
 ]
 
+/** Half of a surrogate pair: text no URL can carry, so no link could be made. */
+const LONE_SURROGATE =
+  /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
+
 /**
- * Refuses a landing address whose path starts with `//` once `.` and `..` are
- * resolved. Better Auth checks it as written, and a browser reads `//` as a host.
+ * Refuses a landing address a browser would read as a host (`//` once dots are
+ * resolved), and malformed text, before any account is looked up (#186, #393).
  */
 function checkLanding(source: unknown, baseURL: string): void {
   for (const field of LANDING_FIELDS) {
     const landing = bodyField(source, field)
     if (typeof landing !== "string") continue
     if (
+      LONE_SURROGATE.test(landing) ||
       !URL.canParse(landing, baseURL) ||
       new URL(landing, baseURL).pathname.startsWith("//")
     ) {
@@ -212,9 +222,29 @@ function endSessions(db: Database, userId: string, keep?: string): Statement {
     )
 }
 
+/** Every reset link a learner was sent and hasn't used. */
+function resetTokensOf(db: Database, userId: string): Statement {
+  return db
+    .delete(verifications)
+    .where(
+      and(
+        eq(verifications.value, userId),
+        like(verifications.identifier, `${RESET_TOKEN}%`)
+      )
+    )
+}
+
+/** A link's token: 192 random bits, as hex. */
+function linkToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(24))
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
+    ""
+  )
+}
+
 /**
- * After a new password, whoever had the account is out: a passkey is a way in
- * too. Sessions go last, for one that a passkey opened in between.
+ * After a new password, whoever had the account is out: passkeys and earlier
+ * reset links too (#393). Sessions go last, for one a passkey opened in between.
  */
 async function endOtherAccess(
   db: Database,
@@ -223,6 +253,7 @@ async function endOtherAccess(
 ): Promise<void> {
   await runTogether(db, [
     db.delete(passkeys).where(eq(passkeys.userId, userId)),
+    resetTokensOf(db, userId),
     endSessions(db, userId, keep),
   ])
 }
@@ -409,23 +440,103 @@ function authOptions(env: Env): BetterAuthOptions {
     sendLater({ mailer: env.EMAIL, db, site: BETTER_AUTH_URL }, email)
   }
 
-  /** A fresh confirmation link, for someone signing up again before they confirmed. */
-  const confirmationUrl = async (user: {
+  /** A row in `verifications` that lasts as long as a link does. */
+  const keepForAnHour = (identifier: string, userId: string): Statement => {
+    const now = Date.now()
+    return db.insert(verifications).values({
+      id: crypto.randomUUID(),
+      identifier,
+      value: userId,
+      expiresAt: new Date(now + LINK_SECONDS * 1000),
+      createdAt: new Date(now),
+      updatedAt: new Date(now),
+    })
+  }
+
+  /**
+   * A link whose opener chooses the account's password: a reset token of our
+   * own. It lands on the reset page, keeping where `callback` was going.
+   */
+  const passwordLink = async (
+    userId: string,
+    callback: string | null | undefined
+  ): Promise<string> => {
+    const token = linkToken()
+    await keepForAnHour(`${RESET_TOKEN}${token}`, userId)
+    const returnTo = callback
+      ? new URL(callback, BETTER_AUTH_URL).searchParams.get("redirect")
+      : null
+    const landing =
+      returnTo === null
+        ? RESET_PATH
+        : `${RESET_PATH}?${new URLSearchParams({ redirect: returnTo }).toString()}`
+    return `${BETTER_AUTH_URL}/api/auth${RESET_PATH}/${token}?callbackURL=${encodeURIComponent(landing)}`
+  }
+
+  /**
+   * Confirms an account that already existed (#393): the link's opener chooses
+   * the password, so one chosen by whoever made the account never counts.
+   */
+  const mailPasswordLink = (
+    user: { id: string; email: string },
+    callback: string | null | undefined
+  ): void => {
+    // Klopo has no password and must never get one (security audit, 2026-11-20).
+    if (isReservedEmail(user.email)) return
+    mail({
+      kind: "choosePassword",
+      to: user.email,
+      url: () => passwordLink(user.id, callback),
+      locale: localeOf(user),
+    })
+  }
+
+  const mailWelcome = (user: { email: string }): void => {
+    mail({
+      kind: "welcome",
+      to: user.email,
+      url: `${BETTER_AUTH_URL}/dashboard`,
+      locale: localeOf(user),
+    })
+  }
+
+  /**
+   * True when a plain confirmation link may confirm the account: it still
+   * waits on its invite, and nobody signed up for its address again (#393).
+   */
+  const confirmsByLink = async (userId: string): Promise<boolean> => {
+    const [account] = await db
+      .select({ pendingInvite: users.pendingInvite })
+      .from(users)
+      .where(eq(users.id, userId))
+    if (account === undefined || account.pendingInvite === null) return false
+    const [again] = await db
+      .select({ id: verifications.id })
+      .from(verifications)
+      .where(
+        and(
+          eq(verifications.identifier, `${SIGNED_UP_AGAIN}${userId}`),
+          gt(verifications.expiresAt, new Date())
+        )
+      )
+    return again === undefined
+  }
+
+  /**
+   * A reset proves the inbox as a confirmation link does, and its opener chose
+   * the password, so it confirms the email too (#393). The invite rules of #363 hold.
+   */
+  const confirmByReset = async (user: {
     id: string
     email: string
-  }): Promise<string> => {
-    const token = await createEmailVerificationToken(
-      BETTER_AUTH_SECRET,
-      user.email,
-      undefined,
-      LINK_SECONDS,
-      { userId: user.id }
-    )
-    // Better Auth's origin check vetted it before this hook could run.
-    const callbackURL = encodeURIComponent(
-      requestNote(SIGN_UP_CALLBACK) ?? CONFIRMED_PATH
-    )
-    return `${BETTER_AUTH_URL}/api/auth/verify-email?token=${token}&callbackURL=${callbackURL}`
+  }): Promise<void> => {
+    if (!(await confirmInvite(db, user.id, new Date()))) return
+    const confirmed = await db
+      .update(users)
+      .set({ emailVerified: true, updatedAt: new Date() })
+      .where(and(eq(users.id, user.id), eq(users.emailVerified, false)))
+      .run()
+    if (confirmed.meta.changes === 1) mailWelcome(user)
   }
 
   /**
@@ -565,7 +676,10 @@ function authOptions(env: Env): BetterAuthOptions {
       requireEmailVerification: emails,
       // Whoever knew the old password is signed out everywhere.
       revokeSessionsOnPasswordReset: true,
-      onPasswordReset: ({ user }) => endOtherAccess(db, user.id),
+      onPasswordReset: async ({ user }) => {
+        await endOtherAccess(db, user.id)
+        if (emails && !user.emailVerified) await confirmByReset(user)
+      },
       resetPasswordTokenExpiresIn: LINK_SECONDS,
       ...(emails && {
         sendResetPassword: async ({ user, url }) => {
@@ -573,23 +687,26 @@ function authOptions(env: Env): BetterAuthOptions {
           if (isReservedEmail(user.email)) return
           mail({ kind: "reset", to: user.email, url, locale: localeOf(user) })
         },
-        // The real owner hears about it. Not confirmed yet? A new link instead.
+        // The real owner hears about it. Not confirmed yet? The first link
+        // stops working, and the new one's opener chooses the password (#393).
         onExistingUserSignUp: async ({ user }) => {
-          mail(
-            user.emailVerified
-              ? {
-                  kind: "existingAccount",
-                  to: user.email,
-                  url: `${BETTER_AUTH_URL}/forgot-password`,
-                  locale: localeOf(user),
-                }
-              : {
-                  kind: "verify",
-                  to: user.email,
-                  url: await confirmationUrl(user),
-                  locale: localeOf(user),
-                }
+          if (user.emailVerified) {
+            mail({
+              kind: "existingAccount",
+              to: user.email,
+              url: `${BETTER_AUTH_URL}/forgot-password`,
+              locale: localeOf(user),
+            })
+            return
+          }
+          // After the answer, like the email: a new address waits on neither.
+          later(
+            runTogether(db, [
+              keepForAnHour(`${SIGNED_UP_AGAIN}${user.id}`, user.id),
+            ]),
+            "sign-up again mark"
           )
+          mailPasswordLink(user, requestNote(SIGN_UP_CALLBACK))
         },
       }),
     },
@@ -598,26 +715,35 @@ function authOptions(env: Env): BetterAuthOptions {
         sendOnSignUp: true,
         // An account made before emails were on confirms at its next sign-in.
         sendOnSignIn: true,
-        autoSignInAfterVerification: true,
+        // Opening a link changes no session: whoever is signed in stays, and
+        // nobody is signed in by a link someone else sent them (#393).
+        autoSignInAfterVerification: false,
         expiresIn: LINK_SECONDS,
-        sendVerificationEmail: async ({ user, url }) => {
+        // The plain link goes once, from the sign-up that made the account.
+        // A sign-in or a resend finds one that already existed (#393).
+        sendVerificationEmail: async ({ user, url }, request) => {
+          const madeNow =
+            request !== undefined &&
+            new URL(request.url).pathname.endsWith("/sign-up/email")
+          if (!madeNow) {
+            mailPasswordLink(user, new URL(url).searchParams.get("callbackURL"))
+            return
+          }
           mail({ kind: "verify", to: user.email, url, locale: localeOf(user) })
         },
         // Now the invite is used up, not at sign-up (#363). Before Better Auth
         // marks the email confirmed, so a refusal here leaves it unconfirmed.
         beforeEmailVerification: async (user, request) => {
-          if (!(await confirmInvite(db, user.id, new Date()))) {
+          if (
+            !(await confirmsByLink(user.id)) ||
+            !(await confirmInvite(db, user.id, new Date()))
+          ) {
             throw deadLink(request)
           }
         },
         // Runs once: an address already confirmed never gets here again.
         afterEmailVerification: async (user) => {
-          mail({
-            kind: "welcome",
-            to: user.email,
-            url: `${BETTER_AUTH_URL}/dashboard`,
-            locale: localeOf(user),
-          })
+          mailWelcome(user)
         },
       },
     }),
@@ -650,6 +776,14 @@ function authOptions(env: Env): BetterAuthOptions {
           before: async (user, ctx) => {
             checkProfileFields(user)
             const oauth = isOAuthCallback(ctx)
+            // Google's word is the only proof of the inbox a Google sign-up
+            // gives, with account emails on or off (#393).
+            if (oauth && user.emailVerified !== true) {
+              throw refusal(
+                "GOOGLE_EMAIL_UNVERIFIED",
+                "Google hasn't verified that email address"
+              )
+            }
             const name =
               typeof user.name === "string" ? savableName(user.name) : null
             if (name === null) {
@@ -766,6 +900,15 @@ function authOptions(env: Env): BetterAuthOptions {
           isReservedEmail(email)
         ) {
           return ctx.json(RESET_ANSWER)
+        }
+        // Every reset link opens the reset page, whatever the request asked
+        // for, so an email that goes out always holds a link that works (#393).
+        if (ctx.path === "/request-password-reset") {
+          return {
+            context: {
+              body: { ...(ctx.body as object), redirectTo: RESET_PATH },
+            },
+          }
         }
         // Refused here, never by the user hook: with emails on, Better Auth
         // turns that refusal into the same answer as a new account.
@@ -907,10 +1050,26 @@ function authOptions(env: Env): BetterAuthOptions {
           userVerification: "preferred",
         },
         registration: {
-          afterVerification: ({ verification }) => {
-            const name = getAuthenticatorName(
-              verification.registrationInfo?.aaguid
-            )
+          afterVerification: async ({ verification }) => {
+            const { registrationInfo } = verification
+            // One passkey, one account: refused by name, before the unique index would.
+            const [taken] =
+              registrationInfo === undefined
+                ? []
+                : await db
+                    .select({ id: passkeys.id })
+                    .from(passkeys)
+                    .where(
+                      eq(passkeys.credentialID, registrationInfo.credential.id)
+                    )
+                    .limit(1)
+            if (taken !== undefined) {
+              throw refusal(
+                "PASSKEY_TAKEN",
+                "That passkey is already on an account"
+              )
+            }
+            const name = getAuthenticatorName(registrationInfo?.aaguid)
             return name === undefined ? undefined : { name }
           },
         },

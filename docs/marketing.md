@@ -474,7 +474,7 @@ Four stages. Each waits on the gate named in its heading.
 - **Confirm a shared link shows a card.** Paste a LingoBlack link into an X draft and a LinkedIn draft and look at the preview.
 - **Add UTM tags to every link,** from the table below.
 - **Start the weekly rhythm in full:** X, LinkedIn, and the small dose of Reddit and Discord.
-- **Make invite codes in labeled batches** and hand the first batch to the people who have already asked for one. This needs the small change under Measuring results.
+- **Make invite codes in labeled batches** and hand the first batch to the people who have already asked for one. The `--batch` option is built (#213, see Measuring results).
 - **Start the mnemonic challenge** on X.
 
 ### Stage 2: print and listings (waits on the domain, #175)
@@ -524,11 +524,24 @@ A card's QR code holds a full tagged address, for example `https://{host}/course
 
 ### Invite batches
 
-PostHog can't say which sign-ups came from which channel across days, and it never sees an invite code, on purpose. The database can. Today the `invites` table records only a code's hash and who claimed it. The proposed change:
+PostHog can't say which sign-ups came from which channel across days, and it never sees an invite code, on purpose. The database can. Since #213 (built 2026-12-23) the `invites` table records a `batch` label beside a code's hash and who claimed it.
 
-- Add a `batch` label to `invites` (for example `meetup-2027-02` or `spanish-101-class`), set when `db:create-invites` makes the codes.
-- Count sign-ups, first sessions and day 7 retention per batch with a query.
-- Update the Privacy Policy in the same commit. A batch label on a claimed code says where an account came from, so it belongs in the list of what LingoBlack stores.
+- **Make a batch** with `--batch`, one label per channel, for example `meetup-2027-02` or `spanish-101-class`. A label is 1 to 40 lowercase letters, digits and dashes:
+
+  ```bash
+  bun run --cwd apps/api db:create-invites --count 10 --batch meetup-2027-02 --target production --yes
+  ```
+
+- **Count each batch** with `db:invite-batches`. It prints the codes, sign-ups, first sessions and day 7 retention of every batch, and changes nothing:
+
+  ```bash
+  bun run --cwd apps/api db:invite-batches --target production
+  ```
+
+- **What the numbers mean.** A sign-up is a code that made an account. A first session is an account with at least one review. Day 7 retention is the accounts that studied 7 or more days after signing up, out of the sign-ups from 7 or more days ago. The details are in [`apps/api/README.md`](../apps/api/README.md#invite-codes-191), "Invite codes".
+- **The Privacy Policy says so.** A batch label on a claimed code says where an account came from, so `/privacy` lists it with what LingoBlack stores.
+
+Codes made before #213 have no batch, and are counted together as "(no batch)". A code's batch is set when it is made and can't be added later with a script, so make a new batch for each channel.
 
 This is the only code change the marketing plan asks for.
 

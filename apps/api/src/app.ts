@@ -3,9 +3,12 @@ import { Hono } from "hono"
 
 import type { AppEnv } from "./env"
 import { auth } from "./lib/auth"
+import { AUTH_LIMIT, requireAuthRoute } from "./lib/auth-routes"
 import { withBackground } from "./lib/background"
 import { handleError, handleNotFound } from "./lib/errors"
+import { limitAddress } from "./lib/rate-limit"
 import { requireSameOrigin } from "./lib/same-origin"
+import { limitBody } from "./lib/validate"
 import { catalogRoutes } from "./routes/catalog"
 import { courseRoutes } from "./routes/courses"
 import { feedbackRoutes } from "./routes/feedback"
@@ -40,13 +43,21 @@ app.get("/health", (c) => {
 
 // Better Auth owns everything under /api/auth: sign-up, sign-in, sign out.
 // Emails go out after the answer, on the request's `waitUntil` (#175).
-app.on(["GET", "POST"], "/auth/*", (c) =>
-  withBackground(
-    (task) => {
-      c.executionCtx.waitUntil(task)
-    },
-    () => auth(c.env).handler(c.req.raw)
-  )
+app.on(
+  ["GET", "POST"],
+  "/auth/*",
+  // First, in this order (#395): an unused path answers 404, the request
+  // counts against its address, and a body over the limit is refused.
+  requireAuthRoute,
+  limitAddress("auth", AUTH_LIMIT),
+  limitBody,
+  (c) =>
+    withBackground(
+      (task) => {
+        c.executionCtx.waitUntil(task)
+      },
+      () => auth(c.env).handler(c.req.raw)
+    )
 )
 
 app.route("/catalog", catalogRoutes)

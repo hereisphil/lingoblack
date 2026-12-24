@@ -33,10 +33,11 @@ import { Route as MarketingContactRouteImport } from './routes/_marketing/contac
 import { Route as MarketingPricingRouteImport } from './routes/_marketing/pricing'
 import { Route as MarketingPrivacyRouteImport } from './routes/_marketing/privacy'
 import { Route as MarketingTermsRouteImport } from './routes/_marketing/terms'
+import { Route as FirstWordsCourseIdRouteImport } from './routes/first-words.$courseId'
 import { Route as AppSettingsCourseIdRouteImport } from './routes/_app/settings_.$courseId'
 import { Route as CatalogCoursesIndexRouteImport } from './routes/_catalog/courses/index'
 import { Route as CatalogCoursesCourseIdRouteImport } from './routes/_catalog/courses/$courseId'
-import { Route as SessionStudyCourseIdRouteImport } from './routes/_session/study.$courseId'
+import { Route as SessionStudyCourseIdRouteImport } from './routes/_session/study/$courseId'
 
 const SplatRoute = SplatRouteImport.update({
   id: '/$',
@@ -153,6 +154,11 @@ const MarketingTermsRoute = MarketingTermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => MarketingRoute,
 } as any)
+const FirstWordsCourseIdRoute = FirstWordsCourseIdRouteImport.update({
+  id: '/first-words/$courseId',
+  path: '/first-words/$courseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppSettingsCourseIdRoute = AppSettingsCourseIdRouteImport.update({
   id: '/settings_/$courseId',
   path: '/settings/$courseId',
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof MarketingPricingRoute
   '/privacy': typeof MarketingPrivacyRoute
   '/terms': typeof MarketingTermsRoute
+  '/first-words/$courseId': typeof FirstWordsCourseIdRoute
   '/settings/$courseId': typeof AppSettingsCourseIdRoute
   '/courses/$courseId': typeof CatalogCoursesCourseIdRoute
   '/study/$courseId': typeof SessionStudyCourseIdRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof MarketingPricingRoute
   '/privacy': typeof MarketingPrivacyRoute
   '/terms': typeof MarketingTermsRoute
+  '/first-words/$courseId': typeof FirstWordsCourseIdRoute
   '/settings/$courseId': typeof AppSettingsCourseIdRoute
   '/courses/$courseId': typeof CatalogCoursesCourseIdRoute
   '/study/$courseId': typeof SessionStudyCourseIdRoute
@@ -249,6 +257,7 @@ export interface FileRoutesById {
   '/_marketing/pricing': typeof MarketingPricingRoute
   '/_marketing/privacy': typeof MarketingPrivacyRoute
   '/_marketing/terms': typeof MarketingTermsRoute
+  '/first-words/$courseId': typeof FirstWordsCourseIdRoute
   '/_marketing/': typeof MarketingIndexRoute
   '/_app/settings_/$courseId': typeof AppSettingsCourseIdRoute
   '/_catalog/courses/$courseId': typeof CatalogCoursesCourseIdRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/terms'
+    | '/first-words/$courseId'
     | '/settings/$courseId'
     | '/courses/$courseId'
     | '/study/$courseId'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/terms'
+    | '/first-words/$courseId'
     | '/settings/$courseId'
     | '/courses/$courseId'
     | '/study/$courseId'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/_marketing/pricing'
     | '/_marketing/privacy'
     | '/_marketing/terms'
+    | '/first-words/$courseId'
     | '/_marketing/'
     | '/_app/settings_/$courseId'
     | '/_catalog/courses/$courseId'
@@ -345,6 +357,7 @@ export interface RootRouteChildren {
   CatalogRoute: typeof CatalogRouteWithChildren
   MarketingRoute: typeof MarketingRouteWithChildren
   SessionRoute: typeof SessionRouteWithChildren
+  FirstWordsCourseIdRoute: typeof FirstWordsCourseIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -517,6 +530,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingTermsRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/first-words/$courseId': {
+      id: '/first-words/$courseId'
+      path: '/first-words/$courseId'
+      fullPath: '/first-words/$courseId'
+      preLoaderRoute: typeof FirstWordsCourseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/settings_/$courseId': {
       id: '/_app/settings_/$courseId'
       path: '/settings/$courseId'
@@ -643,6 +663,7 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogRoute: CatalogRouteWithChildren,
   MarketingRoute: MarketingRouteWithChildren,
   SessionRoute: SessionRouteWithChildren,
+  FirstWordsCourseIdRoute: FirstWordsCourseIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

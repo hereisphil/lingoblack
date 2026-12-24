@@ -71,10 +71,18 @@ export const DEFAULT_LEARNER_SETTINGS = {
 } as const satisfies LearnerSettings
 
 /**
+ * Who the page showing some settings was signed in as. Sent with a save: when it is
+ * not the session's learner, as in a tab left open across a new sign-in, nothing is saved (#396).
+ */
+export const savingLearnerIdSchema = z.string().min(1).max(64).optional()
+
+/**
  * `PUT /api/settings`: every setting, every time. A key the API does not know
  * is refused, so a typo never looks saved.
  */
-export const updateLearnerSettingsRequestSchema = learnerSettingsSchema.strict()
+export const updateLearnerSettingsRequestSchema = learnerSettingsSchema
+  .extend({ learnerId: savingLearnerIdSchema })
+  .strict()
 
 export type UpdateLearnerSettingsRequest = z.infer<
   typeof updateLearnerSettingsRequestSchema

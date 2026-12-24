@@ -7,10 +7,11 @@ import "@workspace/ui/globals.css"
 import { SessionProvider } from "@/components/session-provider.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { startAnalytics } from "@/lib/analytics"
+import { keptFirstAnswers } from "@/lib/first-answers"
 import { keepInviteFromUrl } from "@/lib/invite"
 import { createQueryClient, sessionQuery } from "@/lib/queries"
 import { FIRST_RESPONSE_ATTRIBUTE } from "@/lib/seo"
-import { endSession } from "@/lib/session"
+import { endSession, followLearner } from "@/lib/session"
 import { routeTree } from "@/routeTree.gen"
 
 // One cache for every API call (src/lib/queries.ts). A session that ends
@@ -36,6 +37,12 @@ const router = createRouter({
   scrollRestoration: true,
 })
 
+// Another tab signed someone else in, or signed out: the pages here load
+// again for whoever it is now, and the guards send a signed-out tab to /signin (#396).
+followLearner(queryClient, () => {
+  void router.invalidate()
+})
+
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router
@@ -49,6 +56,9 @@ for (const tag of document.head.querySelectorAll(
 )) {
   tag.remove()
 }
+
+// A visitor's first answers wait 3 hours at most (#387): reading them removes any that are older.
+keptFirstAnswers()
 
 // An invite link can open any page, such as a course; sign-up still finds the code.
 keepInviteFromUrl()

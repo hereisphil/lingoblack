@@ -18,6 +18,7 @@ import {
 } from "@/components/feedback-dialog"
 import { ThemeMenu } from "@/components/theme-control"
 import { useFormatters } from "@/lib/formatters"
+import { learnReturnPath } from "@/lib/session"
 import { ShortcutHint } from "./ShortcutHint"
 import { leaveFocusMode, type FocusMode } from "./use-focus-mode"
 import { useShortcutKeys } from "./use-shortcut-keys"
@@ -25,6 +26,8 @@ import { useShortcutKeys } from "./use-shortcut-keys"
 const messages = {
   exit: "Exit",
   feedback: "Feedback",
+  // A visitor's quiet way to the sign-up form (#386). The summary asks out loud.
+  createAccount: "Create an account",
   // A toggle: its pressed state says on or off, so the name stays the same.
   sound: "Sound",
   focus: "Focus",
@@ -51,11 +54,29 @@ type SessionHeaderProps = {
   total: number
   /** Cards finished so far. */
   completed: number
-  /** The course and the word on screen, sent with a feedback note (#243). */
-  feedbackAbout: FeedbackAbout
+  account: SessionAccount
   sound: SessionSound
   focus: FocusMode
   pause: SessionPause
+}
+
+/**
+ * Who studies. A learner sends feedback about the course and the word on screen (#243), and exits to the dashboard.
+ * A visitor on the first words (#386) exits to the course's page, and a quiet link to sign-up stands where Feedback does.
+ */
+type SessionAccount =
+  | { visitor: false; feedbackAbout: FeedbackAbout }
+  | { visitor: true; courseId: string }
+
+/** Where Exit and Esc lead. Spread it into a `<Link>` or `navigate`. */
+type ExitLink =
+  | { to: "/dashboard" }
+  | { to: "/courses/$courseId"; params: { courseId: string } }
+
+function exitLink(visitorCourseId: string | null): ExitLink {
+  return visitorCourseId === null
+    ? { to: "/dashboard" }
+    : { to: "/courses/$courseId", params: { courseId: visitorCourseId } }
 }
 
 /** Pausing hides the card and stops the clock until the learner resumes (#134). */
@@ -77,7 +98,7 @@ type SessionSound = {
 /** An Esc this soon after the browser ends full screen on its own is the key that ended it. */
 const ESC_AFTER_FULL_SCREEN_MS = 500
 
-function useExitOnEscape(): void {
+function useExitOnEscape(visitorCourseId: string | null): void {
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -112,7 +133,7 @@ function useExitOnEscape(): void {
         return
       }
       if (event.timeStamp - leftFullScreenAt < ESC_AFTER_FULL_SCREEN_MS) return
-      void navigate({ to: "/dashboard" })
+      void navigate(exitLink(visitorCourseId))
     }
 
     document.addEventListener("fullscreenchange", onFullScreenChange)
@@ -121,20 +142,21 @@ function useExitOnEscape(): void {
       document.removeEventListener("fullscreenchange", onFullScreenChange)
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [navigate])
+  }, [navigate, visitorCourseId])
 }
 
 export function SessionHeader({
   title,
   total,
   completed,
-  feedbackAbout,
+  account,
   sound,
   focus,
   pause,
 }: SessionHeaderProps): JSX.Element {
   const { plural } = useFormatters()
-  useExitOnEscape()
+  const visitorCourseId = account.visitor ? account.courseId : null
+  useExitOnEscape(visitorCourseId)
   useShortcutKeys({
     ...(focus.available ? { f: focus.toggle, F: focus.toggle } : {}),
     ...(pause.available ? { p: pause.toggle, P: pause.toggle } : {}),
@@ -152,7 +174,7 @@ export function SessionHeader({
       */}
       <div className="grid grid-cols-[auto_auto] items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-6 lg:grid-cols-[1fr_minmax(0,36rem)_1fr] lg:justify-normal lg:gap-6 sideways:grid-cols-[auto_minmax(0,1fr)_auto] sideways:justify-normal sideways:gap-4 sideways:px-4">
         <Link
-          to="/dashboard"
+          {...exitLink(visitorCourseId)}
           // In focus mode Esc leaves focus mode first.
           aria-keyshortcuts={focus.on ? undefined : "Escape"}
           className={cn(
@@ -212,22 +234,36 @@ export function SessionHeader({
           {/* Focus mode keeps only what studying needs: Feedback and Theme step aside. */}
           {focus.on ? null : (
             <>
-              <FeedbackDialog
-                about={feedbackAbout}
-                trigger={
-                  <Button
-                    variant="ghost"
-                    size="touch"
-                    className="max-w-32 gap-1.5 px-2 py-1 text-start text-sm leading-tight font-semibold"
-                  />
-                }
-                triggerContent={
-                  <>
-                    <MessageSquare aria-hidden="true" />
-                    {messages.feedback}
-                  </>
-                }
-              />
+              {account.visitor ? (
+                // Sign-up returns to the course's learn session, as the course page's Start learning does (#174).
+                <Link
+                  to="/signup"
+                  search={{ redirect: learnReturnPath(account.courseId) }}
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "touch" }),
+                    "max-w-32 px-2 py-1 text-start text-sm leading-tight font-semibold"
+                  )}
+                >
+                  {messages.createAccount}
+                </Link>
+              ) : (
+                <FeedbackDialog
+                  about={account.feedbackAbout}
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="touch"
+                      className="max-w-32 gap-1.5 px-2 py-1 text-start text-sm leading-tight font-semibold"
+                    />
+                  }
+                  triggerContent={
+                    <>
+                      <MessageSquare aria-hidden="true" />
+                      {messages.feedback}
+                    </>
+                  }
+                />
+              )}
               {/* Same "Theme" menu as the app's phone header, so it reads the same everywhere. */}
               <ThemeMenu placement="topBar" />
             </>

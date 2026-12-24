@@ -114,3 +114,14 @@ export function loadedInputs(
     speed,
   }
 }
+
+/**
+ * A visitor's first words (#386): the same learn session, on words the public catalog sent. No answer is
+ * sent, since there is no account to save it to, and there is no more to offer until there is one.
+ */
+export function visitorInputs(
+  loaded: LoadedSession,
+  grading: SessionGrading
+): SessionInputs {
+  return { ...loadedInputs(loaded, grading), newLeft: 0, reviews: "kept" }
+}
