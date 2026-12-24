@@ -4,7 +4,7 @@ import {
   type QueryKey,
   type UseMutationResult,
 } from "@tanstack/react-query"
-import { refetchAfterSettings } from "@/lib/queries"
+import { refetchAfterSettings, sessionQuery } from "@/lib/queries"
 
 /** Flat settings: each value a string, number, boolean, `null`, or a list of strings (#147). */
 type Settings = Record<
@@ -12,8 +12,11 @@ type Settings = Record<
   string | number | boolean | null | readonly string[]
 >
 
-/** One change sent: what it saves, and what was shown before, to undo a failure. */
-type SentChange<T> = { next: T; previous: T }
+/**
+ * One change sent: what it saves, what was shown before, to undo a failure, and
+ * who was signed in as it was chosen, which a sign-in in another tab can change (#396).
+ */
+type SentChange<T> = { next: T; previous: T; learnerId: string | undefined }
 
 export type SettingsSave<T> = {
   /** For `SaveStatus`: this card's last save. */
@@ -34,11 +37,11 @@ export function useSettingsSave<T extends Settings>({
   queryKey: QueryKey
   /** What the card rendered: used only if the cache is empty. */
   shown: T
-  save: (settings: T) => Promise<T>
+  save: (settings: T, learnerId: string | undefined) => Promise<T>
 }): SettingsSave<T> {
   const queryClient = useQueryClient()
   const status = useMutation({
-    mutationFn: ({ next }: SentChange<T>) => save(next),
+    mutationFn: ({ next, learnerId }: SentChange<T>) => save(next, learnerId),
     // One after another, in the order chosen, so the last choice is the one saved.
     scope: { id: JSON.stringify(queryKey) },
     // Shown at once, like feedback: a learner tries again with one tap.
@@ -61,7 +64,8 @@ export function useSettingsSave<T extends Settings>({
         ...(typeof patch === "function" ? patch(previous) : patch),
       }
       queryClient.setQueryData(queryKey, next)
-      status.mutate({ next, previous })
+      const learnerId = queryClient.getQueryData(sessionQuery.queryKey)?.id
+      status.mutate({ next, previous, learnerId })
     },
   }
 }

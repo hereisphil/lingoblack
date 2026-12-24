@@ -20,6 +20,7 @@ import {
   signInAccountsQuery,
   signInMethodsQuery,
 } from "@/lib/queries"
+import { sendAsLearner } from "@/lib/session"
 
 const messages = {
   passkeys: {
@@ -63,6 +64,16 @@ async function orThrow(call: Promise<AuthResult>): Promise<void> {
   if (!result.ok) throw new Error(result.code)
 }
 
+/**
+ * Sends an account change only while the browser is still signed in as the
+ * learner this page shows, never for someone who signed in from another tab (#396).
+ */
+function useSendAsViewer(): (send: () => Promise<AuthResult>) => Promise<void> {
+  const viewer = useViewer()
+  const queryClient = useQueryClient()
+  return (send) => orThrow(sendAsLearner(queryClient, viewer.id, send))
+}
+
 function codeOf(error: Error | null): string {
   return error?.message ?? "UNKNOWN"
 }
@@ -77,8 +88,9 @@ export function PasskeySection({
   const supported =
     typeof window !== "undefined" && "PublicKeyCredential" in window
   const list = useQuery({ ...passkeysQuery, enabled: supported })
+  const asViewer = useSendAsViewer()
   const add = useMutation({
-    mutationFn: () => orThrow(addPasskey()),
+    mutationFn: () => asViewer(addPasskey),
     onSuccess: () => queryClient.invalidateQueries(passkeysQuery),
   })
 
@@ -162,8 +174,9 @@ function PasskeyRow({
 }): JSX.Element {
   const queryClient = useQueryClient()
   const { day, format } = useFormatters()
+  const asViewer = useSendAsViewer()
   const remove = useMutation({
-    mutationFn: () => orThrow(deletePasskey(passkey.id)),
+    mutationFn: () => asViewer(() => deletePasskey(passkey.id)),
     onSuccess: async () => {
       onRemoved()
       await queryClient.invalidateQueries(passkeysQuery)
@@ -222,9 +235,10 @@ export function GoogleSection({
     ...signInAccountsQuery,
     enabled: google,
   })
+  const asViewer = useSendAsViewer()
   const connect = useMutation({
     mutationFn: () =>
-      orThrow(
+      asViewer(() =>
         connectGoogle({
           callbackURL: "/profile",
           errorCallbackURL: "/profile",
@@ -282,8 +296,9 @@ export function DevicesSection({
 }: {
   className: string
 }): JSX.Element {
+  const asViewer = useSendAsViewer()
   const signOut = useMutation({
-    mutationFn: () => orThrow(signOutOtherDevices()),
+    mutationFn: () => asViewer(signOutOtherDevices),
     // A refusal shows at once. The button is right there to try again.
     retry: false,
   })

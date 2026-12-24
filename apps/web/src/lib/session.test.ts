@@ -1,6 +1,14 @@
-import { describe, expect, it } from "vitest"
+import { QueryClient } from "@tanstack/react-query"
+import { describe, expect, it, vi } from "vitest"
 
-import { courseIdOf, learnReturnPath, safeReturnPath } from "./session"
+import { coursesQuery, sessionQuery, type Viewer } from "./queries"
+import {
+  courseIdOf,
+  endSession,
+  followLearner,
+  learnReturnPath,
+  safeReturnPath,
+} from "./session"
 
 describe("safeReturnPath", () => {
   it("keeps a path on this site", () => {
@@ -58,5 +66,99 @@ describe("learnReturnPath", () => {
       expect(safeReturnPath(path)).toBe(path)
       expect(courseIdOf(path)).toBe(courseId)
     }
+  })
+})
+
+describe("followLearner", () => {
+  const ana: Viewer = {
+    id: "usr_01",
+    displayName: "Ana",
+    email: "ana@example.com",
+    plan: "free",
+    uiLocale: "en",
+    joinedAt: "2026-11-20T15:00:00.000Z",
+  }
+  const bea: Viewer = { ...ana, id: "usr_02", displayName: "Bea" }
+
+  /** A tab signed in as Ana, with her courses cached. */
+  function tab(): { queryClient: QueryClient; onChange: () => void } {
+    const queryClient = new QueryClient()
+    const onChange = vi.fn<() => void>()
+    followLearner(queryClient, onChange)
+    queryClient.setQueryData(sessionQuery.queryKey, ana)
+    queryClient.setQueryData(coursesQuery.queryKey, [])
+    return { queryClient, onChange }
+  }
+
+  const cached = (queryClient: QueryClient): unknown =>
+    queryClient.getQueryData(coursesQuery.queryKey)
+
+  it("does nothing for the first answer, or the same learner again", () => {
+    const { queryClient, onChange } = tab()
+
+    const again: Viewer = { ...ana }
+    queryClient.setQueryData(sessionQuery.queryKey, again)
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(cached(queryClient)).toEqual([])
+  })
+
+  it("keeps a rename: the learner is the same", () => {
+    const { queryClient, onChange } = tab()
+
+    const renamed: Viewer = { ...ana, displayName: "Ana María" }
+    queryClient.setQueryData(sessionQuery.queryKey, renamed)
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(cached(queryClient)).toEqual([])
+  })
+
+  it("forgets the last learner when the session answers another", () => {
+    const { queryClient, onChange } = tab()
+
+    queryClient.setQueryData(sessionQuery.queryKey, bea)
+
+    expect(onChange).toHaveBeenCalledOnce()
+    expect(cached(queryClient)).toBeUndefined()
+    expect(queryClient.getQueryData(sessionQuery.queryKey)).toEqual(bea)
+  })
+
+  it("forgets the last learner when the session answers no one", () => {
+    const { queryClient, onChange } = tab()
+
+    queryClient.setQueryData(sessionQuery.queryKey, null)
+
+    expect(onChange).toHaveBeenCalledOnce()
+    expect(cached(queryClient)).toBeUndefined()
+  })
+
+  it("leaves a sign-out made in this tab to its caller", () => {
+    const { queryClient, onChange } = tab()
+
+    endSession(queryClient)
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(cached(queryClient)).toBeUndefined()
+  })
+
+  it("follows a later sign-in from another tab after a sign-out here", () => {
+    const { queryClient, onChange } = tab()
+    endSession(queryClient)
+
+    queryClient.setQueryData(sessionQuery.queryKey, bea)
+
+    expect(onChange).toHaveBeenCalledOnce()
+  })
+
+  it("stops when asked", () => {
+    const queryClient = new QueryClient()
+    const onChange = vi.fn<() => void>()
+    const stop = followLearner(queryClient, onChange)
+    queryClient.setQueryData(sessionQuery.queryKey, ana)
+
+    stop()
+    queryClient.setQueryData(sessionQuery.queryKey, bea)
+
+    expect(onChange).not.toHaveBeenCalled()
   })
 })
