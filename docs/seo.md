@@ -375,8 +375,26 @@ Being named, cited and described correctly in those answers has its own plan: [a
 ### Off the site
 
 - **Reddit.** The audience's own search engine. Reddit reported over 75 million people a week using its search (Q3 2025), and its threads fill Google's "Discussions and forums" block. The plan is to take part as a learner, answer questions about mnemonics and spaced repetition, and say plainly that I build LingoBlack when it comes up. Each subreddit's self-promotion rule gets read in its sidebar first. r/languagelearning, the largest, is reported to allow a creator's own content less than once a month.
-- **Listings.** AlternativeTo is the first DuckDuckGo result for "memrise alternative". Getting LingoBlack listed there as an alternative to Memrise and Anki puts it on a page that already ranks.
+- **Listings.** AlternativeTo is the first DuckDuckGo result for "memrise alternative". Getting LingoBlack listed there as an alternative to Memrise and Anki puts it on a page that already ranks. How it accepts an app, and the rule that may stop LingoBlack while it is invite-only, are under [How AlternativeTo accepts a new app](#how-alternativeto-accepts-a-new-app).
 - **Both point at `lingoblack.com`.** The old `memli.thereisphil.workers.dev` redirected there until it was deleted on 2026-12-10 (#215, #223), so no link should name it.
+
+#### How AlternativeTo accepts a new app
+
+Read on 2026-12-24 in AlternativeTo's own [terms](https://alternativeto.net/terms/) (last updated 7 October 2026) and [FAQ](https://alternativeto.net/faq/) (no date). Nothing was submitted and nothing was bought.
+
+| Question | Answer | Where it says so |
+| --- | --- | --- |
+| Does it cost anything? | No. The site is free to use, and suggesting an app is free | Terms |
+| How is an app suggested? | Signed in, with a verified email address, through "Suggest new application" in the menu | FAQ |
+| Who approves it? | AlternativeTo's admins, at their discretion | FAQ |
+| How long does it take? | Suggested apps wait in a review backlog that is usually months long. The FAQ gives no date, and says the normal queue holds several thousand apps | Terms, FAQ |
+| Is there a faster way? | Yes. A one-time fee moves a submission to the front, where it is usually reviewed in one to two business days. It buys a faster review, not approval: the criteria are the same. Verified members and long-time contributors are moved ahead without paying | Terms, FAQ |
+| What does the fast track cost? | **Not stated.** Both pages say the price is shown at checkout. The fee can be refunded until the review is done, and not after | Terms, FAQ |
+| What must the app be? | Released software that supports English. An app that is only announced, or in closed or early access, is not accepted. Descriptions carry no links, email addresses or phone numbers | FAQ |
+
+- **The closed-access rule is the one that matters.** LingoBlack's sign-up needs an invite code, so a submission made today may be declined. The course pages are open to everyone, and whether that is enough is the admins' call. The safe order is to submit when sign-up opens (#193). Submitting earlier costs nothing and risks a refusal.
+- **The fast track is a Stage 2 note in [marketing.md](./marketing.md), not a plan.** Its price is read at checkout, and nothing is bought without the owner's approval.
+- **The listing's description is the one in [aeo.md](./aeo.md#one-description-everywhere),** with no link in it, which is AlternativeTo's rule too.
 
 ---
 
@@ -494,7 +512,7 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 | Block the training-only AI crawlers (GPTBot, ClaudeBot) in `robots.txt`? | Answered 2026-12-23: no, they are allowed. The course content is CC BY 4.0, which already allows reuse with credit ([aeo.md](./aeo.md#training-crawlers-allow-them)) |
 | Does the "Education Q&A" flashcard markup produce a result for a course page? | Half answered: the markup is valid in the Rich Results Test (2026-12-22). Whether Google shows it is for Search Console to say, after Stage 4 |
 | Should `/courses?language=fr` become a real page ("French vocabulary courses")? | When a language has three or more courses. Until then it canonicals to `/courses` |
-| How does AlternativeTo accept a new app? | Read its submission rules before Stage 4 |
+| How does AlternativeTo accept a new app? | Answered 2026-12-24: free to suggest, approved at the admins' discretion, with a queue that is usually months long and a paid fast track whose price is shown only at checkout. An app in closed or early access is not accepted. See [How AlternativeTo accepts a new app](#how-alternativeto-accepts-a-new-app) |
 | Does Cloudflare's Crawler Hints (automatic IndexNow) work for LingoBlack? | It is a zone feature, so check after the domain is on Cloudflare |
 
 ---
@@ -511,4 +529,5 @@ Read on 2026-11-27.
 - Link previews: [Open Graph protocol](https://ogp.me/), [Meta image sizes](https://developers.facebook.com/docs/sharing/webmasters/images/), [Discord](https://docs.discord.com/developers/link-previews/overview), [Apple TN3156](https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages), [WhatsApp](https://developers.facebook.com/docs/whatsapp/link-previews/)
 - Keyword tools: [Ahrefs pricing](https://ahrefs.com/pricing), [Semrush pricing](https://www.semrush.com/pricing/), [Keyword Planner](https://support.google.com/google-ads/answer/7337243), [Google Trends](https://support.google.com/trends/answer/4365533), [search intent (Ahrefs)](https://ahrefs.com/blog/search-intent/)
 - Reddit: [Q3 2025 shareholder letter](https://s203.q4cdn.com/380862485/files/doc_financials/2025/q3/Q3-25-Shareholder-Letter.pdf), [Ahrefs on "Discussions and forums"](https://ahrefs.com/blog/discussions-and-forums-serps/)
+- Read on 2026-12-24: AlternativeTo's [terms of service](https://alternativeto.net/terms/) (2026-10-07) and [FAQ](https://alternativeto.net/faq/)
 - Measured by hand on 2026-11-27: production responses with `curl`. Autocomplete from `suggestqueries.google.com`, `api.bing.com/osjson.aspx` and `duckduckgo.com/ac`. Titles and descriptions of anki, memrise, duolingo, wanikani, clozemaster, lingvist, mochi, brainscape, linkword and drops

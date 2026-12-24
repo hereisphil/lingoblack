@@ -42,6 +42,7 @@ Start with the [roadmap](./roadmap.md): where LingoBlack stands, the plan, and t
 | --- | --- |
 | [seo.md](./seo.md) | The 14 keywords, the title and description of every public page, the search engines covered, and the staged plan (#212) |
 | [marketing.md](./marketing.md) | The audience, the channels online and offline with their costs, when to hire an expert, and how each channel is measured (#213) |
+| [marketing-log.md](./marketing-log.md) | The weekly log: hours, dollars, posts, visits, sign-ups and finished sessions, one row a week. Started 2026-12-24 (#213) |
 | [aeo.md](./aeo.md) | How AI assistants name and describe LingoBlack: the 20 questions, one set of facts used everywhere, and the monthly log (#214) |
 | [aeo-log.md](./aeo-log.md) | What the assistants said, run by run. The first branded answers are from 2026-12-22 (#224) |
 
