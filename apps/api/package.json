@@ -17,6 +17,8 @@
     "db:import-course": "bun src/scripts/import-course.ts",
     "db:create-invites": "bun src/scripts/create-invites.ts",
     "db:invites": "bun src/scripts/invites.ts",
+    "db:feedback": "bun src/scripts/feedback.ts",
+    "db:account": "bun src/scripts/account.ts",
     "db:order-export": "bun src/scripts/order-export.ts",
     "db:migrate:staging": "wrangler d1 migrations apply lingoblack-staging --env staging --remote",
     "db:migrate:production": "wrangler d1 migrations apply lingoblack-production --env production --remote",

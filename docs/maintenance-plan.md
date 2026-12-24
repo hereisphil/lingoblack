@@ -138,11 +138,15 @@ Once on each computer you run these tasks from.
 
 ### 5.1 Read the feedback
 
-Learners send notes with **Send feedback** in the app. Nothing on the site shows them, so read them from the database. This prints the newest 50:
+Learners send notes with **Send feedback** in the app. Nothing on the site shows them, so read them from the database. This prints the newest 50, each with when it was sent, who sent it, the page, and the word if it came from a study session:
 
 ```bash
-bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "SELECT datetime(f.created_at / 1000, 'unixepoch') AS sent_utc, u.email, f.mood, f.page, f.course_id, c.term AS word, f.message FROM feedback f JOIN users u ON u.id = f.user_id LEFT JOIN cards c ON c.id = f.card_id ORDER BY f.created_at DESC LIMIT 50"
+bun run --cwd apps/api db:feedback --target production
 ```
+
+To see only what came in since you last looked, add `--since 2026-12-03`, with the day you last read them. `--limit 200` shows more, up to 500. The command changes nothing.
+
+It prints what a learner typed as plain text, and every line of a message starts with `|`. A line without the bar is never part of a note, whatever the note says. Read feedback with this command, not with a `wrangler d1 execute` query of your own.
 
 Turn each problem into a [GitHub issue](https://github.com/hereisphil/lingoblack/issues/new/choose). **Never copy a learner's name or email into an issue.** Issues are public.
 
@@ -159,7 +163,7 @@ The Privacy Policy, the Terms and the Code of Conduct all give `phil@lingoblack.
 | A copyright complaint, or a report about a mnemonic | Follow the steps in the [Terms](https://lingoblack.com/terms). To remove a starter story, take it out of the course file ([5.4](#54-courses-words-and-stories)) | The same week |
 | A security report | Follow [SECURITY.md](../SECURITY.md). Never discuss it in a public issue | The same day |
 
-Before deleting an account or sending data, make sure the request comes from the email address on that account.
+Before deleting an account or sending data, confirm that the request came from the learner: [6.7](#67-delete-a-learners-account), step 1.
 
 **To change the address,** edit `legalEmail` in `apps/web/src/routes/_marketing/-components/LegalPage.tsx` and `REPLY_TO` in `apps/api/src/email/send.ts`, allow the new one in `allowed_sender_addresses` in `apps/api/wrangler.jsonc`, and forward the old one for a year. Keep the address the pages gave until 2026-12-22, on `phillipcantu.com`, forwarding here until 2027-12-22: emails already sent reply to it.
 
@@ -435,37 +439,40 @@ openssl rand -base64 32
 
 ### 6.7 Delete a learner's account
 
-1. Check that the request came from the account's own email address.
-2. Look first. **You should see exactly one row:**
+1. **Confirm that the request came from the learner.** The name and address a message shows as its sender prove nothing by themselves. So:
+   - Find the account by the address the request names (step 2). If there is none, ask which address they signed up with.
+   - Send a **new** message to the address on the account, not a reply to the request. Say that someone asked for this LingoBlack account to be deleted, that it can't be undone, and ask them to answer "yes, delete it".
+   - Go on only when that answer arrives, as a reply to your message, from the address on the account. No answer means no deletion: write again once, then answer the first message that the account stays.
+   - A request that comes from another address, or as a feedback note, or on social media, gets the same message to the account's address. Never delete because someone knows the address.
+   - The one exception is a child under 13 ([5.2](#52-answer-the-contact-inbox)): a parent can't answer from the child's address. Ask for enough to be sure which account it is, such as the address and the name on it, then delete.
+2. Look first. This shows the account's id, address, name, the day it joined and what it holds, and changes nothing. The address may be typed in any case:
 
    ```bash
-   bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "SELECT id, email, created_at FROM users WHERE email = 'learner@example.com'"
+   bun run --cwd apps/api db:account --target production --email "learner@example.com"
    ```
 
-3. Delete it. **This cannot be undone:**
+3. Delete it, with the id step 2 showed. **This cannot be undone.** The command finds the account by the address again, and refuses unless the id is that account's:
 
    ```bash
-   bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "DELETE FROM users WHERE email = 'learner@example.com'"
+   bun run --cwd apps/api db:account --target production --email "learner@example.com" --delete THE-ID --yes
    ```
 
-4. Run step 2 again. You should see nothing.
-5. Reply to the person. Say that copies in backups are gone within 30 days.
+   It ends by checking that the account is gone, and says so.
+4. Reply to the person. Say that copies in backups are gone within 30 days.
 
-That one command also removes their sessions, sign-in methods, passkeys, courses, progress, reviews, settings and feedback. Learners cannot share mnemonics yet. Once they can, the ones this person shared stay, without their name. If they want those gone too, delete them **before** step 3, with the `id` from step 2:
+Step 3 also removes their sessions, sign-in methods, passkeys, courses, progress, reviews, settings and feedback. Learners cannot share mnemonics yet. Once they can, the ones this person shared stay, without their name. If they want those gone too, add `--mnemonics` to the command in step 3.
 
-```bash
-bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "DELETE FROM mnemonics WHERE author_id = 'THE-ID'"
-```
+Try both commands on your own computer first: without `--target` they use the local database.
 
 ### 6.8 Give a learner a copy of their data
 
-Find their `id` as in 6.7, step 2. Then run this once for each table, with the table's name in place of `reviews`:
+Confirm the request and find their `id` as in 6.7, steps 1 and 2. Then run this once for each table, with the table's name in place of `reviews` and the id in place of `THE-ID`:
 
 ```bash
 bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --json --command "SELECT * FROM reviews WHERE user_id = 'THE-ID'"
 ```
 
-The tables are `enrollments`, `user_progress`, `spelling_progress`, `reviews`, `study_quarter_hours`, `learner_settings`, `course_settings` and `feedback`. Add their name, their email and the date they joined from `users`, and their stories from `mnemonics` (by `author_id`). **Leave out `accounts`, `sessions` and `passkeys`:** they hold sign-in secrets.
+The tables are `enrollments`, `user_progress`, `spelling_progress`, `reviews`, `study_quarter_hours`, `learner_settings`, `course_settings` and `feedback`. Add their name, their email and the date they joined from `users`, and their stories from `mnemonics` (by `author_id`). **Leave out `accounts`, `sessions` and `passkeys`:** they hold sign-in secrets. Keep `--json`, and send the files, not text copied from the terminal.
 
 ---
 
