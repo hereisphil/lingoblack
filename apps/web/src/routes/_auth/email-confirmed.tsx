@@ -29,8 +29,8 @@ type ConfirmedSearch = {
 }
 
 /**
- * Where a confirmation link lands (#175). The API has confirmed the email and
- * opened a session, so this goes straight on, to the course sign-up started from.
+ * Where a confirmation link lands (#175). It opens no session (#393): this asks
+ * for a sign-in, then goes on from here. A Google sign-up arrives signed in.
  */
 export const Route = createFileRoute("/_auth/email-confirmed")({
   head: () => pageHead("/email-confirmed"),
@@ -82,7 +82,7 @@ const linkButtonClass = cn(
 
 function EmailConfirmed(): JSX.Element {
   const { redirect: returnTo, error } = Route.useSearch()
-  // Confirmed, but opened in a browser with no session: a mail app's own, say.
+  // Confirmed. Back here once signed in, so the first course is still added.
   if (error === undefined) {
     return (
       <AuthFrame
@@ -93,7 +93,7 @@ function EmailConfirmed(): JSX.Element {
         <p className="text-base">{messages.done}</p>
         <Link
           to="/signin"
-          search={{ redirect: returnTo }}
+          search={{ redirect: confirmedPath(returnTo) }}
           className={linkButtonClass}
         >
           {messages.signIn}
