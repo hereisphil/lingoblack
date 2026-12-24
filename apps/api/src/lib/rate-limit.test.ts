@@ -225,6 +225,20 @@ describe("limitRequests", () => {
     expect(result).toEqual([200, 200, 200, 200, 200, 429])
   })
 
+  it("never spends the address's count on a refused learner", async () => {
+    const result = await statuses(10, () => ({
+      "cf-connecting-ip": "203.0.113.7",
+      "x-test-learner": "learner-a",
+    }))
+    expect(result.filter((status) => status === 429)).toHaveLength(7)
+
+    const neighbor = await statuses(1, () => ({
+      "cf-connecting-ip": "203.0.113.7",
+      "x-test-learner": "learner-b",
+    }))
+    expect(neighbor).toEqual([200])
+  })
+
   it("answers RATE_LIMITED with Retry-After in seconds", async () => {
     await statuses(3, () => ({}))
 

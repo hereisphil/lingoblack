@@ -209,7 +209,7 @@ test.describe("production card", () => {
     await bar.getByRole("button", { name: "inverted exclamation mark" }).focus()
     await page.keyboard.press("Enter")
     await expect(field).toHaveValue("¿¡mañana")
-    await expect(field).toBeFocused()
+    if (!isMobile) await expect(field).toBeFocused()
   })
 
   test("French gets its own accent bar", async ({ page }) => {
@@ -289,6 +289,8 @@ test.describe("production card", () => {
       .getByRole("group", { name: "Accented letters" })
       .getByRole("button", { name: "o e ligature" })
       .click()
+    // A phone waits for a tap before its keyboard comes up.
+    await answerField(page).click()
     await page.keyboard.type("uf")
     await expect(answerField(page)).toHaveValue("œuf")
     await page.keyboard.press("Enter")

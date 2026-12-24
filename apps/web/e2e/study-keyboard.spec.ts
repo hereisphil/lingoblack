@@ -265,32 +265,37 @@ test.describe("a held key (desktop)", () => {
   })
 })
 
+/** A stand-in visual viewport: a phone's keyboard ends it early. `openKeyboard` on the window opens one. */
+async function standInViewport(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const viewport = new EventTarget()
+    const state = { keyboard: 0 }
+    Object.defineProperties(viewport, {
+      height: {
+        get: () => document.documentElement.clientHeight - state.keyboard,
+      },
+      offsetTop: { value: 0 },
+      scale: { value: 1 },
+    })
+    Object.defineProperty(window, "visualViewport", { value: viewport })
+    Object.defineProperty(window, "openKeyboard", {
+      value: (height: number) => {
+        state.keyboard = height
+        viewport.dispatchEvent(new Event("resize"))
+      },
+    })
+  })
+}
+
 test.describe("on a phone with its keyboard up", () => {
   test("the field and accent bar come into sight above the keyboard", async ({
     page,
   }) => {
-    // A stand-in visual viewport: a phone's keyboard ends it early.
-    await page.addInitScript(() => {
-      const viewport = new EventTarget()
-      const state = { keyboard: 0 }
-      Object.defineProperties(viewport, {
-        height: {
-          get: () => document.documentElement.clientHeight - state.keyboard,
-        },
-        offsetTop: { value: 0 },
-        scale: { value: 1 },
-      })
-      Object.defineProperty(window, "visualViewport", { value: viewport })
-      Object.defineProperty(window, "openKeyboard", {
-        value: (height: number) => {
-          state.keyboard = height
-          viewport.dispatchEvent(new Event("resize"))
-        },
-      })
-    })
+    await standInViewport(page)
     await page.goto(`${study}&preview=production`, { waitUntil: "networkidle" })
+    await answerField(page).click()
     // As a tap on a field low on the page brings up a 300 px keyboard over it. A phone
-    // lets the page move past its end, above its keyboard: padding stands in for that.
+    // moves its view past the page's end, above its keyboard: padding stands in for that.
     const keyboardTop = await page.evaluate(() => {
       document.body.style.paddingBlockEnd = "300px"
       window.scrollTo(0, 0)
@@ -312,6 +317,31 @@ test.describe("on a phone with its keyboard up", () => {
     await bar.getByRole("button", { name: "n with tilde" }).click()
     await expect(answerField(page)).toHaveValue("ñ")
     await expect(answerField(page)).toBeFocused()
+  })
+
+  test("a page with nothing left to scroll moves its view to the field instead", async ({
+    page,
+  }) => {
+    await standInViewport(page)
+    await page.goto(`${study}&preview=production-russian`, {
+      waitUntil: "networkidle",
+    })
+    // The keyboard button's focus comes from code, so the browser doesn't move the view for it.
+    await page.getByRole("button", { name: "Russian keyboard" }).click()
+    await expect(answerField(page)).toBeFocused()
+    await answerField(page).evaluate((input) => {
+      input.scrollIntoView = () => {
+        input.dataset.broughtIntoView = "true"
+      }
+      // Most of the screen, so the field is under it at any size.
+      ;(
+        window as unknown as { openKeyboard: (px: number) => void }
+      ).openKeyboard(document.documentElement.clientHeight - 100)
+    })
+    await expect(answerField(page)).toHaveAttribute(
+      "data-brought-into-view",
+      "true"
+    )
   })
 })
 
@@ -410,11 +440,40 @@ test.describe("on a touch screen", () => {
     await expect(answerField(page)).toHaveValue("ко")
   })
 
-  test("the accent bar types once per tap too", async ({ page }) => {
+  test("the accent bar types once per tap too, and opens no keyboard by itself", async ({
+    page,
+  }) => {
     await page.goto(`${study}&preview=production`, { waitUntil: "networkidle" })
     const bar = page.getByRole("group", { name: "Accented letters" })
     await bar.getByRole("button", { name: "n with tilde" }).tap()
     await expect(answerField(page)).toHaveValue("ñ")
+    await expect(answerField(page)).not.toBeFocused()
+
+    // Once the learner taps the field, a key leaves focus there and the keyboard up.
+    await answerField(page).tap()
+    await bar.getByRole("button", { name: "a with acute accent" }).tap()
+    await expect(answerField(page)).toHaveValue("ñá")
+    await expect(answerField(page)).toBeFocused()
+  })
+
+  // Focused from code, a phone's keyboard covers the field; from a tap, it doesn't.
+  test("a typing card waits for a tap before the keyboard comes up", async ({
+    page,
+  }) => {
+    await page.goto(`${study}&preview=missed-word`, {
+      waitUntil: "networkidle",
+    })
+    const card = page.getByRole("region", { name: "Review" })
+    await expect(card).toContainText("casa")
+    await expect(answerField(page)).not.toBeFocused()
+
+    // The next card, from a tap: its word takes focus, for a screen reader.
+    await page.getByRole("button", { name: "Reveal answer" }).tap()
+    await page.getByRole("button", { name: /No, I didn't/ }).tap()
+    await expect(answerField(page)).toBeVisible()
+    await expect(card).toBeFocused()
+
+    await answerField(page).tap()
     await expect(answerField(page)).toBeFocused()
   })
 })

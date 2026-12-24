@@ -73,6 +73,7 @@ Lint already catches long comments, a second `useState`, literal UI text, em das
 ### Never
 
 - **Commit a secret.** `apps/api/.dev.vars` and every token stay out of git. gitleaks blocks most, not all.
+- **Open or print `apps/api/.dev.vars`,** through a file tool or the shell. `.dev.vars.example` says what goes in it.
 - **Push, open or merge a pull request, or deploy** unless the person you work for asks. Deploys happen only when `stage` or `main` takes a merge.
 - **Touch production or staging.** No `wrangler` command with `--env production`, `--env staging` or `--remote`, no `secret put`, no D1 command against a deployed database. Work on the local database.
 - **Skip the hooks** (`--no-verify`, `LEFTHOOK=0`) to get past a failure. Fix the failure.

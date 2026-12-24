@@ -10,7 +10,14 @@ import {
   vi,
 } from "vitest"
 
-import { accounts, invites, sessions, users, verifications } from "../db/schema"
+import {
+  accounts,
+  invites,
+  passkeys,
+  sessions,
+  users,
+  verifications,
+} from "../db/schema"
 import {
   TEST_ORIGIN,
   addInvites,
@@ -745,6 +752,17 @@ describe("password reset", () => {
       password: learner.password,
     })
     expect(signedIn.status).toBe(200)
+    const [ana] = await api.db.select().from(users)
+    await api.db.insert(passkeys).values({
+      id: "someone-elses-passkey",
+      userId: ana?.id ?? "",
+      publicKey: "public-key",
+      credentialID: "credential",
+      counter: 0,
+      deviceType: "singleDevice",
+      backedUp: false,
+      createdAt: new Date(),
+    })
 
     await requestReset(learner.email)
     const [reset] = await sent()
@@ -763,7 +781,8 @@ describe("password reset", () => {
     })
     expect(res.status).toBe(200)
 
-    // Every other device is signed out, and only the new password works.
+    // Every device is signed out, no passkey is left, and only the new password works.
+    expect(await api.db.select().from(passkeys)).toHaveLength(0)
     const stillIn = await api.request(
       "/api/auth/get-session",
       { headers: { Cookie: cookiesOf(signedIn) } },

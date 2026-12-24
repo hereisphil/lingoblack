@@ -8,6 +8,25 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ## 23 December 2026
 
+### `SECURITY` Sign out everywhere else, and a new password removes passkeys
+
+The profile page has an **Other devices** section with one button, "Sign out everywhere else". A learner who signs in with Google has no password to change, so until now they had no way to do it.
+
+* Changing or resetting a password now removes the account's passkeys as well as signing out its other devices. The page says so, and a learner adds their passkey again afterwards
+* The address a sign-in or an emailed link lands on is checked more strictly, so it is always a page of LingoBlack
+* One learner sending too many requests no longer slows down others on the same network, and the sitemap has a limit for each visitor
+* Refs [#186](https://github.com/hereisphil/lingoblack/issues/186)
+
+### `FIX` The phone's keyboard no longer covers the answer
+
+On a phone, a typing card opened its keyboard by itself, and the keyboard covered the answer field. Now the card opens with no keyboard. The learner reads the word, taps the field, and the field moves above the keyboard.
+
+* Resume after a pause, and an accent key pressed before the field, no longer open the keyboard either
+* Switching from the Russian, Ukrainian, Greek or Korean keys to the phone's own keyboard keeps the field in sight on Android
+* Nothing changes on a computer: the cursor is in the field as the card appears
+* Checked on an Android phone with Chrome and in the iPhone simulator with Safari
+* Refs [#239](https://github.com/hereisphil/lingoblack/issues/239)
+
 ### `DESIGN` A study session shows its keyboard shortcuts all the time
 
 The keys on Next, Pause and the answer buttons showed only on hover, so a learner who never hovered never learned them. Now each button carries its key, in a thin outline beside the label. Phones and tablets show none, as before.

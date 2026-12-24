@@ -20,6 +20,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 import { useFormatters } from "@/lib/formatters"
+import { opensPhoneKeyboard } from "@/lib/phone-keyboard"
 import { AccentBar } from "./AccentBar"
 import { HeldVariants, heldVariantsHint } from "./HeldVariants"
 import { promptIds } from "./prompt-ids"
@@ -56,7 +57,7 @@ type KeyEdit =
 
 /**
  * The answer field, with keys for what a keyboard lacks: docs/product-ux.md, "On-screen keyboard"
- * (#247, #147). Checked by the Evaluator. Mount one per card: it takes focus.
+ * (#247, #147). Checked by the Evaluator. Mount one per card: it takes focus, except on a phone.
  */
 export function AnswerForm({
   answerLanguage,
@@ -78,11 +79,12 @@ export function AnswerForm({
   // Set by an on-screen key, so the caret moves only after one, never mid-word in an input method.
   const placeCaret = useRef(false)
   const keyboardTop = useKeyboardTop()
-  // Takes focus as a typing card appears, so the learner can answer at once. Stable, so React
-  // calls it once per mount. No scrolling: the study session scrolls the term into view.
+  // Takes focus as a typing card appears, so the learner can answer at once; on a phone they tap
+  // the field first. Stable, so React calls it once per mount. No scrolling: the session does that.
   const focusOnMount = useCallback((input: HTMLInputElement | null) => {
     inputRef.current = input
-    input?.focus({ preventScroll: true })
+    if (input === null || opensPhoneKeyboard(input)) return
+    input.focus({ preventScroll: true })
   }, [])
 
   useLayoutEffect(() => {
@@ -90,7 +92,7 @@ export function AnswerForm({
     if (!placeCaret.current || input === null) return
     placeCaret.current = false
     // A key reached with Tab took focus; the learner carries on typing in the field.
-    input.focus({ preventScroll: true })
+    if (!opensPhoneKeyboard(input)) input.focus({ preventScroll: true })
     input.setSelectionRange(field.caret, field.caret)
   }, [field])
 
@@ -116,6 +118,11 @@ export function AnswerForm({
       const room = input.getBoundingClientRect().top - viewport.offsetTop - 8
       const scroll = Math.min(below, room)
       if (scroll > 0) window.scrollBy({ top: scroll })
+      // A short card has nothing left to scroll. This moves the view itself, where the browser
+      // didn't: it does so for a tap in the field, not for the keyboard button's focus.
+      if (input.getBoundingClientRect().bottom > keyboardTop) {
+        input.scrollIntoView({ block: "center" })
+      }
     }, KEYBOARD_QUIET_MS)
     return () => {
       clearTimeout(timer)

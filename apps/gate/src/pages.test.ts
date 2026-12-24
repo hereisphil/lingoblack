@@ -370,6 +370,18 @@ describe("/sitemap.xml", () => {
     expectSecured(answer)
   })
 
+  it("tells the API who is asking, so each visitor has a limit of their own", async () => {
+    await get(server, "/sitemap.xml", {
+      headers: { Cookie: "session=abc", "CF-Connecting-IP": "203.0.113.9" },
+    })
+    const sent = JSON.parse(
+      (await get(server, "/api/test/last-lookup")).body
+    ) as Record<string, string>
+
+    expect(sent["cf-connecting-ip"]).toBe("203.0.113.9")
+    expect(sent.cookie).toBeUndefined()
+  })
+
   it("has no priority or changefreq, and no lastmod it can't stand behind", async () => {
     const { body } = await get(server, "/sitemap.xml")
 
