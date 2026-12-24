@@ -105,7 +105,7 @@ Open the link it prints, sign up and study a word. With emails off there is noth
 | Where | Name | What |
 | --- | --- | --- |
 | Repository secret | `CLOUDFLARE_API_TOKEN` | A token with **Workers Scripts: Edit** and **D1: Edit**. Add **Workers Routes: Edit** on your zone if the gate has a custom domain |
-| Repository variable | `VITE_POSTHOG_KEY` | Optional. Your PostHog project key, built into production only. Without it the app sends no analytics |
+| Repository variable | `VITE_POSTHOG_KEY` | Optional. Your PostHog project key, built into production only. Without it the app sends no analytics. `production.yml` also hands it to the API, which forwards analytics for that project only. Deploying by hand, add `--var POSTHOG_PROJECT_KEY:<your key>` to `bun run deploy:production` |
 
 If the token can reach more than one Cloudflare account, also set `CLOUDFLARE_ACCOUNT_ID` in the deploy steps' `env`.
 

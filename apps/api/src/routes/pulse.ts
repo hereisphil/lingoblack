@@ -2,22 +2,28 @@ import { Hono } from "hono"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
 
 import { CLIENT_ADDRESS_HEADER, type AppEnv } from "../env"
+import { isOwnProject } from "../lib/pulse-project"
 
-/** PostHog EU ingest and static asset hosts (#211). */
+/** PostHog's EU ingest host (#211). */
 const API_HOST = "eu.i.posthog.com"
-const ASSET_HOST = "eu-assets.i.posthog.com"
 
 /** Largest body the SDK may send. Larger ones are refused. */
 export const PULSE_BODY_LIMIT = 1_000_000
 
-const ALLOWED_METHODS = new Set(["GET", "HEAD", "POST", "OPTIONS"])
+/** The SDK only posts. A GET could carry an event in its address, past the project check. */
+const ALLOWED_METHODS = new Set(["POST"])
 
 /**
- * Paths the browser SDK uses under `api_host`. Anything else is refused so
- * this route is not an open proxy.
+ * The two paths the SDK posts events to. With the web app's options it asks for
+ * nothing else, so settings, flags, recordings and scripts are refused (#397).
  */
-const ALLOWED_PATH =
-  /^\/(e\/?$|i\/v0\/e\/?$|flags\/?$|decide\/?$|batch\/?$|s\/?$|static\/|array\/)/
+const ALLOWED_PATH = /^\/(e|i\/v0\/e)\/?$/
+
+/** What PostHog needs from the browser's request. Every other header stays here (#397). */
+const FORWARDED_REQUEST_HEADERS = ["accept", "content-type", "user-agent"]
+
+/** What the SDK needs from PostHog's answer. Every other header, `Set-Cookie` included, is dropped. */
+const FORWARDED_RESPONSE_HEADERS = ["content-type", "retry-after"]
 
 export type PulseUpstream = {
   url: string
@@ -26,14 +32,37 @@ export type PulseUpstream = {
   body: ArrayBuffer | null
 }
 
+function pick(from: Headers, names: readonly string[]): Headers {
+  const headers = new Headers()
+  for (const name of names) {
+    const value = from.get(name)
+    if (value !== null) headers.set(name, value)
+  }
+  return headers
+}
+
+/** The headers PostHog gets: a short list, plus the visitor's address. */
+function pulseRequestHeaders(request: Request): Headers {
+  const headers = pick(request.headers, FORWARDED_REQUEST_HEADERS)
+  const ip = request.headers.get(CLIENT_ADDRESS_HEADER) ?? ""
+  if (ip.length > 0) headers.set("X-Forwarded-For", ip)
+  return headers
+}
+
+/** The headers the browser gets back from PostHog. */
+export function pulseResponseHeaders(upstream: Headers): Headers {
+  return pick(upstream, FORWARDED_RESPONSE_HEADERS)
+}
+
 /**
- * Builds the PostHog request, or returns why it was refused. Cookie and
- * Authorization never leave LingoBlack. The visitor IP is passed on.
+ * Builds the PostHog request, or returns why it was refused. Cookie, Authorization
+ * and Referer never leave LingoBlack. The visitor IP is passed on.
  */
 export function preparePulseUpstream(
   request: Request,
   pathWithSearch: string,
-  body: ArrayBuffer | null
+  body: ArrayBuffer | null,
+  projectKey: string
 ): PulseUpstream | { status: ContentfulStatusCode; error: string } {
   const method = request.method.toUpperCase()
   if (!ALLOWED_METHODS.has(method)) {
@@ -49,21 +78,15 @@ export function preparePulseUpstream(
     return { status: 413, error: "PAYLOAD_TOO_LARGE" }
   }
 
-  const isAsset =
-    pathOnly.startsWith("/static/") || pathOnly.startsWith("/array/")
-  const host = isAsset ? ASSET_HOST : API_HOST
-  const headers = new Headers(request.headers)
-  headers.delete("cookie")
-  headers.delete("authorization")
-  headers.delete("host")
-  const ip = request.headers.get(CLIENT_ADDRESS_HEADER) ?? ""
-  if (ip.length > 0) headers.set("X-Forwarded-For", ip)
+  if (!isOwnProject(pathWithSearch, body, projectKey)) {
+    return { status: 403, error: "FORBIDDEN" }
+  }
 
   return {
-    url: `https://${host}${pathWithSearch}`,
+    url: `https://${API_HOST}${pathWithSearch}`,
     method,
-    headers,
-    body: method === "GET" || method === "HEAD" ? null : body,
+    headers: pulseRequestHeaders(request),
+    body,
   }
 }
 
@@ -85,7 +108,12 @@ pulseRoutes.all("/*", async (c) => {
       ? null
       : await c.req.raw.arrayBuffer()
 
-  const prepared = preparePulseUpstream(c.req.raw, pathWithSearch, body)
+  const prepared = preparePulseUpstream(
+    c.req.raw,
+    pathWithSearch,
+    body,
+    c.env.POSTHOG_PROJECT_KEY
+  )
   if ("error" in prepared) {
     return c.json({ error: { code: prepared.error } }, prepared.status)
   }
@@ -100,6 +128,6 @@ pulseRoutes.all("/*", async (c) => {
   return new Response(upstream.body, {
     status: upstream.status,
     statusText: upstream.statusText,
-    headers: upstream.headers,
+    headers: pulseResponseHeaders(upstream.headers),
   })
 })
