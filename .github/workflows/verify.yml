@@ -68,6 +68,12 @@ jobs:
       - name: Workflow Checker Tests
         run: bun run test:workflows
 
+      # Before the install, which trusts bun.lock: every package comes from
+      # the npm registry with a sha512 hash, never a tarball URL or a git
+      # commit (#401, scripts/check-lockfile.ts). Needs no dependencies.
+      - name: Lockfile Names Registry Packages Only
+        run: bun run check:lockfile
+
       - name: Install Dependencies
         run: bun install --frozen-lockfile
         timeout-minutes: 3
@@ -160,8 +166,8 @@ jobs:
       - name: Scan History (gitleaks)
         run: bash scripts/gitleaks.sh git --redact --no-banner --verbose .
 
-  # Picks the Playwright image axe and e2e run in, from bun.lock's version
-  # (docs/dependencies.md, "Playwright and the CI image").
+  # Picks the Playwright image axe and e2e run in, from bun.lock's version, by
+  # tag and digest (docs/dependencies.md, "Playwright and the CI image").
   playwright:
     name: playwright image
     runs-on: ubuntu-latest
@@ -181,11 +187,11 @@ jobs:
         timeout-minutes: 2
         run: |
           image=$(bash scripts/playwright-image.sh) || {
-            echo "::error::Can't pick a Playwright image from bun.lock (above)."
+            echo "::error::Can't pick a Playwright image from bun.lock and scripts/playwright-image.digest (above)."
             exit 1
           }
           docker manifest inspect "$image" > /dev/null || {
-            echo "::error::$image isn't published. bun.lock asks for that Playwright version: wait for Microsoft's image, or hold @playwright/test in apps/web/package.json at a version that has one."
+            echo "::error::$image isn't in the registry. Either Microsoft hasn't published bun.lock's Playwright version yet (wait, or hold @playwright/test in apps/web/package.json at a version that has an image), or the digest in scripts/playwright-image.digest is wrong (delete the file, run 'bash scripts/playwright-image.sh --pin' and compare)."
             exit 1
           }
           echo "Browser jobs run in $image"

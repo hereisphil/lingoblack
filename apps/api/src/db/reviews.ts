@@ -76,8 +76,8 @@ export async function recordedReviewIds(
 }
 
 /**
- * Saves the log rows and each card's new progress, both or neither. The learner
- * and review id are the primary key, so a racing duplicate fails, never counted twice.
+ * Saves the log rows and each card's new progress, both or neither. A racing
+ * duplicate fails on the primary key, and the route answers it as a repeat.
  */
 export async function saveReviews(
   db: Database,

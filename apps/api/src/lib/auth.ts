@@ -1050,10 +1050,26 @@ function authOptions(env: Env): BetterAuthOptions {
           userVerification: "preferred",
         },
         registration: {
-          afterVerification: ({ verification }) => {
-            const name = getAuthenticatorName(
-              verification.registrationInfo?.aaguid
-            )
+          afterVerification: async ({ verification }) => {
+            const { registrationInfo } = verification
+            // One passkey, one account: refused by name, before the unique index would.
+            const [taken] =
+              registrationInfo === undefined
+                ? []
+                : await db
+                    .select({ id: passkeys.id })
+                    .from(passkeys)
+                    .where(
+                      eq(passkeys.credentialID, registrationInfo.credential.id)
+                    )
+                    .limit(1)
+            if (taken !== undefined) {
+              throw refusal(
+                "PASSKEY_TAKEN",
+                "That passkey is already on an account"
+              )
+            }
+            const name = getAuthenticatorName(registrationInfo?.aaguid)
             return name === undefined ? undefined : { name }
           },
         },

@@ -96,6 +96,7 @@ const refusals: Partial<Record<RefusalCode, string>> = {
   PASSKEY_NOT_FOUND: "That passkey isn't on any account. Use your password.",
   ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED:
     "This device already has a passkey for your account.",
+  PASSKEY_TAKEN: "That passkey is already on an account. Use another one.",
   SESSION_NOT_FRESH: "Sign in again, then add your passkey.",
   RATE_LIMITED: "Too many tries. Wait a moment, then try again.",
   NETWORK_ERROR: `We couldn't reach ${BRAND.name}. Check your connection.`,
@@ -103,6 +104,8 @@ const refusals: Partial<Record<RefusalCode, string>> = {
 
 const fallback = "Something went wrong. Try again."
 
+/** Only a code listed above has copy: `__proto__` and the like get `fallback`. */
 export function refusalMessage(code: string): string {
+  if (!Object.hasOwn(refusals, code)) return fallback
   return (refusals as Partial<Record<string, string>>)[code] ?? fallback
 }

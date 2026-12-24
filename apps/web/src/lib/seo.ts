@@ -387,7 +387,8 @@ export function seoHead(entry: SeoEntry): SeoHead {
   if (entry.structuredData !== undefined) {
     head.scripts = entry.structuredData.map((data) => ({
       type: "application/ld+json",
-      // A "<" written as it is could end the script early.
+      // A "<" written as it is could end the script early. The gate's `headTags`
+      // writes this text as it is, so the escape stays here.
       children: JSON.stringify(data).replaceAll("<", "\\u003c"),
     }))
   }
