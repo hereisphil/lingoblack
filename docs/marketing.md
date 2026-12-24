@@ -36,7 +36,7 @@ Four facts shape the order of this plan. Each one is a gate.
 | Nothing is measured. There is no analytics yet | Any campaign. A post that can't be measured can't be judged | #211 |
 | A shared link shows a blank card. Link previews read the first HTML, and LingoBlack's has no title, description or image ([seo.md](./seo.md)) | Any post that carries a link | #212, Stage 1 for a default card, Stage 2 for one per page |
 | The address is `lingoblack.com` since the move on 2026-11-29 ([rebranding/decision.md](./rebranding/decision.md#how-the-move-was-done)); the old `workers.dev` one is gone | Anything printed, any listing, any handle that is hard to rename | #175 and the rename in #215 |
-| Sign-up is invite-only (#191) | Launch sites that expect anyone to be able to try the product | Opening sign-up, or #193 |
+| Sign-up is invite-only (#191) | Launch sites that expect anyone to be able to try the product | Opening sign-up, which waits for #193 |
 
 So marketing starts quietly. Posts that stand on their own can begin now. Posts that send people to LingoBlack wait for the first two gates. Print and listings wait for the third. Launch sites wait for the fourth.
 
@@ -164,7 +164,7 @@ Costs are in USD. "Time" is the owner's time each week unless it says otherwise.
 | Site | Rule that matters | When |
 | --- | --- | --- |
 | AlternativeTo | Free to suggest an app. Approval is at the admins' discretion and the queue is usually months long, with an optional paid fast track (AlternativeTo, 2026) | Submit the week the domain is live, because of the queue |
-| Show HN | Must be something people can try, ideally with no sign-up, and friends must not be asked to upvote (Y Combinator, n.d.) | After #193 or open sign-up |
+| Show HN | Must be something people can try, ideally with no sign-up, and friends must not be asked to upvote (Y Combinator, n.d.) | After open sign-up, which waits for #193 |
 | Product Hunt | Free. A maker launches their own product from a personal account. Asking for upvotes is against the rules, asking for feedback is not (Product Hunt, n.d.-a, n.d.-b) | After open sign-up |
 | DEV | Posts can name a canonical URL, so a cross-post credits the original (DEV Community, n.d.) | From the first technical post |
 | BetaList | Every submission is now paid, and it needs a custom domain (BetaList, n.d.) | Skipped |
@@ -487,7 +487,7 @@ Four stages. Each waits on the gate named in its heading.
 - **Publish the Anki deck** on AnkiWeb, with a link to the course page.
 - **Publish the first DEV post,** with its canonical URL set.
 
-### Stage 3: launch (waits on open sign-up, or #193)
+### Stage 3: launch (waits on open sign-up, which waits for #193)
 
 - **Book the Upwork consultation and review** before launch day, so the expert's changes land first.
 - **Show HN,** then Product Hunt a week or more later, so the two don't blur in the data.
