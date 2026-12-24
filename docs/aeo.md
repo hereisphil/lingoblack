@@ -414,7 +414,7 @@ Five stages. Stage 0 needs nothing. Each later stage names what it waits on.
 - **`robots.txt`** from [seo.md](./seo.md), unchanged: everything allowed. No AI bot is named, because none is blocked.
 - **The description constant** in `apps/web/src/lib/seo.ts`. Built on 2026-12-23.
 - **At a glance** on `/about`, with word counts from the catalog.
-- **The three writing rules** applied to `/about`, `/alternatives/*` and `/blog/*` as each is written.
+- **The three writing rules** applied to `/about`, `/alternatives/*` and `/blog/*` as each is written. Applied on 2026-12-24, when the six pages were written (#212).
 - **The landing page copy** in #212 already removes the claims an engine would repeat.
 
 ### Stage 2: see the agents (gate Worker, with #212 Stage 2)

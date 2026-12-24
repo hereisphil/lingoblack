@@ -164,23 +164,56 @@ export const SEO_PAGES = {
     description: `How ${BRAND.name} teaches and reviews your words.`,
     indexable: false,
   },
-  // One-line placeholders, out of the index until each is written.
+  // The written pages (#212). Each owns the keywords docs/seo.md gives it.
   "/about": {
     path: "/about",
-    title: `About · ${BRAND.name}`,
-    description: `Who builds ${BRAND.name} and why. ${comingSoon}`,
-    indexable: false,
+    title: `About: Who Builds It and Why · ${BRAND.name}`,
+    description: `Who builds ${BRAND.name}, why, what it has today and what is not built yet: a free web app for learning vocabulary with mnemonics.`,
+    indexable: true,
   },
+  "/alternatives/memrise": {
+    path: "/alternatives/memrise",
+    title: `A Memrise Alternative Built Around Mnemonics · ${BRAND.name}`,
+    description: `Miss the mems from old Memrise? ${BRAND.name} teaches words with mnemonic stories and FSRS reviews. See what it has today and what is still coming.`,
+    indexable: true,
+  },
+  "/alternatives/anki": {
+    path: "/alternatives/anki",
+    title: `An Anki Alternative for Language Learners · ${BRAND.name}`,
+    description: `${BRAND.name} uses FSRS, the scheduler Anki users know, with courses and mnemonics ready to study in the browser. No decks to build, no settings to tune.`,
+    indexable: true,
+  },
+  "/blog": {
+    path: "/blog",
+    title: `Blog: Mnemonics and Spaced Repetition · ${BRAND.name}`,
+    description: `Guides from ${BRAND.name} on remembering Spanish and French words with mnemonics, and on how FSRS decides when a word comes back.`,
+    indexable: true,
+  },
+  "/blog/how-to-remember-spanish-words": {
+    path: "/blog/how-to-remember-spanish-words",
+    title: `How to Remember Spanish Words with Mnemonics · ${BRAND.name}`,
+    description:
+      "Why Spanish words slip away, and how a mnemonic story plus spaced repetition makes them stay. With worked examples from the Spanish Starter course.",
+    indexable: true,
+  },
+  "/blog/how-to-remember-french-words": {
+    path: "/blog/how-to-remember-french-words",
+    title: `How to Remember French Words with Mnemonics · ${BRAND.name}`,
+    description:
+      "Why French words slip away, and how a mnemonic story plus spaced repetition makes them stay. With worked examples from the French Starter course.",
+    indexable: true,
+  },
+  "/blog/fsrs-explained": {
+    path: "/blog/fsrs-explained",
+    title: `FSRS Algorithm Explained in Plain Language · ${BRAND.name}`,
+    description: `What the FSRS algorithm is, how it decides when a word comes back, and why ${BRAND.name} uses it instead of a fixed review schedule.`,
+    indexable: true,
+  },
+  // One-line placeholders, out of the index until each is written.
   "/pricing": {
     path: "/pricing",
     title: `Pricing · ${BRAND.name}`,
     description: `What ${BRAND.name} costs. ${comingSoon}`,
-    indexable: false,
-  },
-  "/blog": {
-    path: "/blog",
-    title: `Blog · ${BRAND.name}`,
-    description: `Guides on mnemonics and spaced repetition from ${BRAND.name}. ${comingSoon}`,
     indexable: false,
   },
   "/community": {

@@ -2,7 +2,7 @@
 
 **Related:** [analytics.md](./analytics.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · [i18n.md](./i18n.md) · [product-ux.md](./product-ux.md) · issue #212 · issue #178 · issue #213 · issue #214
 
-**Status:** decided 2026-11-27. Stages 1 and 2 are built (2026-12-22): the metadata table, a `head` on every route, `robots.txt` and the site-wide tags, then each page's tags and status in the first response, `/sitemap.xml` and the JSON-LD. Stage 4 has started: Google and Bing both have the site and its sitemap (2026-12-23). The rest is tracked in #212.
+**Status:** decided 2026-11-27. Stages 1 and 2 are built (2026-12-22): the metadata table, a `head` on every route, `robots.txt` and the site-wide tags, then each page's tags and status in the first response, `/sitemap.xml` and the JSON-LD. Stage 4 has started: Google and Bing both have the site and its sitemap (2026-12-23). The Content pages are written (2026-12-24): `/about`, the two comparisons and the three guides. The rest is tracked in #212.
 
 How LingoBlack gets found by the people it is built for: serious adult language learners who want mnemonics and spaced repetition. Covers the keywords, the metadata, the content changes, and how results are measured, on more than one search engine.
 
@@ -128,12 +128,12 @@ Each phrase has one home. "G", "B" and "D" mark which engine's autocomplete sugg
 | 6 | french visual mnemonics | G (also "french mnemonics") | Informational | `/courses/french-starter` |
 | 7 | first french words to learn | G | Informational | `/courses/french-starter` |
 | 8 | beginner french vocabulary | G, B, D | Informational | `/courses/french-starter` |
-| 9 | app like old memrise | G | Commercial | `/alternatives/memrise` (new) |
-| 10 | memrise community courses alternative | G | Commercial | `/alternatives/memrise` (new) |
-| 11 | anki alternative for language learning | G | Commercial | `/alternatives/anki` (new) |
-| 12 | how to remember spanish words | G, B, D | Informational | `/blog/how-to-remember-spanish-words` (new) |
-| 13 | how to remember french words | G, B, D | Informational | `/blog/how-to-remember-french-words` (new) |
-| 14 | fsrs algorithm | G, B | Informational | `/blog/fsrs-explained` (new) |
+| 9 | app like old memrise | G | Commercial | `/alternatives/memrise` |
+| 10 | memrise community courses alternative | G | Commercial | `/alternatives/memrise` |
+| 11 | anki alternative for language learning | G | Commercial | `/alternatives/anki` |
+| 12 | how to remember spanish words | G, B, D | Informational | `/blog/how-to-remember-spanish-words` |
+| 13 | how to remember french words | G, B, D | Informational | `/blog/how-to-remember-french-words` |
+| 14 | fsrs algorithm | G, B | Informational | `/blog/fsrs-explained` |
 
 Brand searches ("lingoblack", "lingoblack app", "lingoblack login") belong to `/` and `/signin`. They need no copy, only a site that is indexed with the right name (#215).
 
@@ -206,6 +206,13 @@ Set per route: `<title>`, `<meta name="description">`, `<link rel="canonical">`,
 | `/privacy` | Privacy Policy · LingoBlack | What LingoBlack collects, why, who else sees it, and how to delete it. Written in plain language. |
 | `/terms` | Terms of Service · LingoBlack | The rules for using LingoBlack, in plain language. |
 | `/code-of-conduct` | Community Code of Conduct · LingoBlack | What kind of mnemonics are welcome on LingoBlack, where the line is, and how to report one. |
+| `/about` | About: Who Builds It and Why · LingoBlack | Who builds LingoBlack, why, what it has today and what is not built yet: a free web app for learning vocabulary with mnemonics. |
+| `/alternatives/memrise` | A Memrise Alternative Built Around Mnemonics · LingoBlack | Miss the mems from old Memrise? LingoBlack teaches words with mnemonic stories and FSRS reviews. See what it has today and what is still coming. |
+| `/alternatives/anki` | An Anki Alternative for Language Learners · LingoBlack | LingoBlack uses FSRS, the scheduler Anki users know, with courses and mnemonics ready to study in the browser. No decks to build, no settings to tune. |
+| `/blog` | Blog: Mnemonics and Spaced Repetition · LingoBlack | Guides from LingoBlack on remembering Spanish and French words with mnemonics, and on how FSRS decides when a word comes back. |
+| `/blog/how-to-remember-spanish-words` | How to Remember Spanish Words with Mnemonics · LingoBlack | Why Spanish words slip away, and how a mnemonic story plus spaced repetition makes them stay. With worked examples from the Spanish Starter course. |
+| `/blog/how-to-remember-french-words` | How to Remember French Words with Mnemonics · LingoBlack | Why French words slip away, and how a mnemonic story plus spaced repetition makes them stay. With worked examples from the French Starter course. |
+| `/blog/fsrs-explained` | FSRS Algorithm Explained in Plain Language · LingoBlack | What the FSRS algorithm is, how it decides when a word comes back, and why LingoBlack uses it instead of a fixed review schedule. |
 
 Course pages come from a template, because courses come from the database:
 
@@ -218,19 +225,18 @@ If a course's own description is long, the template drops the second sentence be
 
 The home title and description were first written longer ("LingoBlack: Learn Vocabulary with Mnemonics and Spaced Repetition", 65 characters). The table ships the forms above, which fit rule 3 and rule 4.
 
-Pages that stay out of the index have an entry too, so no route types its own title: `/signup`, the four email steps (`/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password`), `/dashboard`, `/profile`, `/settings`, a course's settings, a study session, the five placeholders, and the two not-found screens.
+Pages that stay out of the index have an entry too, so no route types its own title: `/signup`, the four email steps (`/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password`), `/dashboard`, `/profile`, `/settings`, a course's settings, a study session, a visitor's first words, the three placeholders (`/pricing`, `/community`, `/contact`), and the two not-found screens.
 
-**Pages this plan adds**
+**Pages this plan added**
 
-None has an entry in the table yet. A page gets its entry in the pull request that builds it, so the table never describes a page that answers "Page not found". Three of these titles and one description run past rule 3 and rule 4, and get trimmed when their page is written.
+Written on 2026-12-24 (#212, Content), and in the table above since. Three titles and one description from the first draft ran past rule 3 and rule 4, so they were trimmed as each page was written:
 
-| Page | Title | Description |
+| Page | First draft | Shipped |
 | --- | --- | --- |
-| `/alternatives/memrise` | A Memrise Alternative Built Around Mnemonics · LingoBlack | Miss the mems from old Memrise? LingoBlack puts a memory hook on every word and schedules reviews with FSRS. See what it has today and what is still coming. |
-| `/alternatives/anki` | An Anki Alternative for Language Learners · LingoBlack | LingoBlack uses FSRS, the scheduler Anki users know, with courses and mnemonics ready to study in the browser. No decks to build, no settings to tune. |
-| `/blog/how-to-remember-spanish-words` | How to Remember Spanish Words: Mnemonics That Stick · LingoBlack | Why Spanish words slip away, and how a mnemonic story plus spaced repetition makes them stay. With worked examples from the Spanish Starter course. |
-| `/blog/how-to-remember-french-words` | How to Remember French Words: Mnemonics That Stick · LingoBlack | Why French words slip away, and how a mnemonic story plus spaced repetition makes them stay. With worked examples from the French Starter course. |
-| `/blog/fsrs-explained` | FSRS Explained: When to Review a Word So It Sticks · LingoBlack | What the FSRS algorithm is, how it decides when a word comes back, and why LingoBlack uses it instead of a fixed review schedule. |
+| `/blog/how-to-remember-spanish-words` | How to Remember Spanish Words: Mnemonics That Stick · LingoBlack (64) | How to Remember Spanish Words with Mnemonics · LingoBlack |
+| `/blog/how-to-remember-french-words` | How to Remember French Words: Mnemonics That Stick · LingoBlack (63) | How to Remember French Words with Mnemonics · LingoBlack |
+| `/blog/fsrs-explained` | FSRS Explained: When to Review a Word So It Sticks · LingoBlack (63) | FSRS Algorithm Explained in Plain Language · LingoBlack. It carries keyword 14 whole, and the first draft is the page's H1 |
+| `/alternatives/memrise` (description) | "...puts a memory hook on every word and schedules reviews with FSRS..." (157) | "...teaches words with mnemonic stories and FSRS reviews...". Shorter, and it no longer says every word has a story |
 
 ### Canonical URLs
 
@@ -247,7 +253,7 @@ None has an entry in the table yet. A page gets its entry in the pull request th
 | `/signup` | `noindex` | The only way in is a course's **Start learning** (#198) |
 | `/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password` | `noindex` | Steps of an email link. Nobody should land on one from a search |
 | `/profile`, `/settings/{course}` | `noindex` | Signed-in pages, like the dashboard |
-| `/about`, `/pricing`, `/blog`, `/community`, `/contact` | `noindex` until each has real content | One-line placeholders are thin pages |
+| `/pricing`, `/community`, `/contact` | `noindex` until each has real content | One-line placeholders are thin pages. `/about` and `/blog` left this list on 2026-12-24, when they were written |
 | "Page not found" and "We couldn't find that course" | `noindex` and, since Stage 2, a real 404 status with `X-Robots-Tag: noindex`. Neither has a canonical: the screen has no address of its own | Google's documented fix for soft 404s in a single-page app |
 | `/api/*` | `X-Robots-Tag: noindex` response header | JSON should never be a search result |
 | Staging | Already behind basic auth (401) | Nothing to do |
@@ -270,7 +276,7 @@ Everything is allowed, including the AI search crawlers (OAI-SearchBot, Perplexi
 
 ### `sitemap.xml`
 
-Lists only pages that should be indexed: every entry in the metadata table marked indexable (`/`, `/courses`, `/signin`, `/privacy`, `/terms`, `/code-of-conduct`, and each new page as it ships) and each published course. Absolute URLs. No `priority` or `changefreq`: Google ignores both.
+Lists only pages that should be indexed: every entry in the metadata table marked indexable (`/`, `/courses`, `/signin`, `/privacy`, `/terms`, `/code-of-conduct`, `/about`, `/blog`, the two `/alternatives/*` pages and the three guides) and each published course. Absolute URLs. No `priority` or `changefreq`: Google ignores both.
 
 As built, no URL has a `lastmod`. The rule is "only where it is accurate", and the gate has no accurate date to give: the public catalog doesn't send a course's last import, and a fixed page's last change is not recorded anywhere it can read. A wrong date is worse than none, since Google stops trusting the field. Adding one means adding the import date to the catalog contract, which is a change to make when a course is edited often enough to matter.
 
@@ -315,7 +321,7 @@ Half of these are SEO and half are honesty, and they are the same job. Google's 
 
 - Add one sentence under the H1 that uses the course's keywords. Built as "128 first French words for beginners, with mnemonic stories." It says "with", not "each with": 140 of the 258 words have a story today.
 - The "First words" sample is the most valuable content LingoBlack has: real words with real mnemonic stories that exist nowhere else. Show the mnemonic story for each sample word, not only the word and its meaning. That is what "french visual mnemonics" is looking for. Built: `GET /api/catalog/:courseId` sends each sample word's most upvoted story as text, and the page shows it under the word.
-- Link each course to the matching guide (below), and each guide back to its course.
+- Link each course to the matching guide (below), and each guide back to its course. Built on 2026-12-24: a course in Spanish or French links its language's guide under "First words".
 
 ### New pages
 
@@ -327,9 +333,18 @@ Half of these are SEO and half are honesty, and they are the same job. Google's 
 | `/blog/how-to-remember-french-words` | The same shape with French examples | Different examples and different advice. Not a find-and-replace of the Spanish one |
 | `/blog/fsrs-explained` | What FSRS is, in plain language, and how LingoBlack uses it | Lowest priority of the three |
 
+As built (2026-12-24, #212):
+
+- **One frame.** All six pages are `ArticlePage` (`apps/web/src/routes/_marketing/-components/ArticlePage.tsx`): the answer first, contents, question headings, and a Sources section. Their text is in each route's `messages`, like the legal pages. `e2e/articles.spec.ts` holds them to the same checks as the legal pages, and checks that every source is a link.
+- **Numbers are counted, not typed.** Word and story counts come from the course files at build time (`COURSE_STATS`), as on the home page. The guides' worked examples are typed, and `guide-examples.test.ts` fails when one stops matching its course file.
+- **Memrise brought Mems back.** Memrise's blog says Mems returned to its web app in May 2026, with pictures an AI can make, and that community courses stay on their own site ([Changes to the Memrise app](https://www.memrise.com/blog/changes-to-the-memrise-app)). So `/alternatives/memrise` says so, and tells a reader who misses mems to look at Memrise first. LingoBlack's own case on that page is the written story in a ready course, not "Memrise has no mems". [product.md](./product.md) says the same.
+- **What the pages don't claim.** A visitor's first words (#386) are off in production, so the pages say "read the first words", not "study" them. They don't say a story is on every word.
+- **`/blog` lists the guides and the two comparisons,** so each new page has a link to it from a page in the header. It is in the index too.
+- **Written by an AI agent, then to be read by the owner.** The table above asks for guides "written by hand". The owner reviews the wording before or after merge.
+
 ### Placeholders
 
-`/about`, `/pricing`, `/community` and `/contact` stay out of the index until they are written. `/about` is the first to write: who builds LingoBlack and why is exactly what a searcher checks before trusting a new app.
+`/pricing`, `/community` and `/contact` stay out of the index until they are written. `/about` was the first written (2026-12-24): who builds LingoBlack and why is exactly what a searcher checks before trusting a new app. Its "At a glance" facts table is [aeo.md](./aeo.md)'s (#214).
 
 ### Later: a public page per word
 
@@ -443,7 +458,7 @@ Built on 2026-12-22, in `apps/gate/src/pages.ts`. What it does, and where it dif
 Not planned here. #178 decided (2026-12-11) that every public page becomes a static HTML file, built from the React app through TanStack Start ([architecture.md](./architecture.md), "What gets server-rendered"). When that is built:
 
 - Bing, the AI crawlers and every link preview can read the page, not only its tags.
-- The new pages (`/alternatives/*`, `/blog/*`) are built in `apps/web` like every other public page. Writing them can start now. They can ship client-rendered if Phase 3 is far off, and Google will still read them.
+- The new pages (`/alternatives/*`, `/blog/*`) are built in `apps/web` like every other public page. They shipped client-rendered on 2026-12-24, so Google reads them today and Bing reads only their tags until Phase 3.
 - When a second language arrives, each page's language links (`hreflang`, with an `x-default`) and the sitemap come from this plan's metadata table.
 - The public word pages become possible.
 
