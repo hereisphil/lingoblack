@@ -1,6 +1,6 @@
 # Security & compliance
 
-What LingoBlack enforces today, where each rule lives in the code, and what is still open. The first audit was #111, in November 2026. The research behind it is in [R9](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R9-Notes.md), at the tag `capstone-final` at the repository root.
+What LingoBlack enforces today, where each rule lives in the code, and what is still open. The first audit was #111, in November 2026. The second ran on 2026-12-23 (#186, commit `7bc3e26`) with the `security-audit` skill's `standard` profile, and stopped before that profile's last coverage check. It covered the API, the gate, the web app, the workflows and dependencies, the agent skills and the owner's runbooks, on local copies only. Staging, production and the settings kept at Cloudflare, Google and PostHog were not tested. The research behind it is in [R9](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/capstone/research/R9-Notes.md), at the tag `capstone-final` at the repository root.
 
 Update this file when a rule changes. A rule listed here should have a test or a CI check behind it.
 
@@ -421,5 +421,5 @@ Every issue a security review of LingoBlack led to. Closed ones stay listed, wit
 | #183 | Least privilege in CI: the weekly dependency update, and which workflow may start a deploy | Closed 2026-12-11 |
 | #184 | Harden sign-up, the auth routes nothing uses and the staging gate | Closed 2026-12-02 |
 | #185 | Smaller hardening across the web app, the import script, rate-limit rows and local development | Closed 2026-12-02 |
-| #186 | The first audit's open questions, and a second audit pass | Open. The logs question is answered in [Logs and privacy](#logs-and-privacy) |
+| #186 | The first audit's open questions, and a second audit pass | Open. The logs question is answered in [Logs and privacy](#logs-and-privacy). The second pass ran on 2026-12-23, and its coverage is at the top of this file |
 | #191 | Invite-only sign-up: single-use invite codes for the beta | Closed 2026-11-22 |
