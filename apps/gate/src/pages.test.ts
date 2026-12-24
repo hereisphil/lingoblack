@@ -364,6 +364,13 @@ describe("/sitemap.xml", () => {
       `${SITE_ORIGIN}/privacy`,
       `${SITE_ORIGIN}/terms`,
       `${SITE_ORIGIN}/code-of-conduct`,
+      `${SITE_ORIGIN}/about`,
+      `${SITE_ORIGIN}/alternatives/memrise`,
+      `${SITE_ORIGIN}/alternatives/anki`,
+      `${SITE_ORIGIN}/blog`,
+      `${SITE_ORIGIN}/blog/how-to-remember-spanish-words`,
+      `${SITE_ORIGIN}/blog/how-to-remember-french-words`,
+      `${SITE_ORIGIN}/blog/fsrs-explained`,
       `${SITE_ORIGIN}/courses/french-starter`,
       `${SITE_ORIGIN}/courses/spanish-starter`,
     ])
