@@ -26,7 +26,7 @@ How LingoBlack keeps its packages current, and which upgrades are on hold and wh
 
 1. Runs `bun update` in the root and every workspace (it only touches the one it runs in).
 2. Restores every `package.json`, because `exact = true` makes `bun update` rewrite ranges as pins. The lockfile keeps the new versions.
-3. Leaves one `playwright-core` in `bun.lock`, then runs `bun install` ([Playwright and the CI image](#playwright-and-the-ci-image)).
+3. Leaves one `playwright-core` in `bun.lock`, runs `bun install`, then writes the new image's digest to `scripts/playwright-image.digest` when Playwright moved ([Playwright and the CI image](#playwright-and-the-ci-image)).
 4. Regenerates both `worker-configuration.d.ts` files (`bun run cf-typegen`), since a new wrangler brings new runtime types.
 5. Prints the direct bumps by comparing lockfiles. Bun's own output leaves some out.
 
@@ -37,7 +37,7 @@ It never crosses a major version or moves an exact pin. Those stay manual (below
 - "Allow GitHub Actions to create and approve pull requests" in Settings → Actions → General. Without it the PR step fails with a 403.
 - The workflow on `main`. GitHub runs schedules from the default branch only.
 
-**Two jobs, and only one can write** (#183). The update runs code nobody has reviewed yet: the new `wrangler` runs in `wrangler types`, the new `lefthook` in `bun install`'s `prepare` script. So that job, `update`, gets a read-only token and a checkout that keeps no credentials, and Bun's binary isn't cached, because the deploys could restore a cache saved on `main`. It hands the changed files (`bun.lock`, the two `worker-configuration.d.ts` files) and the bump list to the second job as an artifact. `publish` holds `contents`, `pull-requests` and `actions: write`, and runs no bun, no repository script and no git hook: it checks nothing out. It accepts only those four files, as plain files, and only a starting commit that is on `dev`, then makes the commit and the PR through GitHub's API. The "Write Jobs Run No Package Code" step in `verify.yml` keeps it that way.
+**Two jobs, and only one can write** (#183). The update runs code nobody has reviewed yet: the new `wrangler` runs in `wrangler types`, the new `lefthook` in `bun install`'s `prepare` script. So that job, `update`, gets a read-only token and a checkout that keeps no credentials, and Bun's binary isn't cached, because the deploys could restore a cache saved on `main`. It hands the changed files (`bun.lock`, the two `worker-configuration.d.ts` files, and `scripts/playwright-image.digest` when Playwright moved) and the bump list to the second job as an artifact. `publish` holds `contents`, `pull-requests` and `actions: write`, and runs no bun, no repository script and no git hook: it checks nothing out. It accepts only those five files, as plain files, the digest only as one line of a tag and a sha256, and only a starting commit that is on `dev`, then makes the commit and the PR through GitHub's API. The "Write Jobs Run No Package Code" step in `verify.yml` keeps it that way.
 
 **Signed commits.** `stage` and `main` take signed commits only, admins included, and a plain `git commit` in a workflow is unsigned: one blocked the promotion in #277. So the job never commits with git. GitHub makes the commit through its API (`createCommitOnBranch`), which signs it, on a scratch branch cut from `dev`. The job checks the signature, then moves `dx-weekly_dependency_update` to that commit in one step and deletes the scratch branch. If GitHub didn't sign it, the job fails and the update branch is left alone. (Resetting the update branch to `dev` first would put the open PR's head inside `dev`, and GitHub would mark the PR as merged.)
 
@@ -108,9 +108,12 @@ The `axe` and `e2e` jobs in [`verify.yml`](../.github/workflows/verify.yml) run 
 
 **The version rule.** Each Playwright release expects its own browser build, so the image must match the Playwright in `bun.lock`. Nobody writes the tag by hand. The `playwright image` job runs [`scripts/playwright-image.sh`](../scripts/playwright-image.sh), which reads the version from `bun.lock`, and the browser jobs run in the image it prints. Bumping `@playwright/test`, by hand or through `bun run deps:update`, moves the image with it. (The weekly update couldn't edit a tag in `verify.yml`: it pushes with `GITHUB_TOKEN`, which GitHub doesn't allow to change workflow files.)
 
+**The digest rule** (#401). A tag can be moved to another image, so the image is named by tag and digest: `mcr.microsoft.com/playwright:v<version>-noble@sha256:<digest>`. [`scripts/playwright-image.digest`](../scripts/playwright-image.digest) holds one line, the tag and the digest of its image index, which covers every platform. `playwright-image.sh` prints the image only when that line names the tag `bun.lock` asks for. `bash scripts/playwright-image.sh --pin` asks Microsoft's registry for a new tag's digest and writes the line, and leaves a line that already names the tag alone, so a digest never moves by itself. `bun run deps:update` runs it, and the weekly pull request carries the new line for review. To check a line by hand, compare it with `docker buildx imagetools inspect mcr.microsoft.com/playwright:v<version>-noble`. Rejected: pinning by hand in `verify.yml`, which the weekly update can't edit, and trusting the tag, since the jobs hold only a read token but still build what the browser tests judge.
+
 The `playwright image` job fails, naming what to change, when:
 
 - `bun.lock` holds two Playwright versions (`@playwright/test`, `playwright`, `playwright-core`). `bun run deps:update` prevents the one known case (below). For any other, find which package holds the other one with `grep -n '"playwright' bun.lock`.
+- `scripts/playwright-image.digest` has no line for the version. Run `bash scripts/playwright-image.sh --pin` and commit the file. A bump made by `bun run deps:update` already did.
 - Microsoft hasn't published an image for the version yet. It ships one with each release, and `minimumReleaseAge` keeps us 3 days behind, so this should be rare. Hold `@playwright/test` at the last version that has an image, or re-run later.
 
 **One `playwright-core`.** `bun update` can leave two. `@playwright/test` and `playwright` pin their exact release, but `@axe-core/playwright` asks only for `playwright-core >= 1.0.0`, so the shared copy can stay a release behind while the new one lands beside it as `playwright/playwright-core`. That stopped the weekly update of 2026-12-21 before the browser tests (#351). So `deps:update` runs [`scripts/playwright-one-version.sh`](../scripts/playwright-one-version.sh) before its `bun install`: when `bun.lock` has a `playwright/playwright-core` entry, the script moves that entry to the shared `playwright-core` line and removes the nested one. A lockfile with no such entry is not written at all. `bun install` then checks the edited lockfile against every `package.json`, and `playwright-image.sh` runs last, so an update that still holds two versions stops there and names them.
@@ -126,6 +129,10 @@ The script adds no version of its own. It only promotes the one Bun already chos
 **Timeouts.** Every step that downloads something (checkout, Node, Bun, `bun install`) has its own `timeout-minutes`, a few times its usual length. A slow source then fails that one step in minutes and the log names it. Re-run the job. Pulling the image happens before the first step, so it can't carry a timeout of its own.
 
 **Locally** nothing changes: `bun run playwright install chromium` in `apps/web` gets the browser, and `bash scripts/playwright-image.sh` prints the image CI will use.
+
+### The lockfile
+
+`bun install --frozen-lockfile` installs exactly what `bun.lock` says, and a lockfile entry can name a tarball URL or a git commit as easily as a registry release. So `bun run check:lockfile` ([`scripts/check-lockfile.ts`](../scripts/check-lockfile.ts), #401) reads every entry under `packages`: each is a workspace of this repository, or `["name@version", "", {…}, "sha512-…"]`, where the empty second field is the default registry. CI runs it in `verify.yml` before the install. A dependency from git or a URL would need a reason and a change to that script.
 
 ### gitleaks
 
