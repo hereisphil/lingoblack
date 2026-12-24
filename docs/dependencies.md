@@ -41,6 +41,8 @@ It never crosses a major version or moves an exact pin. Those stay manual (below
 
 **Signed commits.** `stage` and `main` take signed commits only, admins included, and a plain `git commit` in a workflow is unsigned: one blocked the promotion in #277. So the job never commits with git. GitHub makes the commit through its API (`createCommitOnBranch`), which signs it, on a scratch branch cut from `dev`. The job checks the signature, then moves `dx-weekly_dependency_update` to that commit in one step and deletes the scratch branch. If GitHub didn't sign it, the job fails and the update branch is left alone. (Resetting the update branch to `dev` first would put the open PR's head inside `dev`, and GitHub would mark the PR as merged.)
 
+**Its own pull request, exactly** (#400). The job looks its pull request up through GitHub's REST route, by the owner and the branch together, with `dev` as the base, and checks the answer again before using it. So it refreshes only a pull request from this repository's own `dx-weekly_dependency_update`, and opens one when none matches. A branch name alone was the earlier lookup. [`scripts/check-dependency-publish.ts`](../scripts/check-dependency-publish.ts) runs the real step against a stand-in for `gh`, with unrelated pull requests in the list. It is part of `bun run check:workflows`, so CI runs it.
+
 **CI on the PR.** PRs and pushes made with `GITHUB_TOKEN` don't fire `pull_request` workflows, so the job starts `verify.yml` on its branch with `workflow_dispatch`. The `validate` result shows on the PR as usual.
 
 **Reviewing it:**
