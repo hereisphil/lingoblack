@@ -130,7 +130,7 @@ A route in `apps/api` (working name `/api/pulse/*`) forwards to PostHog's EU hos
 
 - Removes `Cookie` and `Authorization`, and passes the visitor's IP (`CF-Connecting-IP`) on as `X-Forwarded-For`. PostHog needs the IP to tell visitors apart, and it is not stored.
 - Skips the database: no rate-limit row and no session lookup.
-- Forwards only the methods and paths PostHog's SDK uses, with a cap on the body size.
+- Forwards only the methods and paths PostHog's SDK uses, and refuses any other before reading its body. A body is at most 1 MB, refused by its `Content-Length` or as it streams in (#395).
 - The name is neutral on purpose. Blockers match words like `analytics`, `tracking` and `posthog`.
 
 It lives in the API, not the gate Worker, because every server route already sits under `/api`: no change to `apps/gate/wrangler.jsonc`, and the route gets the API's tests.
