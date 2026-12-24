@@ -20,6 +20,7 @@ import {
   signInAccountsQuery,
   signInMethodsQuery,
 } from "@/lib/queries"
+import { sendAsLearner } from "@/lib/session"
 
 const messages = {
   passkeys: {
@@ -74,6 +75,18 @@ function authMutation(call: () => Promise<AuthResult>): {
   }
 }
 
+/**
+ * Sends an account change only while the browser is still signed in as the
+ * learner this page shows, never for someone who signed in from another tab (#396).
+ */
+function useSendAsViewer(): (
+  send: () => Promise<AuthResult>
+) => Promise<AuthResult> {
+  const viewer = useViewer()
+  const queryClient = useQueryClient()
+  return (send) => sendAsLearner(queryClient, viewer.id, send)
+}
+
 function codeOf(error: Error | null): string {
   return error?.message ?? "UNKNOWN"
 }
@@ -88,8 +101,9 @@ export function PasskeySection({
   const supported =
     typeof window !== "undefined" && "PublicKeyCredential" in window
   const list = useQuery({ ...passkeysQuery, enabled: supported })
+  const asViewer = useSendAsViewer()
   const add = useMutation({
-    ...authMutation(addPasskey),
+    ...authMutation(() => asViewer(addPasskey)),
     onSuccess: () => queryClient.invalidateQueries(passkeysQuery),
   })
 
@@ -173,8 +187,9 @@ function PasskeyRow({
 }): JSX.Element {
   const queryClient = useQueryClient()
   const { day, format } = useFormatters()
+  const asViewer = useSendAsViewer()
   const remove = useMutation({
-    ...authMutation(() => deletePasskey(passkey.id)),
+    ...authMutation(() => asViewer(() => deletePasskey(passkey.id))),
     onSuccess: async () => {
       onRemoved()
       await queryClient.invalidateQueries(passkeysQuery)
@@ -233,9 +248,12 @@ export function GoogleSection({
     ...signInAccountsQuery,
     enabled: google,
   })
+  const asViewer = useSendAsViewer()
   const connect = useMutation(
     authMutation(() =>
-      connectGoogle({ callbackURL: "/profile", errorCallbackURL: "/profile" })
+      asViewer(() =>
+        connectGoogle({ callbackURL: "/profile", errorCallbackURL: "/profile" })
+      )
     )
   )
 
@@ -289,7 +307,8 @@ export function DevicesSection({
 }: {
   className: string
 }): JSX.Element {
-  const signOut = useMutation(authMutation(signOutOtherDevices))
+  const asViewer = useSendAsViewer()
+  const signOut = useMutation(authMutation(() => asViewer(signOutOtherDevices)))
 
   return (
     <section aria-labelledby="devices-heading" className={className}>

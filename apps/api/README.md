@@ -411,6 +411,7 @@ The viewer's Learning Settings (#249, #134, #133). `GET` answers them, or `DEFAU
 - Migration 0023 added the three grading settings, with the defaults every learner had before.
 - **`strictSpelling`** lists the languages the learner spells strictly in (#147), as language subtags (`es`, never `es-419`), each once, 20 at most. Strict spelling holds a word typed in that language to how it is written, accents, capitals and punctuation included (`packages/core/README.md`, "Strict spelling"). It is per language, so a polyglot can be strict in Spanish and forgiving in Korean, and it is never worked out from `uiLocale`. Migration 0026 added it, empty for every learner: a JSON array, whose entries triggers check.
 - **Signed in only**, and the learner is the session's. A body with another value, a setting left out, or any other key answers `INVALID_REQUEST` and saves nothing. A page still open from an older version sends fewer settings, so its next change is refused until it reloads, rather than resetting the settings it doesn't know.
+- **Only for the learner the page showed.** `PUT` also takes `learnerId`, optional: who was signed in as the setting was chosen. When it isn't the session's learner, as in a tab left open across a sign-out and a new sign-in, the route answers `UNAUTHORIZED` and saves nothing, as `POST /api/reviews` does (#396). The answer never carries it.
 - `PUT` allows 30 a minute per learner and 600 per address (`SETTINGS_LIMITS`). `GET` shares `limitReads` with the other reads.
 - A course can change three of them for itself: see the next section.
 
@@ -427,6 +428,7 @@ What the viewer changed for one course (#315). Each setting is `null` until they
 - **`autoPlay`** is the app's alone: a session starts its sound from it. The study page reads both settings before its first card.
 
 - `PUT` takes all three, `null` included, and answers what it saved. With all three `null` the row is deleted, so table `course_settings` holds only courses that differ. A course the viewer can't study (a draft they never added, or none at all) answers `NOT_FOUND`.
+- `PUT` also takes `learnerId`, optional, and answers `UNAUTHORIZED` when it isn't the session's learner, as `PUT /api/settings` does (#396).
 - `PUT` allows 30 a minute per learner and 600 per address (`COURSE_SETTINGS_LIMITS`). `GET` shares `limitReads`.
 
 ### `/api/auth/*`: sign-in (#108)
