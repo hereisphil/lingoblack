@@ -230,7 +230,7 @@ The owner said yes on 2026-12-23, to the proposal as written:
 3. Signing in to an existing account drops them.
 4. Pictures for the first five words are their own issue. The launch doesn't wait for them.
 5. Five watched visits before and five after, and the counts. No A/B test.
-6. No separate period of open sign-up without the first words. Both go on together, so the counts have no clean "before".
+6. No separate period of open sign-up without the first words. Both go on together, so the counts have no clean "before". Opening sign-up waits until the first words are built (#385, #386 and #387).
 
 **The build issues**
 
