@@ -231,6 +231,64 @@ One evening meetup and one DEV post a month sit on top of that.
 5. **The owner says he builds LingoBlack** whenever he recommends it. The FTC's guidance is that a connection to a company should be disclosed in the post itself, and a line in a profile is not enough (Federal Trade Commission, n.d.).
 6. **Never ask for votes, likes or reposts.** It is against the rules of X, LinkedIn, Reddit, Hacker News and Product Hunt.
 
+### The short format for X
+
+**LingoBlack's one subject:** why words stick, and why they don't.
+
+A **Word of the week** or **The method** post on X is built in three parts (#377):
+
+1. **A first line** that names something the reader does, or believes, about learning words.
+2. **The reason,** in plain words.
+3. **What to do instead.**
+
+Under five sentences, one idea, inside X's 280 characters, and no link in most posts. The rules above still apply.
+
+It comes from two posts on X that the owner recorded in #377 and that were not opened again for this plan. Nikita Bier's advice (April 2025) is to pick the one subject you know best and post one unexpected insight from your own experience, in under five sentences. The Appliance Guy's post about the microwave door (December 2026) is the example of the three parts. One post that did well is a reason to try the format, not proof that it works, so it gets a test (see [Does the short format work?](#does-the-short-format-work)).
+
+**A claim about memory needs a source somebody opened,** kept next to the draft, and the post says no more than the source does. Two limits on what may be said:
+
+- **Not "you'll never forget it".** In the keyword study below, recall fell from 72% to 43% in about six weeks. The control group fell from 46% to 28%.
+- **Not "mnemonics are the best way to study".** A large review rated the keyword mnemonic low, because it seems to help with a limited set of materials and over short periods, and rated practice testing and spaced practice high (Dunlosky et al., 2013, abstract only). That is the case for pairing a story with reviews, which is what LingoBlack does.
+
+### First five drafts
+
+Written 2026-12-23, not posted. They count toward the bank of 16 posts in #213. None of them says "I", because none rests on something the owner did. He can add a line of his own, and no draft makes one up for him. The stories are the ones in the course files, `apps/api/courses/`.
+
+**1. Word of the week: le poulet** (French Starter)
+
+> Stop reading "le poulet, chicken" and hoping it sticks. Nothing there ties the sound to the meaning. So picture a chicken getting hoisted up on a pulley: pulley, poulet.
+
+- **Source:** Atkinson and Raugh (1975). Students who saw a sound-alike keyword and pictured it with the meaning scored 72% on 120 Russian words the day after the last lesson. Students who saw only the translation, and learned it however they liked, scored 46%.
+- **Limit:** Russian, not French, and 52 students at one university. The post gives no number for this word.
+
+**2. Word of the week: la escuela** (Spanish Starter)
+
+> You don't need an English word that sounds exactly like the Spanish one. It only has to sound like part of it. For la escuela, the school, picture kids who squeal at recess.
+
+- **Source:** Atkinson and Raugh (1975). Their keywords had to sound like some part of the foreign word, not all of it, and the method still beat the control group.
+- **Limit:** the study did not compare close matches with loose ones, so the post doesn't say a loose one works as well.
+
+**3. Word of the week: le fromage** (French Starter)
+
+> You don't have to invent every memory trick yourself. In a test reported in 1975, students did a little better with sound-alike words they were given than with their own. So borrow this one for le fromage: the best cheese comes from Madge's farm.
+
+- **Source:** Atkinson and Raugh (1975), in the discussion. Subjects did better on the words that came with a keyword than on the ones where they made up their own, and the difference was small.
+- **Limit:** the authors describe that experiment without publishing its numbers, and later studies were not reviewed here. Keep "a little" and "in a test".
+
+**4. The method: test yourself**
+
+> Stop rereading words you already got right. In a 2008 study, students who kept being tested on those words remembered about 80% a week later. Students who only kept studying them remembered 36%. Cover the meaning and say it before you look.
+
+- **Source:** Karpicke and Roediger (2008). Forty Swahili and English word pairs, with a final test one week later. The two groups that kept being tested recalled about 80%. The group that dropped a word from testing once it was recalled, and went on studying it, recalled 36%.
+- **Limit:** one study, with college students.
+
+**5. The method: leave a gap**
+
+> Stop repeating a new word over and over in one go. A 2006 review looked at 271 comparisons of practice in one go against practice with gaps. The gaps won in all but 12. Say the word, learn something else, then come back to it.
+
+- **Source:** Cepeda et al. (2006). Of 271 comparisons, 12 showed no effect or a negative effect from spacing, with the same study time on both sides.
+- **Limit:** the review covers recall of verbal material in general, not only foreign words. It doesn't name one best gap, so the post doesn't either.
+
 ---
 
 ## Hiring an expert
@@ -406,7 +464,7 @@ Four stages. Each waits on the gate named in its heading.
 
 - **The brand is decided: LingoBlack** (2026-11-28, #215). The trademark search found no exact match, and the handle is `lingoblackapp` on every network, because `LingoBlack` is taken on X ([rebranding/decision.md](./rebranding/decision.md)).
 - **Tidy the owner's X and LinkedIn profiles:** one line on what LingoBlack is, and the link.
-- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from `docs/` and the changelog.
+- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from `docs/` and the changelog. Five are drafted (#377): three words of the week, and two on the method that this list didn't plan for. See [First five drafts](#first-five-drafts).
 - **Request a SCORE mentor** and send this plan.
 - **Start the weekly log** (see Measuring results).
 - **Start posting posts that carry no link.** They need no gate.
@@ -481,6 +539,23 @@ One row a week, kept in this folder once Stage 1 starts.
 | Week | Hours | Dollars | Posts (X / LinkedIn / other) | Visits with a known source | Sign-ups | Finished a session | Best post, and why |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 
+### Does the short format work?
+
+**Not started.** Nothing has been posted in [the short format](#the-short-format-for-x) yet, so there is no result. After four weeks of posting on X, compare those posts with the owner's other posts from the same weeks, then keep or drop the format (#377).
+
+One row per post:
+
+| Date | Post | Pillar | Short format? | Impressions | Profile visits | Tagged visits, if it had a link |
+| --- | --- | --- | --- | --- | --- | --- |
+
+- **Profile visits** come from X's own post statistics. Whether the owner's account shows them for each post was not checked.
+- **Tagged visits** come from PostHog. Most posts carry no link, so most rows leave this blank. Visits from the link in the profile can't be tied to one post.
+- **Keep a few Word of the week posts out of the format,** with only the word and its story. Otherwise the comparison is between subjects, not formats.
+- **Four weeks is about 12 posts.** That is enough to choose what to try next, not to prove anything. Compare the middle post of each group, so one lucky post doesn't decide it.
+
+| Four weeks ending | Short format: posts, middle profile visits, tagged visits | Other posts: the same | Keep or drop, and why |
+| --- | --- | --- | --- |
+
 ### Targets
 
 Small on purpose. LingoBlack is invite-only, and the first goal is to learn which channel works.
@@ -534,7 +609,7 @@ Monthly, with the analytics and SEO reviews.
 
 ## References
 
-Read on 2026-11-27. Where a page showed no date, the reference says "n.d." A few help-center titles are taken from the page's address and should be checked against the page before this plan is exported.
+Read on 2026-11-27, except the four memory studies (Atkinson and Raugh, Cepeda et al., Dunlosky et al., Karpicke and Roediger), read on 2026-12-23. Where a page showed no date, the reference says "n.d." A few help-center titles are taken from the page's address and should be checked against the page before this plan is exported.
 
 AlternativeTo. (2026, October 7). *Terms of service*. <https://alternativeto.net/terms/>
 
@@ -544,9 +619,13 @@ America's SBDC. (n.d.). *About us*. <https://americassbdc.org/about-us/>
 
 AnkiWeb. (2018, October 17). *Terms and conditions*. <https://ankiweb.net/account/terms>
 
+Atkinson, R. C., & Raugh, M. R. (1975). An application of the mnemonic keyword method to the acquisition of a Russian vocabulary. *Journal of Experimental Psychology: Human Learning and Memory, 104*(2), 126-133. <https://escholarship.org/uc/item/5gb7g0zc>
+
 BetaList. (n.d.). *Frequently asked questions*. <https://betalist.com/faq>
 
 Bier, N. [@nikitabier]. (2025, October 19). *Links are not deboosted. They have lower engagement and we are trying to fix that* [Post]. X. <https://x.com/nikitabier/status/1980042761819828393>
+
+Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. *Psychological Bulletin, 132*(3), 354-380. <https://doi.org/10.1037/0033-2909.132.3.354>
 
 Cozma, I. (2026, October 9). *Influencer marketing benchmark report*. inBeat Agency. <https://inbeat.agency/blog/influencer-marketing-benchmark-report>
 
@@ -559,6 +638,8 @@ DEV Community. (n.d.). *Editor guide*. <https://dev.to/p/editor_guide>
 Discord. (n.d.). *Enabling Server Discovery*. <https://support.discord.com/hc/en-us/articles/360030843331-Enabling-Server-Discovery>
 
 Dixon, V. (2026, September 3). *Building in public: Pros and cons*. Mercury. <https://mercury.com/blog/building-in-public-pros-cons>
+
+Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology. *Psychological Science in the Public Interest, 14*(1), 4-58. Abstract read at <https://scholars.duke.edu/publication/954654>
 
 Federal Trade Commission. (n.d.). *FTC's Endorsement Guides: What people are asking*. <https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking>
 
@@ -579,6 +660,8 @@ Fiverr. (2026-d, August 6). *Paying for orders, extras, or custom offers*. Fiver
 Houston, D. (2010). *Dropbox: Startup lessons learned* [Slides]. SlideShare. <https://www.slideshare.net/slideshow/dropbox-startup-lessons-learned-3836587/3836587>
 
 Hsu, C. (2019, March 21). *Is it legal to post flyers?* FindLaw. <https://www.findlaw.com/?p=45567>
+
+Karpicke, J. D., & Roediger, H. L., III. (2008). The critical importance of retrieval for learning. *Science, 319*(5865), 966-968. <https://doi.org/10.1126/science.1152408>
 
 Levinson, J. C. (1984). *Guerrilla marketing: Secrets for making big profits from your small business*. Houghton Mifflin.
 
