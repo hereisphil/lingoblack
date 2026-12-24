@@ -424,3 +424,12 @@ Every issue a security review of LingoBlack led to. Closed ones stay listed, wit
 | #185 | Smaller hardening across the web app, the import script, rate-limit rows and local development | Closed 2026-12-02 |
 | #186 | The first audit's open questions, and a second audit pass | Open. The logs question is answered in [Logs and privacy](#logs-and-privacy). The second pass ran on 2026-12-23, and its coverage is at the top of this file |
 | #191 | Invite-only sign-up: single-use invite codes for the beta | Closed 2026-11-22 |
+| #393 | Account emails, before they go on in production | Open |
+| #394 | Build the site in one job and deploy it from another | Open |
+| #395 | One shared limit and a body size limit for the auth and analytics routes | Open |
+| #396 | An open tab follows a change of learner in another tab | Open |
+| #397 | PostHog sends only what this repository says | Open |
+| #398 | The restore steps cover what a backup can't know | Open |
+| #399 | Safer owner commands for feedback and account deletion | Open |
+| #400 | The weekly dependency job finds its own pull request exactly | Open |
+| #401 | Smaller hardening from the second audit | Open |
