@@ -189,6 +189,10 @@ export type ApiStub = {
   providers?: string[]
   /** The learner's passkeys, as `/api/auth/passkey/list-user-passkeys` answers. None otherwise. */
   passkeys?: { id: string; name?: string | null; createdAt: string }[]
+  /** Refuses `POST /api/auth/passkey/delete-passkey` (#402). */
+  removePasskeyRefusal?: AuthRefusal
+  /** Refuses `POST /api/auth/link-social`, the profile's "Connect Google" (#402). */
+  connectGoogleRefusal?: AuthRefusal
 }
 
 /** A request the profile page sent to change the account (#244). */
@@ -568,9 +572,31 @@ async function stubApi(
   await page.route(path(/^\/api\/auth\/passkey\/delete-passkey$/), (route) => {
     const body = route.request().postDataJSON() as { id?: string }
     accountChanges.push({ path: "/passkey/delete-passkey", body })
+    if (stub.removePasskeyRefusal) {
+      return route.fulfill(refusal(stub.removePasskeyRefusal))
+    }
     passkeys = passkeys.filter((passkey) => passkey.id !== body.id)
     return route.fulfill({ json: { status: true } })
   })
+  // What a device needs to make a passkey. No spec finishes one (#402).
+  await page.route(
+    path(/^\/api\/auth\/passkey\/generate-register-options$/),
+    (route) => {
+      accountChanges.push({
+        path: "/passkey/generate-register-options",
+        body: null,
+      })
+      return route.fulfill({
+        json: {
+          challenge: "ZTJlLWNoYWxsZW5nZQ",
+          rp: { name: "LingoBlack", id: "127.0.0.1" },
+          user: { id: "ZTJlLXVzZXI", name: current.email, displayName: "" },
+          pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+          excludeCredentials: [],
+        },
+      })
+    }
+  )
   await page.route(path(/^\/api\/auth\/list-accounts$/), (route) =>
     route.fulfill({
       json: (stub.providers ?? ["credential"]).map((providerId) => ({
@@ -584,6 +610,9 @@ async function stubApi(
         path: `/${google}`,
         body: route.request().postDataJSON(),
       })
+      if (google === "link-social" && stub.connectGoogleRefusal) {
+        return route.fulfill(refusal(stub.connectGoogleRefusal))
+      }
       return route.fulfill({
         json: { url: `${GOOGLE_STAND_IN}?state=e2e`, redirect: true },
       })
