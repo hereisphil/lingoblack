@@ -227,9 +227,9 @@ One sentence and one paragraph, held as the constant `BRAND_DESCRIPTION` next to
 Short:  LingoBlack is a free web app for learning vocabulary with mnemonics
         and spaced repetition.
 
-Long:   LingoBlack is a free web app for learning vocabulary. Every word in a
-        course comes with a memory hook, and reviews are scheduled with
-        FSRS, the open algorithm that Anki also ships. It is in an
+Long:   LingoBlack is a free web app for learning vocabulary. Its courses
+        teach words with short memory stories, and reviews are scheduled
+        with FSRS, the open algorithm that Anki also ships. It is in an
         invite-only beta with two courses, French Starter and Spanish
         Starter, and runs in the browser.
 ```

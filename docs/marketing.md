@@ -695,7 +695,7 @@ Each link was typed into the compose box on X (the `lingoblackapp` account) and 
 - **Both networks read the tags.** The titles are the ones in each page's first response, so the gate's tags work (#212).
 - **Neither card shows the description.** The pages do send one, in `og:description`. Don't count on it being read.
 - **Why X showed no card for a course page is not known.** The page answers X's crawler with the same kind of tags as the home page: a title, a description, `og:image` and `twitter:card`, checked with `curl` as `Twitterbot` the same day. It may be that X had not fetched the page yet. So look at the card in the compose box before any post with a course link, and try again another day before changing code.
-- **The course page's description says "130 words, each with a mnemonic".** [aeo.md](./aeo.md#one-set-of-facts) says 140 of the 258 words have a story. It isn't shown in either card, and fixing it belongs to #212, not here.
+- **The course page's description said "130 words, each with a mnemonic"** when this was checked, though 140 of the 258 words have a story ([aeo.md](./aeo.md#one-set-of-facts)). It isn't shown in either card. Corrected the same day to "with mnemonics".
 
 ### Invite batches
 
