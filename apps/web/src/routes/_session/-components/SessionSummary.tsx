@@ -43,7 +43,7 @@ const messages = {
   // A visitor's first words (#386). Never "trial": docs/research/study-before-signup.md.
   firstWords: {
     heading: "Save your words",
-    body: "Create a free account to keep going. LingoBlack brings each word back just before you would forget it.",
+    body: "Create a free account to keep the words you just learned. LingoBlack brings each one back just before you would forget it. Your answers wait on this device for 3 hours.",
     createAccount: "Create an account",
     backToCourse: "Back to the course",
   },
@@ -268,8 +268,8 @@ function LearnMoreOffer({ courseId, count, ready }: LearnMore): JSX.Element {
 }
 
 /**
- * The end of a visitor's first words (#386): the same result, then the ask. "Save your words" reads as keeping
- * something they made, not as a gate. Nothing here needs an account: no dashboard, no settings, no more words.
+ * The end of a visitor's first words (#386): the same result, then the ask. "Save your words" is true, not a
+ * gate: a new account takes the answers (#387). Nothing here needs one: no dashboard, no settings, no more words.
  */
 export function FirstWordsSummary({
   finished,

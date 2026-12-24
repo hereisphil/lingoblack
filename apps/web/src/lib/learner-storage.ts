@@ -6,6 +6,11 @@ export const LEARNER_STORAGE_KEYS = {
   mnemonicChoice: "lingoblack.mnemonic-choice",
   /** The next-course invitations set aside (#179). */
   nextCourseDismissed: "lingoblack.next-course-dismissed",
+  /**
+   * A visitor's first answers (#387, `first-answers.ts`), which outlast sign-up and sign-in: neither runs this
+   * list. Sign-out does, so answers an account took and couldn't save never reach the next person here.
+   */
+  firstAnswers: "lingoblack.first-answers",
 } as const
 
 export function forgetLearnerStorage(): void {

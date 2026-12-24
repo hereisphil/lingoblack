@@ -4,6 +4,7 @@ import { redirect, type ParsedLocation } from "@tanstack/react-router"
 import { ApiError } from "./api"
 import type { AuthResult } from "./auth"
 import { forgetAddress } from "./confirm-email"
+import { settleFirstAnswers } from "./first-answers"
 import { forgetInvite } from "./invite"
 import { forgetToolbarEntry } from "./analytics"
 import { forgetLearnerStorage } from "./learner-storage"
@@ -85,6 +86,8 @@ export function requireViewer(
     }
     // Whoever is signed in has their account, so a kept code has done its job (#363).
     forgetInvite()
+    // A visitor's first answers are a new account's alone (#387): saved if this one took them, dropped if not.
+    await settleFirstAnswers(context.queryClient, viewer.id)
   }
 }
 

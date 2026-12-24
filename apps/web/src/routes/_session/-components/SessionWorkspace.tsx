@@ -64,6 +64,7 @@ import {
 import { StudyPreviewSwitcher } from "./StudyPreviewSwitcher"
 import { useActiveTime } from "./use-active-time"
 import { usePauseWhenAway, type PauseWhenAway } from "./use-pause-when-away"
+import { useKeepFirstAnswers } from "./use-keep-first-answers"
 import { useSaveReviews } from "./use-save-reviews"
 import { useSlideOnReveal } from "./use-slide-on-reveal"
 import { useSpeedCountdown } from "./use-speed-countdown"
@@ -181,10 +182,11 @@ export function SessionWorkspace({
   const session = shownState(state)
   // Muting here lasts this session only and never saves (#269). The next one starts from the setting.
   const [soundOn, setSoundOn] = useState(autoPlay)
-  // A visitor's answers are "kept": none is sent. `session.reviews` is where each one settles, for whatever keeps them (#387).
+  // A visitor's answers are "kept": none is sent. They wait in this browser for the account (#387).
   const sent = useSaveReviews(
     inputs.reviews === "sent" ? session.reviews : NO_REVIEWS
   )
+  useKeepFirstAnswers(visitor ? course.courseId : null, session.reviews)
   // The notice for answers that didn't save, or the daily limit, on demand.
   // Their retry and resume do nothing.
   const saving =
