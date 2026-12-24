@@ -187,6 +187,20 @@ When UX copy is written:
 - Review and practice sessions don't meet anything. Those words were taught already.
 - **R plays the word again** (#313), on any card with a speaker button: a word being met, a card that shows the word, a turned-over card and a listening card. In the answer field R is a letter, so **Alt+R** (Option+R on a Mac) plays from there too, and types nothing. With Sound off the key plays nothing: a learner who muted the session may have forgotten, so the card says "Sound is off. Turn on Sound to play words with R." in a `status` line, or "with Alt+R." on a card with an answer field, under the speaker, once, until the next card or until Sound is on. Focus stays where it was. A press on the speaker itself still plays (#269). Paused, the key does nothing at all, and a card that asks for the word has no speaker and no key. Not a toast: the app has none, and the line belongs to the card. Rejected: a bare letter alone, which the answer field takes, and Ctrl+Space, which switches the input source on macOS. Screen readers in browse mode keep single letters for themselves, so R reaches the page only in focus mode, and the speaker button stays the way in for them.
 
+### Keyboard shortcuts on screen (#314)
+
+The keys are what make a session fast, so each button in a session shows its own, all the time.
+
+- **With a mouse or trackpad, always. On touch, never** (`ShortcutHint`). A learner who never hovers still learns the keys, and a phone has none to press.
+- **Beside the label, inside the button.** Both wrap when a language needs the room, so a key never covers a word. On an outcome the key shares the name's line only, so the due time below has the button's whole width and the bar stays short. The speaker is a round icon with no room inside, so its key sits next to it.
+- **A key shown is a key that works.** The amber outcome shows Enter and the others their number. Next to the speaker it is R, or Alt+R on a card with an answer field.
+- **A narrow window leaves some out.** The header has its keys (Esc on Exit, P on Pause, F on Focus) from 768 px, and the bar of next steps once it is 448 px wide. Narrower, they would squeeze the labels or push the meaning off the first screen. The keys still work.
+- **The keys never squeeze the course title.** The header is one row from 1024 px. Below that the title and progress have a row of their own.
+- **A phone held sideways keeps one row.** Under 480 px of height, two rows would take the room the word needs. Exit, Pause, Sound and Focus are icons there, as on an upright phone, so the title still fits, and with a mouse the header leaves its keys out (the `sideways` variant in `packages/ui/src/styles/globals.css`).
+- **Hidden from screen readers.** They get the same keys from `aria-keyshortcuts`.
+
+Rejected: showing a key on hover only, showing it until the learner has used it a few times, and a "Show keyboard shortcuts" setting.
+
 ### Multiple choice (#137)
 
 A word in review can be tested by picking from four: its meaning (`meaning-choice`), or the word from its meaning (`term-choice`). Detail: `packages/core/README.md`, "Exercises".
@@ -194,6 +208,7 @@ A word in review can be tested by picking from four: its meaning (`meaning-choic
 - **Only for words in review**, never a new word, which is always typed. The two choices together come up as often as one other exercise: picking is easier than recalling.
 - **Wrong options are never also right.** They come from nearby words in the course, never another meaning of the same word or a word with the same meaning.
 - **Wrong options look like the answer.** Words of the same part of speech come first, so "to eat" sits among other verbs and its "to" gives nothing away.
+- **The gender waits for the answer.** A card that shows the meaning and asks for the word says "Noun", not "Noun · Feminine": the gender would give the article away (#311). A word that shares its meaning keeps it, since "friend" is *l'ami* or *l'amie*.
 - **A right pick may be a guess.** The dock asks "Did you know it?": "No, I guessed" or "Yes, I knew it". Never "easy". A slow pick makes "No, I guessed" the default, a soft miss.
 - **A wrong pick is missed**, and the word comes back with its options where they were. "Reveal answer" is there for a learner who doesn't know, so nobody has to guess.
 - **Keys 1 to 4 pick.** Short options sit two to a row on a phone, so all four fit above the fold.
@@ -228,8 +243,9 @@ Some learners want every accent, capital and comma to count: a polyglot before a
 
 - **Off by default, per language.** The section lists a switch for each learning language of the learner's courses, and any language chosen before. A learner can be strict in Spanish and forgiving in Korean. It is never worked out from the interface language.
 - **Only the word in its own language.** Strict applies when the card asks for the word, typed in the learning language (`checksSpelling`). A meaning typed in the learner's own language is always checked the forgiving way.
-- **What counts.** NFC form, spaces at either end and a run of spaces are invisible, so they never count. Everything else does: letters, accents, capitals, punctuation such as ¿ and ?, and a space inside the answer. A card's author can say capitals don't matter for a word (`ignoreCase`).
+- **What counts.** NFC form, spaces at either end and a run of spaces are invisible, so they never count. Neither does a curly apostrophe for a straight one: the keyboard picks it. Everything else does: letters, accents, capitals, punctuation such as ¿ and ?, and a space inside the answer. A card's author can say capitals don't matter for a word (`ignoreCase`).
 - **Recall and spelling are two tracks.** A word recalled with a slip only in capitals, punctuation or spacing is graded as recalled: the dock offers Got it and Easy, as for a correct answer. Its spelling has a separate FSRS track, `spelling_progress`, rated got it when written exactly and missed otherwise. Accent and letter slips stay near answers, as in the forgiving check.
+- **A noun's article is part of the word** (#311). "Fromage" or "la fromage" for *le fromage* is a near answer in the forgiving check ("Almost! Check the article."), and a miss under strict spelling: the word comes back. It is the one slip strict spelling grades harder.
 - **More typing when the spelling is due.** Under strict spelling, a word in review whose spelling track is due, or has none yet, is asked as "type the word" (`spellingDue`).
 - **The feedback teaches.** The verdict names the first slip ("Almost! Check the capitals.") and shows the accepted answer with every slip highlighted. Something the learner added, like the full stop in "gare.", is highlighted in what they typed instead: the accepted answer has nothing wrong there to point at. Each highlight is a solid warning-colored mark, underlined, so color is never the only signal. A screen reader hears the whole word, then each slip and where ("gato (check the capitals: g)", or "remove the extra punctuation: ." for something added), never a word broken at each mark.
 - **Logged either way.** Each review of a typed word logs its slip kinds (`spelling_strict`, `spelling_errors`). The forgiving check logs only accent and letter slips, the ones it can see.

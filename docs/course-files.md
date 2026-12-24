@@ -42,11 +42,11 @@ One entry per word, **in the order learners meet them**: the first card is posit
 | Field | Holds |
 | --- | --- |
 | `cardId` | The word's id. **Unique across every course**, not just this file, so start it with the course: `es-kitchen-cocinar`. The same characters as `courseId` |
-| `term` | The word or phrase, in `learningLanguage`. Up to 100 characters |
+| `term` | The word or phrase, in `learningLanguage`. A noun carries its article where the language has them: `el libro`, `l'eau`. See below. Up to 100 characters |
 | `partOfSpeech` | `noun`, `verb`, `adjective`, `adverb` or `phrase` |
 | `gender` | `masculine`, `feminine` or `neuter`, only for words that have one |
 | `answers` | Every accepted meaning, in `answerLanguage`. The first is the one shown on reveal. Up to 10, each up to 100 characters |
-| `phonetic` | IPA, or a romanization for non-Latin scripts. Up to 100 characters |
+| `phonetic` | IPA, or a romanization for non-Latin scripts, of the whole `term`, its article included: `/lo/` for *l'eau*. Up to 100 characters |
 | `example` | `{ "text": "…", "translation": "…" }`: a sentence using the word, and what it means. Each up to 300 characters |
 | `meaningImage` | Optional: `{ "src": "/meaning-pictures/house.svg", "alt": "A house" }`. A picture of what the word means, for the picture card (#248). See below |
 | `mnemonics` | Up to 3 starter mnemonics. Optional |
@@ -99,6 +99,28 @@ A meaning that isn't an infinitive stays as it is: *poder* keeps `"can"` beside 
 The rule comes from the answer language, not the course: `infinitiveMarker` in the [answer policy](../packages/core/README.md#answer-policy--answerpolicy) is "to" for English and nothing for a language whose infinitive is one word. A course answered in Spanish writes `"comer"`, with nothing to leave out.
 
 Rejected: marking the bare forms as near-only in the file, which would add a field to the format and ask every author to type each verb twice; and counting the bare verb as a miss, which punishes a learner who knew the word.
+
+## Nouns carry their article
+
+In a language whose nouns have gender, write each noun's `term` with its definite article, and keep `gender` beside it:
+
+```json
+{ "term": "le fromage", "partOfSpeech": "noun", "gender": "masculine", "answers": ["cheese"], "phonetic": "/lə fʁɔ.maʒ/" }
+```
+
+The gender is the part learners forget, and the article is how native speakers carry it (#311). The card shows the article, the voice says it, and the learner types it.
+
+- **Write the article a speaker says**, never one worked out from `gender`. *El agua* is feminine and takes *el*. French elides before a vowel sound: *l'eau*, *l'ami*, *l'hôtel*, but *le héros*. A noun used in the plural takes the plural: *les toilettes*.
+- **`gender` still matters.** The card's label shows it, and *l'eau* and *el agua* don't say it.
+- **The meanings stay bare**: `"cheese"`, not `"the cheese"`. The Evaluator takes "the cheese" as the same answer.
+- **Check that every meaning still fits.** *Mañana* is "tomorrow" or "morning". *La mañana* is only "morning".
+- **`phonetic` covers the article**, with what it changes: `/lo/` for *l'eau*, `/el ˈɣa.to/` for *el gato*.
+- **A story's `term` part is the whole term**, article included, so the highlighted word is the one on the card.
+- **Verbs, adjectives, adverbs and phrases have no article.**
+
+A missing or wrong article is near, like a typo, and a miss for a learner who turned on strict spelling. The Evaluator knows the articles of French and Spanish: `articles` in the [answer policy](../packages/core/README.md#answer-policy--answerpolicy). Before a course in another such language, add that language's articles there. Without them, *Haus* for *das Haus* is wrong, not near.
+
+Rejected: building the article from `gender` when the card shows, which needs rules for elision, *h* and plurals, and still gets *el agua* wrong.
 
 ## Choosing a beginner's words
 

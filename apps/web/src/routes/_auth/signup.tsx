@@ -162,14 +162,17 @@ const emptyForm = {
 
 /**
  * Signs up, and forgets a kept invite code the API refused, so it is not
- * offered again. Keeps the address for /check-inbox (#175).
+ * offered again. Keeps the address and the code for /check-inbox (#175, #363).
  */
 async function signUpOnce(
   fields: Parameters<typeof signUp>[0],
   returnTo: string | undefined
 ): Promise<AuthResult> {
   const result = await signUp(fields, confirmedPath(returnTo))
-  if (result.ok) rememberAddress(fields.email)
+  if (result.ok) {
+    rememberAddress(fields.email)
+    keepInvite(fields.inviteCode)
+  }
   if (
     !result.ok &&
     result.code === ("INVITE_INVALID" satisfies AuthRefusalCode)
@@ -248,7 +251,6 @@ function SignUpForm({
       ? (fields) => signUpOnce(fields, redirect)
       : neverAnswers,
     async () => {
-      forgetInvite()
       await startSession(queryClient)
       // No session where account emails are on: the emailed link opens one, and
       // /email-confirmed counts the sign-up, as only a confirmed one is real (#175).
@@ -265,7 +267,7 @@ function SignUpForm({
         properties: { course_id: courseId ?? "" },
       })
       // On the dashboard now, so a tab closed before any answer still finds it (#198).
-      if (courseId !== null) await addFirstCourse(courseId)
+      if (courseId !== null) await addFirstCourse(queryClient, courseId)
       await navigate({ href: redirect ?? HOME_PATH, replace: true })
     },
     seeded === undefined ? undefined : previewState(reducer, emptyForm, seeded)

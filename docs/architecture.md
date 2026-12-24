@@ -186,8 +186,13 @@ Every page a visitor can open without signing in arrives as real HTML. From the 
 - **`<html lang>` and `dir` are in the static HTML.** For Latin American Spanish the page says `lang="es-419"` and the language links say `hreflang="es"`: Google's codes are a language plus an optional two-letter country, and with one Spanish version plain `es` is right.
 - **Language links are complete and come from one table.** Every version lists itself, every other version and an `x-default`, in the page head and in the sitemap, generated from the same route table that holds titles and descriptions ([seo.md](./seo.md)).
 - **Path words stay in English at first** (`/es/pricing`). Translated paths are a later improvement.
-- **A course page exists in one language,** the one its answers are written in (`answerLanguage`). Only the hand-written pages multiply by the number of languages.
+- **A course page exists in one language,** the one its answers are written in (`answerLanguage`), and lives in that language's folder. A course answered in Spanish is at `/es/courses/…`, and each language's `/courses` lists only the courses answered in that language (decided 2026-12-23, #303). Only the hand-written pages multiply by the number of languages. Rejected: listing every course on every `/courses`, and keeping every course at the root.
+- **`/es/signin` and `/es/signup` redirect** to `/signin` and `/signup` and carry the language along, so a new account starts in Spanish (decided 2026-12-23, #303).
 - **The message library is still Phase 2's choice** ([i18n.md](./i18n.md)). One rule is added: it must work at build time, with no browser.
+
+### Where a build reads the catalog
+
+Each build reads its own environment's catalog (decided 2026-12-23, #301). Staging's build reads staging, with the gate's password as a CI secret, and production's reads `lingoblack.com/api`. A new course page can then be checked on staging before it is released. Rejected: both reading production, which needs no secret but hides a new course page until its release.
 
 ### It starts with a trial
 

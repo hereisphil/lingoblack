@@ -20,7 +20,7 @@ This plan adds to [seo.md](./seo.md) and [marketing.md](./marketing.md). It does
 | The questions | 20 prompts, written the way a learner talks to an assistant: 16 discovery prompts across the four searchers from [seo.md](./seo.md), and 4 branded prompts that are checked for accuracy and kept out of the score |
 | How it is measured | By hand, once a month, in each engine's free app: 100 answers, logged in a table. Plus the free first-party reports (Bing's AI Performance report, Search Console) and PostHog referrers (#211) |
 | Paid AEO tools | None. The cheapest plan of the vendor whose checklist this plan borrows from is 144 USD a month |
-| AI crawlers | Allowed. Search and user-request bots must be. Training bots are recommended to be, and stay the owner's call |
+| AI crawlers | Allowed, training bots included (the owner, 2026-12-23). Search and user-request bots must be |
 | On the site | One set of facts on `/about`, one description used everywhere, answers and sources in the new pages, and a count of AI agent visits in the gate Worker |
 | Cloudflare Search for Agents | Turn it on when LingoBlack has a domain on Cloudflare (#175). It is on every plan, Free included, but it needs a zone, so it can't run on `workers.dev` |
 | `llms.txt` and special AI markup | Still no ([seo.md](./seo.md)). No engine's documentation asks for either |
@@ -87,7 +87,7 @@ Three points that shape the plan:
 
 ### Training crawlers: allow them
 
-[seo.md](./seo.md) leaves "block GPTBot and ClaudeBot?" as the owner's call. This plan recommends allowing them, and it is still the owner's call.
+The owner decided on 2026-12-23 to allow GPTBot and ClaudeBot, as this plan recommended. `robots.txt` already allows everything, so nothing changed.
 
 - What a model says with no web search comes from its training data. A product that isn't in it doesn't exist to that model.
 - The course content is already CC BY 4.0, which permits reuse.
@@ -322,7 +322,7 @@ All 20 prompts, on all five engines, in each engine's free app: 100 answers, abo
 
 Rules that keep the runs comparable:
 
-1. **A fresh, signed-out or temporary chat for every prompt,** so earlier questions and saved memory don't steer the answer.
+1. **A fresh, signed-out or temporary chat for every prompt,** so earlier questions and saved memory don't steer the answer. Perplexity is the exception: it doesn't answer without an account, so it runs in incognito on the owner's free one. It still knew who was asking on 2026-12-23 ([aeo-log.md](./aeo-log.md)), so its rows are marked as signed in. Before the scored prompts, look for a way to turn that off. If there is none, count its "recommended" apart, since it may favor the owner's own app.
 2. **Web search on,** where the app has a switch. The run is also done once with it off for the four branded prompts, to see what the model knows by itself.
 3. **The prompt is pasted exactly.** No follow-up question.
 4. **One run is a sample.** The same prompt can give a different answer an hour later. A single month proves little. The trend over three or more does.
@@ -463,7 +463,7 @@ Not planned here. It is the change that matters most for answer engines, because
 | Can the search endpoint be rate limited, and what happens past 1,000 queries on the Free plan? | Cloudflare's docs don't say. Ask or test before moving to a paid plan |
 | Do the `agent:*` meta tags reach a page served by a Worker? | Check the HTML in Stage 4 |
 | Which report does Search Console show for AI features? | Open it once the site is verified (#212) |
-| Allow the training crawlers? | Owner's call. This plan recommends yes |
+| Allow the training crawlers? | Answered 2026-12-23: yes |
 | How long do engines take to pick up a change? | The log, over several months. Only OpenAI gives a figure, and only for `robots.txt` (about 24 hours) |
 
 ---

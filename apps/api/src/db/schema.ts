@@ -88,24 +88,33 @@ function oneOf(column: AnySQLiteColumn, values: readonly string[]): SQL {
  * A learner, shaped like Better Auth's `user` model (#108, apps/api/README.md).
  * `uiLocale` is the app's language for this learner, never a course's.
  */
-export const users = sqliteTable("users", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: integer("email_verified", { mode: "boolean" })
-    .notNull()
-    .default(false),
-  image: text("image"),
-  /** A language tag; checked by a trigger (see the note at the top). */
-  uiLocale: text("ui_locale").notNull().default("en"),
-  /**
-   * The Terms of Service the learner accepted at sign-up, and when (#170).
-   * Set by the server, never by a request. `null` before sign-up asked.
-   */
-  termsVersion: text("terms_version"),
-  termsAcceptedAt: integer("terms_accepted_at", { mode: "timestamp_ms" }),
-  ...timestamps,
-})
+export const users = sqliteTable(
+  "users",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: integer("email_verified", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    image: text("image"),
+    /** A language tag; checked by a trigger (see the note at the top). */
+    uiLocale: text("ui_locale").notNull().default("en"),
+    /**
+     * The Terms of Service the learner accepted at sign-up, and when (#170).
+     * Set by the server, never by a request. `null` before sign-up asked.
+     */
+    termsVersion: text("terms_version"),
+    termsAcceptedAt: integer("terms_accepted_at", { mode: "timestamp_ms" }),
+    /**
+     * The hash of the invite this account will use up once its email is
+     * confirmed (#363). `null` for every account that holds its code already.
+     */
+    pendingInvite: text("pending_invite"),
+    ...timestamps,
+  },
+  (t) => [index("users_pending_invite_idx").on(t.pendingInvite)]
+)
 
 /**
  * Better Auth's `session` model: one row per signed-in browser (#108).
@@ -253,6 +262,8 @@ export const invites = sqliteTable(
       onDelete: "set null",
     }),
     claimedAt: integer("claimed_at", { mode: "timestamp_ms" }),
+    /** Sign-ups that waited on an email since the code was made, at most `INVITE_TRIES` (#363). */
+    tries: integer("tries").notNull().default(0),
     /** Set by `db:invites --revoke`: the code no longer works. */
     revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
   },

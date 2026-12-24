@@ -14,7 +14,7 @@ Sources are cited in the text as (Author, Year) and listed in full under Referen
 
 | Question | Answer |
 | --- | --- |
-| Who we want to reach | First, serious adult language learners, 18 to 35. Second, developers and employers who care how LingoBlack was built |
+| Who we want to reach | First, serious adult language learners, 18 to 35. Second, developers and employers, education companies first, who care how LingoBlack was built |
 | Main channels | **X and LinkedIn.** The owner posts as himself, in the first person |
 | Reddit and Discord | A small, steady dose: answer questions as a learner, mention LingoBlack rarely. Not a main channel |
 | Facebook, Instagram, TikTok, YouTube | Not used for now (see Not using, and why) |
@@ -53,6 +53,8 @@ Why LingoBlack appeals to them: it puts a mnemonic on every word and schedules r
 ### B. Developers and employers (secondary)
 
 LingoBlack is also the owner's strongest piece of work, built in public. The people it appeals to on that side are developers, engineering managers and product teams that build with TypeScript, React and edge platforms such as Cloudflare Workers. They don't want a vocabulary app. They want to see how one person planned, built, secured and shipped one.
+
+The employers to aim at are **education companies**: language learning and edtech (the owner's choice, 2026-12-23). They are the ones for whom the subject counts as much as the code. So a post for them shows a learning decision and how it was built, such as why a missed word comes back in the same session, or how FSRS picks the day a word returns.
 
 This audience matters for channel choice. Writing about how LingoBlack is built reaches audience B directly and audience A indirectly, because the persona in [product.md](./product.md), Alex, is a developer too.
 
@@ -281,7 +283,7 @@ Both platforms give the same advice: write the brief first, compare several free
 Product:       LingoBlack, a free web app for learning vocabulary with mnemonics
                and spaced repetition. In beta, invite-only, two courses.
 Audience:      Serious adult language learners, 18 to 35. Secondary:
-               developers and employers.
+               developers and employers (education companies first).
 What exists:   This plan, the SEO plan, the analytics plan.
 What I want:   1. A written critique of this plan: what to cut, what is missing.
                2. A 30 day content calendar for X and LinkedIn that I write
@@ -304,7 +306,7 @@ Written for the beta launch on 2026-12-14: an email to the waitlist, a Reddit po
 
 ### Email to the waitlist
 
-- **From:** Phil at LingoBlack, `hello@lingoblack.com` (#333)
+- **From:** Phil at LingoBlack, `phil@lingoblack.com` (#333), the name and address the welcome email uses (#364)
 - **Subject:** You're in. The LingoBlack beta is open.
 - **Preview:** Join by January 12 and keep Premium free for life.
 
@@ -523,7 +525,7 @@ Monthly, with the analytics and SEO reviews.
 | Are language learners on X responsive to mnemonic posts? | Stage 0 and Stage 1 posts, judged in the weekly log |
 | Do X and LinkedIn previews read LingoBlack's tags? | Paste a link into a draft on each, after #212 Stage 1 |
 | Is CC BY 4.0 content compatible with AnkiWeb's shared deck license? | AnkiWeb's default license is personal use, and authors may grant more rights but not add restrictions. Read the terms in full, and ask on the Anki forum, before publishing |
-| What is the owner's preferred employer type? | Owner to confirm. Audience B is written from the tech stack, as a starting point |
+| What is the owner's preferred employer type? | Answered 2026-12-23: education companies, meaning language learning and edtech. See Audience B |
 | Is X Premium worth 8 USD a month? | Revisit after 90 days of Stage 1, with the log |
 | What does AlternativeTo's paid fast track cost? | Its terms don't say. Read it in the submission form |
 | When and where are the 2027 polyglot events? | Check the Polyglot Gathering and Polyglot Conference sites in early 2027 |

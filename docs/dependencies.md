@@ -26,8 +26,9 @@ How LingoBlack keeps its packages current, and which upgrades are on hold and wh
 
 1. Runs `bun update` in the root and every workspace (it only touches the one it runs in).
 2. Restores every `package.json`, because `exact = true` makes `bun update` rewrite ranges as pins. The lockfile keeps the new versions.
-3. Regenerates both `worker-configuration.d.ts` files (`bun run cf-typegen`), since a new wrangler brings new runtime types.
-4. Prints the direct bumps by comparing lockfiles. Bun's own output leaves some out.
+3. Leaves one `playwright-core` in `bun.lock`, then runs `bun install` ([Playwright and the CI image](#playwright-and-the-ci-image)).
+4. Regenerates both `worker-configuration.d.ts` files (`bun run cf-typegen`), since a new wrangler brings new runtime types.
+5. Prints the direct bumps by comparing lockfiles. Bun's own output leaves some out.
 
 It never crosses a major version or moves an exact pin. Those stay manual (below).
 
@@ -107,8 +108,16 @@ The `axe` and `e2e` jobs in [`verify.yml`](../.github/workflows/verify.yml) run 
 
 The `playwright image` job fails, naming what to change, when:
 
-- `bun.lock` holds two Playwright versions (`@playwright/test`, `playwright`, `playwright-core`). Find which package holds the other one with `grep -n '"playwright' bun.lock`.
+- `bun.lock` holds two Playwright versions (`@playwright/test`, `playwright`, `playwright-core`). `bun run deps:update` prevents the one known case (below). For any other, find which package holds the other one with `grep -n '"playwright' bun.lock`.
 - Microsoft hasn't published an image for the version yet. It ships one with each release, and `minimumReleaseAge` keeps us 3 days behind, so this should be rare. Hold `@playwright/test` at the last version that has an image, or re-run later.
+
+**One `playwright-core`.** `bun update` can leave two. `@playwright/test` and `playwright` pin their exact release, but `@axe-core/playwright` asks only for `playwright-core >= 1.0.0`, so the shared copy can stay a release behind while the new one lands beside it as `playwright/playwright-core`. That stopped the weekly update of 2026-12-21 before the browser tests (#351). So `deps:update` runs [`scripts/playwright-one-version.sh`](../scripts/playwright-one-version.sh) before its `bun install`: when `bun.lock` has a `playwright/playwright-core` entry, the script moves that entry to the shared `playwright-core` line and removes the nested one. A lockfile with no such entry is not written at all. `bun install` then checks the edited lockfile against every `package.json`, and `playwright-image.sh` runs last, so an update that still holds two versions stops there and names them.
+
+The script adds no version of its own. It only promotes the one Bun already chose for `playwright`, so `minimumReleaseAge` holds as before. Rejected:
+
+- `bun update playwright-core` in `apps/web`, then restoring `package.json`. It gives the same lockfile today, but it adds a dependency for a moment and takes the newest `playwright-core`, not the one `playwright` pins.
+- An `overrides` entry in the root `package.json`. It would need a new version written by hand with every Playwright release.
+- Letting `playwright-image.sh` accept two versions. One image fits one version.
 
 **Inside the image.** It has Node and git but no `unzip`, which `oven-sh/setup-bun` needs, so these jobs install Bun with `npm install --global --allow-scripts=bun bun@<version>` (npm skips a global package's install script unless it's allowed). The container runs as root while the checkout belongs to the runner's user, so a step adds the workspace to git's `safe.directory`; without it, lefthook's install in `bun install` fails with "dubious ownership". `setup-node` still runs, so `.nvmrc` picks Node there as everywhere else. When you bump Bun, change it in every job of `verify.yml`, this `npm install` line included.
 

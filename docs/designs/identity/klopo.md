@@ -2,7 +2,7 @@
 
 **Related:** [README.md](./README.md) · [the rebranding decision](../../rebranding/decision.md) · [design-system.md](../design-system.md) · issue #215
 
-**Status:** brief written 2026-11-28. No art exists. Until it does, Klopo is not on any screen: nothing ships with a placeholder character.
+**Status:** brief written 2026-11-28, its open questions answered by the owner on 2026-12-23 (#225). No art exists. Until it does, Klopo is not on any screen: nothing ships with a placeholder character.
 
 Who LingoBlack's mascot is, how he talks, where he appears, and what an illustrator needs to draw him. The copy lines here are examples of the voice. They are not shipped copy.
 
@@ -18,7 +18,7 @@ Who LingoBlack's mascot is, how he talks, where he appears, and what an illustra
 | His job | The name LingoBlack sets a hard standard. Klopo is the welcome |
 | His relation to the learner | A master to an apprentice: demanding, and on their side |
 | How often he appears | Rarely. At most once on a screen, and never during a study session |
-| Art | Later, by the owner's decision. This brief is what the artist starts from |
+| Art | After sign-up opens, when there is a budget. This brief is what the artist starts from |
 
 ---
 
@@ -47,7 +47,7 @@ He follows the same copy floors as the rest of the app (`ui-design.mdc`):
 2. **No idioms.** They translate badly. This matters more for Klopo than for anyone, because forge idioms are tempting. He never says "strike while the iron is hot" in English or Spanish. **The forge is in the drawing, not in the phrasing.**
 3. **No em dashes.**
 4. **The product's own words:** course, words, to review, learned, days of study, All done.
-5. **He speaks to "you".** In `es-419` that is "tú". [i18n.md](../../i18n.md) does not set a register yet, so this is a proposal.
+5. **He speaks to "you".** In `es-419` that is "tú", as in the rest of the app ([i18n.md](../../i18n.md)).
 6. **He rarely says "I".** The subject is the learner's work.
 
 The one exception to rule 2 is the easter egg: Zamenhof's proverb "Forĝu feron dum ĝi estas varmega", shown in Esperanto on the 404 page with its translation and a link to its source.
@@ -114,6 +114,7 @@ A blacksmith, friendly and solid, drawn simply enough to read at 32 pixels.
 
 ### What to deliver
 
+- First, a few rough directions for his age, build and look. The brief leaves those to the illustrator, and the owner picks one before any pose is drawn.
 - SVG, built from simple shapes, using the app's colors by name where possible.
 - Each pose at a size that works from 32 px to 240 px. A separate simple version for the smallest size is fine.
 - A written transfer of all rights to the owner. A mascot that is only licensed can't be registered or changed.
@@ -130,15 +131,16 @@ A blacksmith, friendly and solid, drawn simply enough to read at 32 pixels.
 
 The owner's decision on 2026-11-28: the diamond is drawn in SVG now, and Klopo comes later.
 
-A character is harder than a mark. It needs consistent proportions across poses, and an amateur character costs a brand more than no character. So the recommendation is to hire an illustrator when there is a budget, with this brief and a fixed price for the four poses. [marketing.md](../../marketing.md) has the notes on hiring through Upwork and Fiverr. Nothing is spent until the owner decides.
+A character is harder than a mark. It needs consistent proportions across poses, and an amateur character costs a brand more than no character. So the recommendation is to hire an illustrator when there is a budget, with this brief and a fixed price for the four poses. [marketing.md](../../marketing.md) has the notes on hiring through Upwork and Fiverr. The budget comes after sign-up opens (decided 2026-12-23), and nothing is spent until then.
 
 ---
 
-## Open questions
+## Answered on 2026-12-23
 
-| Question | Who |
+| Question | The owner's answer |
 | --- | --- |
-| Is Klopo "he"? These docs say "he" so far. That was the assistant's wording, not a decision | Owner |
-| His age, build and look. The brief leaves them to the illustrator on purpose, but the owner may want a say | Owner |
-| "Tú" in `es-419`, for Klopo and for the app | Owner, recorded in `i18n.md` |
-| Does he have a line on the dashboard every day, or only at the moments above? This brief says only at the moments | Owner |
+| Is Klopo "he"? | Yes |
+| His age, build and look | The illustrator proposes a few rough directions, and the owner picks one |
+| "Tú" in `es-419`, for Klopo and for the app | Yes, for both ([i18n.md](../../i18n.md)) |
+| Does he have a line on the dashboard every day? | No. Only at the moments in "Where he appears", so each one means something |
+| When is there a budget for the art? | After sign-up opens |

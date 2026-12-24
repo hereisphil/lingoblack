@@ -1,5 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks"
 
+import { loggable } from "./loggable"
+
 type KeepAlive = (promise: Promise<unknown>) => void
 
 type Scope = { keepAlive: KeepAlive; notes: Map<string, string> }
@@ -31,7 +33,7 @@ export function requestNote(key: string): string | undefined {
  */
 export function later(task: Promise<unknown>, label: string): void {
   const logged = task.catch((error: unknown) => {
-    console.error(`${label} failed`, error)
+    console.error(`${label} failed`, loggable(error))
   })
   const store = scope.getStore()
   // Outside `withBackground` nothing keeps the Worker alive, so say so.

@@ -40,6 +40,20 @@ const meaningPictures = join(apiRoot, "../web/public/meaning-pictures")
  */
 const MIN_PICTURED_NOUNS = 0.5
 
+/**
+ * A noun as a course writes it, by language and gender (#311). l' stands before a vowel sound, and Spanish says
+ * "el" before a stressed a: el agua is feminine. A course in another language with articles adds its own line.
+ */
+const ARTICLES: Readonly<
+  Record<string, { masculine: RegExp; feminine: RegExp } | undefined>
+> = {
+  fr: {
+    masculine: /^(?:l'[aeiouyhàâéèêëîïôûœ]|le [^aeiouyàâéèêëîïôûœ]|les )/,
+    feminine: /^(?:l'[aeiouyhàâéèêëîïôûœ]|la [^aeiouyàâéèêëîïôûœ]|les )/,
+  },
+  es: { masculine: /^(?:el|los) /, feminine: /^(?:las? |el h?[aá])/ },
+}
+
 /** A beginner's first words should be things and actions, not grammar. */
 const MIN_NOUNS_AND_VERBS = 0.75
 
@@ -95,6 +109,19 @@ describe.each(files)("%s", (name) => {
   it("gives every noun a gender, and nothing else one", () => {
     const wrong = cards.filter(
       (card) => (card.partOfSpeech === "noun") !== (card.gender !== undefined)
+    )
+    expect(wrong.map((card) => card.term)).toEqual([])
+  })
+
+  it("writes every noun with its article (#311)", () => {
+    const articles = ARTICLES[course.learningLanguage]
+    if (articles === undefined) return
+    const wrong = cards.filter(
+      (card) =>
+        card.partOfSpeech === "noun" &&
+        !(
+          card.gender === "feminine" ? articles.feminine : articles.masculine
+        ).test(card.term)
     )
     expect(wrong.map((card) => card.term)).toEqual([])
   })
