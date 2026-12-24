@@ -1,14 +1,16 @@
+import { sameMeaningTerms } from "@workspace/core/answer/same-meaning"
 import {
   catalogParamsSchema,
   SAMPLE_WORD_COUNT,
   type CatalogCourseDetail,
   type CatalogResponse,
 } from "@workspace/schemas/api/catalog"
+import { CARD_TEXT_LIMITS } from "@workspace/schemas/content/card"
 import { Hono } from "hono"
 
 import { database } from "../db/client"
 import {
-  cardCount,
+  cardMeaningsInOrder,
   findPublishedCourse,
   firstWords,
   listPublishedCourses,
@@ -98,20 +100,33 @@ catalogRoutes.get(
     if (course === null) return errorResponse(c, "NOT_FOUND")
 
     const learner = optionalViewerId(c)
-    const [wordCount, sampleWords, added] = await Promise.all([
-      cardCount(db, courseId),
+    const [meanings, words, added] = await Promise.all([
+      // Every word's meanings: they count the words, and say which share a meaning.
+      cardMeaningsInOrder(db, courseId),
       firstWords(db, courseId, SAMPLE_WORD_COUNT),
       learner === null ? false : hasAdded(db, learner, courseId),
     ])
-    // Sign-up shows the first word's story beside the form (#293).
+    // What a study card carries, so a visitor's first round checks answers the same way (#385).
+    const sameMeaning = sameMeaningTerms(meanings)
+    const sampleWords = words.map((word) => {
+      const others = sameMeaning.get(word.cardId) ?? []
+      return others.length === 0
+        ? word
+        : { ...word, sameMeaning: others.slice(0, CARD_TEXT_LIMITS.answers) }
+    })
+    // Sign-up shows the first word's story beside the form, as text (#293).
     const firstWord = sampleWords[0]
     const firstStory =
       firstWord === undefined || firstWord.mnemonic === null
         ? null
-        : { cardId: firstWord.cardId, ...firstWord.mnemonic }
+        : {
+            cardId: firstWord.cardId,
+            contentLocale: firstWord.mnemonic.contentLocale,
+            story: firstWord.mnemonic.story,
+          }
 
     const body: CatalogCourseDetail = {
-      ...listed(course, wordCount, added),
+      ...listed(course, meanings.length, added),
       publishedAt: course.publishedAt.toISOString(),
       source: course.source,
       license: course.license,

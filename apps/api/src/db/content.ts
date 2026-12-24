@@ -268,20 +268,9 @@ export async function addedCardCounts(
   return new Map(rows.map((row) => [row.courseId, row.total]))
 }
 
-export async function cardCount(
-  db: Database,
-  courseId: string
-): Promise<number> {
-  const [row] = await db
-    .select({ total: count() })
-    .from(cards)
-    .where(eq(cards.courseId, courseId))
-  return row?.total ?? 0
-}
-
 /**
- * A course's first `limit` words, in course order, each with its most upvoted
- * story as text, or `null` while it has none.
+ * A course's first `limit` words, in course order, each with its most upvoted story, or `null`
+ * while it has none. Content only: a story comes without its author and votes (#385).
  */
 export async function firstWords(
   db: Database,
@@ -302,6 +291,8 @@ export async function firstWords(
             cardId: mnemonics.cardId,
             contentLocale: mnemonics.contentLocale,
             story: mnemonics.story,
+            imageSrc: mnemonics.imageSrc,
+            imageAlt: mnemonics.imageAlt,
           })
           .from(mnemonics)
           .where(
@@ -313,26 +304,27 @@ export async function firstWords(
           // The order a card lists its mnemonics in (`cardsById`).
           .orderBy(desc(mnemonics.upvotes), asc(mnemonics.id))
   const topByCard = new Map<string, SampleMnemonic | null>()
-  for (const { cardId, ...story } of stories) {
+  for (const { cardId, imageSrc, imageAlt, ...story } of stories) {
     if (topByCard.has(cardId)) continue
     topByCard.set(
       cardId,
-      checked(sampleMnemonicSchema, story, `story for ${cardId}`)
+      checked(
+        sampleMnemonicSchema,
+        {
+          ...story,
+          ...(imageSrc !== null &&
+            imageAlt !== null && { image: { src: imageSrc, alt: imageAlt } }),
+        },
+        `story for ${cardId}`
+      )
     )
   }
   return rows.flatMap((row) => {
     const card = cardFromRow(row, [])
     if (card === null) return []
-    const { cardId, term, partOfSpeech, gender, answers, phonetic } = card
-    return {
-      cardId,
-      term,
-      partOfSpeech,
-      ...(gender !== undefined && { gender }),
-      answers,
-      phonetic,
-      mnemonic: topByCard.get(cardId) ?? null,
-    }
+    // Its stories go as the one below, never as a card's list with authors and votes.
+    const { mnemonics: _stories, ...content } = card
+    return { ...content, mnemonic: topByCard.get(card.cardId) ?? null }
   })
 }
 

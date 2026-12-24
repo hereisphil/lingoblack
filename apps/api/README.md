@@ -84,7 +84,7 @@ It answers `{"status":"ok"}`. A `502` from that address means Vite is up but the
 | `PUT /api/courses/:courseId/enrollment`    | Adds a published course to the viewer's dashboard. Safe to repeat                        | `@workspace/schemas/api/enrollment`               |
 | `DELETE /api/courses/:courseId/enrollment` | Takes a course off the dashboard and keeps the viewer's progress. Safe to repeat         | `@workspace/schemas/api/enrollment`               |
 | `GET /api/catalog`                         | Every published course, and whether the viewer added it. Public                          | `@workspace/schemas/api/catalog`                  |
-| `GET /api/catalog/:courseId`               | One published course's overview, with a few sample words and their stories. Public                       | `@workspace/schemas/api/catalog`                  |
+| `GET /api/catalog/:courseId`               | One published course's overview, with its first five words as a learn session needs them. Public                       | `@workspace/schemas/api/catalog`                  |
 | `POST /api/reviews`                        | Saves reviews; answers each card's new progress                                          | `@workspace/schemas/srs/review`                   |
 | `GET /api/history`                         | The viewer's week, days of study, retention, new words this month, reviews left today and spelling | `@workspace/schemas/api/history`                  |
 | `POST /api/feedback`                       | Saves a beta tester's note with the page and, in a session, the word (#243)              | `@workspace/schemas/api/feedback`                 |
@@ -220,6 +220,11 @@ The course overview: everything in the list, plus where the words came from and 
       "gender": "masculine",
       "answers": ["cat"],
       "phonetic": "/ˈɡato/",
+      "example": {
+        "text": "El gato duerme en el sofá.",
+        "translation": "The cat sleeps on the sofa."
+      },
+      "meaningImage": { "src": "/meaning-pictures/cat.svg", "alt": "A cat" },
       "mnemonic": {
         "contentLocale": "en",
         "story": [
@@ -228,7 +233,8 @@ The course overview: everything in the list, plus where the words came from and 
           { "kind": "plain", "text": ". Gala-cat, " },
           { "kind": "term", "text": "gato" },
           { "kind": "plain", "text": "!" }
-        ]
+        ],
+        "image": { "src": "/mnemonics/gato.svg", "alt": "A cat at a gala." }
       }
     }
   ],
@@ -246,7 +252,9 @@ The course overview: everything in the list, plus where the words came from and 
 }
 ```
 
-A sample word is the word, its meanings and its most upvoted story as text (`mnemonic`, #212), or `null` while it has none. The story comes without its author, votes or picture, and the example sentence is not sent: those are for studying. `firstStory` is the first sample word's story again with its `cardId`, for sign-up (#293). `attribution` is `null` when the license asks for no credit. A draft answers `NOT_FOUND`, the same as a course that does not exist.
+A sample word is what a learn session needs to teach the word, so a visitor can study a course's first five words with no account (#385, [the decision](../../docs/research/study-before-signup.md)). It is the card's content: the word, its meanings, its pronunciation, its `example`, and its most upvoted story (`mnemonic`, #212), or `null` while it has none. These are sent only for a word that has them: `gender`, `meaningImage`, the story's `image`, `ignoreCase`, and `sameMeaning`, the course's other words with the word's first meaning, as on a study card (#247). It is course content only. The story comes without its id, author and votes, and nothing about a learner is sent: no progress, no spelling track and no wrong options, which only a word in review uses. `firstStory` is the first sample word's story again, as text with its `cardId`, for sign-up (#293). `attribution` is `null` when the license asks for no credit. A draft answers `NOT_FOUND`, the same as a course that does not exist.
+
+The route reads every word's meanings to find the words that share one, and counts the words from the same rows, so it reads as many rows as it did when it only counted them: 156 for the 130-word Spanish starter course. The answer grew from about 2.6 KB to 3.1 KB (1.0 KB gzipped).
 
 ### Time zones and "today"
 
