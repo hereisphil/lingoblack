@@ -100,7 +100,7 @@ Prefer **tests in `packages/core`** and **typed schemas** over more inspectors w
 
 Two build-time flags, set in `apps/web/vite.config.ts`, keep developer code out of staging and production builds. `import.meta.env.PREVIEWS` gates every `?preview=` fixture and the pseudo-locale: on in the dev server and in CI's browser-test build (`VITE_A11Y_AUDIT=1`). `import.meta.env.DEV_TOOLS` gates TanStack Router Devtools and the Previews menu: on in the dev server only (`apps/web/src/routes/__root.tsx`). Write the flag out at each gate. Vite replaces the text, so the bundler drops the branch; a constant imported from another module is not folded, and the fixtures ship.
 
-`apps/web/dev-only-guard.ts` keeps it that way: `vite build` fails if the router devtools, or any string from a `*-previews.ts`, `*PreviewSwitcher.tsx`, `dev-previews-menu.tsx` or `study-fixture.ts` module, is left in the final bundle (#113). Tree-shaking keeps a top-level spread (`{ ...casa }`) or function call (`course(...)`) even when nothing reads it, so build fixtures inside a function, as `catalog-previews.ts` does.
+`apps/web/dev-only-guard.ts` keeps it that way: `vite build` fails if the router devtools, or any string from a `*-previews.ts`, `*PreviewSwitcher.tsx`, `dev-previews-menu.tsx` or `study-fixture.ts` module, is left in the final bundle (#113). It looks for each module's double-quoted strings of 12 or more characters, so a guarded module that reaches the bundler with none fails the build too: the guard can't see it otherwise (#401). Tree-shaking keeps a top-level spread (`{ ...casa }`) or function call (`course(...)`) even when nothing reads it, so build fixtures inside a function, as `catalog-previews.ts` does.
 
 ---
 
