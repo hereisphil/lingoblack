@@ -307,7 +307,7 @@ To watch requests as they happen, with their errors:
 bun run --cwd apps/api wrangler tail --env production
 ```
 
-Press Control and C to stop. Nothing stores these logs, so an error that nobody was watching is only a count in Metrics.
+Press Control and C to stop. Nothing stores these logs, so an error that nobody was watching is only a count in Metrics. The gate Worker's lines for AI agents are read the same way ([aeo.md](./aeo.md#counting-ai-agents)).
 
 ### 6.3 Back up the database
 
