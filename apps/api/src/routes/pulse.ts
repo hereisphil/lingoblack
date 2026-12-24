@@ -1,4 +1,5 @@
 import { Hono } from "hono"
+import { bodyLimit } from "hono/body-limit"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
 
 import { CLIENT_ADDRESS_HEADER, type AppEnv } from "../env"
@@ -19,6 +20,21 @@ const ALLOWED_METHODS = new Set(["GET", "HEAD", "POST", "OPTIONS"])
 const ALLOWED_PATH =
   /^\/(e\/?$|i\/v0\/e\/?$|flags\/?$|decide\/?$|batch\/?$|s\/?$|static\/|array\/)/
 
+type PulseRefusal = { status: ContentfulStatusCode; error: string }
+
+/** Why a method or path is refused, or `null`. Asked before the body is read. */
+function routeRefusal(method: string, pathOnly: string): PulseRefusal | null {
+  if (!ALLOWED_METHODS.has(method)) {
+    return { status: 405, error: "METHOD_NOT_ALLOWED" }
+  }
+  if (!ALLOWED_PATH.test(pathOnly)) {
+    return { status: 404, error: "NOT_FOUND" }
+  }
+  return null
+}
+
+const TOO_LARGE: PulseRefusal = { status: 413, error: "PAYLOAD_TOO_LARGE" }
+
 export type PulseUpstream = {
   url: string
   method: string
@@ -34,20 +50,13 @@ export function preparePulseUpstream(
   request: Request,
   pathWithSearch: string,
   body: ArrayBuffer | null
-): PulseUpstream | { status: ContentfulStatusCode; error: string } {
+): PulseUpstream | PulseRefusal {
   const method = request.method.toUpperCase()
-  if (!ALLOWED_METHODS.has(method)) {
-    return { status: 405, error: "METHOD_NOT_ALLOWED" }
-  }
-
   const pathOnly = pathWithSearch.split("?")[0] ?? pathWithSearch
-  if (!ALLOWED_PATH.test(pathOnly)) {
-    return { status: 404, error: "NOT_FOUND" }
-  }
+  const refused = routeRefusal(method, pathOnly)
+  if (refused !== null) return refused
 
-  if (body !== null && body.byteLength > PULSE_BODY_LIMIT) {
-    return { status: 413, error: "PAYLOAD_TOO_LARGE" }
-  }
+  if (body !== null && body.byteLength > PULSE_BODY_LIMIT) return TOO_LARGE
 
   const isAsset =
     pathOnly.startsWith("/static/") || pathOnly.startsWith("/array/")
@@ -67,17 +76,41 @@ export function preparePulseUpstream(
   }
 }
 
+/** The path PostHog sees: `/api/pulse`, where this is mounted, taken off. */
+function upstreamPath(url: URL): string {
+  return url.pathname.replace(/^\/api\/pulse/, "") || "/"
+}
+
 /**
  * First-party PostHog proxy at `/api/pulse/*`. No database, no session lookup,
  * no rate-limit row. Name is deliberate: blockers match `analytics` / `posthog`.
  */
 export const pulseRoutes = new Hono<AppEnv>()
 
+// Before any body is read (#395): a method or path the SDK never uses is
+// refused, and a body over the limit is refused as it arrives.
+pulseRoutes.use("/*", async (c, next) => {
+  const refused = routeRefusal(
+    c.req.method.toUpperCase(),
+    upstreamPath(new URL(c.req.url))
+  )
+  if (refused !== null) {
+    return c.json({ error: { code: refused.error } }, refused.status)
+  }
+  await next()
+})
+pulseRoutes.use(
+  "/*",
+  bodyLimit({
+    maxSize: PULSE_BODY_LIMIT,
+    onError: (c) =>
+      c.json({ error: { code: TOO_LARGE.error } }, TOO_LARGE.status),
+  })
+)
+
 pulseRoutes.all("/*", async (c) => {
   const url = new URL(c.req.url)
-  // Mounted at `/api/pulse`, so strip that prefix for the upstream path.
-  const stripped = url.pathname.replace(/^\/api\/pulse/, "") || "/"
-  const pathWithSearch = stripped + url.search
+  const pathWithSearch = upstreamPath(url) + url.search
 
   const method = c.req.method.toUpperCase()
   const body =
