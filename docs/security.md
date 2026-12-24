@@ -405,9 +405,61 @@ Built 2026-12-14 with Better Auth's passkey plugin (`@better-auth/passkey`, Simp
 - [x] Better Auth's session rows keep an IP address (from `cf-connecting-ip`) and a user agent until the session ends or expires (7 days after the last visit). The daily cleanup deletes an expired row within a day. The Privacy Policy lists both (#170).
 - [x] Deleting an account removes sessions, accounts, progress and reviews, and keeps mnemonics with `author: null`. The tables cascade that way, and a test deletes a signed-up learner and checks each one (`apps/api/src/lib/auth.test.ts`, "deleting a learner"). There is no "Delete my account" button yet: Better Auth's `deleteUser` is off. The Privacy Policy tells a learner to email from their account's address, and the account is deleted by hand.
 
+## The first audit's open questions (#186)
+
+The first audit (2026-11-20, the `security-audit` skill's `quick` profile) was one pass, and its coverage check named five leads nobody had followed. Each has its answer here, or a link to it.
+
+| Question | Answer | Where |
+| --- | --- | --- |
+| Logs: does a failed D1 statement put a session token, an email or a password hash in the log? | Yes, it did. A failed Drizzle query logged every bound value. Errors are now cleaned before they are logged, and the "the logs" test runs failing statements too. Answered on 2026-12-23 | [Logs and privacy](#logs-and-privacy), `apps/api/src/lib/loggable.ts` |
+| Agent skills: can an issue body become instructions to an agent holding the owner's `gh` login? | It could. The repository is public and anyone may open an issue or comment. `/issue` now lists only the owner's issues, checks who wrote and last edited one before reading it, and leaves out comments by others. Checked on 2026-12-23 | [Supply chain and pipeline](#supply-chain-and-pipeline), `.cursor/skills/issue/SKILL.md`, "Whose issue it is" |
+| Git history: did the objects from before the "Public Repo Prep" rewrite (`cfaf5cb`) reach GitHub? | Checked on 2026-12-23, [below](#git-history). The repository has no forks. The rest of the answer is with the owner until its follow-up is done | [Git history](#git-history) |
+| A second audit pass with the `standard` profile | Ran on 2026-12-23, [below](#the-second-pass). #182, #183 and #184 had landed | [The second pass](#the-second-pass) |
+| List the audit's issues in "Open issues" | Done, with the second pass's issues | [Open issues](#open-issues) |
+
+### Git history
+
+The history was rewritten once, on 2026-10-27, before the repository went public. The question was whether the commits from before that rewrite are anywhere on GitHub.
+
+How it was checked, on 2026-12-23, reading only:
+
+- **Forks:** `gh api repos/hereisphil/lingoblack/forks`. None, and the repository's fork count is 0. This can't show a clone, or a fork that was deleted.
+- **Force pushes:** `gh api 'repos/hereisphil/lingoblack/activity?activity_type=force_push'`. The rewrite is three entries at 2026-10-27T23:01:20Z, one each for `main`, `stage` and `dev`, with the commit each branch pointed to before and after.
+- **Branches, tags and pull request refs:** `git ls-remote origin` (5 branches, 2 tags, 225 `refs/pull/*` refs), then GitHub's compare API between each ref and the commits the activity log names.
+- **Single commits:** whether GitHub answers for a commit by its SHA, through the API and signed out.
+
+The result is in the owner's notes, not here, and so is what follows from it. Two things already written in this file hold whatever the result: GitHub keeps every pull request's commits under `refs/pull/*`, where the owner can't push or delete, so a rewrite alone never removes a commit that was once in a pull request. And a secret that was ever pushed is made safe by rotating it, not by rewriting history ([Secrets in the repository](#secrets-in-the-repository)).
+
+### The second pass
+
+- **When and how:** 2026-12-23, the `security-audit` skill's `standard` profile, on commit `7bc3e26`. Everything ran on private copies in a sandbox with no outside network. Nothing was sent to staging or production.
+- **Where it stopped:** before the profile's last two checks, a final coverage check and a last read of two finished records. Each earlier coverage check had found new areas, so a later one might too. A third pass is worth running before LingoBlack opens to strangers.
+- **How it differed from the skill's own method:** one agent did the first mapping, not four. Each verifier took a group of candidates, not one each. Two areas were checked by hand at the end.
+- **What it led to:** #393 to #401, in [Open issues](#open-issues). A finding is described only as far as its issue describes it until it is fixed. #402 was found while fixing one of them.
+
+What it covered, 40 areas in all:
+
+| Part | Areas |
+| --- | --- |
+| Sign-in | Every route Better Auth registers, sign-up with invites and email confirmation, sign-in attempts, password reset and change, Google sign-in and linking, passkeys, ending other sessions, what a known and an unknown address are told |
+| The API | The session cookie on every data route, learner data routes, saving reviews, the public catalog and its cache, request limits and budgets, request bodies on public routes, errors and logs, the daily cleanup, cascades and migrations |
+| The web app and the gate | Page tags the gate writes, content, names and URLs on a page, URL parameters that move the learner, cached and stored learner data, a tab left open while the account changes, preview and half-built features |
+| Analytics | The proxy, page addresses sent to PostHog, and the scripts the SDK can load |
+| Pipeline | Workflows and their tokens, promotion and deploys, dependencies and downloaded tools, agent skills with the owner's login |
+| The owner's work | Local servers, scripts and repository hygiene, course files and hand-built SQL, restoring the database, reading learner feedback, account deletion and data requests done by hand |
+
+What it did not cover:
+
+- **Commits after `7bc3e26`,** which include the Hono 5 upgrade.
+- **Anything live:** the Cloudflare zone, plan limits and Worker secrets, the PostHog project, Google Cloud, the mail service, GitHub's behavior on fork branches, and staging and production themselves.
+- **Load.** Limits were checked by count, not under traffic.
+- **Third-party code** beyond the paths LingoBlack calls: Better Auth, Hono, Drizzle, the PostHog SDK and the scripts PostHog serves.
+- **Real devices:** browsers other than Chrome, phones, passkey devices and a real Google account.
+- **People:** who can reach the owner's accounts, and whether each has a second factor.
+
 ## Open issues
 
-Every issue a security review of LingoBlack led to. Closed ones stay listed, with the day they closed, so a rule above can be traced to its issue. On 2026-12-23 only #186 is open.
+Every issue a security review of LingoBlack led to. Closed ones stay listed, with the day they closed, so a rule above can be traced to its issue. On 2026-12-23, #186 and the second audit's issues (#393 to #402) are open.
 
 | Issue | What | State |
 | --- | --- | --- |
@@ -422,7 +474,7 @@ Every issue a security review of LingoBlack led to. Closed ones stay listed, wit
 | #183 | Least privilege in CI: the weekly dependency update, and which workflow may start a deploy | Closed 2026-12-11 |
 | #184 | Harden sign-up, the auth routes nothing uses and the staging gate | Closed 2026-12-02 |
 | #185 | Smaller hardening across the web app, the import script, rate-limit rows and local development | Closed 2026-12-02 |
-| #186 | The first audit's open questions, and a second audit pass | Open. The logs question is answered in [Logs and privacy](#logs-and-privacy). The second pass ran on 2026-12-23, and its coverage is at the top of this file |
+| #186 | The first audit's open questions, and a second audit pass | Open. Each question is answered in [The first audit's open questions](#the-first-audits-open-questions-186) |
 | #191 | Invite-only sign-up: single-use invite codes for the beta | Closed 2026-11-22 |
 | #393 | Account emails, before they go on in production | Open |
 | #394 | Build the site in one job and deploy it from another | Open |
@@ -433,3 +485,4 @@ Every issue a security review of LingoBlack led to. Closed ones stay listed, wit
 | #399 | Safer owner commands for feedback and account deletion | Open |
 | #400 | The weekly dependency job finds its own pull request exactly | Open |
 | #401 | Smaller hardening from the second audit | Open |
+| #402 | A refused or canceled passkey or Google change on the profile page says so at once | Open |
