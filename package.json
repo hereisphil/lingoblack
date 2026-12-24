@@ -23,6 +23,7 @@
     "deps:update": "bash scripts/update-deps.sh",
     "deps:audit": "bun scripts/audit.ts",
     "check:workflows": "bun scripts/check-workflows.ts && bun scripts/check-dependency-publish.ts",
+    "test:workflows": "bun test scripts/",
     "secrets": "bash scripts/gitleaks.sh git --redact --no-banner .",
     "headers:write": "bun scripts/write-static-headers.ts",
     "cf-typegen": "bun run --cwd apps/gate cf-typegen && bun run --cwd apps/api cf-typegen",

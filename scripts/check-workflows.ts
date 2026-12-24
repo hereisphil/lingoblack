@@ -5,19 +5,28 @@
 // Such a job works through the API on files another job handed over, as
 // dependency-update.yml's `publish` does. Every workflow names its permissions,
 // so none depends on the repository's default.
+// A job that names an environment or reads a secret may not run a build (#394).
+// It installs without lifecycle scripts and runs Wrangler, nothing else.
 // Run with `bun run check:workflows` at the repository root; CI runs it in verify.yml.
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 type Permissions = string | Record<string, string> | undefined
 
-type Step = { name?: string; uses?: string; run?: string }
+type Step = {
+  name?: string
+  uses?: string
+  run?: string
+  "working-directory"?: string
+}
 
 type Job = {
   name?: string
   permissions?: Permissions
   steps?: Step[]
   uses?: string
+  environment?: unknown
+  defaults?: { run?: { "working-directory"?: string } }
 }
 
 type Workflow = { permissions?: Permissions; jobs?: Record<string, Job> }
@@ -41,6 +50,81 @@ function canWrite(permissions: Permissions): boolean {
   return Object.values(permissions).includes("write")
 }
 
+// `secrets.X` in an expression. Not `needs.secrets.result`, a job's name.
+const readsSecret = /(?<![\w.])secrets\./
+const install = /^bun install( --[\w-]+)*$/
+const runScript = /^bun run ([\w:.-]+)$/
+// One Wrangler command: no second command, no substitution, no redirect.
+const wranglerOnly = /^wrangler( [^;&|`$()<>]+)?$/
+
+function scriptsIn(folder: string): Record<string, string> {
+  try {
+    const manifest = JSON.parse(
+      readFileSync(join(folder, "package.json"), "utf8")
+    ) as { scripts?: Record<string, string> }
+    return manifest.scripts ?? {}
+  } catch {
+    return {}
+  }
+}
+
+// What a job beside a deploy secret may run (#394): an install without
+// lifecycle scripts, and package scripts that are one Wrangler command each.
+// Everything else, a build above all, belongs in a job with no environment
+// and no secret, which hands its files over as an artifact.
+function deployJobProblems(
+  shown: string,
+  id: string,
+  job: Job,
+  root: string
+): string[] {
+  const holdsSecret =
+    job.environment !== undefined || readsSecret.test(JSON.stringify(job))
+  if (!holdsSecret) return []
+  const found: string[] = []
+  const advice =
+    "Build in a job with no environment and no secret, and hand the files over as an artifact."
+  for (const step of job.steps ?? []) {
+    if (step.run === undefined) continue
+    const label = `${shown}: job "${id}", step "${step.name ?? step.run.split("\n")[0]}"`
+    const folder =
+      step["working-directory"] ?? job.defaults?.run?.["working-directory"]
+    const lines = step.run
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line !== "" && !line.startsWith("#"))
+    for (const line of lines) {
+      if (install.test(line)) {
+        if (!line.includes(" --ignore-scripts")) {
+          found.push(
+            `${label} names an environment or reads a secret and installs with lifecycle scripts. Add --ignore-scripts.`
+          )
+        }
+        if (!line.includes(" --frozen-lockfile")) {
+          found.push(
+            `${label} names an environment or reads a secret and installs without --frozen-lockfile.`
+          )
+        }
+        continue
+      }
+      const script = line.match(runScript)?.[1]
+      const command =
+        script === undefined
+          ? undefined
+          : scriptsIn(join(root, folder ?? "."))[script]
+      if (command !== undefined && wranglerOnly.test(command)) continue
+      const what =
+        script === undefined
+          ? `\`${line}\``
+          : `\`${line}\`, which is ${command === undefined ? "not a script in its package.json" : `\`${command}\``}`
+      found.push(
+        `${label} names an environment or reads a secret and runs ${what}. Such a job may only run \`bun install --frozen-lockfile --ignore-scripts\` and \`bun run <script>\` where the script is one Wrangler command. ${advice}`
+      )
+    }
+  }
+  return found
+}
+
 const problems: string[] = []
 const files = readdirSync(directory).filter((file) => /\.ya?ml$/.test(file))
 
@@ -49,6 +133,9 @@ for (const file of files) {
   const shown = process.argv[2] ? path : `.github/workflows/${file}`
   const workflow = Bun.YAML.parse(readFileSync(path, "utf8")) as Workflow
   for (const [id, job] of Object.entries(workflow.jobs ?? {})) {
+    problems.push(
+      ...deployJobProblems(shown, id, job, join(directory, "..", ".."))
+    )
     const permissions = job.permissions ?? workflow.permissions
     if (permissions === undefined) {
       problems.push(
@@ -87,5 +174,5 @@ if (problems.length > 0) {
   process.exit(1)
 }
 console.log(
-  `${files.length} workflows checked: every job names its permissions, and no job that can write runs package code or checks out the repository.`
+  `${files.length} workflows checked: every job names its permissions, no job that can write runs package code or checks out the repository, and no job beside a secret runs a build.`
 )
