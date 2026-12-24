@@ -8,6 +8,17 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ## 23 December 2026
 
+### `SECURITY` Account emails are ready to be turned on in production
+
+Confirming an email and resetting a password now behave the same way in every order, for every address and at any volume. Production still has account emails off. This is the list that had to be done before they go on.
+
+* A confirmation link confirms the email and signs nobody in. The page asks for a sign-in, then goes on to the course the learner picked
+* An account that was already waiting is confirmed by a link that lets its opener choose the password, so whoever reads the inbox decides it. Accounts made while account emails were off confirm this way at their next sign-in
+* A new password ends every reset link asked for earlier, and every reset link opens the reset page
+* One inbox gets at most 5 emails an hour of each kind, and the whole site sends at most 100 a day
+* Signing up with Google needs an address Google has verified
+* Refs [#393](https://github.com/hereisphil/lingoblack/issues/393)
+
 ### `FEATURE` Invite codes are made in labeled batches
 
 The owner can now tell which channel brought learners. Invite codes are made in batches, one per meetup, class or thread, and a new script counts the sign-ups, first sessions and day 7 retention of each batch.

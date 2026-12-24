@@ -32,7 +32,7 @@ Then, from the repository root:
 bun run dev
 ```
 
-**Signing up locally:** after the form, the page says "Check your inbox", but nothing is sent. `wrangler dev` prints the path of a text file with the confirmation link in it. Open it while the server runs: stopping the server deletes it. See "Account emails".
+**Signing up locally:** after the form, the page says "Check your inbox", but nothing is sent. `wrangler dev` prints the path of a text file with the confirmation link in it. Open it while the server runs: stopping the server deletes it. The link confirms the email and signs nobody in, so sign in afterwards. See "Account emails".
 
 Turbo starts both apps:
 
@@ -438,7 +438,7 @@ Passkeys (#107, "Passkeys" below) add six: `GET /api/auth/passkey/generate-authe
 
 Where Google's keys are set (#107, "Google sign-in" below), four more answer: `POST /api/auth/sign-in/social` (the trip to Google), `GET /api/auth/callback/google` (the way back), `POST /api/auth/link-social` (connect Google from the profile) and `GET /api/auth/list-accounts` (which ways a learner signs in).
 
-With account emails on (#175, "Account emails" below), five more answer: `POST /api/auth/send-verification-email`, `GET /api/auth/verify-email` (the confirmation link), `POST /api/auth/request-password-reset`, `GET /api/auth/reset-password/:token` (the reset link, which opens the web app's `/reset-password`) and `POST /api/auth/reset-password`.
+With account emails on (#175, "Account emails" below), five more answer: `POST /api/auth/send-verification-email`, `GET /api/auth/verify-email` (the confirmation link), `POST /api/auth/request-password-reset`, `GET /api/auth/reset-password/:token` (the reset link, which opens the web app's `/reset-password`) and `POST /api/auth/reset-password`. The confirmation link opens no session, and a reset link always lands on `/reset-password`, whatever `redirectTo` the request sent (#393).
 
 The web app calls these through Better Auth's client, not by hand.
 
@@ -479,7 +479,9 @@ Locally `BETTER_AUTH_URL` is the web app's `http://localhost:5173`, not this Wor
 `ACCOUNT_EMAILS` in [`wrangler.jsonc`](./wrangler.jsonc) turns on email confirmation, password reset and the welcome email: `on` locally and on staging, `off` on production until Workers Paid. Why, and what each email does: `docs/security.md`, "Account emails".
 
 - **Locally nothing is sent.** `wrangler dev` prints each email's subject and saves its text and HTML under `.wrangler/tmp/email/`. Open the text file for the link. It points at `BETTER_AUTH_URL`, so it opens the web app on port 5173. The files are gone once `wrangler dev` stops.
-- **Mail goes through the `EMAIL` binding** (Cloudflare Email Service). The welcome email is from `phil@lingoblack.com`, the other three are from `no-reply@lingoblack.com`, and a reply to any of them goes to `phil@lingoblack.com` (#364). The binding allows no other sender. [`src/email/send.ts`](./src/email/send.ts) sends after the answer, on `waitUntil`, so no answer waits for or depends on a send. A failure is logged by its code, never the address.
+- **Mail goes through the `EMAIL` binding** (Cloudflare Email Service). The welcome email is from `phil@lingoblack.com`, the other four are from `no-reply@lingoblack.com`, and a reply to any of them goes to `phil@lingoblack.com` (#364). The binding allows no other sender. [`src/email/send.ts`](./src/email/send.ts) sends after the answer, on `waitUntil`, so no answer waits for or depends on a send. A failure is logged by its code, never the address.
+- **Five emails.** `verify` (the plain confirmation link, sent once by the sign-up that made the account), `choosePassword` (every later link to an account that isn't confirmed: its opener sets the password, which confirms the email), `reset`, `existingAccount` and `welcome`. `choosePassword` and `reset` are both reset tokens in `verifications`, and using one deletes the learner's others (#393).
+- **Counts.** One inbox gets 5 an hour of each kind (the two that confirm share a count). The whole site sends 100 a day, 60 of them at most for resets and notices (`src/email/send.ts`). An email past a count is dropped, and the answer doesn't change. Past the site's count the log line is `account email dropped` with `SITE_LIMIT`, at error level.
 - **The copy** is in [`src/email/messages.ts`](./src/email/messages.ts), by locale, and [`src/email/render.ts`](./src/email/render.ts) turns it into text and HTML.
 - **Tests** never send: `startTestApi` swaps in a stand-in, with `api.emails` to read what went out, `api.settle()` to wait for it, and `api.failSends(code)` to fail like Email Service. `api.env` has account emails off, as production does; spread it with `ACCOUNT_EMAILS: "on"` to test them (`src/lib/account-emails.test.ts`).
 
@@ -489,6 +491,7 @@ Off until Google's keys are set. Why each setting is what it is: `docs/security.
 
 - **Sign-in never makes an account.** `/signin`'s "Continue with Google" finds an account by Google's ID, or joins one whose email Google and LingoBlack have both verified. Otherwise it lands back on `/signin` with `?error=signup_disabled` or `account_not_linked`.
 - **A trip to Google has 5 minutes**, Better Auth's limit for its state cookie. A slower one lands back with `?error=state_mismatch`: "That took too long at Google. Try again."
+- **Sign-up needs an address Google has verified** (#393). Otherwise it lands back on `/signup` with `?error=GOOGLE_EMAIL_UNVERIFIED`, and no account is made.
 - **Sign-up needs the invite and the Terms**, as email sign-up does. `/signup`'s "Sign up with Google" sends both with `requestSignUp`. `hooks.before` checks them before the trip, and the callback claims the invite. The code never leaves the request: its hash rides in the OAuth state's `serverContext`.
 - **Nothing of Google's is kept** but the account's ID, in `accounts.account_id`. Tokens are stripped before the row is written, and the picture's link is dropped.
 - **A learner whose email isn't verified here** (production, until account emails are on) connects Google from their profile, signed in, with `/link-social`. Google's email must match theirs.
@@ -528,7 +531,7 @@ Only people Phil invites can make an account during the beta. Each invite is a c
 - **When a code is used up** depends on whether anyone confirms an email. With account emails on, an email sign-up only spends a try, and the code is used up when the email is confirmed (next point). With them off, as on production today, and for Google always, it is used up at sign-up (the point after).
 - **With account emails on: three tries, until an email is confirmed** (#363). Someone who mistyped their address signs up again with the same code.
   - `hooks.before` calls `spendInviteTry` before anything looks the address up: one batch, which D1 runs as a transaction, adds 1 to `invites.tries` and deletes the unconfirmed account an earlier try made, so its link stops working. A code with 3 tries (`INVITE_TRIES`) starts no more sign-ups, and its last account can still confirm.
-  - The new account keeps the code's hash in `users.pending_invite`. Opening the emailed link runs `confirmInvite` first: it claims the code for that account, clears `pending_invite` and deletes any other account waiting on the code. When two race, the first to confirm wins and the other link answers `INVALID_TOKEN`. So does a link whose code was revoked.
+  - The new account keeps the code's hash in `users.pending_invite`. Opening the emailed link, or choosing a password through one (#393), runs `confirmInvite` first: it claims the code for that account, clears `pending_invite` and deletes any other account waiting on the code. When two race, the first to confirm wins and the other link answers `INVALID_TOKEN`. So does a link whose code was revoked.
   - A refused sign-up (a breached password, say) gives its try back with `returnInviteTry`. A body Better Auth can't parse skips `hooks.after`, so it costs one.
   - Only an account with `pending_invite` set, an unconfirmed email, a finished sign-up, no session and no course is ever deleted (`neverConfirmed` in `src/lib/invites.ts`). A learner's account never matches. `pending_invite` is `null` on every account made before migration `0028`, with emails off or with Google.
   - An address still waiting on a code that was revoked or used by someone else is freed at its next sign-up.
@@ -652,7 +655,7 @@ src/db/schema.ts ──(bun run db:generate)──► drizzle/migrations/*.sql �
 | `sessions`            | signed-in browser                   | Better Auth's `session`. `token` is what the cookie carries; sign out deletes the row                                                                                                                                      |
 | `accounts`            | way a learner signs in              | Better Auth's `account`. For email sign-in, `provider_id` is `credential` and `password` is a scrypt hash. For Google, only Google's account ID: no tokens (#107). One row per provider account                            |
 | `passkeys`            | passkey a learner added             | Better Auth's `passkey` (#107): the public key, its counter, and which password manager made it, when its AAGUID says                                                                                                      |
-| `verifications`       | short-lived token                   | Better Auth's `verification`, for things like a password reset                                                                                                                                                             |
+| `verifications`       | short-lived token                   | Better Auth's `verification`: reset tokens, and a mark for #393                                                                                                                                                          |
 | `rate_limits`         | client address and path             | Better Auth's `rateLimit`: how many tries, and when the last one was (#169). Better Auth deletes rows older than its own longest window                                                                                    |
 | `request_counts`      | route and learner or address        | LingoBlack's own limits, per address or per learner, and the daily review budget (#182). Apart from `rate_limits` so Better Auth's pruning can't reset them (#185)                                                         |
 | `invites`             | beta invite code                    | Only the code's SHA-256 hash, when it was made, when and by whom it was claimed or revoked (#191), `tries`, the sign-ups that waited on an email (#363), and `batch`, the channel it was handed out in (#213). See "Invite codes"                                                                                                  |

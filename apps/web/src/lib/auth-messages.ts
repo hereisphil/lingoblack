@@ -81,6 +81,8 @@ const refusals: Partial<Record<RefusalCode, string>> = {
   email_does_not_match: "Use the Google account with the same email as here.",
   account_already_linked_to_different_user:
     "That Google account belongs to another account here.",
+  GOOGLE_EMAIL_UNVERIFIED:
+    "Google hasn't verified that email address. Sign up with your email instead.",
   unable_to_link_account: "We couldn't connect Google. Try again.",
   state_mismatch: "That took too long at Google. Try again.",
   // Passkeys (#107): nothing is wrong, the device just didn't finish.
