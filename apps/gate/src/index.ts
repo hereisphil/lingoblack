@@ -1,3 +1,4 @@
+import { countRequest } from "./agents"
 import { servePage } from "./pages"
 import { withSecurityHeaders } from "./security-headers"
 
@@ -123,6 +124,9 @@ export default {
   // skips it for the static folders (run_worker_first in wrangler.jsonc, #302):
   // those files get the same headers from apps/web/public/_headers.
   async fetch(request: Request, env: Env): Promise<Response> {
-    return withSecurityHeaders(await handle(request, env))
+    const response = withSecurityHeaders(await handle(request, env))
+    // After the answer is made, so the count can't change it (#214).
+    countRequest(request, response.status)
+    return response
   },
 }

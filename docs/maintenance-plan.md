@@ -138,11 +138,15 @@ Once on each computer you run these tasks from.
 
 ### 5.1 Read the feedback
 
-Learners send notes with **Send feedback** in the app. Nothing on the site shows them, so read them from the database. This prints the newest 50:
+Learners send notes with **Send feedback** in the app. Nothing on the site shows them, so read them from the database. This prints the newest 50, each with when it was sent, who sent it, the page, and the word if it came from a study session:
 
 ```bash
-bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "SELECT datetime(f.created_at / 1000, 'unixepoch') AS sent_utc, u.email, f.mood, f.page, f.course_id, c.term AS word, f.message FROM feedback f JOIN users u ON u.id = f.user_id LEFT JOIN cards c ON c.id = f.card_id ORDER BY f.created_at DESC LIMIT 50"
+bun run --cwd apps/api db:feedback --target production
 ```
+
+To see only what came in since you last looked, add `--since 2026-12-03`, with the day you last read them. `--limit 200` shows more, up to 500. The command changes nothing.
+
+It prints what a learner typed as plain text, and every line of a message starts with `|`. A line without the bar is never part of a note, whatever the note says. Read feedback with this command, not with a `wrangler d1 execute` query of your own.
 
 Turn each problem into a [GitHub issue](https://github.com/hereisphil/lingoblack/issues/new/choose). **Never copy a learner's name or email into an issue.** Issues are public.
 
@@ -159,7 +163,7 @@ The Privacy Policy, the Terms and the Code of Conduct all give `phil@lingoblack.
 | A copyright complaint, or a report about a mnemonic | Follow the steps in the [Terms](https://lingoblack.com/terms). To remove a starter story, take it out of the course file ([5.4](#54-courses-words-and-stories)) | The same week |
 | A security report | Follow [SECURITY.md](../SECURITY.md). Never discuss it in a public issue | The same day |
 
-Before deleting an account or sending data, make sure the request comes from the email address on that account.
+Before deleting an account or sending data, confirm that the request came from the learner: [6.7](#67-delete-a-learners-account), step 1.
 
 **To change the address,** edit `legalEmail` in `apps/web/src/routes/_marketing/-components/LegalPage.tsx` and `REPLY_TO` in `apps/api/src/email/send.ts`, allow the new one in `allowed_sender_addresses` in `apps/api/wrangler.jsonc`, and forward the old one for a year. Keep the address the pages gave until 2026-12-22, on `phillipcantu.com`, forwarding here until 2027-12-22: emails already sent reply to it.
 
@@ -177,6 +181,13 @@ Make 20 more. Each code is printed **once**, with its link, so save them in a pa
 
 ```bash
 bun run --cwd apps/api db:create-invites --count 20 --target production --yes
+```
+
+To see later which channel brought learners, give each run a batch label, and count the batches ([marketing.md](./marketing.md#invite-batches)):
+
+```bash
+bun run --cwd apps/api db:create-invites --count 20 --batch meetup-2027-02 --target production --yes
+bun run --cwd apps/api db:invite-batches --target production
 ```
 
 Stop a code that leaked:
@@ -300,7 +311,7 @@ To watch requests as they happen, with their errors:
 bun run --cwd apps/api wrangler tail --env production
 ```
 
-Press Control and C to stop. Nothing stores these logs, so an error that nobody was watching is only a count in Metrics.
+Press Control and C to stop. Nothing stores these logs, so an error that nobody was watching is only a count in Metrics. The gate Worker's lines for AI agents are read the same way ([aeo.md](./aeo.md#counting-ai-agents)).
 
 ### 6.3 Back up the database
 
@@ -343,11 +354,42 @@ The courses need no backup. They are files in this repository.
 
 4. Delete the `practice` folder and `ordered.sql`. They hold real people's data.
 
-**For real, when the damage is less than 7 days old,** use Time Travel. It replaces the whole database with how it was at that minute, so **everything since then is lost**. Export the damaged database first (6.3). Then look up the moment, in UTC:
+**A restore also brings back access that was ended.** A backup is older than the moment you need it. Whatever a learner or you ended after it was made is in force again in the restored database: a session that was signed out, the password from before a change, a removed passkey or sign-in method, a deleted account, and an invite that was revoked or used. So both real restores below end with **the access steps**. They need the export of the damaged database, which is why each restore starts with one:
+
+1. **Change the key that signs sessions** ([6.6](#66-change-a-password-or-a-key)). It signs everyone out. It is not enough alone, because old passwords and passkeys would still work.
+2. **Empty the sessions and the emailed links:**
+
+   ```bash
+   bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "DELETE FROM sessions; DELETE FROM verifications"
+   ```
+
+3. **Write out what was ended.** The first file is an export of the database as restored, the second is the export of the damaged database, and the third is written for you:
+
+   ```bash
+   bun run --cwd apps/api db:ended-since "/full/path/to/backups/restored.sql" "/full/path/to/backups/damaged.sql" "/full/path/to/backups/ended.sql"
+   ```
+
+   It prints how many accounts were deleted, passwords changed, sign-in methods and passkeys removed, and invites used or revoked between the two. **Read `ended.sql` before you load it.** If the damage itself deleted accounts or passkeys, those lines would repeat the damage, so remove them.
+
+4. **Load it,** then delete the three files:
+
+   ```bash
+   bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --file "/full/path/to/backups/ended.sql"
+   ```
+
+The access steps only end things. An account or an invite made after the backup is still lost, and an invite used by a lost account stays used, so those learners need a new code ([5.3](#53-invites)).
+
+**Without an export of the damaged database** nobody can know what was ended. Do steps 1 and 2, then write to every learner: ask them to choose a new password in Settings and to look at their passkeys there. Compare `bun run --cwd apps/api db:invites --target production` with your own notes of who got which code, and revoke the ones you had revoked.
+
+**Practiced once, on a local database, on 2026-12-23** (#398). Two learners, three sessions, two passkeys and four invites went into the backup. After it, a password was changed, a passkey removed, an invite revoked, another used and an account deleted. Loading the backup alone made the old password, the deleted account and both invites work again. After the access steps, only the new password signed in, the removed passkey and the deleted account were gone, no old session answered, and both invites were refused. The commands ran for 6 seconds to order and load the backup, and 8 seconds for steps 2 to 4. On the real site each command also crosses the network, and step 1 and reading `ended.sql` take a few minutes of your own time.
+
+**For real, when the damage is less than 7 days old,** use Time Travel. It replaces the whole database with how it was at that minute, so **everything since then is lost**. Export the damaged database first (6.3), as `damaged.sql`. Then look up the moment, in UTC:
 
 ```bash
 bun run --cwd apps/api wrangler d1 time-travel info lingoblack-production --env production --timestamp="2026-12-16T09:00:00Z"
 ```
+
+Do access step 1 now, right before the restore, because the site stays up through it. Then restore:
 
 ```bash
 bun run --cwd apps/api wrangler d1 time-travel restore lingoblack-production --env production --timestamp="2026-12-16T09:00:00Z"
@@ -355,9 +397,15 @@ bun run --cwd apps/api wrangler d1 time-travel restore lingoblack-production --e
 
 It asks before it starts. When it is done it prints a **bookmark that undoes the restore**. Save it.
 
+Then, without a break, because until they are done an old password works:
+
+1. Do access step 2.
+2. Export the database again (6.3), as `restored.sql`.
+3. Do access steps 3 and 4.
+
 **For real, when it is older, or the database is gone,** load the backup into a **new** database, and point the site at it. The old one stays untouched until you are sure. This has not been rehearsed on the real site:
 
-1. Export what is left, if anything is.
+1. Export what is left, if anything is, as `damaged.sql`.
 2. Make a new database. Cloudflare prints its `database_id`:
 
    ```bash
@@ -372,8 +420,10 @@ It asks before it starts. When it is done it prints a **bookmark that undoes the
    bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --file "/full/path/to/backups/ordered.sql"
    ```
 
-6. Release the new id through `dev`, `stage` and `main`. The site uses the new database once `main` deploys.
-7. Check the site. Delete the old database in the dashboard only after a week without problems.
+6. Do access steps 2 to 4 on the new database, which nobody can reach yet. The backup file itself is the first file for step 3, in place of `restored.sql`.
+7. Do access step 1.
+8. Release the new id through `dev`, `stage` and `main`. The site uses the new database once `main` deploys.
+9. Check the site. Delete the old database in the dashboard only after a week without problems.
 
 ### 6.5 Install updates and release them
 
@@ -435,37 +485,40 @@ openssl rand -base64 32
 
 ### 6.7 Delete a learner's account
 
-1. Check that the request came from the account's own email address.
-2. Look first. **You should see exactly one row:**
+1. **Confirm that the request came from the learner.** The name and address a message shows as its sender prove nothing by themselves. So:
+   - Find the account by the address the request names (step 2). If there is none, ask which address they signed up with.
+   - Send a **new** message to the address on the account, not a reply to the request. Say that someone asked for this LingoBlack account to be deleted, that it can't be undone, and ask them to answer "yes, delete it".
+   - Go on only when that answer arrives, as a reply to your message, from the address on the account. No answer means no deletion: write again once, then answer the first message that the account stays.
+   - A request that comes from another address, or as a feedback note, or on social media, gets the same message to the account's address. Never delete because someone knows the address.
+   - The one exception is a child under 13 ([5.2](#52-answer-the-contact-inbox)): a parent can't answer from the child's address. Ask for enough to be sure which account it is, such as the address and the name on it, then delete.
+2. Look first. This shows the account's id, address, name, the day it joined and what it holds, and changes nothing. The address may be typed in any case:
 
    ```bash
-   bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "SELECT id, email, created_at FROM users WHERE email = 'learner@example.com'"
+   bun run --cwd apps/api db:account --target production --email "learner@example.com"
    ```
 
-3. Delete it. **This cannot be undone:**
+3. Delete it, with the id step 2 showed. **This cannot be undone.** The command finds the account by the address again, and refuses unless the id is that account's:
 
    ```bash
-   bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "DELETE FROM users WHERE email = 'learner@example.com'"
+   bun run --cwd apps/api db:account --target production --email "learner@example.com" --delete THE-ID --yes
    ```
 
-4. Run step 2 again. You should see nothing.
-5. Reply to the person. Say that copies in backups are gone within 30 days.
+   It ends by checking that the account is gone, and says so.
+4. Reply to the person. Say that copies in backups are gone within 30 days.
 
-That one command also removes their sessions, sign-in methods, passkeys, courses, progress, reviews, settings and feedback. Learners cannot share mnemonics yet. Once they can, the ones this person shared stay, without their name. If they want those gone too, delete them **before** step 3, with the `id` from step 2:
+Step 3 also removes their sessions, sign-in methods, passkeys, courses, progress, reviews, settings and feedback. Learners cannot share mnemonics yet. Once they can, the ones this person shared stay, without their name. If they want those gone too, add `--mnemonics` to the command in step 3.
 
-```bash
-bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --command "DELETE FROM mnemonics WHERE author_id = 'THE-ID'"
-```
+Try both commands on your own computer first: without `--target` they use the local database.
 
 ### 6.8 Give a learner a copy of their data
 
-Find their `id` as in 6.7, step 2. Then run this once for each table, with the table's name in place of `reviews`:
+Confirm the request and find their `id` as in 6.7, steps 1 and 2. Then run this once for each table, with the table's name in place of `reviews` and the id in place of `THE-ID`:
 
 ```bash
 bun run --cwd apps/api wrangler d1 execute lingoblack-production --env production --remote --json --command "SELECT * FROM reviews WHERE user_id = 'THE-ID'"
 ```
 
-The tables are `enrollments`, `user_progress`, `spelling_progress`, `reviews`, `study_quarter_hours`, `learner_settings`, `course_settings` and `feedback`. Add their name, their email and the date they joined from `users`, and their stories from `mnemonics` (by `author_id`). **Leave out `accounts`, `sessions` and `passkeys`:** they hold sign-in secrets.
+The tables are `enrollments`, `user_progress`, `spelling_progress`, `reviews`, `study_quarter_hours`, `learner_settings`, `course_settings` and `feedback`. Add their name, their email and the date they joined from `users`, and their stories from `mnemonics` (by `author_id`). **Leave out `accounts`, `sessions` and `passkeys`:** they hold sign-in secrets. Keep `--json`, and send the files, not text copied from the terminal.
 
 ---
 
@@ -544,7 +597,7 @@ The code is the small part: these accounts are the site. Every value stays out o
 | `BETTER_AUTH_SECRET`, one for each environment | Cloudflare, `lingoblack-api-production` and `lingoblack-api-staging` | Signs sessions |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, one pair for each environment | Cloudflare, the same two API Workers. Made in Google Cloud | Continue with Google |
 | `CLOUDFLARE_API_TOKEN` | GitHub, the `production` and `staging` environments, one token each | The deploys |
-| `VITE_POSTHOG_KEY` | GitHub, a variable on the `production` environment. A public key, built into the page | Analytics |
+| `VITE_POSTHOG_KEY` | GitHub, a repository variable (#394). A public key, built into the page. The same key is the secret `POSTHOG_PROJECT_KEY` on `lingoblack-api-production`: change both together | Analytics |
 
 **Kept outside every account:** the unused invite codes, shown once when they are made ([5.3](#53-invites)), and the database backups, on an encrypted disk ([6.3](#63-back-up-the-database)).
 

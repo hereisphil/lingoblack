@@ -30,9 +30,10 @@ git checkout -- "${manifests[@]}"
 
 # CI picks its Playwright image from bun.lock, and one image fits one version.
 # The last line stops the update, naming the versions, if two are left. (#351)
+# A new version gets its image's digest in scripts/playwright-image.digest. (#401)
 bash scripts/playwright-one-version.sh
 bun install >&2
-bash scripts/playwright-image.sh >&2
+bash scripts/playwright-image.sh --pin >&2
 
 # A new wrangler means new runtime types; CI fails if these lag behind.
 bun run cf-typegen >&2

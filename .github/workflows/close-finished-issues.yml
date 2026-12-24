@@ -1,15 +1,17 @@
 name: Close finished issues
 
 # When a pull request merges into stage, close each issue its commits finish.
-# An issue counts when a commit, or a feature pull request those commits
-# merged, names it with "Refs #N" (or Closes, Fixes, Resolves; any case,
-# optional colon). Only finished issues close: an open issue with any
-# unchecked "- [ ]" box stays open, and closes on a later promotion that
-# names it again. An issue that cannot be read is skipped, never closed.
+# An issue counts when a commit names it with "Refs #N" (or Closes, Fixes,
+# Resolves; any case, optional colon). Only commit messages are read (#401):
+# they can't change once merged, and a pull request's title and body can be
+# edited by its author at any time. Only finished issues close: an open issue
+# with any unchecked "- [ ]" box stays open, and closes on a later promotion
+# that names it again. An issue that cannot be read is skipped, never closed.
 # Pull requests named this way are skipped too.
 #
-# GITHUB_TOKEN only. It reads the comparison and the pull requests, and
-# closes issues. Set DRY_RUN=1 to print what it would close (local runs).
+# GITHUB_TOKEN only. It reads the comparison and the merged pull request's
+# merge commit, and closes issues. Set DRY_RUN=1 to print what it would close
+# (local runs).
 on:
   pull_request:
     types: [closed]
@@ -45,17 +47,11 @@ jobs:
           # A merge with one parent (a squash or a rebase) brought in only itself.
           after=${after:-$merge_sha}
 
-          # Every commit message the merge brought in, the pull request's own
-          # title and body, and those of each feature pull request merged.
+          # Every commit message the merge brought in, and nothing else.
           messages=$(gh api --paginate "repos/$REPO/compare/$before...$after" --jq '.commits[].commit.message')
-          texts=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.title + "\n" + (.body // "")')
-          while IFS= read -r pr <&3; do
-            [ -n "$pr" ] || continue
-            texts+=$'\n'$(gh api "repos/$REPO/pulls/$pr" --jq '.title + "\n" + (.body // "")' || true)
-          done 3< <(printf '%s\n' "$messages" | grep -oE '^Merge pull request #[0-9]+' | grep -oE '[0-9]+' | sort -un)
 
           # Keyword links only, so a bare "#45" is not read as a link.
-          numbers=$(printf '%s\n%s\n' "$messages" "$texts" \
+          numbers=$(printf '%s\n' "$messages" \
             | grep -oiE '\b(Refs?|Closes?|Closed|Fix(es|ed)?|Resolve[sd]?)(:[[:space:]]*|[[:space:]]+)#[0-9]+' \
             | grep -oE '[0-9]+' | sort -un || true)
 

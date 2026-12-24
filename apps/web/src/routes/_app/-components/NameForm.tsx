@@ -13,6 +13,7 @@ import { FormRefusal } from "@/components/form-refusal"
 import { useViewer } from "@/components/session-provider"
 import { rename } from "@/lib/auth"
 import { refetchViewer } from "@/lib/queries"
+import { sendAsLearner } from "@/lib/session"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 
 const messages = {
@@ -50,6 +51,7 @@ export function NameSection({ className }: { className: string }): JSX.Element {
       </Heading>
       <NameForm
         key={notice.form}
+        learnerId={viewer.id}
         name={viewer.displayName}
         onSaved={() => {
           dispatch({ type: "SAVED" })
@@ -71,10 +73,13 @@ export function NameSection({ className }: { className: string }): JSX.Element {
 }
 
 function NameForm({
+  learnerId,
   name,
   onSaved,
   onEdited,
 }: {
+  /** Whose name the form shows: nobody else is renamed from it. */
+  learnerId: string
   name: string
   onSaved: () => void
   /** A change or a new try: the last "saved" is no longer news. */
@@ -85,7 +90,10 @@ function NameForm({
     reducer,
     { name },
     // The name as the schema tidied it, so the menu shows what was saved.
-    (fields) => rename(renameSchema.parse(fields)),
+    (fields) =>
+      sendAsLearner(queryClient, learnerId, () =>
+        rename(renameSchema.parse(fields))
+      ),
     async () => {
       await refetchViewer(queryClient)
       onSaved()

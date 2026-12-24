@@ -46,7 +46,7 @@ const STUDYING: Stop = { status: "studying" }
 const RATE_LIMIT_WAIT_MS = 60_000
 
 /** A version 4 UUID. randomUUID exists only on secure pages, and dev on the LAN is plain http. */
-function newReviewId(): string {
+export function newReviewId(): string {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID()
   const bytes = crypto.getRandomValues(new Uint8Array(16))
   bytes[6] = (bytes[6] & 0x0f) | 0x40

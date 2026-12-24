@@ -20,6 +20,7 @@ import {
   signInAccountsQuery,
   signInMethodsQuery,
 } from "@/lib/queries"
+import { sendAsLearner } from "@/lib/session"
 
 const messages = {
   passkeys: {
@@ -57,10 +58,33 @@ const messages = {
   },
 } as const
 
-/** Unwraps an auth call for a mutation, so a refusal lands in `error`. */
-async function orThrow(call: Promise<AuthResult>): Promise<void> {
-  const result = await call
-  if (!result.ok) throw new Error(result.code)
+/**
+ * An auth call as a mutation, so a refusal lands in `error`. It shows at
+ * once: a retry never passes, and would open a passkey prompt again (#402).
+ */
+function authMutation(call: () => Promise<AuthResult>): {
+  mutationFn: () => Promise<void>
+  retry: false
+} {
+  return {
+    mutationFn: async () => {
+      const result = await call()
+      if (!result.ok) throw new Error(result.code)
+    },
+    retry: false,
+  }
+}
+
+/**
+ * Sends an account change only while the browser is still signed in as the
+ * learner this page shows, never for someone who signed in from another tab (#396).
+ */
+function useSendAsViewer(): (
+  send: () => Promise<AuthResult>
+) => Promise<AuthResult> {
+  const viewer = useViewer()
+  const queryClient = useQueryClient()
+  return (send) => sendAsLearner(queryClient, viewer.id, send)
 }
 
 function codeOf(error: Error | null): string {
@@ -77,8 +101,9 @@ export function PasskeySection({
   const supported =
     typeof window !== "undefined" && "PublicKeyCredential" in window
   const list = useQuery({ ...passkeysQuery, enabled: supported })
+  const asViewer = useSendAsViewer()
   const add = useMutation({
-    mutationFn: () => orThrow(addPasskey()),
+    ...authMutation(() => asViewer(addPasskey)),
     onSuccess: () => queryClient.invalidateQueries(passkeysQuery),
   })
 
@@ -162,8 +187,9 @@ function PasskeyRow({
 }): JSX.Element {
   const queryClient = useQueryClient()
   const { day, format } = useFormatters()
+  const asViewer = useSendAsViewer()
   const remove = useMutation({
-    mutationFn: () => orThrow(deletePasskey(passkey.id)),
+    ...authMutation(() => asViewer(() => deletePasskey(passkey.id))),
     onSuccess: async () => {
       onRemoved()
       await queryClient.invalidateQueries(passkeysQuery)
@@ -222,15 +248,14 @@ export function GoogleSection({
     ...signInAccountsQuery,
     enabled: google,
   })
-  const connect = useMutation({
-    mutationFn: () =>
-      orThrow(
-        connectGoogle({
-          callbackURL: "/profile",
-          errorCallbackURL: "/profile",
-        })
-      ),
-  })
+  const asViewer = useSendAsViewer()
+  const connect = useMutation(
+    authMutation(() =>
+      asViewer(() =>
+        connectGoogle({ callbackURL: "/profile", errorCallbackURL: "/profile" })
+      )
+    )
+  )
 
   if (!google || providers === undefined) return null
   const connected = providers.has("google")
@@ -282,11 +307,8 @@ export function DevicesSection({
 }: {
   className: string
 }): JSX.Element {
-  const signOut = useMutation({
-    mutationFn: () => orThrow(signOutOtherDevices()),
-    // A refusal shows at once. The button is right there to try again.
-    retry: false,
-  })
+  const asViewer = useSendAsViewer()
+  const signOut = useMutation(authMutation(() => asViewer(signOutOtherDevices)))
 
   return (
     <section aria-labelledby="devices-heading" className={className}>

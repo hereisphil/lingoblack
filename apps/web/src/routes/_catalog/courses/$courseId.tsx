@@ -19,6 +19,7 @@ import { LoadingRow } from "@/components/loading-row"
 import { PreviewSwitcher } from "@/components/PreviewSwitcher"
 import { useOptionalViewer } from "@/components/session-provider"
 import { ApiError } from "@/lib/api"
+import { firstWordsOpen } from "@/lib/first-words"
 import { track } from "@/lib/analytics"
 import { isPreviewName } from "@/lib/preview-name"
 import {
@@ -207,7 +208,10 @@ function LiveActions({ course }: { course: CatalogCourseDetail }): JSX.Element {
         signedIn: true,
         next: summary === undefined ? undefined : courseAction(summary),
       }
-    : { signedIn: false }
+    : {
+        signedIn: false,
+        firstWords: firstWordsOpen() && course.sampleWords.length > 0,
+      }
 
   let outcome: OverviewOutcome | null = null
   if (change.isError) outcome = "failed"

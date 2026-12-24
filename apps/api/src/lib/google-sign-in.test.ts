@@ -398,6 +398,37 @@ describe("signing up with Google", () => {
     expect(await api.db.select().from(users)).toHaveLength(0)
   })
 
+  it.each([
+    ["off", "off"],
+    ["on", "on"],
+  ] as const)(
+    "refuses an address Google hasn't verified, with account emails %s",
+    async (_label, accountEmails) => {
+      const env: Env = { ...withGoogle, ACCOUNT_EMAILS: accountEmails }
+
+      const { back } = await roundTrip(
+        signUp,
+        { ...ana, email_verified: false },
+        env
+      )
+      await api.settle()
+
+      expect(landing(back).pathname).toBe("/signup")
+      expect(landing(back).searchParams.get("error")).toBe(
+        "GOOGLE_EMAIL_UNVERIFIED"
+      )
+      expect(cookiesOf(back)).not.toContain("session_token")
+      expect(await api.db.select().from(users)).toEqual([])
+      expect(await api.db.select().from(sessions)).toEqual([])
+      expect(api.emails).toEqual([])
+      const [invite] = await api.db
+        .select()
+        .from(invites)
+        .where(eq(invites.codeHash, await inviteCodeHash(testInviteCode(1))))
+      expect(invite).toMatchObject({ claimedAt: null, claimedBy: null })
+    }
+  )
+
   it("gives the invite back when the account can't be made", async () => {
     await roundTrip(signUp, { ...ana, name: "LingoBlack" })
 

@@ -17,7 +17,8 @@ type Target = "json" | "query" | "param"
  */
 export const MAX_JSON_BODY_BYTES = 64 * 1024
 
-const limitBody = bodyLimit({
+/** Refuses a bigger body as it arrives. The auth routes mount it too (#395). */
+export const limitBody = bodyLimit({
   maxSize: MAX_JSON_BODY_BYTES,
   onError: (c) => errorResponse(c, "INVALID_REQUEST"),
 })

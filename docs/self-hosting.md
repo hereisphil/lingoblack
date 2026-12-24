@@ -100,12 +100,12 @@ Open the link it prints, sign up and study a word. With emails off there is noth
 
 ## Deploying from GitHub Actions
 
-`staging.yml` and `production.yml` run the same three steps as section 4 on a push to `stage` and `main`. In a fork they need:
+`staging.yml` and `production.yml` do the same work as section 4 on a push to `stage` and `main`, split in two jobs: one builds the web app with no secret, and one holds the token and runs the three Wrangler commands on the files the first handed over ([security.md](./security.md)). In a fork they need:
 
 | Where | Name | What |
 | --- | --- | --- |
 | Repository secret | `CLOUDFLARE_API_TOKEN` | A token with **Workers Scripts: Edit** and **D1: Edit**. Add **Workers Routes: Edit** on your zone if the gate has a custom domain |
-| Repository variable | `VITE_POSTHOG_KEY` | Optional. Your PostHog project key, built into production only. Without it the app sends no analytics |
+| Repository variable | `VITE_POSTHOG_KEY` | Optional. Your PostHog project key, built into production only. Without it the app sends no analytics. To make the API forward analytics for that project only, also run `bunx wrangler secret put POSTHOG_PROJECT_KEY --env production` in `apps/api` with the same key |
 
 If the token can reach more than one Cloudflare account, also set `CLOUDFLARE_ACCOUNT_ID` in the deploy steps' `env`.
 

@@ -2,7 +2,7 @@ import { BRAND } from "@workspace/schemas/brand"
 
 /** The account emails LingoBlack sends (#175). Transactional only: no promotions. */
 export type AccountEmailKind =
-  "verify" | "reset" | "existingAccount" | "welcome"
+  "verify" | "choosePassword" | "reset" | "existingAccount" | "welcome"
 
 /** The app languages an email can be written in (`uiLocale`, docs/i18n.md). */
 type EmailLocale = "en" | "es-419"
@@ -50,6 +50,24 @@ const enEmails: LocaleCopy["emails"] = {
     ],
     signature: [],
     reason: "You got this email because someone signed up with this address.",
+  },
+  // Confirms an account that was already waiting: its opener sets the password (#393).
+  choosePassword: {
+    subject: "Finish setting up your {brand} account",
+    preview: "Choose your password to confirm your email.",
+    lines: [
+      "Your {brand} account is almost ready.",
+      "Tap the button to choose your password.",
+      "That confirms your email address too.",
+    ],
+    action: "Choose my password",
+    after: [
+      "The link works for one hour.",
+      "Any password chosen before stops working, so only you can sign in.",
+      "Didn't sign up? You can ignore this email.",
+    ],
+    signature: [],
+    reason: "You got this email because someone used this address at {brand}.",
   },
   reset: {
     subject: "Reset your {brand} password",
