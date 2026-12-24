@@ -2,7 +2,7 @@
 
 **Related:** [seo.md](./seo.md) · [marketing.md](./marketing.md) · [analytics.md](./analytics.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · issue #214 · issue #212 · issue #213 · issue #211 · issue #178 · issue #175
 
-**Status:** decided 2026-11-28. Built on 2026-12-23: the description constant, the README's opening, and the gate Worker's count of AI agents. The rest is tracked in #214.
+**Status:** decided 2026-11-28. Built on 2026-12-23: the description constant, the README's opening, and the gate Worker's count of AI agents. Built on 2026-12-24: At a glance on `/about`. The rest is tracked in #214.
 
 How LingoBlack gets named, cited and described correctly when a learner asks an AI assistant instead of a search engine, and how an AI agent that visits the site gets something it can read. Covers the questions we test, what changes on the site, what changes off it, Cloudflare's Search for Agents, and how results are measured by hand at 0 USD.
 
@@ -212,6 +212,13 @@ Rules:
 
 `/about` is already "the first to write" in [seo.md](./seo.md). This gives it its second section.
 
+Built on 2026-12-24 as `AtAGlance.tsx`, a table with a row for each fact above and a last one, "Last checked", whose date is `FACTS_CHECKED` in `at-a-glance.ts`. The facts were read against the catalog and the course files that day, and all of them held.
+
+- **The Courses row is the public catalog,** `GET /api/catalog`: each published course's name and word count, linked to its page. The row says who the courses are for when every course answers in the same language.
+- **The Method row's two numbers are counted from the course files when the app is built** (`COURSE_STATS`), the same count the home page shows. The catalog's list doesn't carry how many words have a story.
+- **Only the Courses cell waits on the catalog.** Every other row shows at once. While the catalog loads, the cell says so, and if it can't load, the cell says that and offers "Try again". It never falls back on typed names or counts.
+- **Rejected:** a description list (`dl`), which reads the same to a person. A table is what this plan asked for, and each row is a name and its value. Also rejected: loading the catalog before the page shows, which would hold eleven fixed rows back for one.
+
 ### One description, everywhere
 
 One sentence and one paragraph, held as the constant `BRAND_DESCRIPTION` next to the brand name in `apps/web/src/lib/seo.ts`, and pasted unchanged wherever LingoBlack is described. A test in `seo.test.ts` fails when the constant, this doc and the README's opening stop saying the same thing. The long one opens by saying the short one again, so the README has the short one and then the rest of the long one.
@@ -413,7 +420,7 @@ Five stages. Stage 0 needs nothing. Each later stage names what it waits on.
 
 - **`robots.txt`** from [seo.md](./seo.md), unchanged: everything allowed. No AI bot is named, because none is blocked.
 - **The description constant** in `apps/web/src/lib/seo.ts`. Built on 2026-12-23.
-- **At a glance** on `/about`, with word counts from the catalog.
+- **At a glance** on `/about`, with word counts from the catalog. Built on 2026-12-24.
 - **The three writing rules** applied to `/about`, `/alternatives/*` and `/blog/*` as each is written.
 - **The landing page copy** in #212 already removes the claims an engine would repeat.
 
