@@ -44,6 +44,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Heading } from "@workspace/ui/components/heading"
 import { Text } from "@workspace/ui/components/text"
 import { ApiError } from "@/lib/api"
+import { opensPhoneKeyboard } from "@/lib/phone-keyboard"
 import { isPreviewName } from "@/lib/preview-name"
 import { track } from "@/lib/analytics"
 import {
@@ -460,7 +461,11 @@ function SessionWorkspace({
       dispatch({ type: "RESUME" })
     })
     const last = lastCardFocus.current
-    if (last instanceof HTMLElement && last.isConnected) {
+    if (
+      last instanceof HTMLElement &&
+      last.isConnected &&
+      !opensPhoneKeyboard(last)
+    ) {
       last.focus({ preventScroll: true })
     } else {
       focusPrompt(promptRef.current)
@@ -789,8 +794,8 @@ function SessionWorkspace({
 }
 
 /**
- * Brings the next card's term into view. A typing card's answer field took
- * focus as it mounted (`AnswerForm`); any other card's prompt takes it here.
+ * Brings the next card's term into view and focuses its prompt, unless a typing
+ * card's answer field took focus as it mounted: it does, except on a phone.
  */
 function focusPrompt(prompt: HTMLElement | null): void {
   if (prompt === null) return
