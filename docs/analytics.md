@@ -1,8 +1,8 @@
 # Analytics
 
-**Related:** [roadmap.md](./roadmap.md) · [security.md](./security.md) · [mobile.md](./mobile.md) · [architecture.md](./architecture.md) · [seo.md](./seo.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · issue #211 · issue #213 · issue #214 · issue #397
+**Related:** [roadmap.md](./roadmap.md) · [security.md](./security.md) · [mobile.md](./mobile.md) · [architecture.md](./architecture.md) · [seo.md](./seo.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · issue #211 · issue #213 · issue #214 · issue #397 · issue #388
 
-**Status:** built 2026-11-30 (issue #211). Decided 2026-11-27. Since 2026-12-23 (issue #397) the SDK's options decide what is collected, not the PostHog project's settings.
+**Status:** built 2026-11-30 (issue #211). Decided 2026-11-27. Since 2026-12-23 (issue #397) the SDK's options decide what is collected, not the PostHog project's settings. Since 2026-12-24 (issue #388) the events say whether a visitor or a learner studied, and whether a sign-up followed the first words.
 
 How LingoBlack measures whether its marketing reaches the right people, without a cookie banner and without knowing who a visitor is.
 
@@ -50,12 +50,33 @@ Pageviews are captured automatically on every route change, and so is the moment
 | `$pageleave` | A page is left or closed. PostHog's web analytics counts bounces and time on a page from it | The same as `$pageview` |
 | `cta_clicked` | A visitor clicks a marketing call to action | `location` (`hero`, `nav`, `course`, `closing`: the homepage's last band, #292) |
 | `invite_link_opened` | A visitor lands with an invite link | None. Never the code |
-| `signup_completed` | Sign-up succeeds. Where account emails are on, when the learner first confirms their email instead, since sign-up answers the same for a registered email (#175) | `course_id` |
+| `signup_completed` | Sign-up succeeds. Where account emails are on, at the first sign-in after the learner confirms their email instead, since sign-up answers the same for a registered email (#175). Once per new account (see Counting a sign-up once) | `course_id`, `after_first_words` (`true` or `false`: the new learner studied this course's first words as a visitor, in this browser, in the 3 hours before, #388) |
 | `course_added` | A signed-in learner adds a course from the catalog | `course_id` |
-| `session_started` | The first card of a study session shows | `course_id` |
-| `session_completed` | The session summary shows | `course_id`, `cards_reviewed` |
+| `session_started` | The first card of a study session shows | `course_id`, `studied_as` (`visitor`: a course's first words, with no account, #386. `learner`: a session with an account) |
+| `session_completed` | The session summary shows | `course_id`, `cards_reviewed`, `studied_as` |
 
 Event names live in one typed union in the web app, so a new event is a deliberate change to this table and that type, not a string typed in a component.
+
+A property is a course id, a count or one of a few fixed words. None is an id of a person, an email or anything typed. `apps/web/e2e/analytics-funnel.spec.ts` checks every property of every event the app sends against that list, value by value, and fails on one it doesn't know.
+
+`after_first_words` is read from the answers a visitor's first words leave in the browser for their new account ([security.md](./security.md), "A visitor's first answers", #387). They are there to be saved to the account, not for analytics, and nothing is stored to count with. So a visitor who studies in one browser and confirms their email in another counts as `false`.
+
+### Counting a sign-up once
+
+`signup_completed` is sent from two places, and a new account passes exactly one of them:
+
+- **The sign-up form,** where account emails are off (local development), as the account's session opens.
+- **`/email-confirmed`,** where they are on: at the first sign-in after the confirmation link, and where Google sends a new account back. "New" there means signed in with no course yet, the same test that adds the first course (#198).
+
+Until #388 a password sign-in loaded `/email-confirmed` twice: the app went there, and Better Auth's client also loaded the sign-in's `callbackURL`. The first load could be cut short after it had sent the event and before the course was added, so the second sent it again. The client's redirect is off now (`disableDefaultFetchPlugins` in `apps/web/src/lib/auth.ts`), and the app alone moves the learner on. A sign-in from anywhere else no longer loads `/email-confirmed` at all.
+
+What this can't tell, because nothing is stored to tell it with (privacy rule 1):
+
+- An account that removed every course, and signs in again from the "Sign in" button of `/email-confirmed`, is counted a second time.
+- A learner who confirms their email, closes that page and opens `/signin` by hand is not counted. Their course is still added, by their first review (#174).
+- A load of `/email-confirmed` that a learner cuts short themselves, by a reload at the wrong moment, can still count twice.
+
+**Rejected:** a "counted" mark in the browser's storage (it is an analytics entry on the device, which rule 1 forbids), and sending the account's id so PostHog could remove repeats (rule 2).
 
 ### Campaign links
 
@@ -72,6 +93,37 @@ Every link we share carries UTM tags, so each channel shows up by name.
 - One PostHog dashboard, "LingoBlack marketing": visitors by channel, top landing pages, the funnel from landing page to `session_completed`, and sign-ups per week.
 - Reviewed weekly. Events show in PostHog's live view within about 30 seconds. PostHog doesn't publish an ingestion delay.
 - The funnel only connects steps made on the same day. PostHog counts cookieless visitors with a server hash that uses a daily salt, so a visitor is only stable within one calendar day (see Open questions).
+
+### The first words: five numbers
+
+How we learn whether studying before sign-up helps (#388, decided in [research/study-before-signup.md](./research/study-before-signup.md), part 7). They are read as counts, beside five watched first visits. There is no A/B test, and no clean "before": the first words go on together with open sign-up.
+
+| Number | The one place to read it |
+| --- | --- |
+| Visitors who open a course page | PostHog: `$pageview` where `$pathname` matches `^/courses/[^/]+$`. It was already sent, so nothing new counts it |
+| Start the first words | PostHog: `session_started` where `studied_as` is `visitor` |
+| Finish them | PostHog: `session_completed` where `studied_as` is `visitor` |
+| Make an account | PostHog: `signup_completed` where `after_first_words` is `true`. Without that filter, every sign-up |
+| Come back the next day | LingoBlack's database: `bun run --cwd apps/api db:new-accounts --target production` |
+
+**Owner step: the funnel.** On the "LingoBlack marketing" dashboard in PostHog, add one funnel insight with the first four rows as its steps, in that order. Count unique users, keep the steps in sequential order, and set the conversion window to 1 day. A longer window shows nothing more, since a visitor is a new person to PostHog each day. Someone who studies tonight and signs up tomorrow counts as two people who each stopped.
+
+The first step counts every course page view, a learner's included. The later steps are visitors only, so read the drop from step 1 to step 2 with that in mind.
+
+**The fifth number** comes from the database, because PostHog can't follow anyone to the next day. `db:new-accounts` only reads, and prints three counts and no learner:
+
+```
+Accounts made in the last 30 day(s), in production:
+
+New accounts: 12
+Studied at least once: 9
+Came back the next day: 3 of 8 (38%)
+```
+
+- **A new account** was made in the last 30 days (`--days <n>` changes that, 1 to 365), and either confirmed its email or studied. One that never got in is not a sign-up, as for `signup_completed`.
+- **Studied at least once** counts an account with any review. A visitor's first words, saved to the account, count.
+- **Came back the next day** is an account that studied 12 to 48 hours after it was made, out of the accounts made 48 or more hours ago. It starts at 12 hours so that a second sitting on the first evening is not a return, and a session the next morning is. The database knows no time zone for a learner, so "the next day" can't be a calendar day.
+- It reads `study_quarter_hours`, never the review log row by row, and can't tell which accounts followed the first words. So it counts all new accounts. The SQL is in `apps/api/src/accounts/new-accounts.ts`, with its tests beside it.
 
 ---
 
@@ -171,6 +223,7 @@ It lives in the API, not the gate Worker, because every server route already sit
 - "How long we keep it" gains PostHog's retention: 1 year on the free plan.
 - "We do not use cookies from other companies." stays, and stays true.
 - The `updated` date changes.
+- Since #388 the "Visits" line also says we count whether a study session is started and finished, with or without an account, and whether a new account follows a course's first words.
 
 ### 6. Verify on production
 

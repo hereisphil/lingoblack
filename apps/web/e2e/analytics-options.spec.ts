@@ -1,5 +1,12 @@
-import type { Page, Request } from "@playwright/test"
-import { isOwnProject } from "../../api/src/lib/pulse-project"
+import {
+  EVENT_PATHS,
+  KEY,
+  leave,
+  OWN_EVENTS,
+  eventNames,
+  recordAnalytics,
+  sees,
+} from "./analytics"
 import { expect, test } from "./api"
 
 /**
@@ -7,159 +14,7 @@ import { expect, test } from "./api"
  * settings say. The stand-in below answers `/api/pulse/*`, so nothing reaches PostHog.
  */
 
-/** A dummy key. The build under test has none, so the SDK loads only here. */
-const KEY = "phc_browserTestOnly"
 const INVITE = "DUMMYINVITE397"
-
-/** The events in `docs/analytics.md`, "Events". */
-const OWN_EVENTS = [
-  "$pageview",
-  "$pageleave",
-  "cta_clicked",
-  "invite_link_opened",
-  "signup_completed",
-  "course_added",
-  "session_started",
-  "session_completed",
-]
-
-/** Where the SDK posts events, under `/api/pulse`. The settings below name the second. */
-const EVENT_PATHS = ["/e/", "/i/v0/e/"]
-
-/** A project with every feature the SDK can start from its settings turned on. */
-const EVERY_FEATURE_ON = {
-  token: KEY,
-  supportedCompression: ["gzip", "gzip-js"],
-  hasFeatureFlags: true,
-  captureDeadClicks: true,
-  capturePerformance: { network_timing: true, web_vitals: true },
-  autocapture_opt_out: false,
-  autocaptureExceptions: true,
-  heatmaps: true,
-  surveys: true,
-  productTours: true,
-  conversations: { enabled: true },
-  logs: { captureConsoleLogs: true },
-  elementsChainAsString: true,
-  errorTracking: { autocaptureExceptions: true, suppressionRules: [] },
-  sessionRecording: {
-    endpoint: "/s/",
-    consoleLogRecordingEnabled: true,
-    recorderVersion: "v2",
-    sampleRate: null,
-    minimumDurationMilliseconds: null,
-    networkPayloadCapture: { recordBody: true, recordHeaders: true },
-    canvasRecording: { enabled: true, fps: 4, quality: "0.4" },
-  },
-  toolbarParams: {},
-  isAuthenticated: false,
-  siteApps: [{ id: 1, url: "/api/pulse/static/site-app.js" }],
-  analytics: { endpoint: "/i/v0/e/" },
-  defaultIdentifiedOnly: false,
-}
-
-type Sent = {
-  path: string
-  url: string
-  /** The body, decoded when the SDK encoded it. */
-  body: string
-  /** Whether the proxy's own check would forward it for `KEY`. */
-  forwarded: boolean
-}
-
-function decoded(request: Request): string {
-  const raw = request.postData() ?? ""
-  if (!request.url().includes("compression=base64")) return raw
-  // A leaving page's beacon: base64, bare or as a form field.
-  const base64 = decodeURIComponent(raw.replace(/^data=/, ""))
-  return Buffer.from(base64, "base64").toString("utf8")
-}
-
-/**
- * Turns the SDK on with the dummy key, hands it the settings above the two
- * ways it accepts them, and records what it asks LingoBlack's origin for.
- */
-async function recordAnalytics(page: Page): Promise<Sent[]> {
-  const sent: Sent[] = []
-  await page.addInitScript(
-    ({ key, config }) => {
-      window.__analyticsTestKey = key
-      // The SDK drops events from a browser that says it is automated.
-      for (const [sign, value] of [
-        ["webdriver", false],
-        ["userAgentData", undefined],
-      ] as const) {
-        Object.defineProperty(Navigator.prototype, sign, { get: () => value })
-      }
-      Object.assign(window, {
-        _POSTHOG_REMOTE_CONFIG: { [key]: { config, siteApps: [] } },
-      })
-    },
-    { key: KEY, config: EVERY_FEATURE_ON }
-  )
-  // Every request the page makes, a leaving page's beacon included.
-  page.context().on("request", (request) => {
-    const url = new URL(request.url())
-    if (!url.pathname.startsWith("/api/pulse")) return
-    const path = url.pathname.replace(/^\/api\/pulse/, "")
-    const raw = request.postDataBuffer()
-    sent.push({
-      path,
-      url: request.url(),
-      body: decoded(request),
-      forwarded: isOwnProject(
-        path + url.search,
-        raw === null ? null : new Uint8Array(raw).buffer,
-        KEY
-      ),
-    })
-  })
-  await page.context().route(
-    (url) => url.pathname.startsWith("/api/pulse/"),
-    (route) => {
-      const { pathname } = new URL(route.request().url())
-      if (pathname.endsWith("/config")) {
-        return route.fulfill({ json: EVERY_FEATURE_ON })
-      }
-      if (pathname.includes("/static/") || pathname.endsWith(".js")) {
-        // Would show that a script from PostHog ran on the page.
-        return route.fulfill({
-          contentType: "text/javascript",
-          body: "window.__extraScriptRan = true",
-        })
-      }
-      if (/\/(flags|decide)\/?$/.test(pathname)) {
-        return route.fulfill({
-          json: { featureFlags: {}, ...EVERY_FEATURE_ON },
-        })
-      }
-      return route.fulfill({ json: { status: 1 } })
-    }
-  )
-  return sent
-}
-
-function eventNames(sent: Sent[]): string[] {
-  return sent.flatMap(({ body }) =>
-    [...body.matchAll(/"event":"([^"]+)"/g)].map((match) => match[1] ?? "")
-  )
-}
-
-/** Waits for an event. The SDK sends in batches, a few seconds apart. */
-async function sees(sent: Sent[], event: string): Promise<void> {
-  await expect
-    .poll(() => eventNames(sent), { timeout: 15_000 })
-    .toContain(event)
-}
-
-/**
- * A page being left: the SDK sends what it still holds by `sendBeacon`. Playwright
- * reports no request from an unloading page, so the page is told it is leaving and stays.
- */
-async function leave(page: Page, sent: Sent[]): Promise<void> {
-  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")))
-  await sees(sent, "$pageleave")
-}
 
 test.use({ api: { signedOut: true } })
 test.skip(

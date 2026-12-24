@@ -18,6 +18,7 @@
     "db:create-invites": "bun src/scripts/create-invites.ts",
     "db:invites": "bun src/scripts/invites.ts",
     "db:invite-batches": "bun src/scripts/invite-batches.ts",
+    "db:new-accounts": "bun src/scripts/new-accounts.ts",
     "db:feedback": "bun src/scripts/feedback.ts",
     "db:account": "bun src/scripts/account.ts",
     "db:order-export": "bun src/scripts/order-export.ts",

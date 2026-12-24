@@ -152,6 +152,8 @@ Decided 2026-12-23: no. It stays off until sign-up opens. A waitlist and an invi
 | Make an account | PostHog `signup_completed` | The event exists. It needs a property that says it followed the first words |
 | Come back the next day | The review log in D1 | Yes, by query |
 
+Built in #388: the properties are `studied_as` and `after_first_words`, and the query is `db:new-accounts`. Where each number is read is in [analytics.md](../analytics.md#the-first-words-five-numbers).
+
 PostHog connects steps only within one day, because the cookieless visitor id changes daily ([analytics.md](../analytics.md#reading-the-data)). Someone who studies tonight and signs up tomorrow counts as two people. Coming back is counted only for people with an account.
 
 **Is an A/B test honest at our traffic? No.**

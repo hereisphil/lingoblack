@@ -535,7 +535,7 @@ async function stubApi(
     const bea = body.email === otherLearner.email
     if (bea) current = otherLearner
     else if (current.id === otherLearner.id) current = learner
-    // Better Auth answers with where to go, and its client loads that page (#387).
+    // Better Auth answers with where to go. Its client would load that page, so the app turns that off (#388).
     return route.fulfill({
       json: {
         ...signedIn.json,
