@@ -15,3 +15,8 @@ interface ImportMetaEnv {
     byCourse: Record<string, { words: number; stories: number }>
   }
 }
+
+interface Window {
+  /** A dummy project key from a browser test. Read only where `PREVIEWS` is on (`lib/analytics.ts`). */
+  __analyticsTestKey?: string
+}

@@ -307,13 +307,17 @@ export const settingsQuery = queryOptions({
   staleTime: Infinity,
 })
 
-/** `PUT /api/settings`: saves both settings and answers what was saved. */
+/**
+ * `PUT /api/settings`: saves every setting and answers what was saved. Names the
+ * learner the page showed them for, so another account's are never saved over (#396).
+ */
 export function saveSettings(
-  settings: LearnerSettings
+  settings: LearnerSettings,
+  learnerId: string | undefined
 ): Promise<LearnerSettings> {
   return apiRequest("/api/settings", learnerSettingsSchema, {
     method: "PUT",
-    body: JSON.stringify(settings),
+    body: JSON.stringify({ ...settings, learnerId }),
   })
 }
 
@@ -339,15 +343,16 @@ export function courseSettingsQuery(
   })
 }
 
-/** `PUT /api/courses/:courseId/settings`: saves all three and answers what was saved. */
+/** `PUT /api/courses/:courseId/settings`: saves all three and answers what was saved. Names the learner, as `saveSettings` does. */
 export function saveCourseSettings(
   courseId: string,
-  settings: CourseSettings
+  settings: CourseSettings,
+  learnerId: string | undefined
 ): Promise<CourseSettings> {
   return apiRequest(
     `/api/courses/${encodeURIComponent(courseId)}/settings`,
     courseSettingsSchema,
-    { method: "PUT", body: JSON.stringify(settings) }
+    { method: "PUT", body: JSON.stringify({ ...settings, learnerId }) }
   )
 }
 

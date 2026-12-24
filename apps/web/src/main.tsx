@@ -10,7 +10,7 @@ import { startAnalytics } from "@/lib/analytics"
 import { keepInviteFromUrl } from "@/lib/invite"
 import { createQueryClient, sessionQuery } from "@/lib/queries"
 import { FIRST_RESPONSE_ATTRIBUTE } from "@/lib/seo"
-import { endSession } from "@/lib/session"
+import { endSession, followLearner } from "@/lib/session"
 import { routeTree } from "@/routeTree.gen"
 
 // One cache for every API call (src/lib/queries.ts). A session that ends
@@ -34,6 +34,12 @@ const router = createRouter({
   // whether that needs the network.
   defaultPreloadStaleTime: 0,
   scrollRestoration: true,
+})
+
+// Another tab signed someone else in, or signed out: the pages here load
+// again for whoever it is now, and the guards send a signed-out tab to /signin (#396).
+followLearner(queryClient, () => {
+  void router.invalidate()
 })
 
 declare module "@tanstack/react-router" {

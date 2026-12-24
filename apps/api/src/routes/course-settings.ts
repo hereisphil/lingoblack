@@ -52,10 +52,14 @@ courseSettingsRoutes.put(
     const db = database(c.env.DB)
     const userId = viewerId(c)
     const { courseId } = c.req.valid("param")
+    const { learnerId, ...settings } = c.req.valid("json")
+    // Chosen on a page that showed someone else's settings, as in `PUT /api/settings`.
+    if (learnerId !== undefined && learnerId !== userId) {
+      return errorResponse(c, "UNAUTHORIZED")
+    }
     if ((await findStudyableCourse(db, userId, courseId)) === null) {
       return errorResponse(c, "NOT_FOUND")
     }
-    const settings = c.req.valid("json")
     await saveCourseSettings(db, userId, courseId, settings, new Date())
     const body: CourseSettings = settings
     return c.json(body)

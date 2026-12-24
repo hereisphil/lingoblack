@@ -32,7 +32,7 @@ Then, from the repository root:
 bun run dev
 ```
 
-**Signing up locally:** after the form, the page says "Check your inbox", but nothing is sent. `wrangler dev` prints the path of a text file with the confirmation link in it. Open it while the server runs: stopping the server deletes it. See "Account emails".
+**Signing up locally:** after the form, the page says "Check your inbox", but nothing is sent. `wrangler dev` prints the path of a text file with the confirmation link in it. Open it while the server runs: stopping the server deletes it. The link confirms the email and signs nobody in, so sign in afterwards. See "Account emails".
 
 Turbo starts both apps:
 
@@ -92,7 +92,7 @@ It answers `{"status":"ok"}`. A `502` from that address means Vite is up but the
 | `PUT /api/settings`                        | Saves the viewer's Learning Settings and answers them (#249)                             | `@workspace/schemas/api/settings`                 |
 | `GET /api/courses/:courseId/settings`      | What the viewer changed for one course, `null` for each setting they didn't (#315)       | `@workspace/schemas/api/course-settings`          |
 | `PUT /api/courses/:courseId/settings`      | Saves the viewer's settings for one course and answers them (#315)                       | `@workspace/schemas/api/course-settings`          |
-| `/api/pulse/*`                             | Forwards anonymous analytics to PostHog, without cookies (#211). No session, no database. A body is at most 1 MB (#395) | None: PostHog's own format. See [`docs/analytics.md`](../../docs/analytics.md) |
+| `/api/pulse/*`                             | Forwards anonymous analytics events to PostHog, on production only, with a short list of headers, and for LingoBlack's own project once its key is set (#211, #397). No session, no database. A body is at most 1 MB (#395) | None: PostHog's own format. See [`docs/analytics.md`](../../docs/analytics.md) |
 | `GET`, `POST /api/auth/*`                  | Sign-up, sign-in, the session and sign out, by Better Auth                               | `@workspace/schemas/auth/sign-up`, `auth/sign-in` |
 
 `/api/health` is a liveness check: the Worker is up and routing. It does not touch the database.
@@ -369,22 +369,19 @@ It answers `201` with the note's id: `{ "id": "…" }`. The **Send feedback** di
 - **Stamped by the server's clock**, like reviews.
 - **5 a day and 20 in 30 days per learner** (`FEEDBACK_CAPS`), and 5 a minute (`FEEDBACK_LIMITS`). Past any, `429 RATE_LIMITED` with `Retry-After`.
 - A body the schema refuses answers `INVALID_REQUEST` and saves nothing.
+- **`message` and `page` are saved as plain text** (#399): a line end becomes a line feed, and every other control character is removed, except tab (`plainText` in `@workspace/schemas/api/feedback`). A message with nothing left is refused like an empty one.
 
 #### Reading feedback
 
-Nothing in the app shows the notes. Read the newest 50 with `wrangler`, from `apps/api`:
+Nothing in the app shows the notes. Read the newest 50 from `apps/api`:
 
 ```bash
-bun run wrangler d1 execute lingoblack-production --env production --remote --command "
-  SELECT datetime(f.created_at / 1000, 'unixepoch') AS sent_utc,
-         u.email, f.mood, f.page, f.course_id, c.term AS word, f.message
-  FROM feedback f
-  JOIN users u ON u.id = f.user_id
-  LEFT JOIN cards c ON c.id = f.card_id
-  ORDER BY f.created_at DESC LIMIT 50"
+bun run db:feedback --target production
 ```
 
-For staging, use `lingoblack-staging --env staging`. For your local database, `lingoblack --local`. To see only what came in since you last looked, add `WHERE f.created_at > unixepoch('2026-12-03') * 1000` before `ORDER BY`, with the date you last read them. **Read them at least every 30 days:** the daily cleanup deletes a note 30 days after it was sent. `word` is empty when the note came from outside a session, or when its card no longer exists: `course_id` and the page still say where it was sent.
+`--target` is `local` (the default), `staging` or `production`. `--since 2026-12-03` shows only what came in on or after that day, and `--limit` takes up to 500. **Read them at least every 30 days:** the daily cleanup deletes a note 30 days after it was sent. The word is left out when the note came from outside a session, or when its card no longer exists: the course and the page still say where it was sent.
+
+The script prints every field as plain text and starts each line of a message with `|` (`feedbackReport` in `src/owner/feedback-admin.ts`), so use it and not a query of your own. Notes saved before `message` and `page` were kept to plain text were cleaned once, by migration `0030`.
 
 ### `GET` and `PUT /api/settings`
 
@@ -411,6 +408,7 @@ The viewer's Learning Settings (#249, #134, #133). `GET` answers them, or `DEFAU
 - Migration 0023 added the three grading settings, with the defaults every learner had before.
 - **`strictSpelling`** lists the languages the learner spells strictly in (#147), as language subtags (`es`, never `es-419`), each once, 20 at most. Strict spelling holds a word typed in that language to how it is written, accents, capitals and punctuation included (`packages/core/README.md`, "Strict spelling"). It is per language, so a polyglot can be strict in Spanish and forgiving in Korean, and it is never worked out from `uiLocale`. Migration 0026 added it, empty for every learner: a JSON array, whose entries triggers check.
 - **Signed in only**, and the learner is the session's. A body with another value, a setting left out, or any other key answers `INVALID_REQUEST` and saves nothing. A page still open from an older version sends fewer settings, so its next change is refused until it reloads, rather than resetting the settings it doesn't know.
+- **Only for the learner the page showed.** `PUT` also takes `learnerId`, optional: who was signed in as the setting was chosen. When it isn't the session's learner, as in a tab left open across a sign-out and a new sign-in, the route answers `UNAUTHORIZED` and saves nothing, as `POST /api/reviews` does (#396). The answer never carries it.
 - `PUT` allows 30 a minute per learner and 600 per address (`SETTINGS_LIMITS`). `GET` shares `limitReads` with the other reads.
 - A course can change three of them for itself: see the next section.
 
@@ -427,6 +425,7 @@ What the viewer changed for one course (#315). Each setting is `null` until they
 - **`autoPlay`** is the app's alone: a session starts its sound from it. The study page reads both settings before its first card.
 
 - `PUT` takes all three, `null` included, and answers what it saved. With all three `null` the row is deleted, so table `course_settings` holds only courses that differ. A course the viewer can't study (a draft they never added, or none at all) answers `NOT_FOUND`.
+- `PUT` also takes `learnerId`, optional, and answers `UNAUTHORIZED` when it isn't the session's learner, as `PUT /api/settings` does (#396).
 - `PUT` allows 30 a minute per learner and 600 per address (`COURSE_SETTINGS_LIMITS`). `GET` shares `limitReads`.
 
 ### `/api/auth/*`: sign-in (#108)
@@ -446,7 +445,7 @@ Passkeys (#107, "Passkeys" below) add six: `GET /api/auth/passkey/generate-authe
 
 Where Google's keys are set (#107, "Google sign-in" below), four more answer: `POST /api/auth/sign-in/social` (the trip to Google), `GET /api/auth/callback/google` (the way back), `POST /api/auth/link-social` (connect Google from the profile) and `GET /api/auth/list-accounts` (which ways a learner signs in).
 
-With account emails on (#175, "Account emails" below), five more answer: `POST /api/auth/send-verification-email`, `GET /api/auth/verify-email` (the confirmation link), `POST /api/auth/request-password-reset`, `GET /api/auth/reset-password/:token` (the reset link, which opens the web app's `/reset-password`) and `POST /api/auth/reset-password`.
+With account emails on (#175, "Account emails" below), five more answer: `POST /api/auth/send-verification-email`, `GET /api/auth/verify-email` (the confirmation link), `POST /api/auth/request-password-reset`, `GET /api/auth/reset-password/:token` (the reset link, which opens the web app's `/reset-password`) and `POST /api/auth/reset-password`. The confirmation link opens no session, and a reset link always lands on `/reset-password`, whatever `redirectTo` the request sent (#393).
 
 The web app calls these through Better Auth's client, not by hand.
 
@@ -489,7 +488,9 @@ Locally `BETTER_AUTH_URL` is the web app's `http://localhost:5173`, not this Wor
 `ACCOUNT_EMAILS` in [`wrangler.jsonc`](./wrangler.jsonc) turns on email confirmation, password reset and the welcome email: `on` locally and on staging, `off` on production until Workers Paid. Why, and what each email does: `docs/security.md`, "Account emails".
 
 - **Locally nothing is sent.** `wrangler dev` prints each email's subject and saves its text and HTML under `.wrangler/tmp/email/`. Open the text file for the link. It points at `BETTER_AUTH_URL`, so it opens the web app on port 5173. The files are gone once `wrangler dev` stops.
-- **Mail goes through the `EMAIL` binding** (Cloudflare Email Service). The welcome email is from `phil@lingoblack.com`, the other three are from `no-reply@lingoblack.com`, and a reply to any of them goes to `phil@lingoblack.com` (#364). The binding allows no other sender. [`src/email/send.ts`](./src/email/send.ts) sends after the answer, on `waitUntil`, so no answer waits for or depends on a send. A failure is logged by its code, never the address.
+- **Mail goes through the `EMAIL` binding** (Cloudflare Email Service). The welcome email is from `phil@lingoblack.com`, the other four are from `no-reply@lingoblack.com`, and a reply to any of them goes to `phil@lingoblack.com` (#364). The binding allows no other sender. [`src/email/send.ts`](./src/email/send.ts) sends after the answer, on `waitUntil`, so no answer waits for or depends on a send. A failure is logged by its code, never the address.
+- **Five emails.** `verify` (the plain confirmation link, sent once by the sign-up that made the account), `choosePassword` (every later link to an account that isn't confirmed: its opener sets the password, which confirms the email), `reset`, `existingAccount` and `welcome`. `choosePassword` and `reset` are both reset tokens in `verifications`, and using one deletes the learner's others (#393).
+- **Counts.** One inbox gets 5 an hour of each kind (the two that confirm share a count). The whole site sends 100 a day, 60 of them at most for resets and notices (`src/email/send.ts`). An email past a count is dropped, and the answer doesn't change. An email that never went out gives its counts back (`giveBack`). Past the site's count the log line is `account email dropped` with `SITE_LIMIT`, at error level.
 - **The copy** is in [`src/email/messages.ts`](./src/email/messages.ts), by locale, and [`src/email/render.ts`](./src/email/render.ts) turns it into text and HTML.
 - **Tests** never send: `startTestApi` swaps in a stand-in, with `api.emails` to read what went out, `api.settle()` to wait for it, and `api.failSends(code)` to fail like Email Service. `api.env` has account emails off, as production does; spread it with `ACCOUNT_EMAILS: "on"` to test them (`src/lib/account-emails.test.ts`).
 
@@ -499,6 +500,7 @@ Off until Google's keys are set. Why each setting is what it is: `docs/security.
 
 - **Sign-in never makes an account.** `/signin`'s "Continue with Google" finds an account by Google's ID, or joins one whose email Google and LingoBlack have both verified. Otherwise it lands back on `/signin` with `?error=signup_disabled` or `account_not_linked`.
 - **A trip to Google has 5 minutes**, Better Auth's limit for its state cookie. A slower one lands back with `?error=state_mismatch`: "That took too long at Google. Try again."
+- **Sign-up needs an address Google has verified** (#393). Otherwise it lands back on `/signup` with `?error=GOOGLE_EMAIL_UNVERIFIED`, and no account is made.
 - **Sign-up needs the invite and the Terms**, as email sign-up does. `/signup`'s "Sign up with Google" sends both with `requestSignUp`. `hooks.before` checks them before the trip, and the callback claims the invite. The code never leaves the request: its hash rides in the OAuth state's `serverContext`.
 - **Nothing of Google's is kept** but the account's ID, in `accounts.account_id`. Tokens are stripped before the row is written, and the picture's link is dropped.
 - **A learner whose email isn't verified here** (production, until account emails are on) connects Google from their profile, signed in, with `/link-social`. Google's email must match theirs.
@@ -538,7 +540,7 @@ Only people Phil invites can make an account during the beta. Each invite is a c
 - **When a code is used up** depends on whether anyone confirms an email. With account emails on, an email sign-up only spends a try, and the code is used up when the email is confirmed (next point). With them off, as on production today, and for Google always, it is used up at sign-up (the point after).
 - **With account emails on: three tries, until an email is confirmed** (#363). Someone who mistyped their address signs up again with the same code.
   - `hooks.before` calls `spendInviteTry` before anything looks the address up: one batch, which D1 runs as a transaction, adds 1 to `invites.tries` and deletes the unconfirmed account an earlier try made, so its link stops working. A code with 3 tries (`INVITE_TRIES`) starts no more sign-ups, and its last account can still confirm.
-  - The new account keeps the code's hash in `users.pending_invite`. Opening the emailed link runs `confirmInvite` first: it claims the code for that account, clears `pending_invite` and deletes any other account waiting on the code. When two race, the first to confirm wins and the other link answers `INVALID_TOKEN`. So does a link whose code was revoked.
+  - The new account keeps the code's hash in `users.pending_invite`. Opening the emailed link, or choosing a password through one (#393), runs `confirmInvite` first: it claims the code for that account, clears `pending_invite` and deletes any other account waiting on the code. When two race, the first to confirm wins and the other link answers `INVALID_TOKEN`. So does a link whose code was revoked.
   - A refused sign-up (a breached password, say) gives its try back with `returnInviteTry`. A body Better Auth can't parse skips `hooks.after`, so it costs one.
   - Only an account with `pending_invite` set, an unconfirmed email, a finished sign-up, no session and no course is ever deleted (`neverConfirmed` in `src/lib/invites.ts`). A learner's account never matches. `pending_invite` is `null` on every account made before migration `0028`, with emails off or with Google.
   - An address still waiting on a code that was revoked or used by someone else is freed at its next sign-up.
@@ -662,7 +664,7 @@ src/db/schema.ts ──(bun run db:generate)──► drizzle/migrations/*.sql �
 | `sessions`            | signed-in browser                   | Better Auth's `session`. `token` is what the cookie carries; sign out deletes the row                                                                                                                                      |
 | `accounts`            | way a learner signs in              | Better Auth's `account`. For email sign-in, `provider_id` is `credential` and `password` is a scrypt hash. For Google, only Google's account ID: no tokens (#107). One row per provider account                            |
 | `passkeys`            | passkey a learner added             | Better Auth's `passkey` (#107): the public key, its counter, and which password manager made it, when its AAGUID says                                                                                                      |
-| `verifications`       | short-lived token                   | Better Auth's `verification`, for things like a password reset                                                                                                                                                             |
+| `verifications`       | short-lived token                   | Better Auth's `verification`: reset tokens, and a mark for #393                                                                                                                                                          |
 | `rate_limits`         | client address and path             | Better Auth's `rateLimit`: how many tries, and when the last one was (#169). Better Auth deletes rows older than its own longest window                                                                                    |
 | `request_counts`      | route and learner or address        | LingoBlack's own limits, per address or per learner, and the daily review budget (#182). Apart from `rate_limits` so Better Auth's pruning can't reset them (#185)                                                         |
 | `invites`             | beta invite code                    | Only the code's SHA-256 hash, when it was made, when and by whom it was claimed or revoked (#191), `tries`, the sign-ups that waited on an email (#363), and `batch`, the channel it was handed out in (#213). See "Invite codes"                                                                                                  |
@@ -874,6 +876,7 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `src/routes/course-settings.ts` | `GET` and `PUT /api/courses/:courseId/settings` (#315).                                                                                     |
 | `src/routes/feedback.ts`       | `POST /api/feedback`.                                                                                                                        |
 | `src/routes/pulse.ts`          | `/api/pulse/*`: the first-party proxy to PostHog (#211).                                                                                     |
+| `src/lib/pulse-project.ts`     | `isOwnProject`: whether a body's events are all for the project in the secret `POSTHOG_PROJECT_KEY` (#397).                                             |
 | `src/lib/errors.ts`            | `errorResponse`, plus the app-wide not-found and error handlers.                                                                             |
 | `src/lib/validate.ts`          | `validate`: checks a body or query string against a schema.                                                                                  |
 | `src/lib/viewer.ts`            | `requireViewer`, which needs a session, and `viewerId`, who is asking.                                                                       |
@@ -894,8 +897,11 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `src/import/order-export.ts`   | Reorders a D1 export so it loads into an empty database.                                                                                     |
 | `src/import/ended-since.ts`    | After a restore, the SQL that ends again what was ended since the backup.                                                                    |
 | `src/invites/invite-admin.ts`  | The SQL and the reports behind the three invite scripts.                                                                                        |
+| `src/owner/feedback-admin.ts`, `src/owner/account-admin.ts` | The SQL and the printed lines behind `db:feedback` and `db:account` (#399).                                        |
+| `src/owner/sql-text.ts`        | Text as a SQL value made only of hex digits, for scripts that can't bind values.                                                             |
 | `src/scripts/d1.ts`            | What the `db:*` scripts share: which database, and how to reach it.                                                                          |
 | `src/scripts/create-invites.ts`, `src/scripts/invites.ts`, `src/scripts/invite-batches.ts` | `bun run db:create-invites`, `bun run db:invites` and `bun run db:invite-batches`.                                                             |
+| `src/scripts/feedback.ts`, `src/scripts/account.ts` | `bun run db:feedback`: the newest notes. `bun run db:account`: shows one learner's account, or deletes it by id.         |
 | `src/scripts/order-export.ts`  | `bun run db:order-export`.                                                                                                                   |
 | `src/scripts/ended-since.ts`   | `bun run db:ended-since`.                                                                                                                    |
 | `src/scripts/import-course.ts` | `bun run db:import-course`: checks, confirms and imports a course file through Wrangler.                                                     |
