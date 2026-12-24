@@ -100,7 +100,7 @@ Open the link it prints, sign up and study a word. With emails off there is noth
 
 ## Deploying from GitHub Actions
 
-`staging.yml` and `production.yml` run the same three steps as section 4 on a push to `stage` and `main`. In a fork they need:
+`staging.yml` and `production.yml` do the same work as section 4 on a push to `stage` and `main`, split in two jobs: one builds the web app with no secret, and one holds the token and runs the three Wrangler commands on the files the first handed over ([security.md](./security.md)). In a fork they need:
 
 | Where | Name | What |
 | --- | --- | --- |

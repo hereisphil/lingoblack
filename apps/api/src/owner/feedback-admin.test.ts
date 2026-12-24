@@ -12,7 +12,7 @@ import {
 
 /** The SQL `db:feedback` sends and what it prints, on the real migrations. */
 
-const CLEANING = "0029_plain_text_feedback.sql"
+const CLEANING = "0030_plain_text_feedback.sql"
 
 const addLearners = `
   INSERT INTO users (id, name, email) VALUES

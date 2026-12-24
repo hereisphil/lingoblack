@@ -4,6 +4,7 @@ import { cardSchema } from "../content/card"
 import { courseSchema } from "../content/course"
 import { idSchema } from "../content/id"
 import { mnemonicSchema } from "../content/mnemonic"
+import { studyCardSchema } from "./study"
 
 /** How many words `GET /api/catalog/:courseId` shows as a sample. */
 export const SAMPLE_WORD_COUNT = 5
@@ -42,17 +43,21 @@ export const catalogParamsSchema = z.object({
 export type CatalogParams = z.infer<typeof catalogParamsSchema>
 
 /**
- * A word's most upvoted story as text, without its author, votes or picture.
- * The course page shows one under each sample word (#212).
+ * A word's most upvoted story, without its author or votes: its text, and its picture when it has
+ * one. The course page shows the text under each sample word (#212).
  */
 export const sampleMnemonicSchema = mnemonicSchema.pick({
   contentLocale: true,
   story: true,
+  image: true,
 })
 
 export type SampleMnemonic = z.infer<typeof sampleMnemonicSchema>
 
-/** A word as the overview previews it: the word, its meanings and its top story. */
+/**
+ * One of a course's first words, for anyone: a `Card` with one story and no progress. The overview
+ * previews it, and it is all a learn session needs to teach the word to a visitor (#385).
+ */
 export const sampleWordSchema = cardSchema
   .pick({
     cardId: true,
@@ -61,21 +66,26 @@ export const sampleWordSchema = cardSchema
     gender: true,
     answers: true,
     phonetic: true,
+    example: true,
+    meaningImage: true,
+    ignoreCase: true,
   })
   .extend({
     /** `null` while the word has no story. */
     mnemonic: sampleMnemonicSchema.nullable(),
+    /** As on a study card: the course's other words with this word's first meaning (#247). */
+    sameMeaning: studyCardSchema.shape.sameMeaning,
   })
 
 export type SampleWord = z.infer<typeof sampleWordSchema>
 
 /**
- * The first sample word's story, with the word it belongs to. Sign-up shows
+ * The first sample word's story as text, with the word it belongs to. Sign-up shows
  * it beside the form (#293).
  */
-export const sampleStorySchema = sampleMnemonicSchema.extend({
-  cardId: idSchema,
-})
+export const sampleStorySchema = sampleMnemonicSchema
+  .omit({ image: true })
+  .extend({ cardId: idSchema })
 
 export type SampleStory = z.infer<typeof sampleStorySchema>
 

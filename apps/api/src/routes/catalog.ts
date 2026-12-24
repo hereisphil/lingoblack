@@ -1,14 +1,16 @@
+import { sameMeaningTerms } from "@workspace/core/answer/same-meaning"
 import {
   catalogParamsSchema,
   SAMPLE_WORD_COUNT,
   type CatalogCourseDetail,
   type CatalogResponse,
 } from "@workspace/schemas/api/catalog"
+import { CARD_TEXT_LIMITS } from "@workspace/schemas/content/card"
 import { Hono } from "hono"
 
 import { database } from "../db/client"
 import {
-  cardCount,
+  cardMeaningsInOrder,
   findPublishedCourse,
   firstWords,
   listPublishedCourses,
@@ -37,20 +39,18 @@ export const CATALOG_LIMIT = { windowSeconds: 60, max: 300 }
 catalogRoutes.use(limitAddress("catalog", CATALOG_LIMIT))
 catalogRoutes.use(optionalViewer)
 
-/** What the catalog shows of a course, whichever route sends it. */
+/**
+ * What the catalog shows of a course, whichever route sends it. `follows` is
+ * sent only while the course it names is published, so a draft's id stays unsaid.
+ */
 function listed(
   course: PublishedCourse,
   wordCount: number,
-  added: boolean
+  added: boolean,
+  followsPublished: boolean
 ): CatalogResponse["courses"][number] {
-  const {
-    courseId,
-    title,
-    learningLanguage,
-    answerLanguage,
-    description,
-    follows,
-  } = course
+  const { courseId, title, learningLanguage, answerLanguage, description } =
+    course
   return {
     courseId,
     title,
@@ -59,7 +59,7 @@ function listed(
     description,
     wordCount,
     added,
-    follows,
+    follows: followsPublished ? course.follows : null,
   }
 }
 
@@ -74,12 +74,14 @@ catalogRoutes.get("/", async (c) => {
     learner === null ? new Set<string>() : addedCourseIds(db, learner),
   ])
 
+  const published = new Set(courses.map((course) => course.courseId))
   const body: CatalogResponse = {
     courses: courses.map((course) =>
       listed(
         course,
         wordCounts.get(course.courseId) ?? 0,
-        added.has(course.courseId)
+        added.has(course.courseId),
+        course.follows !== null && published.has(course.follows)
       )
     ),
   }
@@ -98,20 +100,34 @@ catalogRoutes.get(
     if (course === null) return errorResponse(c, "NOT_FOUND")
 
     const learner = optionalViewerId(c)
-    const [wordCount, sampleWords, added] = await Promise.all([
-      cardCount(db, courseId),
+    const [meanings, words, added, followed] = await Promise.all([
+      // Every word's meanings: they count the words, and say which share a meaning.
+      cardMeaningsInOrder(db, courseId),
       firstWords(db, courseId, SAMPLE_WORD_COUNT),
       learner === null ? false : hasAdded(db, learner, courseId),
+      course.follows === null ? null : findPublishedCourse(db, course.follows),
     ])
-    // Sign-up shows the first word's story beside the form (#293).
+    // What a study card carries, so a visitor's first round checks answers the same way (#385).
+    const sameMeaning = sameMeaningTerms(meanings)
+    const sampleWords = words.map((word) => {
+      const others = sameMeaning.get(word.cardId) ?? []
+      return others.length === 0
+        ? word
+        : { ...word, sameMeaning: others.slice(0, CARD_TEXT_LIMITS.answers) }
+    })
+    // Sign-up shows the first word's story beside the form, as text (#293).
     const firstWord = sampleWords[0]
     const firstStory =
       firstWord === undefined || firstWord.mnemonic === null
         ? null
-        : { cardId: firstWord.cardId, ...firstWord.mnemonic }
+        : {
+            cardId: firstWord.cardId,
+            contentLocale: firstWord.mnemonic.contentLocale,
+            story: firstWord.mnemonic.story,
+          }
 
     const body: CatalogCourseDetail = {
-      ...listed(course, wordCount, added),
+      ...listed(course, meanings.length, added, followed !== null),
       publishedAt: course.publishedAt.toISOString(),
       source: course.source,
       license: course.license,

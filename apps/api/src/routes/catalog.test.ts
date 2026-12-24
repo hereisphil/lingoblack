@@ -1,23 +1,42 @@
+/// <reference types="node" />
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import { defaultOutcome } from "@workspace/core/study/timing"
+import { createProgress } from "@workspace/core/srs/progress"
+import { pickExercise } from "@workspace/core/study/exercise"
 import {
+  sessionAttempt,
+  sessionReducer,
+  startLearnSession,
+  type SessionState,
+} from "@workspace/core/study/session-reducer"
+import {
+  SAMPLE_WORD_COUNT,
   catalogCourseDetailSchema,
   catalogResponseSchema,
   type CatalogCourseDetail,
   type CatalogResponse,
 } from "@workspace/schemas/api/catalog"
 import { apiErrorSchema } from "@workspace/schemas/api/error"
+import { studyCardSchema } from "@workspace/schemas/api/study"
+import { courseFileSchema } from "@workspace/schemas/content/course-file"
+import { eq } from "drizzle-orm"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 
-import { requestCounts } from "../db/schema"
+import { cards, requestCounts } from "../db/schema"
 import {
   AUTHOR_ID,
   addCourse,
   addEnrollment,
   addMnemonic,
+  addProgress,
   addUsers,
   publishCourse,
   startTestApi,
   type TestApi,
 } from "../db/test-d1"
+import { apiRoot } from "../db/test-database"
+import { importStatements } from "../import/course-import"
 import { CATALOG_LIMIT } from "./catalog"
 
 let api: TestApi
@@ -34,6 +53,9 @@ beforeEach(async () => {
   await api.reset()
   await addUsers(api.db)
 })
+
+/** A sample word as it is sent, before any schema reads it. */
+type SampleWordBody = { mnemonic: object | null }
 
 /** A request with no session: someone who has not signed in. */
 const VISITOR = null
@@ -104,6 +126,24 @@ describe("GET /api/catalog", () => {
         follows: null,
       },
     ])
+  })
+
+  it("says which course one follows only while that course is published", async () => {
+    for (const courseId of ["spanish", "french", "draft"]) {
+      await addCourse(api.db, courseId, 1)
+    }
+    await publishCourse(api.db, "spanish", { follows: "draft" })
+    await publishCourse(api.db, "french", { follows: "never-imported" })
+
+    expect((await getCatalog()).map((course) => course.follows)).toEqual([
+      null,
+      null,
+    ])
+    expect((await getOverview("spanish")).follows).toBeNull()
+
+    await publishCourse(api.db, "draft")
+
+    expect((await getOverview("spanish")).follows).toBe("draft")
   })
 
   it("marks only the courses the viewer added", async () => {
@@ -187,7 +227,7 @@ describe("GET /api/catalog/:courseId", () => {
     ])
   })
 
-  it("sends each sample word without its example, and with its most upvoted story", async () => {
+  it("sends each sample word with its example and its most upvoted story", async () => {
     await addCourse(api.db, "spanish", 2)
     await publishCourse(api.db, "spanish")
     await addMnemonic(api.db, { id: "mn-low", cardId: "spanish-1", upvotes: 1 })
@@ -209,7 +249,8 @@ describe("GET /api/catalog/:courseId", () => {
         gender: "feminine",
         answers: ["word 1"],
         phonetic: "/paˈlaβɾa/",
-        // No author, votes or picture: only the story's text.
+        example: { text: "Una palabra.", translation: "A word." },
+        // No id, author or votes: only the story's text and its picture.
         mnemonic: {
           contentLocale: "en",
           story: [
@@ -218,6 +259,7 @@ describe("GET /api/catalog/:courseId", () => {
             { kind: "plain", text: " says a " },
             { kind: "term", text: "palabra" },
           ],
+          image: { src: "/mnemonics/gato.svg", alt: "A cat at a gala." },
         },
       },
       {
@@ -226,9 +268,87 @@ describe("GET /api/catalog/:courseId", () => {
         partOfSpeech: "noun",
         answers: ["word 2"],
         phonetic: "/paˈlaβɾa/",
+        example: { text: "Una palabra.", translation: "A word." },
         mnemonic: null,
       },
     ])
+  })
+
+  it("sends a sample word's meaning picture, and whether its capitals matter (#385)", async () => {
+    await addCourse(api.db, "spanish", 2)
+    await publishCourse(api.db, "spanish")
+    await api.db
+      .update(cards)
+      .set({
+        meaningImageSrc: "/meaning-pictures/house.svg",
+        meaningImageAlt: "A house",
+        ignoreCase: true,
+      })
+      .where(eq(cards.id, "spanish-1"))
+
+    const [first, second] = (await getOverview("spanish")).sampleWords
+
+    expect(first).toMatchObject({
+      meaningImage: { src: "/meaning-pictures/house.svg", alt: "A house" },
+      ignoreCase: true,
+    })
+    expect(second).not.toHaveProperty("meaningImage")
+    expect(second).not.toHaveProperty("ignoreCase")
+  })
+
+  it("sends the other words with a sample word's meaning, from the whole course (#385)", async () => {
+    await addCourse(api.db, "spanish", 7)
+    await publishCourse(api.db, "spanish")
+    // The seventh word is past the sample, and means what the first does.
+    await api.db
+      .update(cards)
+      .set({ answers: ["word 1"] })
+      .where(eq(cards.id, "spanish-7"))
+
+    const [first, second] = (await getOverview("spanish")).sampleWords
+
+    expect(first?.sameMeaning).toEqual(["palabra 7"])
+    expect(second).not.toHaveProperty("sameMeaning")
+  })
+
+  it("sends course content only: nothing about a learner, an author or votes (#385)", async () => {
+    const [cardId] = await addCourse(api.db, "spanish", 1)
+    await publishCourse(api.db, "spanish")
+    await addEnrollment(api.db, "spanish")
+    await addMnemonic(api.db, {
+      id: "mn-top",
+      cardId: "spanish-1",
+      upvotes: 9,
+      picture: true,
+    })
+    // The viewer has studied the word: none of that is the catalog's to send.
+    await addProgress(api.db, [
+      createProgress(cardId ?? "", new Date("2026-11-02T00:00:00.000Z")),
+    ])
+
+    const res = await api.request("/api/catalog/spanish")
+    const text = await res.text()
+    const [word] = (JSON.parse(text) as { sampleWords: SampleWordBody[] })
+      .sampleWords
+
+    expect(Object.keys(word ?? {}).sort()).toEqual([
+      "answers",
+      "cardId",
+      "example",
+      "gender",
+      "mnemonic",
+      "partOfSpeech",
+      "phonetic",
+      "term",
+    ])
+    expect(Object.keys(word?.mnemonic ?? {}).sort()).toEqual([
+      "contentLocale",
+      "image",
+      "story",
+    ])
+    // The story's author, by name or by id.
+    expect(text).not.toContain("lucia_m")
+    expect(text).not.toContain(AUTHOR_ID)
   })
 
   it("sends the first word's most upvoted story, as text", async () => {
@@ -248,6 +368,7 @@ describe("GET /api/catalog/:courseId", () => {
     const body = (await res.json()) as { firstStory: unknown }
 
     // No author, votes or picture: only what sign-up shows.
+    expect(body.firstStory).not.toHaveProperty("image")
     expect(body.firstStory).toEqual({
       cardId: "spanish-1",
       contentLocale: "en",
@@ -349,4 +470,119 @@ describe("with the seeded database", () => {
       expect(overview.sampleWords).toHaveLength(Math.min(wordCount, 5))
     }
   })
+})
+
+/**
+ * A visitor studies a course's first words before signing up (#385): the overview alone, read
+ * with no session, has to carry a whole learn round.
+ */
+describe("a first round from the public answer alone (#385)", () => {
+  const coursesDir = join(apiRoot, "courses")
+  const starterCourses = readdirSync(coursesDir)
+    .filter((name) => name.endsWith(".json"))
+    .sort()
+    .map((name) =>
+      courseFileSchema.parse(
+        JSON.parse(readFileSync(join(coursesDir, name), "utf8"))
+      )
+    )
+  const now = new Date("2026-12-23T12:00:00.000Z")
+
+  // Two whole courses are imported: slow when the machine is busy.
+  const IMPORT_TIMEOUT_MS = 30_000
+
+  beforeEach(async () => {
+    for (const file of starterCourses) {
+      await api.env.DB.batch(
+        importStatements(file, { now, removeMissing: false }).map((statement) =>
+          api.env.DB.prepare(statement)
+        )
+      )
+    }
+  }, IMPORT_TIMEOUT_MS)
+
+  it("covers both starter courses", () => {
+    expect(starterCourses.map((file) => file.course.courseId)).toEqual(
+      expect.arrayContaining(["french-starter", "spanish-starter"])
+    )
+  })
+
+  it.each(starterCourses.map((file) => [file.course.courseId, file] as const))(
+    "builds %s's learn round, and every word can be met, answered and finished",
+    async (courseId, file) => {
+      const overview = await getOverview(courseId, VISITOR)
+      const languages = {
+        learning: overview.learningLanguage,
+        answer: overview.answerLanguage,
+      }
+
+      // The words a learner meets first, in the file's order.
+      const firstWords = file.cards.slice(0, SAMPLE_WORD_COUNT)
+      expect(overview.sampleWords.map((word) => word.term)).toEqual(
+        firstWords.map((card) => card.term)
+      )
+
+      // A study card as the session page holds it: the word, and progress made in the browser.
+      const studyCards = overview.sampleWords.map(({ mnemonic, ...word }) => {
+        const progress = createProgress(word.cardId, now)
+        const card = studyCardSchema
+          .omit({ mnemonics: true })
+          .parse({ ...word, progress })
+        // Every one of the first words has a story to meet it with.
+        expect(mnemonic?.story.length, word.term).toBeGreaterThan(0)
+        return {
+          ...card,
+          mnemonic,
+          exercise: pickExercise(
+            progress,
+            { audio: true, meaningPicture: card.meaningImage !== undefined },
+            () => 0
+          ),
+        }
+      })
+
+      let state: SessionState<(typeof studyCards)[number]> = startLearnSession(
+        studyCards,
+        { random: () => 0 }
+      )
+      // Meet the batch, then answer each word with its first meaning.
+      let steps = 0
+      while (state.status !== "complete") {
+        steps += 1
+        expect(steps, "the round never finished").toBeLessThan(50)
+        if (state.status === "meet") {
+          state = sessionReducer(state, { type: "NEXT" })
+        } else if (state.status === "prompt") {
+          state = sessionReducer(state, {
+            type: "SUBMIT",
+            answer: state.queue[0].answers[0],
+            elapsedMs: 3_000,
+            languages,
+          })
+        } else if (state.status === "answered") {
+          expect(state.evaluation?.verdict, state.queue[0].term).toBe("exact")
+          state = sessionReducer(state, {
+            type: "RESOLVE",
+            outcome:
+              defaultOutcome(
+                sessionAttempt(state),
+                state.elapsedMs,
+                state.queue[0].progress
+              ) ?? "got_it",
+            now,
+          })
+        } else {
+          throw new Error("A round with no pause was paused")
+        }
+      }
+
+      expect(state.finished.map((card) => card.cardId).sort()).toEqual(
+        firstWords.map((card) => card.cardId).sort()
+      )
+      expect(state.reviews).toHaveLength(firstWords.length)
+      for (const card of state.finished) {
+        expect(card.progress.state, card.term).not.toBe("new")
+      }
+    }
+  )
 })
