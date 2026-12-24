@@ -145,7 +145,7 @@ The reducer stays pure: it collects `reviews` and knows nothing about the networ
 
 That is an effect that syncs a list, not a side effect of one transition, so it does not meet the bar for `use-effect-reducer` below. A sync is idempotent: running it again sends nothing new. Install the library when a transition needs a one-shot effect, such as playing audio on reveal.
 
-Every fetch goes through `src/lib/api.ts`, which checks the answer against its contract in `@workspace/schemas` and turns a failure into an `ApiError` with the API's code. Requests that fail with a network or server error are retried three times; a 4xx is not.
+Every fetch goes through `src/lib/api.ts`, which checks the answer against its contract in `@workspace/schemas` and turns a failure into an `ApiError` with the API's code. Requests that fail with a network or server error are retried three times; a 4xx is not. An account change on the profile page (a passkey, Google, signing out the other devices) is never retried (#402): the refusal shows at once with its button beside it, and a retry would open the device's passkey prompt again. They share `authMutation` in `SignInSections.tsx`.
 
 ---
 

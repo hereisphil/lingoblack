@@ -7,6 +7,8 @@ import { GOOGLE_STAND_IN, expect, test } from "./api"
 const COURSE_PATH = "/study/spanish-core-1000?mode=learn"
 const SIGNUP = `/signup?redirect=${encodeURIComponent(COURSE_PATH)}`
 const INVITE = "7K3QM9XW2HJ5RTV8BNCF4PZ6YD"
+// Three retries would hold the message back 7 seconds (#402).
+const AT_ONCE_MS = 3000
 
 test.describe("signed out", () => {
   test.use({ api: { signedOut: true } })
@@ -101,17 +103,14 @@ test.describe("signed out", () => {
 })
 
 test.describe("the profile page", () => {
-  test.use({
-    api: {
-      passkeys: [
-        {
-          id: "pk-1",
-          name: "Google Password Manager",
-          createdAt: "2026-12-01T15:00:00.000Z",
-        },
-      ],
+  const passkeys = [
+    {
+      id: "pk-1",
+      name: "Google Password Manager",
+      createdAt: "2026-12-01T15:00:00.000Z",
     },
-  })
+  ]
+  test.use({ api: { passkeys } })
 
   test("lists the learner's passkeys, and removes one", async ({
     page,
@@ -130,6 +129,50 @@ test.describe("the profile page", () => {
     await expect(
       passkeys.getByRole("button", { name: "Add a passkey" })
     ).toBeVisible()
+  })
+
+  // A refusal shows after one request: a retry would ask the device again (#402).
+  test("says a cancelled passkey prompt wasn't used, and asks once", async ({
+    page,
+    sentAccountChanges,
+  }) => {
+    // The learner closes the device's prompt.
+    await page.addInitScript(() => {
+      navigator.credentials.create = () =>
+        Promise.reject(new DOMException("Cancelled", "NotAllowedError"))
+    })
+    await page.goto("/profile", { waitUntil: "networkidle" })
+    const passkeys = page.getByRole("region", { name: "Passkeys" })
+
+    await passkeys.getByRole("button", { name: "Add a passkey" }).click()
+
+    await expect(passkeys.getByRole("alert")).toHaveText(
+      "The passkey wasn't used. Try again, or use your password.",
+      { timeout: AT_ONCE_MS }
+    )
+    expect(sentAccountChanges).toEqual([
+      { path: "/passkey/generate-register-options", body: null },
+    ])
+  })
+
+  test.describe("when removing a passkey is refused", () => {
+    test.use({ api: { passkeys, removePasskeyRefusal: { status: 429 } } })
+
+    test("says so after one request", async ({ page, sentAccountChanges }) => {
+      await page.goto("/profile", { waitUntil: "networkidle" })
+      const passkeys = page.getByRole("region", { name: "Passkeys" })
+
+      await passkeys.getByRole("button", { name: /^Remove Google/ }).click()
+
+      await expect(passkeys.getByRole("alert")).toHaveText(
+        "Too many tries. Wait a moment, then try again.",
+        { timeout: AT_ONCE_MS }
+      )
+      await expect(passkeys.getByText("Google Password Manager")).toBeVisible()
+      expect(sentAccountChanges).toEqual([
+        { path: "/passkey/delete-passkey", body: { id: "pk-1" } },
+      ])
+    })
   })
 
   test("empties the passkey list once the password changes", async ({
@@ -170,6 +213,26 @@ test.describe("the profile page", () => {
             errorCallbackURL: "/profile",
           },
         },
+      ])
+    })
+  })
+
+  test.describe("when connecting Google is refused", () => {
+    test.use({ api: { google: true, connectGoogleRefusal: { status: 429 } } })
+
+    test("says so after one request", async ({ page, sentAccountChanges }) => {
+      await page.goto("/profile", { waitUntil: "networkidle" })
+      const google = page.getByRole("region", { name: "Google" })
+
+      await google.getByRole("button", { name: "Connect Google" }).click()
+
+      await expect(google.getByRole("alert")).toHaveText(
+        "Too many tries. Wait a moment, then try again.",
+        { timeout: AT_ONCE_MS }
+      )
+      await expect(page).toHaveURL(/\/profile$/)
+      expect(sentAccountChanges.map((change) => change.path)).toEqual([
+        "/link-social",
       ])
     })
   })
