@@ -64,6 +64,10 @@ jobs:
       - name: Write Jobs Run No Package Code
         run: bun run check:workflows
 
+      # The checker's own tests, for the deploy-job rule (#394). No dependencies either.
+      - name: Workflow Checker Tests
+        run: bun run test:workflows
+
       - name: Install Dependencies
         run: bun install --frozen-lockfile
         timeout-minutes: 3
