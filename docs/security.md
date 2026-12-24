@@ -404,6 +404,7 @@ Built 2026-12-14 with Better Auth's passkey plugin (`@better-auth/passkey`, Simp
   The cleaning is `loggable` in `apps/api/src/lib/loggable.ts`. `handleError`, `later` and Better Auth's `logger` all use it, and a new place that logs a caught error must too. Tested with real failing statements in `loggable.test.ts` and in "the logs".
 - [x] Better Auth's session rows keep an IP address (from `cf-connecting-ip`) and a user agent until the session ends or expires (7 days after the last visit). The daily cleanup deletes an expired row within a day. The Privacy Policy lists both (#170).
 - [x] Deleting an account removes sessions, accounts, progress and reviews, and keeps mnemonics with `author: null`. The tables cascade that way, and a test deletes a signed-up learner and checks each one (`apps/api/src/lib/auth.test.ts`, "deleting a learner"). There is no "Delete my account" button yet: Better Auth's `deleteUser` is off. The Privacy Policy tells a learner to email from their account's address, and the account is deleted by hand.
+- [x] **The gate's count of AI agents logs no address and no user agent** (#214). One line for a request from a listed agent, or for `/llms.txt` and `/.well-known/search` from anyone: the agent's name and kind, the path with no query string, and the status. Under `/api` only the public catalog's path is written. Tested in `apps/gate/src/agents.test.ts`. The plan is [aeo.md](./aeo.md#counting-ai-agents).
 
 ## Open issues
 
