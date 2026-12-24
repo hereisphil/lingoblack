@@ -11,6 +11,7 @@ import {
 } from "vitest"
 
 import { app } from "../app"
+import { runTogether } from "../db/client"
 import { rateLimits, sessions, users } from "../db/schema"
 import {
   TEST_ORIGIN,
@@ -96,6 +97,108 @@ async function signInTries(
   }
   return statuses
 }
+
+describe("a landing address that leaves the site", () => {
+  const off = [
+    "/.//evil.example/x",
+    "/x/..//evil.example/x",
+    "/%2e//evil.example/x",
+    "/.///evil.example/x",
+    "//evil.example/x",
+  ]
+
+  it.each(off)("is refused in a link's query: %s", async (landing) => {
+    const res = await api.request(
+      `/api/auth/verify-email?token=x&callbackURL=${encodeURIComponent(landing)}`,
+      { redirect: "manual" },
+      null,
+      { ...api.env, ACCOUNT_EMAILS: "on" } as Env
+    )
+
+    expect(res.status).toBe(403)
+    expect(res.headers.get("Location")).toBeNull()
+  })
+
+  it.each(off)("is refused in a sign-up's body: %s", async (landing) => {
+    const res = await post("/sign-up/email", {
+      ...learner,
+      callbackURL: landing,
+    })
+
+    expect(res.status).toBe(403)
+    expect(await api.db.select().from(users)).toHaveLength(0)
+  })
+
+  it("leaves a page of the app alone", async () => {
+    const res = await post("/sign-up/email", {
+      ...learner,
+      callbackURL: "/email-confirmed?next=%2Fdashboard",
+    })
+
+    expect(res.status).toBe(200)
+  })
+})
+
+describe("signing out everywhere else", () => {
+  function revokeOthers(cookie: string): Promise<Response> {
+    return post("/revoke-other-sessions", {}, { Cookie: cookie })
+  }
+
+  async function isSignedIn(cookie: string): Promise<boolean> {
+    const res = await api.request(
+      "/api/auth/get-session",
+      { headers: { Cookie: cookie } },
+      null
+    )
+    return (await res.json()) !== null
+  }
+
+  it("ends every other session of this learner, and nobody else's", async () => {
+    const here = cookiesOf(await post("/sign-up/email", learner))
+    const there = cookiesOf(await post("/sign-in/email", learner))
+    const bea = cookiesOf(
+      await post("/sign-up/email", {
+        ...learner,
+        email: "bea@example.com",
+        inviteCode: testInviteCode(2),
+      })
+    )
+
+    expect((await revokeOthers(here)).status).toBe(200)
+
+    expect(await isSignedIn(here)).toBe(true)
+    expect(await isSignedIn(there)).toBe(false)
+    expect(await isSignedIn(bea)).toBe(true)
+  })
+
+  it("has no limit on how many it ends", async () => {
+    const here = cookiesOf(await post("/sign-up/email", learner))
+    const [ana] = await api.db.select().from(users)
+    // One statement each, in one batch: D1 takes 100 bound values in a statement.
+    await runTogether(
+      api.db,
+      Array.from({ length: 130 }, (_, n) =>
+        api.db.insert(sessions).values({
+          id: `session-${String(n)}`,
+          token: `token-${String(n)}`,
+          userId: ana?.id ?? "",
+          expiresAt: new Date(now.getTime() + 60_000),
+          createdAt: now,
+          updatedAt: now,
+        })
+      )
+    )
+
+    expect((await revokeOthers(here)).status).toBe(200)
+
+    expect(await api.db.select().from(sessions)).toHaveLength(1)
+    expect(await isSignedIn(here)).toBe(true)
+  })
+
+  it("needs a session", async () => {
+    expect((await revokeOthers("")).status).toBe(401)
+  })
+})
 
 describe("rate limiting", () => {
   const fromOneAddress = { "cf-connecting-ip": "203.0.113.7" }

@@ -10,6 +10,7 @@ import {
   addPasskey,
   connectGoogle,
   deletePasskey,
+  signOutOtherDevices,
   type AuthResult,
 } from "@/lib/auth"
 import { refusalMessage } from "@/lib/auth-messages"
@@ -45,6 +46,14 @@ const messages = {
     intro: "Sign in with your Google account too. It must use {email}.",
     connect: "Connect Google",
     connecting: "Opening Google…",
+  },
+  devices: {
+    heading: "Other devices",
+    intro:
+      "Left your account open somewhere? Sign out everywhere except here. A passkey keeps working until you remove it.",
+    signOut: "Sign out everywhere else",
+    signingOut: "Signing out…",
+    signedOut: "Your other devices are signed out.",
   },
 } as const
 
@@ -263,6 +272,52 @@ export function GoogleSection({
           )}
         </>
       )}
+    </section>
+  )
+}
+
+/** Signs out every other device. The only way to, for a learner with no password. */
+export function DevicesSection({
+  className,
+}: {
+  className: string
+}): JSX.Element {
+  const signOut = useMutation({
+    mutationFn: () => orThrow(signOutOtherDevices()),
+    // A refusal shows at once. The button is right there to try again.
+    retry: false,
+  })
+
+  return (
+    <section aria-labelledby="devices-heading" className={className}>
+      <Heading id="devices-heading" level={2} size="3">
+        {messages.devices.heading}
+      </Heading>
+      <Text variant="muted" className="mt-1">
+        {messages.devices.intro}
+      </Text>
+      <Button
+        type="button"
+        variant="outline"
+        size="touch"
+        className="mt-4 self-start"
+        disabled={signOut.isPending}
+        onClick={() => {
+          signOut.mutate()
+        }}
+      >
+        {signOut.isPending
+          ? messages.devices.signingOut
+          : messages.devices.signOut}
+      </Button>
+      <p role="status" className="mt-3 text-base empty:hidden">
+        {signOut.isSuccess ? messages.devices.signedOut : ""}
+      </p>
+      {signOut.isError ? (
+        <p role="alert" className="mt-3 text-base text-destructive">
+          {refusalMessage(codeOf(signOut.error))}
+        </p>
+      ) : null}
     </section>
   )
 }

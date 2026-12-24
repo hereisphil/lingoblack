@@ -30,9 +30,14 @@ import {
 // `minimal` leaves out Kysely, which the Drizzle adapter never uses.
 import { betterAuth } from "better-auth/minimal"
 import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned"
-import { eq } from "drizzle-orm"
+import { and, eq, ne } from "drizzle-orm"
 
-import { database } from "../db/client"
+import {
+  database,
+  runTogether,
+  type Database,
+  type Statement,
+} from "../db/client"
 import {
   accounts,
   passkeys,
@@ -79,7 +84,6 @@ const UNUSED_AUTH_PATHS = [
   "/refresh-token",
   "/request-password-reset",
   "/reset-password",
-  "/revoke-other-sessions",
   "/revoke-session",
   "/revoke-sessions",
   "/send-verification-email",
@@ -166,6 +170,61 @@ const NEW_PASSWORD_FIELD: Partial<Record<string, string>> = {
 function newPassword(path: string, body: unknown): unknown {
   const field = NEW_PASSWORD_FIELD[path]
   return field === undefined ? undefined : bodyField(body, field)
+}
+
+/** Every field that names where a sign-in, a sign-up or an emailed link lands. */
+const LANDING_FIELDS = [
+  "callbackURL",
+  "errorCallbackURL",
+  "newUserCallbackURL",
+  "redirectTo",
+]
+
+/**
+ * Refuses a landing address whose path starts with `//` once `.` and `..` are
+ * resolved. Better Auth checks it as written, and a browser reads `//` as a host.
+ */
+function checkLanding(source: unknown, baseURL: string): void {
+  for (const field of LANDING_FIELDS) {
+    const landing = bodyField(source, field)
+    if (typeof landing !== "string") continue
+    if (
+      !URL.canParse(landing, baseURL) ||
+      new URL(landing, baseURL).pathname.startsWith("//")
+    ) {
+      throw new APIError("FORBIDDEN", {
+        code: "INVALID_CALLBACK_URL",
+        message: "Invalid callbackURL",
+      })
+    }
+  }
+}
+
+/** Ends a learner's sessions, all but `keep`. No row cap, unlike Better Auth's list. */
+function endSessions(db: Database, userId: string, keep?: string): Statement {
+  return db
+    .delete(sessions)
+    .where(
+      and(
+        eq(sessions.userId, userId),
+        keep === undefined ? undefined : ne(sessions.token, keep)
+      )
+    )
+}
+
+/**
+ * After a new password, whoever had the account is out: a passkey is a way in
+ * too. Sessions go last, for one that a passkey opened in between.
+ */
+async function endOtherAccess(
+  db: Database,
+  userId: string,
+  keep?: string
+): Promise<void> {
+  await runTogether(db, [
+    db.delete(passkeys).where(eq(passkeys.userId, userId)),
+    endSessions(db, userId, keep),
+  ])
 }
 
 /** True when a sign-up body accepts the current Terms of Service (#170). */
@@ -506,6 +565,7 @@ function authOptions(env: Env): BetterAuthOptions {
       requireEmailVerification: emails,
       // Whoever knew the old password is signed out everywhere.
       revokeSessionsOnPasswordReset: true,
+      onPasswordReset: ({ user }) => endOtherAccess(db, user.id),
       resetPasswordTokenExpiresIn: LINK_SECONDS,
       ...(emails && {
         sendResetPassword: async ({ user, url }) => {
@@ -662,6 +722,8 @@ function authOptions(env: Env): BetterAuthOptions {
       // Our rules on top of Better Auth's: current Terms, an address that gets mail,
       // no name passing for LingoBlack's, a capital, lowercase and symbol, an invite.
       before: createAuthMiddleware(async (ctx) => {
+        checkLanding(ctx.query, BETTER_AUTH_URL)
+        checkLanding(ctx.body, BETTER_AUTH_URL)
         if (ctx.path === CALLBACK_ROUTE && !google) {
           throw new APIError("NOT_FOUND")
         }
@@ -765,7 +827,20 @@ function authOptions(env: Env): BetterAuthOptions {
       // A sign-up that claimed an invite and then failed gives it back: two
       // sign-ups racing one email, say. README, "Invite codes".
       after: createAuthMiddleware(async (ctx) => {
-        const { returned } = ctx.context
+        const { returned, newSession } = ctx.context
+        if (!(returned instanceof APIError)) {
+          if (ctx.path === "/change-password" && newSession) {
+            const { userId, token } = newSession.session
+            await endOtherAccess(db, userId, token)
+          }
+          if (ctx.path === "/revoke-other-sessions") {
+            const current = await getSessionFromCtx(ctx)
+            if (current !== null) {
+              const { userId, token } = current.session
+              await runTogether(db, [endSessions(db, userId, token)])
+            }
+          }
+        }
         const claim = ctx.request && claims.get(ctx.request)
         // Two sign-ups racing on one new address: the loser answers as it would
         // for a registered one, or two at once would tell them apart (#363).
