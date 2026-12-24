@@ -69,6 +69,18 @@ Products that steal the homepage after login train users to fight their tools (â
 - `/signup` opens only when its `redirect` names a published course (`requireCourse` in `apps/web/src/routes/_auth/signup.tsx`). Anything else, a typed address or an invite link (`/signup?invite=CODE`) included, goes to `/courses?welcome=true`. The invite code is kept for the tab first, so it fills the field once a course is picked. The card says which course comes next.
 - Auth screens should feel on-brand. Each has a back link above the card: to the course sign-up leads to, or home.
 
+### First words before sign-up (#193)
+
+**Decided 2026-12-23. Not built yet** (#385 to #390). Until it ships, a visitor makes an account first, as above. It stays off until sign-up opens, and goes on with it. Opening sign-up waits until this is built (#385, #386 and #387).
+
+- **A visitor will be able to study before signing up:** a course's first 5 words, the real first round of a learn session. More words need an account.
+- **Their answers stay in their browser**, for 3 hours at most, without the text they typed. The server stores nothing new about them until they sign up. 13+ and the Terms stay at sign-up.
+- **We ask on the round's summary** ("Save your words"). A new account then saves every answer in one request, before the next session opens. Signing in to an existing account drops them.
+- **We measure** visitors who open a course, start, finish, make an account and come back the next day, plus five watched first visits.
+- Every account still starts from a course (#198). The form moves to after the first words.
+
+Rejected: guest accounts on the server (rows and personal data before consent, and each guest gets a fresh daily cap), a one-word taste (the home page has it), asking after the first word or on leaving, and an A/B test (years at the traffic we plan for). Sources and the arithmetic: [research/study-before-signup.md](./research/study-before-signup.md).
+
 ### After successful login
 
 - Send the user to the **canonical app home**: `/dashboard` (active study sessions live at `/study/$courseId`).
