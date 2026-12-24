@@ -845,6 +845,12 @@ To start over locally, delete `.wrangler/state` and run `bun run db:setup`.
 bun run db:order-export <export.sql> <ordered.sql>
 ```
 
+A restore also brings back access that was ended after the backup: an old password, a removed passkey, a deleted account, a revoked invite. `db:ended-since` compares an export of the restored database with the export made just before the restore, and writes the statements that end those again ([`src/import/ended-since.ts`](./src/import/ended-since.ts)). It only writes a file. Read it, then load it:
+
+```bash
+bun run db:ended-since <restored.sql> <damaged.sql> <ended.sql>
+```
+
 Load the ordered file into an **empty** database with `wrangler d1 execute --file`, before any deploy runs the migrations on it. The full steps, the practice run and Cloudflare's Time Travel are in the [maintenance plan](../../docs/maintenance-plan.md#63-back-up-the-database). An export holds learners' accounts: keep it outside the repository, and for 30 days at most.
 
 ## Layout
@@ -878,10 +884,12 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `src/db/content.ts`            | Reads courses, cards and mnemonics as `@workspace/schemas` shapes.                                                                           |
 | `src/import/course-import.ts`  | Turns a course file into import SQL, and the checks to run first.                                                                            |
 | `src/import/order-export.ts`   | Reorders a D1 export so it loads into an empty database.                                                                                     |
+| `src/import/ended-since.ts`    | After a restore, the SQL that ends again what was ended since the backup.                                                                    |
 | `src/invites/invite-admin.ts`  | The SQL and the reports behind the three invite scripts.                                                                                        |
 | `src/scripts/d1.ts`            | What the `db:*` scripts share: which database, and how to reach it.                                                                          |
 | `src/scripts/create-invites.ts`, `src/scripts/invites.ts`, `src/scripts/invite-batches.ts` | `bun run db:create-invites`, `bun run db:invites` and `bun run db:invite-batches`.                                                             |
 | `src/scripts/order-export.ts`  | `bun run db:order-export`.                                                                                                                   |
+| `src/scripts/ended-since.ts`   | `bun run db:ended-since`.                                                                                                                    |
 | `src/scripts/import-course.ts` | `bun run db:import-course`: checks, confirms and imports a course file through Wrangler.                                                     |
 | `src/db/progress.ts`           | Reads and saves `user_progress` as core's `CardProgress`.                                                                                    |
 | `src/db/enrollments.ts`        | Which courses a learner added to their dashboard: read, add and remove.                                                                      |
@@ -920,6 +928,7 @@ Load the ordered file into an **empty** database with `wrangler d1 execute --fil
 | `bun run db:invite-batches` | Count sign-ups, first sessions and day 7 retention per invite batch (#213). See "Invite codes" |
 | `bun run db:import-course <file>`       | Import a course file into the local database, or `--target staging --yes` / `--target production --yes`. See "Importing a course" |
 | `bun run db:order-export <in> <out>`    | Reorder a D1 export so it loads into an empty database. See "Backing up and restoring"                                            |
+| `bun run db:ended-since <a> <b> <out>`  | After a restore, write the SQL that ends again what was ended since the backup. See "Backing up and restoring"                    |
 | `bun run deploy:staging`                | Deploy `lingoblack-api-staging`. The staging deploy runs it before the gate Worker                                                |
 | `bun run deploy:production`             | Deploy `lingoblack-api-production`. The production deploy runs it before the gate Worker                                          |
 
