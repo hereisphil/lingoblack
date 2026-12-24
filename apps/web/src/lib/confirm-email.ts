@@ -14,6 +14,11 @@ export function rememberedAddress(): string | null {
   return pendingAddress
 }
 
+/** At sign-out: the next person at this tab never sees the address (#401). */
+export function forgetAddress(): void {
+  pendingAddress = null
+}
+
 /**
  * Where a confirmation link lands: `/email-confirmed`, which opens `returnTo`
  * once signed in. Better Auth adds `error` to it when a link fails.

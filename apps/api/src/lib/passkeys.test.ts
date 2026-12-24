@@ -157,6 +157,17 @@ describe("adding a passkey", () => {
     expect(await api.db.select().from(passkeys)).toHaveLength(0)
   })
 
+  it("refuses a passkey that is already on an account, by name", async () => {
+    const key = await makeTestPasskey()
+    await addPasskey(await signUp(1), key)
+
+    const { res } = await addPasskey(await signUp(2), key)
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toMatchObject({ code: "PASSKEY_TAKEN" })
+    expect(await api.db.select().from(passkeys)).toHaveLength(1)
+  })
+
   it("lists and removes only the learner's own", async () => {
     const ana = await signUp(1)
     await addPasskey(ana, await makeTestPasskey())

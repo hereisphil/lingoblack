@@ -179,6 +179,13 @@ Make 20 more. Each code is printed **once**, with its link, so save them in a pa
 bun run --cwd apps/api db:create-invites --count 20 --target production --yes
 ```
 
+To see later which channel brought learners, give each run a batch label, and count the batches ([marketing.md](./marketing.md#invite-batches)):
+
+```bash
+bun run --cwd apps/api db:create-invites --count 20 --batch meetup-2027-02 --target production --yes
+bun run --cwd apps/api db:invite-batches --target production
+```
+
 Stop a code that leaked:
 
 ```bash
@@ -300,7 +307,7 @@ To watch requests as they happen, with their errors:
 bun run --cwd apps/api wrangler tail --env production
 ```
 
-Press Control and C to stop. Nothing stores these logs, so an error that nobody was watching is only a count in Metrics.
+Press Control and C to stop. Nothing stores these logs, so an error that nobody was watching is only a count in Metrics. The gate Worker's lines for AI agents are read the same way ([aeo.md](./aeo.md#counting-ai-agents)).
 
 ### 6.3 Back up the database
 
@@ -544,7 +551,7 @@ The code is the small part: these accounts are the site. Every value stays out o
 | `BETTER_AUTH_SECRET`, one for each environment | Cloudflare, `lingoblack-api-production` and `lingoblack-api-staging` | Signs sessions |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, one pair for each environment | Cloudflare, the same two API Workers. Made in Google Cloud | Continue with Google |
 | `CLOUDFLARE_API_TOKEN` | GitHub, the `production` and `staging` environments, one token each | The deploys |
-| `VITE_POSTHOG_KEY` | GitHub, a variable on the `production` environment. A public key, built into the page | Analytics |
+| `VITE_POSTHOG_KEY` | GitHub, a repository variable (#394). A public key, built into the page | Analytics |
 
 **Kept outside every account:** the unused invite codes, shown once when they are made ([5.3](#53-invites)), and the database backups, on an encrypted disk ([6.3](#63-back-up-the-database)).
 

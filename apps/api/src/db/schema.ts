@@ -266,6 +266,8 @@ export const invites = sqliteTable(
     tries: integer("tries").notNull().default(0),
     /** Set by `db:invites --revoke`: the code no longer works. */
     revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
+    /** Which channel the code was handed out in, such as `meetup-2027-02` (#213). */
+    batch: text("batch"),
   },
   (t) => [
     index("invites_claimed_by_idx").on(t.claimedBy),

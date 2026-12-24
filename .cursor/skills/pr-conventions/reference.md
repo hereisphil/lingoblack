@@ -49,7 +49,7 @@ Refs #N
 Rules:
 
 - Use `Refs #N` (any case; optional colon). **Never** `Closes` / `Fixes` / `Resolves` on PRs into `dev` — that would skip Staging review when GitHub auto-closes on `main`.
-- Link every issue the PR advances. `close-finished-issues.yml` reads these keywords in the commits and in each merged PR's title and body.
+- Link every issue the PR advances, in the PR and in a commit's body. `close-finished-issues.yml` reads these keywords in the commit messages only, so an issue named only in a PR's title or body stays open (#401).
 
 ## CI
 
@@ -71,14 +71,16 @@ Only when:
 2. `validate` succeeded.
 3. PR is mergeable (no blocking conflicts).
 4. Base is `dev` (refuse silent promotion merges).
+5. The head is still the commit that was reviewed and that `validate` ran on (#401).
+6. The PR is from this repository, or the user named a fork's PR by number.
 
 This repo allows merge commits only. Squash and rebase are disabled in the GitHub settings.
 
 ```bash
-env -u GITHUB_TOKEN -u GH_TOKEN gh pr merge <number> --repo hereisphil/lingoblack --merge
+env -u GITHUB_TOKEN -u GH_TOKEN gh pr merge <number> --repo hereisphil/lingoblack --merge --match-head-commit <reviewed SHA>
 ```
 
-Do not pass `--squash` or `--rebase`. Do not `--admin` or skip checks.
+`--match-head-commit` makes GitHub refuse the merge if anyone pushed after the review. Do not pass `--squash` or `--rebase`. Do not `--admin` or skip checks.
 
 ## Report back
 

@@ -8,6 +8,15 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ## 23 December 2026
 
+### `FEATURE` Invite codes are made in labeled batches
+
+The owner can now tell which channel brought learners. Invite codes are made in batches, one per meetup, class or thread, and a new script counts the sign-ups, first sessions and day 7 retention of each batch.
+
+* `db:create-invites --batch <label>` labels the codes it makes, and `db:invite-batches` counts by label
+* The Privacy Policy says a claimed code also records which batch it came from
+* Migration `0029` adds `invites.batch`. Codes made before it have no batch
+* Refs [#213](https://github.com/hereisphil/lingoblack/issues/213)
+
 ### `SECURITY` Sign out everywhere else, and a new password removes passkeys
 
 The profile page has an **Other devices** section with one button, "Sign out everywhere else". A learner who signs in with Google has no password to change, so until now they had no way to do it.

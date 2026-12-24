@@ -1,6 +1,8 @@
 import { QueryClient } from "@tanstack/react-query"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { rememberAddress, rememberedAddress } from "./confirm-email"
+import { LEARNER_STORAGE_KEYS } from "./learner-storage"
 import { coursesQuery, sessionQuery, type Viewer } from "./queries"
 import {
   courseIdOf,
@@ -9,6 +11,45 @@ import {
   learnReturnPath,
   safeReturnPath,
 } from "./session"
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe("endSession", () => {
+  it("clears what this browser kept for the learner, and nothing else", () => {
+    const kept = new Map<string, string>([
+      [LEARNER_STORAGE_KEYS.mnemonicChoice, '{"spanish-1":"m1"}'],
+      [LEARNER_STORAGE_KEYS.nextCourseDismissed, '["spanish"]'],
+      ["theme", "dark"],
+    ])
+    vi.stubGlobal("localStorage", {
+      removeItem: (key: string) => kept.delete(key),
+    })
+    rememberAddress("ana@example.com")
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(["courses"], [])
+
+    endSession(queryClient)
+
+    expect([...kept.keys()]).toEqual(["theme"])
+    expect(rememberedAddress()).toBeNull()
+    expect(queryClient.getQueryData(["courses"])).toBeUndefined()
+    expect(queryClient.getQueryData(sessionQuery.queryKey)).toBeNull()
+  })
+
+  it("doesn't throw when storage is blocked", () => {
+    vi.stubGlobal("localStorage", {
+      removeItem: (): never => {
+        throw new Error("blocked")
+      },
+    })
+
+    expect(() => {
+      endSession(new QueryClient())
+    }).not.toThrow()
+  })
+})
 
 describe("safeReturnPath", () => {
   it("keeps a path on this site", () => {
@@ -32,6 +73,25 @@ describe("safeReturnPath", () => {
   it("refuses another host", () => {
     expect(safeReturnPath("//example.com")).toBeUndefined()
     expect(safeReturnPath("/\\example.com")).toBeUndefined()
+  })
+
+  it("refuses a path whose dot segments resolve to another host", () => {
+    for (const path of [
+      "/.//example.com",
+      "/x/..//example.com",
+      "/./\\example.com",
+      "/x/../\\example.com",
+      "/%2e//example.com",
+      "/x/%2E%2E//example.com",
+    ]) {
+      expect(safeReturnPath(path)).toBeUndefined()
+    }
+    expect(safeReturnPath("/courses/../dashboard")).toBe(
+      "/courses/../dashboard"
+    )
+    expect(safeReturnPath("/study/a?next=//example.com")).toBe(
+      "/study/a?next=//example.com"
+    )
   })
 
   it("refuses control characters, which a URL parser drops", () => {

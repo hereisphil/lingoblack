@@ -17,6 +17,7 @@ import type { AppEnv } from "../env"
 import { errorResponse } from "../lib/errors"
 import {
   consume,
+  giveBack,
   learnerKey,
   limitRequests,
   refusal,
@@ -156,20 +157,30 @@ reviewRoutes.post(
     const studied = new Set(
       applied.progress.flatMap((card) => courseOf.get(card.cardId) ?? [])
     )
-    await saveReviews(
-      db,
-      userId,
-      applied.recorded,
-      applied.progress,
-      now,
-      [...studied],
-      applied.spelling
-    )
+    let latest = [...saved, ...applied.progress]
+    try {
+      await saveReviews(
+        db,
+        userId,
+        applied.recorded,
+        applied.progress,
+        now,
+        [...studied],
+        applied.spelling
+      )
+    } catch (error) {
+      // Nothing of this request was saved, so it gives its budget back. When a
+      // copy sent at the same moment saved every review first, answer as a repeat.
+      if (fresh.length === 0) throw error
+      const freshIds = fresh.map((review) => review.reviewId)
+      await giveBack(db, learnerKey("reviews-daily", userId), fresh.length)
+      const savedSince = await recordedReviewIds(db, userId, freshIds)
+      if (savedSince.size !== fresh.length) throw error
+      latest = await progressForCards(db, userId, cardIds)
+    }
 
     // Every card the request named, reviewed just now or already recorded.
-    const after = new Map(
-      [...saved, ...applied.progress].map((card) => [card.cardId, card])
-    )
+    const after = new Map(latest.map((card) => [card.cardId, card]))
     const body: SubmitReviewsResponse = {
       progress: cardIds.flatMap((cardId) => after.get(cardId) ?? []),
     }

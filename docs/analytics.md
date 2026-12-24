@@ -95,7 +95,7 @@ These hold for every change that touches analytics.
 - Create a PostHog Cloud project in the **EU** region (Frankfurt). No card.
 - Turn on **Enable cookieless tracking** (Settings → Project → Web analytics). Without it PostHog drops cookieless events.
 - Confirm IP capture is off (the EU default for new projects) and accept the data processing agreement, which is self-serve on the free plan.
-- Store the project key as the GitHub Actions variable `VITE_POSTHOG_KEY` on the `production` environment. It is a public, write-only key, so a variable, not a secret.
+- Store the project key as the GitHub Actions repository variable `VITE_POSTHOG_KEY`. It is a public, write-only key, so a variable, not a secret. It is a repository variable, not one of the `production` environment, because the job that builds names no environment (#394).
 
 ### 2. Web: one analytics module
 
@@ -137,7 +137,7 @@ It lives in the API, not the gate Worker, because every server route already sit
 
 ### 4. Deploy
 
-- `production.yml` passes `VITE_POSTHOG_KEY` to the web build. `staging.yml` and `verify.yml` do not.
+- `production.yml` passes `VITE_POSTHOG_KEY` to the web build, in its `build` job. `staging.yml` and `verify.yml` do not.
 - The Content Security Policy (#168) needs no PostHog hostname, because every request is same-origin.
 
 ### 5. Privacy Policy

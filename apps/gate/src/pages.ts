@@ -43,8 +43,10 @@ function escapeHtml(text: string): string {
     .replaceAll('"', "&quot;")
 }
 
-/** JSON that can sit in a `<script>`: no `<`, so nothing in it can close the tag. */
-/** An entry's tags as HTML, the same ones `seoHead` gives the page's route. */
+/**
+ * An entry's tags as HTML, the same ones `seoHead` gives the page's route. A
+ * script's JSON arrives already safe for a `<script>`: `seoHead` escapes it.
+ */
 export function headTags(entry: SeoEntry): { title: string; html: string } {
   const head = seoHead(entry)
   const mark = FIRST_RESPONSE_ATTRIBUTE

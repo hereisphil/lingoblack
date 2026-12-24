@@ -89,7 +89,7 @@ jobs:
           out="$RUNNER_TEMP/update"
           mkdir -p "$out/files"
           cp "$RUNNER_TEMP/bumps.md" "$out/bumps.md"
-          git diff --name-only -- bun.lock apps/gate/worker-configuration.d.ts apps/api/worker-configuration.d.ts |
+          git diff --name-only -- bun.lock apps/gate/worker-configuration.d.ts apps/api/worker-configuration.d.ts scripts/playwright-image.digest |
             while IFS= read -r path; do
               mkdir -p "$out/files/$(dirname "$path")"
               cp "$GITHUB_WORKSPACE/$path" "$out/files/$path"
@@ -138,6 +138,7 @@ jobs:
             bun.lock
             apps/gate/worker-configuration.d.ts
             apps/api/worker-configuration.d.ts
+            scripts/playwright-image.digest
           )
 
           # Everything handed over came from a job that ran unreviewed code,
@@ -154,7 +155,8 @@ jobs:
               ;;
           esac
 
-          # Only the bump list and the three generated files, as plain files.
+          # Only the bump list, the three generated files and the Playwright
+          # image's digest, as plain files.
           while IFS= read -r -d '' entry; do
             entry=${entry#./}
             ok=false
@@ -171,6 +173,17 @@ jobs:
           done < <(cd "$dir" && find . -mindepth 1 ! -type d -print0)
           if [ ! -f "$dir/files/bun.lock" ]; then
             echo "::error::The update job handed over no bun.lock."
+            exit 1
+          fi
+          # One line, a tag and a digest: verify.yml puts it in an image name.
+          digest_file="$dir/files/scripts/playwright-image.digest"
+          if [ -f "$digest_file" ] &&
+            ! grep -qxE 'v[0-9]+\.[0-9]+\.[0-9]+-noble sha256:[0-9a-f]{64}' "$digest_file"; then
+            echo "::error::The update job handed over a Playwright digest that isn't '<tag> sha256:<digest>'."
+            exit 1
+          fi
+          if [ -f "$digest_file" ] && [ "$(wc -l < "$digest_file")" -ne 1 ]; then
+            echo "::error::The update job handed over a Playwright digest file with more than one line."
             exit 1
           fi
 
@@ -225,7 +238,7 @@ jobs:
           body="$RUNNER_TEMP/body.md"
           {
             echo "## Summary"
-            echo "- Weekly in-range update: \`bun.lock\` and the generated \`worker-configuration.d.ts\` files only, every \`package.json\` range unchanged."
+            echo "- Weekly in-range update: \`bun.lock\`, the generated \`worker-configuration.d.ts\` files and, when Playwright moved, \`scripts/playwright-image.digest\`. Every \`package.json\` range is unchanged."
             echo "- Major versions and exact pins are left for a person to review."
             echo
             echo "### Direct dependencies bumped"
@@ -237,16 +250,28 @@ jobs:
             echo
             echo "## Test plan"
             echo "- [ ] \`validate\` passes (started by this workflow)"
+            echo "- [ ] If \`scripts/playwright-image.digest\` changed, its tag is the new Playwright version"
             echo "- [ ] Skim release notes for anything above that touches study, saving or the API"
             echo "- [ ] If Prettier or the router plugin changed output, run \`bun run format\` / \`bun run build\` locally and commit the result"
           } > "$body"
 
-          pr=$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq '.[0].number // empty')
+          # The pull request is this repository's own branch into dev, so the
+          # lookup names the branch's owner, and the answer is checked again (#400).
+          owner=${repo%%/*}
+          pr=$(gh api --method GET "repos/$repo/pulls" \
+            -f head="$owner:$BRANCH" -f base=dev -f state=open |
+            jq -r --arg repo "$repo" --arg branch "$BRANCH" '
+              [.[] | select(
+                ((.head.repo.full_name // "") | ascii_downcase) == ($repo | ascii_downcase)
+                and .head.ref == $branch and .base.ref == "dev" and .state == "open"
+              )][0].number // empty')
           if [ -n "$pr" ]; then
-            gh pr edit "$pr" --body-file "$body"
+            gh api -X PATCH "repos/$repo/pulls/$pr" -F body=@"$body" > /dev/null
+            echo "Refreshed pull request #$pr."
           else
-            gh pr create --base dev --head "$BRANCH" \
-              --title "[DX] Weekly dependency update" --body-file "$body"
+            gh api -X POST "repos/$repo/pulls" \
+              -f title="[DX] Weekly dependency update" \
+              -f head="$owner:$BRANCH" -f base=dev -F body=@"$body" --jq .html_url
           fi
 
       # Pushes and PRs made with GITHUB_TOKEN don't fire pull_request workflows,

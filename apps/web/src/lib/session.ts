@@ -3,11 +3,16 @@ import { redirect, type ParsedLocation } from "@tanstack/react-router"
 
 import { ApiError } from "./api"
 import type { AuthResult } from "./auth"
+import { forgetAddress } from "./confirm-email"
 import { forgetInvite } from "./invite"
+import { forgetLearnerStorage } from "./learner-storage"
 import { sessionQuery } from "./queries"
 
 /** Where a learner goes after signing in, unless they were sent elsewhere. */
 export const HOME_PATH = "/dashboard"
+
+/** Stands in for this site's origin when a return path is resolved. Never fetched. */
+const ANY_ORIGIN = "https://site.invalid"
 
 /**
  * A path on this site to return to after signing in, or `undefined`. Never
@@ -18,6 +23,12 @@ export function safeReturnPath(value: unknown): string | undefined {
   // A URL parser drops tabs and newlines: `/<tab>/x.com` is `//x.com`.
   if (/\p{Cc}/u.test(value)) return undefined
   if (value.startsWith("//") || value.startsWith("/\\")) return undefined
+  // As a browser reads it, dot segments resolved: `/.//x.com` is `//x.com`.
+  // Checked here, so it never rests on how the router tidies a path.
+  if (!URL.canParse(value, ANY_ORIGIN)) return undefined
+  const resolved = new URL(value, ANY_ORIGIN)
+  if (resolved.origin !== ANY_ORIGIN) return undefined
+  if (resolved.pathname.startsWith("//")) return undefined
   // Back to the form itself would loop.
   if (/^\/sign(in|up)(?![\w-])/.test(value)) return undefined
   return value
@@ -134,7 +145,10 @@ export async function startSession(queryClient: QueryClient): Promise<void> {
   }
 }
 
-/** After sign out: forget the learner and everything cached for them. */
+/**
+ * After sign out: forget the learner, everything cached for them, and what
+ * this browser kept for them (`learner-storage.ts`).
+ */
 export function endSession(queryClient: QueryClient): void {
   changingHere = true
   try {
@@ -143,6 +157,8 @@ export function endSession(queryClient: QueryClient): void {
     changingHere = false
   }
   forgetLearnerData(queryClient)
+  forgetLearnerStorage()
+  forgetAddress()
 }
 
 /**
