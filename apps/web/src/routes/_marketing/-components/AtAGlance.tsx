@@ -4,7 +4,6 @@ import { Link } from "@tanstack/react-router"
 import { BRAND } from "@workspace/schemas/brand"
 import { Button } from "@workspace/ui/components/button"
 import { Heading } from "@workspace/ui/components/heading"
-import { Section } from "@workspace/ui/components/section"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { useFormatters } from "@/lib/formatters"
 import { catalogQuery } from "@/lib/queries"
@@ -170,17 +169,19 @@ export function AtAGlance(): JSX.Element {
   ]
 
   return (
-    <Section aria-labelledby="at-a-glance" className="pt-0">
+    <section aria-labelledby="at-a-glance" className="mt-10">
       <Heading
         level={2}
         id="at-a-glance"
+        size="2"
+        weight="semibold"
         className="scroll-mt-(--marketing-header-clearance)"
       >
         {messages.title}
       </Heading>
       <table
         aria-labelledby="at-a-glance"
-        className="mt-6 w-full max-w-3xl table-fixed border-t text-base leading-7"
+        className="mt-4 w-full table-fixed border-t text-base leading-7"
       >
         <tbody>
           {rows.map(({ name, value }) => (
@@ -196,6 +197,6 @@ export function AtAGlance(): JSX.Element {
           ))}
         </tbody>
       </table>
-    </Section>
+    </section>
   )
 }

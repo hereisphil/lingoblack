@@ -37,6 +37,11 @@ import { Route as FirstWordsCourseIdRouteImport } from './routes/first-words.$co
 import { Route as AppSettingsCourseIdRouteImport } from './routes/_app/settings_.$courseId'
 import { Route as CatalogCoursesIndexRouteImport } from './routes/_catalog/courses/index'
 import { Route as CatalogCoursesCourseIdRouteImport } from './routes/_catalog/courses/$courseId'
+import { Route as MarketingAlternativesAnkiRouteImport } from './routes/_marketing/alternatives.anki'
+import { Route as MarketingAlternativesMemriseRouteImport } from './routes/_marketing/alternatives.memrise'
+import { Route as MarketingBlogFsrsExplainedRouteImport } from './routes/_marketing/blog_.fsrs-explained'
+import { Route as MarketingBlogHowToRememberFrenchWordsRouteImport } from './routes/_marketing/blog_.how-to-remember-french-words'
+import { Route as MarketingBlogHowToRememberSpanishWordsRouteImport } from './routes/_marketing/blog_.how-to-remember-spanish-words'
 import { Route as SessionStudyCourseIdRouteImport } from './routes/_session/study/$courseId'
 
 const SplatRoute = SplatRouteImport.update({
@@ -174,6 +179,36 @@ const CatalogCoursesCourseIdRoute = CatalogCoursesCourseIdRouteImport.update({
   path: '/courses/$courseId',
   getParentRoute: () => CatalogRoute,
 } as any)
+const MarketingAlternativesAnkiRoute =
+  MarketingAlternativesAnkiRouteImport.update({
+    id: '/alternatives/anki',
+    path: '/alternatives/anki',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingAlternativesMemriseRoute =
+  MarketingAlternativesMemriseRouteImport.update({
+    id: '/alternatives/memrise',
+    path: '/alternatives/memrise',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingBlogFsrsExplainedRoute =
+  MarketingBlogFsrsExplainedRouteImport.update({
+    id: '/blog_/fsrs-explained',
+    path: '/blog/fsrs-explained',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingBlogHowToRememberFrenchWordsRoute =
+  MarketingBlogHowToRememberFrenchWordsRouteImport.update({
+    id: '/blog_/how-to-remember-french-words',
+    path: '/blog/how-to-remember-french-words',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingBlogHowToRememberSpanishWordsRoute =
+  MarketingBlogHowToRememberSpanishWordsRouteImport.update({
+    id: '/blog_/how-to-remember-spanish-words',
+    path: '/blog/how-to-remember-spanish-words',
+    getParentRoute: () => MarketingRoute,
+  } as any)
 const SessionStudyCourseIdRoute = SessionStudyCourseIdRouteImport.update({
   id: '/study/$courseId',
   path: '/study/$courseId',
@@ -203,6 +238,11 @@ export interface FileRoutesByFullPath {
   '/first-words/$courseId': typeof FirstWordsCourseIdRoute
   '/settings/$courseId': typeof AppSettingsCourseIdRoute
   '/courses/$courseId': typeof CatalogCoursesCourseIdRoute
+  '/alternatives/anki': typeof MarketingAlternativesAnkiRoute
+  '/alternatives/memrise': typeof MarketingAlternativesMemriseRoute
+  '/blog/fsrs-explained': typeof MarketingBlogFsrsExplainedRoute
+  '/blog/how-to-remember-french-words': typeof MarketingBlogHowToRememberFrenchWordsRoute
+  '/blog/how-to-remember-spanish-words': typeof MarketingBlogHowToRememberSpanishWordsRoute
   '/study/$courseId': typeof SessionStudyCourseIdRoute
   '/courses/': typeof CatalogCoursesIndexRoute
 }
@@ -229,6 +269,11 @@ export interface FileRoutesByTo {
   '/first-words/$courseId': typeof FirstWordsCourseIdRoute
   '/settings/$courseId': typeof AppSettingsCourseIdRoute
   '/courses/$courseId': typeof CatalogCoursesCourseIdRoute
+  '/alternatives/anki': typeof MarketingAlternativesAnkiRoute
+  '/alternatives/memrise': typeof MarketingAlternativesMemriseRoute
+  '/blog/fsrs-explained': typeof MarketingBlogFsrsExplainedRoute
+  '/blog/how-to-remember-french-words': typeof MarketingBlogHowToRememberFrenchWordsRoute
+  '/blog/how-to-remember-spanish-words': typeof MarketingBlogHowToRememberSpanishWordsRoute
   '/study/$courseId': typeof SessionStudyCourseIdRoute
   '/courses': typeof CatalogCoursesIndexRoute
 }
@@ -261,6 +306,11 @@ export interface FileRoutesById {
   '/_marketing/': typeof MarketingIndexRoute
   '/_app/settings_/$courseId': typeof AppSettingsCourseIdRoute
   '/_catalog/courses/$courseId': typeof CatalogCoursesCourseIdRoute
+  '/_marketing/alternatives/anki': typeof MarketingAlternativesAnkiRoute
+  '/_marketing/alternatives/memrise': typeof MarketingAlternativesMemriseRoute
+  '/_marketing/blog_/fsrs-explained': typeof MarketingBlogFsrsExplainedRoute
+  '/_marketing/blog_/how-to-remember-french-words': typeof MarketingBlogHowToRememberFrenchWordsRoute
+  '/_marketing/blog_/how-to-remember-spanish-words': typeof MarketingBlogHowToRememberSpanishWordsRoute
   '/_session/study/$courseId': typeof SessionStudyCourseIdRoute
   '/_catalog/courses/': typeof CatalogCoursesIndexRoute
 }
@@ -289,6 +339,11 @@ export interface FileRouteTypes {
     | '/first-words/$courseId'
     | '/settings/$courseId'
     | '/courses/$courseId'
+    | '/alternatives/anki'
+    | '/alternatives/memrise'
+    | '/blog/fsrs-explained'
+    | '/blog/how-to-remember-french-words'
+    | '/blog/how-to-remember-spanish-words'
     | '/study/$courseId'
     | '/courses/'
   fileRoutesByTo: FileRoutesByTo
@@ -315,6 +370,11 @@ export interface FileRouteTypes {
     | '/first-words/$courseId'
     | '/settings/$courseId'
     | '/courses/$courseId'
+    | '/alternatives/anki'
+    | '/alternatives/memrise'
+    | '/blog/fsrs-explained'
+    | '/blog/how-to-remember-french-words'
+    | '/blog/how-to-remember-spanish-words'
     | '/study/$courseId'
     | '/courses'
   id:
@@ -346,6 +406,11 @@ export interface FileRouteTypes {
     | '/_marketing/'
     | '/_app/settings_/$courseId'
     | '/_catalog/courses/$courseId'
+    | '/_marketing/alternatives/anki'
+    | '/_marketing/alternatives/memrise'
+    | '/_marketing/blog_/fsrs-explained'
+    | '/_marketing/blog_/how-to-remember-french-words'
+    | '/_marketing/blog_/how-to-remember-spanish-words'
     | '/_session/study/$courseId'
     | '/_catalog/courses/'
   fileRoutesById: FileRoutesById
@@ -558,6 +623,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatalogCoursesCourseIdRouteImport
       parentRoute: typeof CatalogRoute
     }
+    '/_marketing/alternatives/anki': {
+      id: '/_marketing/alternatives/anki'
+      path: '/alternatives/anki'
+      fullPath: '/alternatives/anki'
+      preLoaderRoute: typeof MarketingAlternativesAnkiRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/alternatives/memrise': {
+      id: '/_marketing/alternatives/memrise'
+      path: '/alternatives/memrise'
+      fullPath: '/alternatives/memrise'
+      preLoaderRoute: typeof MarketingAlternativesMemriseRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/blog_/fsrs-explained': {
+      id: '/_marketing/blog_/fsrs-explained'
+      path: '/blog/fsrs-explained'
+      fullPath: '/blog/fsrs-explained'
+      preLoaderRoute: typeof MarketingBlogFsrsExplainedRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/blog_/how-to-remember-french-words': {
+      id: '/_marketing/blog_/how-to-remember-french-words'
+      path: '/blog/how-to-remember-french-words'
+      fullPath: '/blog/how-to-remember-french-words'
+      preLoaderRoute: typeof MarketingBlogHowToRememberFrenchWordsRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/blog_/how-to-remember-spanish-words': {
+      id: '/_marketing/blog_/how-to-remember-spanish-words'
+      path: '/blog/how-to-remember-spanish-words'
+      fullPath: '/blog/how-to-remember-spanish-words'
+      preLoaderRoute: typeof MarketingBlogHowToRememberSpanishWordsRouteImport
+      parentRoute: typeof MarketingRoute
+    }
     '/_session/study/$courseId': {
       id: '/_session/study/$courseId'
       path: '/study/$courseId'
@@ -627,6 +727,11 @@ interface MarketingRouteChildren {
   MarketingPrivacyRoute: typeof MarketingPrivacyRoute
   MarketingTermsRoute: typeof MarketingTermsRoute
   MarketingIndexRoute: typeof MarketingIndexRoute
+  MarketingAlternativesAnkiRoute: typeof MarketingAlternativesAnkiRoute
+  MarketingAlternativesMemriseRoute: typeof MarketingAlternativesMemriseRoute
+  MarketingBlogFsrsExplainedRoute: typeof MarketingBlogFsrsExplainedRoute
+  MarketingBlogHowToRememberFrenchWordsRoute: typeof MarketingBlogHowToRememberFrenchWordsRoute
+  MarketingBlogHowToRememberSpanishWordsRoute: typeof MarketingBlogHowToRememberSpanishWordsRoute
 }
 
 const MarketingRouteChildren: MarketingRouteChildren = {
@@ -639,6 +744,13 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingPrivacyRoute: MarketingPrivacyRoute,
   MarketingTermsRoute: MarketingTermsRoute,
   MarketingIndexRoute: MarketingIndexRoute,
+  MarketingAlternativesAnkiRoute: MarketingAlternativesAnkiRoute,
+  MarketingAlternativesMemriseRoute: MarketingAlternativesMemriseRoute,
+  MarketingBlogFsrsExplainedRoute: MarketingBlogFsrsExplainedRoute,
+  MarketingBlogHowToRememberFrenchWordsRoute:
+    MarketingBlogHowToRememberFrenchWordsRoute,
+  MarketingBlogHowToRememberSpanishWordsRoute:
+    MarketingBlogHowToRememberSpanishWordsRoute,
 }
 
 const MarketingRouteWithChildren = MarketingRoute._addFileChildren(

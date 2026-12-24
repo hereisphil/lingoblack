@@ -137,7 +137,8 @@ describe("the routes", () => {
   it.each([
     "/nothing/here",
     "/courses/french-starter/extra",
-    "/blog/fsrs-explained",
+    "/blog/no-such-guide",
+    "/alternatives",
     "/wp-login.php",
   ])("finds no page at %s", (path) => {
     expect(seoForPath(path)).toEqual({ kind: "notFound" })
@@ -187,6 +188,13 @@ describe("the copy", () => {
       "/privacy",
       "/terms",
       "/code-of-conduct",
+      "/about",
+      "/alternatives/memrise",
+      "/alternatives/anki",
+      "/blog",
+      "/blog/how-to-remember-spanish-words",
+      "/blog/how-to-remember-french-words",
+      "/blog/fsrs-explained",
     ])
   })
 

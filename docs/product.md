@@ -6,7 +6,7 @@ This started as the project proposal of June 2026, when the product was called M
 
 ## In one paragraph
 
-LingoBlack is a web app for learning vocabulary with mnemonics and spaced repetition. Words come with a memory hook (a picture, a story or a joke), and FSRS decides when each word comes back. The plan is for learners to write and share their own hooks, the way old Memrise's community "mems" worked before Memrise removed them. That part is not built yet (#187). Today the starter mnemonics are credited to Klopo, and the plan is one on every word: 140 of the two starter courses' 258 words have one.
+LingoBlack is a web app for learning vocabulary with mnemonics and spaced repetition. Words come with a memory hook (a picture, a story or a joke), and FSRS decides when each word comes back. The plan is for learners to write and share their own hooks, the way old Memrise's community "mems" worked before Memrise removed them in 2022. Memrise brought Mems back in its web app in May 2026, in a new form. That part is not built yet (#187). Today the starter mnemonics are credited to Klopo, and the plan is one on every word: 140 of the two starter courses' 258 words have one.
 
 ## Who it is for
 
@@ -26,7 +26,7 @@ The second market, once the interface is translated, is Latin America: Spanish-s
 
 ## The problem
 
-Mainstream language apps moved away from community content toward fixed, pre-made tracks that are the same for everyone. Memrise removed user-generated mnemonics. Without a hook that fits the learner, abstract foreign words turn into rote memorization: it is tiring, it does not stick, and people quit on the intermediate plateau.
+Mainstream language apps moved away from community content toward fixed, pre-made tracks that are the same for everyone. Memrise removed user-generated mnemonics in 2022, and only brought Mems back, in a new form, in May 2026. Without a hook that fits the learner, abstract foreign words turn into rote memorization: it is tiring, it does not stick, and people quit on the intermediate plateau.
 
 Three pain points follow from it:
 
@@ -74,7 +74,7 @@ Today adds ", today" to its label, and its day name is in the strongest text col
 | Product | Where it is strong | Where LingoBlack differs |
 | --- | --- | --- |
 | [Anki](https://apps.ankiweb.net/) | The scheduler (FSRS), and total control | Hard to set up and to learn. Shared decks live on a separate site, and there is no way to share a hook inside a card |
-| [Memrise](https://www.memrise.com/) | Once had the community mems this product brings back | Removed user-generated content, and now teaches a fixed path |
+| [Memrise](https://www.memrise.com/) | Had the community mems this product is modeled on, and brought Mems back in its web app in May 2026, with pictures an AI can make | Retired mems in 2022, moved community courses to a separate site in 2024, and teaches a fixed path. LingoBlack starts from a written story on the words of a ready course |
 | [Duolingo](https://www.duolingo.com/) | Habit, polish, reach | Built for casual learning and streaks. Most of its users are not this audience |
 | [Quizlet](https://quizlet.com/) | Fast, simple term practice | No real spaced repetition out of the box, and no mnemonics |
 
@@ -82,4 +82,5 @@ Today adds ", today" to its label, and its day name is in the strongest text col
 
 - Grand View Research, [Online Language Learning Market (2025 to 2030)](https://www.grandviewresearch.com/industry-analysis/online-language-learning-market-report), May 2025: the market's size and growth
 - Eurolinguiste, [Memrise is doing away with user-generated content… now what?](https://eurolinguiste.com/memrise-is-doing-away-with-user-generated-content-now-what): what learners lost when the mems went
+- Memrise, [Changes to the Memrise app](https://www.memrise.com/blog/changes-to-the-memrise-app), read 2026-12-24: community courses on their own site since 2024, and Mems back in the web app since May 2026
 - Valamis, [Microlearning: what it is, benefits, and examples](https://www.valamis.com/hub/microlearning), April 2025: why short sessions suit this learner
