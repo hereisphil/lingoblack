@@ -173,6 +173,34 @@ describe("PUT /api/settings", () => {
     expect(rows[0]?.updatedAt).toEqual(new Date(now.getTime() + 60_000))
   })
 
+  it("saves settings that name the session's learner, and answers them without the name", async () => {
+    const res = await put({
+      ...defaults,
+      autoPlay: false,
+      learnerId: VIEWER_ID,
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ...defaults, autoPlay: false })
+    expect(await get()).toEqual({ ...defaults, autoPlay: false })
+  })
+
+  it("answers UNAUTHORIZED for settings that name another learner, and saves nothing", async () => {
+    // A tab left open as the author, after the viewer signed in on another.
+    const res = await put({
+      ...defaults,
+      autoPlay: false,
+      learnerId: AUTHOR_ID,
+    })
+
+    expect(res.status).toBe(401)
+    expect(apiErrorSchema.parse(await res.json())).toEqual({
+      error: { code: "UNAUTHORIZED" },
+    })
+    expect(await get()).toEqual(defaults)
+    expect(await get(AUTHOR_ID)).toEqual(defaults)
+  })
+
   it("saves for the viewer only", async () => {
     await put({ ...defaults, newWordsPerDay: 20, autoPlay: false })
 

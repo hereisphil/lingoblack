@@ -114,7 +114,7 @@ async function recordAnalytics(page: Page): Promise<Sent[]> {
       ),
     })
   })
-  await page.route(
+  await page.context().route(
     (url) => url.pathname.startsWith("/api/pulse/"),
     (route) => {
       const { pathname } = new URL(route.request().url())

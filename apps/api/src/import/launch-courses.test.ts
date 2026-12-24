@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { basename, join } from "node:path"
+import { evaluateAnswer } from "@workspace/core/answer/evaluate"
 import {
   courseFileSchema,
   type CourseFile,
@@ -124,6 +125,33 @@ describe.each(files)("%s", (name) => {
         ).test(card.term)
     )
     expect(wrong.map((card) => card.term)).toEqual([])
+  })
+
+  it("asks for the article when a noun is typed, as the Evaluator reads it (#311)", () => {
+    if (ARTICLES[course.learningLanguage] === undefined) return
+    const language = course.learningLanguage
+    const strict = { language, strictness: "strict" } as const
+    const nouns = cards.filter((card) => card.partOfSpeech === "noun")
+    const graded = nouns.map(({ term }) => {
+      const bare = term.replace(/^(?:\p{L}+ |l')/u, "")
+      return {
+        term,
+        bare,
+        whole: evaluateAnswer(term, term, strict).verdict,
+        lenient: evaluateAnswer(term, bare, { language }),
+        strict: evaluateAnswer(term, bare, strict).verdict,
+      }
+    })
+    expect(graded.filter(({ term, bare }) => bare === term)).toEqual([])
+    expect(
+      graded.filter(
+        (noun) =>
+          noun.whole !== "exact" ||
+          noun.lenient.verdict !== "near" ||
+          noun.lenient.reason !== "article" ||
+          noun.strict !== "wrong"
+      )
+    ).toEqual([])
   })
 
   it("writes each pronunciation in IPA slashes", () => {

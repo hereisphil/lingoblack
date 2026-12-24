@@ -9,6 +9,7 @@ import {
 } from "vitest"
 
 import { app } from "../app"
+import { requestCounts } from "../db/schema"
 import { startTestApi, type TestApi } from "../db/test-d1"
 import type { ApiBindings } from "../env"
 import { isOwnProject } from "../lib/pulse-project"
@@ -399,5 +400,109 @@ describe("POST /api/pulse", () => {
       expect(JSON.stringify([...headers])).not.toContain(INVITE)
       expect(headers.get("Referer")).toBeNull()
     }
+  })
+})
+
+describe("a body over the size limit on /api/pulse (#395)", () => {
+  /** Stands in for PostHog, and counts the requests that reach it. */
+  function stubPostHog(): { calls: number } {
+    const seen = { calls: 0 }
+    const postHog: typeof fetch = () => {
+      seen.calls += 1
+      return Promise.resolve(new Response('{"status":1}', { status: 200 }))
+    }
+    vi.stubGlobal("fetch", postHog)
+    return seen
+  }
+
+  /** A body that never ends, and how much of it was asked for. */
+  function endlessBody(): { body: ReadableStream<Uint8Array>; sent: number } {
+    const chunk = new TextEncoder().encode(" ".repeat(64 * 1024))
+    const stream = {
+      sent: 0,
+      body: new ReadableStream<Uint8Array>({
+        pull(controller) {
+          stream.sent += chunk.length
+          controller.enqueue(chunk)
+        },
+      }),
+    }
+    return stream
+  }
+
+  /** The proxy on, as in production (#397). Off, it refuses before any of this. */
+  const proxyOn = (): ApiBindings => ({ ...api.env, ANALYTICS_PROXY: "on" })
+
+  function send(
+    path: string,
+    stream: ReadableStream<Uint8Array>,
+    env: ApiBindings = proxyOn()
+  ): Promise<Response> {
+    return api.request(
+      path,
+      {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: stream,
+        duplex: "half",
+      } as RequestInit,
+      null,
+      env
+    )
+  }
+
+  it("is refused before all of it is read", async () => {
+    const postHog = stubPostHog()
+    const endless = endlessBody()
+
+    const res = await send("/api/pulse/e/", endless.body)
+
+    expect(res.status).toBe(413)
+    expect(await res.json()).toEqual({ error: { code: "PAYLOAD_TOO_LARGE" } })
+    expect(endless.sent).toBeLessThan(PULSE_BODY_LIMIT * 2)
+    expect(postHog.calls).toBe(0)
+    vi.unstubAllGlobals()
+  })
+
+  it("is refused by its Content-Length, unread", async () => {
+    const postHog = stubPostHog()
+
+    const res = await api.request(
+      "/api/pulse/e/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain",
+          "Content-Length": String(PULSE_BODY_LIMIT + 1),
+        },
+        body: "{}",
+      },
+      null,
+      proxyOn()
+    )
+
+    expect(res.status).toBe(413)
+    expect(postHog.calls).toBe(0)
+    vi.unstubAllGlobals()
+  })
+
+  it("is not read at all on a path the proxy refuses", async () => {
+    const endless = endlessBody()
+
+    const res = await send("/api/pulse/not-a-sdk-path", endless.body)
+
+    expect(res.status).toBe(404)
+    expect(endless.sent).toBeLessThanOrEqual(64 * 1024)
+    expect(await api.db.select().from(requestCounts)).toEqual([])
+  })
+
+  it("is not read at all where the proxy is off (#397)", async () => {
+    const endless = endlessBody()
+
+    const res = await send("/api/pulse/e/", endless.body, api.env)
+
+    expect(res.status).toBe(404)
+    expect(endless.sent).toBeLessThanOrEqual(64 * 1024)
+    expect(await api.db.select().from(requestCounts)).toEqual([])
   })
 })

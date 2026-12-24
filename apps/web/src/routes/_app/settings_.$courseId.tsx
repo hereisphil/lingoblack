@@ -181,7 +181,8 @@ function useSaveCourseSettings(
   return useSettingsSave({
     queryKey: courseSettingsQuery(courseId).queryKey,
     shown: own,
-    save: (settings) => saveCourseSettings(courseId, settings),
+    save: (settings, learnerId) =>
+      saveCourseSettings(courseId, settings, learnerId),
   })
 }
 

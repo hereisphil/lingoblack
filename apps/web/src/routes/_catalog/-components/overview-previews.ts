@@ -50,6 +50,10 @@ const spanish: CatalogCourseDetail = {
       gender: "masculine",
       answers: ["cat"],
       phonetic: "/ˈɡato/",
+      example: {
+        text: "El gato duerme en el sofá.",
+        translation: "The cat sleeps on the sofa.",
+      },
       mnemonic: gatoStory,
     },
     {
@@ -59,6 +63,10 @@ const spanish: CatalogCourseDetail = {
       gender: "feminine",
       answers: ["house", "home"],
       phonetic: "/ˈkasa/",
+      example: {
+        text: "Mi casa está cerca.",
+        translation: "My house is nearby.",
+      },
       mnemonic: {
         contentLocale: "en",
         story: [
@@ -76,6 +84,10 @@ const spanish: CatalogCourseDetail = {
       partOfSpeech: "verb",
       answers: ["to eat"],
       phonetic: "/koˈmeɾ/",
+      example: {
+        text: "Quiero comer algo.",
+        translation: "I want to eat something.",
+      },
       mnemonic: null,
     },
     {
@@ -84,6 +96,10 @@ const spanish: CatalogCourseDetail = {
       partOfSpeech: "adjective",
       answers: ["fast", "quick"],
       phonetic: "/ˈrapiðo/",
+      example: {
+        text: "El tren es muy rápido.",
+        translation: "The train is very fast.",
+      },
       mnemonic: null,
     },
     {
@@ -92,6 +108,10 @@ const spanish: CatalogCourseDetail = {
       partOfSpeech: "phrase",
       answers: ["how are you?", "how's it going?"],
       phonetic: "/ke ˈtal/",
+      example: {
+        text: "Hola, ¿qué tal?",
+        translation: "Hi, how are you?",
+      },
       mnemonic: null,
     },
   ],
@@ -160,6 +180,10 @@ function buildPreviews(): Record<OverviewPreviewName, OverviewPreview> {
             gender: "feminine",
             answers: ["Danube steamship company"],
             phonetic: "/ˈdoːnaʊ̯ˌdampfʃɪfˌfaːɐ̯t͡sɡəˌzɛlʃaft/",
+            example: {
+              text: "Die Donaudampfschifffahrtsgesellschaft war in Wien.",
+              translation: "The Danube steamship company was in Vienna.",
+            },
             mnemonic: null,
           },
           {
@@ -168,6 +192,10 @@ function buildPreviews(): Record<OverviewPreviewName, OverviewPreview> {
             partOfSpeech: "phrase",
             answers: ["excuse me", "sorry"],
             phonetic: "/ɛntˈʃʊldɪɡʊŋ/",
+            example: {
+              text: "Entschuldigung, wo ist der Bahnhof?",
+              translation: "Excuse me, where is the station?",
+            },
             mnemonic: null,
           },
         ],

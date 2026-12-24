@@ -1,6 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query"
 import { redirect, type ParsedLocation } from "@tanstack/react-router"
 
+import { ApiError } from "./api"
+import type { AuthResult } from "./auth"
 import { forgetAddress } from "./confirm-email"
 import { forgetInvite } from "./invite"
 import { forgetToolbarEntry } from "./analytics"
@@ -104,13 +106,44 @@ function forgetLearnerData(queryClient: QueryClient): void {
   })
 }
 
+// Set while this tab itself signs someone in or out: the caller clears the
+// cache and moves on, so `followLearner` has nothing to add.
+let changingHere = false
+
+/**
+ * Keeps a tab with whoever the browser is signed in as (#396): when another tab signs someone else in, or out,
+ * the session answers it, everything cached for the last learner is dropped and `onChange` runs. Returns its stop.
+ */
+export function followLearner(
+  queryClient: QueryClient,
+  onChange: () => void
+): () => void {
+  // `undefined` until the first answer: that one changes nothing.
+  let known = queryClient.getQueryData(sessionQuery.queryKey)
+  return queryClient.getQueryCache().subscribe((event) => {
+    if (event.type !== "updated" || event.action.type !== "success") return
+    if (event.query.queryKey[0] !== sessionQuery.queryKey[0]) return
+    const previous = known
+    known = queryClient.getQueryData(sessionQuery.queryKey)
+    if (changingHere || previous === undefined) return
+    if (previous?.id === known?.id) return
+    forgetLearnerData(queryClient)
+    onChange()
+  })
+}
+
 /**
  * After sign-in or sign-up: drop anything cached for whoever was here
  * before, and load the new session so the guards let the learner in.
  */
 export async function startSession(queryClient: QueryClient): Promise<void> {
-  forgetLearnerData(queryClient)
-  await queryClient.fetchQuery({ ...sessionQuery, staleTime: 0 })
+  changingHere = true
+  try {
+    forgetLearnerData(queryClient)
+    await queryClient.fetchQuery({ ...sessionQuery, staleTime: 0 })
+  } finally {
+    changingHere = false
+  }
 }
 
 /**
@@ -118,9 +151,36 @@ export async function startSession(queryClient: QueryClient): Promise<void> {
  * this browser kept for them (`learner-storage.ts`).
  */
 export function endSession(queryClient: QueryClient): void {
-  queryClient.setQueryData(sessionQuery.queryKey, null)
+  changingHere = true
+  try {
+    queryClient.setQueryData(sessionQuery.queryKey, null)
+  } finally {
+    changingHere = false
+  }
   forgetLearnerData(queryClient)
   forgetLearnerStorage()
   forgetToolbarEntry()
   forgetAddress()
+}
+
+/**
+ * Sends an account change that goes by the session alone, such as a rename, only if the session, read again
+ * first, is still `learnerId`'s (#396). Someone else, or no one, sends nothing, and `followLearner` moves the tab on.
+ */
+export async function sendAsLearner(
+  queryClient: QueryClient,
+  learnerId: string,
+  send: () => Promise<AuthResult>
+): Promise<AuthResult> {
+  try {
+    const viewer = await queryClient.fetchQuery({
+      ...sessionQuery,
+      staleTime: 0,
+    })
+    if (viewer?.id !== learnerId) return { ok: false, code: "UNAUTHORIZED" }
+  } catch (error) {
+    const code = error instanceof ApiError ? error.code : "NETWORK_ERROR"
+    return { ok: false, code }
+  }
+  return send()
 }

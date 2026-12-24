@@ -15,6 +15,7 @@ import { FormRefusal } from "@/components/form-refusal"
 import { useViewer } from "@/components/session-provider"
 import { changePassword } from "@/lib/auth"
 import { passkeysQuery, refetchViewer } from "@/lib/queries"
+import { sendAsLearner } from "@/lib/session"
 import { useAuthForm, validateWith } from "@/lib/use-auth-form"
 
 const messages = {
@@ -95,7 +96,8 @@ function PasswordForm({
   const { state, dispatch, submit, busy, fieldErrors } = useAuthForm(
     reducer,
     emptyForm,
-    changePassword,
+    (fields) =>
+      sendAsLearner(queryClient, viewer.id, () => changePassword(fields)),
     async () => {
       await Promise.all([
         refetchViewer(queryClient),
