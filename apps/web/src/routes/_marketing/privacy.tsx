@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_marketing/privacy")({
  */
 const messages = {
   title: "Privacy Policy",
-  updated: "2026-12-23",
+  updated: "2026-12-24",
   intro: [
     `This page explains what ${BRAND.name} stores about you, why, and how long.`,
     `We collect only what ${BRAND.name} needs to work. We never sell your data.`,
@@ -65,6 +65,7 @@ const messages = {
         "We also count the emails each address gets. We keep only a scrambled hash of the address.",
         "<strong>Visits.</strong> We count visits to understand how people find and use the site. We do this without analytics cookies, and without knowing who you are.",
         "<strong>On your device.</strong> Your browser remembers your light or dark theme. It also remembers that you were signed in, so the page can show the right header at once. It never notes who you are, and signing out removes it. Both stay on your device.",
+        "If you study a course’s first words before you have an account, your browser keeps your answers for up to 3 hours: which words, how each one went, and when. It never keeps what you typed. If you make an account in that time, in the same browser, they are saved to it and removed from your device. If you don’t, they are removed.",
         "Your invite code is kept in this browser tab, so you can sign up again if you mistyped your email. It is removed when you open your account or close the tab.",
       ],
     },

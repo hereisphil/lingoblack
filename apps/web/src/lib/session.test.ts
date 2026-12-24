@@ -21,6 +21,8 @@ describe("endSession", () => {
     const kept = new Map<string, string>([
       [LEARNER_STORAGE_KEYS.mnemonicChoice, '{"spanish-1":"m1"}'],
       [LEARNER_STORAGE_KEYS.nextCourseDismissed, '["spanish"]'],
+      // First answers this account took and couldn't save yet (#387).
+      [LEARNER_STORAGE_KEYS.firstAnswers, '{"courseId":"spanish"}'],
       // What PostHog's SDK may keep for its toolbar (docs/analytics.md).
       ["_postHogToolbarParams", '{"token":"phc_test"}'],
       ["theme", "dark"],

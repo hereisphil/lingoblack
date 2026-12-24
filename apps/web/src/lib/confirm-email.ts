@@ -20,10 +20,13 @@ export function forgetAddress(): void {
 }
 
 /**
- * Where a confirmation link lands: `/email-confirmed`, which opens `returnTo`
- * once signed in. Better Auth adds `error` to it when a link fails.
+ * Where a confirmation link lands: `/email-confirmed`, which opens `returnTo` once signed in. Better Auth adds
+ * `error` when a link fails. A `returnTo` that is this page already, as a sign-in from it sends, is never wrapped twice.
  */
 export function confirmedPath(returnTo: string | undefined): string {
+  if (returnTo !== undefined && /^\/email-confirmed(?![\w-])/.test(returnTo)) {
+    return returnTo
+  }
   return returnTo === undefined
     ? "/email-confirmed"
     : `/email-confirmed?${new URLSearchParams({ redirect: returnTo }).toString()}`

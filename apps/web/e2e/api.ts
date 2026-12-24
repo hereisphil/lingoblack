@@ -134,8 +134,12 @@ export type ApiStub = {
    * `extra` adds the next unseen ones, and `newLeft` counts the rest, as `apps/api` does.
    */
   moreWords?: number
+  /** With `moreWords`, how many new words make a day. The fixture's five otherwise. */
+  wordsADay?: number
   /** Answers `POST /api/reviews` with a server error. */
   reviewsFail?: boolean
+  /** Saves the first `POST /api/reviews` and never answers it, as when the page is left before the answer comes (#387). */
+  reviewsUnansweredOnce?: boolean
   /**
    * Saves this many reviews, then refuses the rest with the daily limit's
    * `429 RATE_LIMITED`, as `apps/api` does past `REVIEW_BUDGET` (#231).
@@ -185,6 +189,8 @@ export type ApiStub = {
   signOutOthersRefusal?: AuthRefusal
   /** Google's keys are set: `/api/auth/sign-in-methods` says so (#107). */
   google?: boolean
+  /** Starting the trip to Google opens a session, as coming back from Google does (#387). */
+  googleSignsIn?: boolean
   /** How the learner signs in, as `/api/auth/list-accounts` answers. `credential` alone otherwise. */
   providers?: string[]
   /** The learner's passkeys, as `/api/auth/passkey/list-user-passkeys` answers. None otherwise. */
@@ -303,6 +309,7 @@ async function stubApi(
   // For `reviewLimitAfter` and `reviewsBusyOnce`.
   let savedCount = 0
   let busyOnce = false
+  let unansweredOnce = false
   // When the daily limit resets, once a review is refused.
   let limitResetsAt: number | null = null
 
@@ -493,7 +500,7 @@ async function stubApi(
         // The fixture's five words are a full day, whatever the setting allows.
         dailyLimit: Math.min(
           newWordsIn(session.course.courseId),
-          session.cards.length
+          stub.wordsADay ?? session.cards.length
         ),
       })
       return route.fulfill({
@@ -521,11 +528,22 @@ async function stubApi(
     if (stub.signInRefusal) return route.fulfill(refusal(stub.signInRefusal))
     signedInNow = true
     // Bea's email signs Bea in. Any other is Ana, as before.
-    const body = route.request().postDataJSON() as { email?: string }
+    const body = route.request().postDataJSON() as {
+      email?: string
+      callbackURL?: string
+    }
     const bea = body.email === otherLearner.email
     if (bea) current = otherLearner
     else if (current.id === otherLearner.id) current = learner
-    return route.fulfill({ json: { ...signedIn.json, user: current } })
+    // Better Auth answers with where to go, and its client loads that page (#387).
+    return route.fulfill({
+      json: {
+        ...signedIn.json,
+        user: current,
+        redirect: body.callbackURL !== undefined,
+        url: body.callbackURL,
+      },
+    })
   })
   await tabs.route(path(/^\/api\/auth\/sign-up\/email$/), (route) => {
     if (stub.signUpRefusal) return route.fulfill(refusal(stub.signUpRefusal))
@@ -638,6 +656,7 @@ async function stubApi(
       if (google === "link-social" && stub.connectGoogleRefusal) {
         return route.fulfill(refusal(stub.connectGoogleRefusal))
       }
+      if (stub.googleSignsIn === true) signedInNow = true
       return route.fulfill({
         json: { url: `${GOOGLE_STAND_IN}?state=e2e`, redirect: true },
       })
@@ -657,6 +676,12 @@ async function stubApi(
     }
     reviews.push(...body.reviews)
     learnerIds.push(body.learnerId)
+    if (stub.reviewsUnansweredOnce === true && !unansweredOnce) {
+      unansweredOnce = true
+      for (const review of body.reviews) learned.add(review.cardId)
+      added.add("spanish-core-1000")
+      return
+    }
     if (stub.reviewsBusyOnce === true && !busyOnce) {
       busyOnce = true
       return route.fulfill({

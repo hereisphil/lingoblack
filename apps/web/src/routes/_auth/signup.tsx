@@ -19,6 +19,7 @@ import { ApiError } from "@/lib/api"
 import { track } from "@/lib/analytics"
 import { signUp, type AuthResult } from "@/lib/auth"
 import { confirmedPath, rememberAddress } from "@/lib/confirm-email"
+import { saveFirstAnswers } from "@/lib/first-answers"
 import { addFirstCourse } from "@/lib/first-course"
 import { useFormatters } from "@/lib/formatters"
 import { forgetInvite, keepInvite, keptInvite } from "@/lib/invite"
@@ -254,7 +255,8 @@ function SignUpForm({
       await startSession(queryClient)
       // No session where account emails are on: the emailed link opens one, and
       // /email-confirmed counts the sign-up, as only a confirmed one is real (#175).
-      if ((queryClient.getQueryData(sessionQuery.queryKey) ?? null) === null) {
+      const viewer = queryClient.getQueryData(sessionQuery.queryKey) ?? null
+      if (viewer === null) {
         await navigate({
           to: "/check-inbox",
           search: { redirect },
@@ -266,6 +268,9 @@ function SignUpForm({
         name: "signup_completed",
         properties: { course_id: courseId ?? "" },
       })
+      // The first words they studied as a visitor, saved before the session opens: it teaches the next ones (#387).
+      // First, so the answers are the account's before anything can interrupt.
+      await saveFirstAnswers(queryClient, viewer.id, courseId)
       // On the dashboard now, so a tab closed before any answer still finds it (#198).
       if (courseId !== null) await addFirstCourse(queryClient, courseId)
       await navigate({ href: redirect ?? HOME_PATH, replace: true })

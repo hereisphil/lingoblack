@@ -71,22 +71,28 @@ Products that steal the homepage after login train users to fight their tools (â
 
 ### The first words, before an account (#193)
 
-**Decided 2026-12-23. The session page is built and switched off** (#385, #386). Keeping the answers (#387), the counts (#388) and the watched visits (#390) are not built yet. Until it is switched on, a visitor makes an account first, as above. It stays off until sign-up opens, and goes on with it. Opening sign-up waits until #387 is built too.
+**Decided 2026-12-23. The session page and keeping the answers are built, and switched off** (#385, #386, #387). The counts (#388) and the watched visits (#390) are not built yet. Until it is switched on, a visitor makes an account first, as above. It stays off until sign-up opens, and goes on with it.
 
 **Built (#386), behind one switch:**
 
 - **The page is `/first-words/$courseId`**, beside `/study/$courseId`, which still needs a session. It is client-rendered from the public catalog (`GET /api/catalog/:courseId`, #385), `noindex`, and never prerendered. A signed-in learner who opens it goes to the course's page, where their own buttons are.
 - **It is the learn session itself**, not a copy: the same screen and the same reducer (`SessionWorkspace`), on the course's first 5 words, each new. A visitor meets them with their stories, then practices them. A story shows no author or votes, because the public catalog sends neither.
-- **What needs an account is not there.** No Feedback, no settings for the course, no dashboard link, no "Learn more words", no "Study these words again", and no date for the next review. **Exit** and Esc go back to the course's page. No answer is sent anywhere.
-- **The summary asks.** Under the round's result, a card reads "Save your words", with **Create an account** as the main action (Enter takes it). The same link sits quietly in the session's header, where a learner has Feedback. Both open `/signup` with the course's learn session as the return path, like the course page's button did. Leaving the page asks nothing.
+- **What needs an account is not there.** No Feedback, no settings for the course, no dashboard link, no "Learn more words", no "Study these words again", and no date for the next review. **Exit** and Esc go back to the course's page. No answer is sent anywhere: each waits in the browser (#387, below).
+- **The summary asks.** Under the round's result, a card reads "Save your words", with **Create an account** as the main action (Enter takes it). Its text promises what #387 does, and says how long: "Your answers wait on this device for 3 hours." The same link sits quietly in the session's header, where a learner has Feedback. Both open `/signup` with the course's learn session as the return path, like the course page's button did. Leaving the page asks nothing.
 - **The course page's Start learning opens it** for a visitor, and the line "First, you'll make an account." goes away. A signed-in learner's buttons don't change.
 - **Copy says "the first words"**, never "trial": that word already means the rendering trial (#299), and "no trial" in the paid sense.
 - **The switch** is the build flag `import.meta.env.FIRST_WORDS`, read through `firstWordsOpen()` in `apps/web/src/lib/first-words.ts`. It is off unless the web app is built with `VITE_FIRST_WORDS=1` (`apps/web/build-flags.ts`), and no workflow sets that. Off, the course page is as it was and the address is the not-found page. To see it locally: `VITE_FIRST_WORDS=1 bun run dev`. Browser tests turn it on per page, in the dev and browser-test builds only ([dx-tooling.md](./dx-tooling.md#staging-vs-production)).
 
+**Built (#387), behind the same switch:**
+
+- **Their answers stay in their browser**, for 3 hours at most, without the text they typed. The server stores nothing new about them until they sign up. 13+ and the Terms stay at sign-up. Storage is `localStorage`, so a confirmation link that opens a new tab still finds them. A new round replaces the old answers once it has one of its own.
+- **A new account saves every answer** in one request, before its first session opens, so that session teaches words 6 to 10 and not the same five. It happens at the account's first signed-in moment: after `/signup` where account emails are off, and on `/email-confirmed` after a first confirmation or for a new Google account.
+- **If the save fails, the learner goes on.** The answers stay, named for the account, and the next signed-in page sends them again. Each answer's id was made with the answer, so sending twice saves once.
+- **Signing in to an existing account drops them**, and so does signing out. On a shared computer it may be someone else. Answers for another course than the one signed up for are dropped too. Nothing offers to add them.
+- The Privacy Policy says what waits on the device and for how long. The rules and their limits are in [security.md](./security.md), "A visitor's first answers wait in their browser".
+
 **Still to build:**
 
-- **Their answers stay in their browser** (#387), for 3 hours at most, without the text they typed. The server stores nothing new about them until they sign up. 13+ and the Terms stay at sign-up.
-- **A new account saves every answer** in one request, before the next session opens (#387). Signing in to an existing account drops them.
 - **We measure** visitors who open a course, start, finish, make an account and come back the next day (#388), plus five watched first visits (#390).
 
 Rejected for the page: a second session screen for visitors (two to keep alike), a guest's own dashboard, and a runtime setting from the API as the switch (one more public answer to cache and wait for, where a build flag costs nothing).

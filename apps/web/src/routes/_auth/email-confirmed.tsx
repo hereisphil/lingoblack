@@ -8,6 +8,7 @@ import { FormField } from "@/components/form-field"
 import { FormRefusal } from "@/components/form-refusal"
 import { resendConfirmation } from "@/lib/auth"
 import { confirmedPath } from "@/lib/confirm-email"
+import { saveFirstAnswers, settleFirstAnswers } from "@/lib/first-answers"
 import { addFirstCourse } from "@/lib/first-course"
 import { track } from "@/lib/analytics"
 import { coursesQuery, sessionQuery } from "@/lib/queries"
@@ -41,8 +42,9 @@ export const Route = createFileRoute("/_auth/email-confirmed")({
   beforeLoad: async ({ context, search }) => {
     if (search.error !== undefined) return
     await startSession(context.queryClient)
-    const viewer = context.queryClient.getQueryData(sessionQuery.queryKey)
-    if ((viewer ?? null) === null) return
+    const viewer =
+      context.queryClient.getQueryData(sessionQuery.queryKey) ?? null
+    if (viewer === null) return
     // No courses yet means a first confirmation, not the link opened again.
     const courses = await context.queryClient
       .fetchQuery(coursesQuery)
@@ -54,9 +56,15 @@ export const Route = createFileRoute("/_auth/email-confirmed")({
         name: "signup_completed",
         properties: { course_id: courseId ?? "" },
       })
+      // A new account's first signed-in moment: its visitor's first words are saved (#387). Before the course
+      // is added, so they are the account's by the time it stops looking new: a sign-in loads this page twice.
+      await saveFirstAnswers(context.queryClient, viewer.id, courseId)
       if (courseId !== null) {
         await addFirstCourse(context.queryClient, courseId)
       }
+    } else {
+      // An account from before, whose visitor's answers are dropped. Or this page again, for answers it took already.
+      await settleFirstAnswers(context.queryClient, viewer.id)
     }
     throw redirect({ href: search.redirect ?? HOME_PATH, replace: true })
   },
