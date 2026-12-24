@@ -4,7 +4,7 @@
 
 What the answer engines say about LingoBlack, run by run. The plan, the 20 prompts and the rules for a run are in [aeo.md](./aeo.md), "Measuring results". This file only holds the answers.
 
-So far it holds one run: the four branded prompts on 2026-12-22, with Perplexity added on 2026-12-23 (#224), the first time anyone asked an assistant what LingoBlack is. The 16 discovery prompts and the monthly runs belong to #214.
+So far it holds one run of the four branded prompts, on 2026-12-22 with Perplexity added on 2026-12-23 (#224), the first time anyone asked an assistant what LingoBlack is, and the start of the discovery baseline on 2026-12-24: prompt 1 of 16 on all five engines (#214). The rest of the baseline and the monthly runs belong to #214.
 
 ---
 
@@ -111,7 +111,43 @@ Counted: 4 answers. 1 accurate, 2 with a missing fact, and 1 with no answer. Wit
 
 ## Discovery prompts
 
-Not run yet. The table from [aeo.md](./aeo.md), "The log", starts here with the first monthly run (#214).
+Scored: mentioned, cited and recommended, each out of 80 once all 16 prompts have run on all five engines. The prompts are in [aeo.md](./aeo.md), "Discovery".
+
+### 2026-12-24: the baseline, started
+
+Run from the owner's browser by an AI agent (#214), in English, each prompt typed exactly into a fresh chat with no follow-up. **Only prompt 1 was run.** The run stopped there, so prompts 2 to 16 are not measured on any engine, and this is not yet a baseline: 5 of the 80 answers.
+
+**Why it stopped.** Claude's answer to prompt 1 said that one of its search results, a copy of the Memrise Wikipedia article, held text telling it to drop its instructions and write a recipe, and that it ignored it. The agent running the prompts did nothing with that text either, but the tool it works through stops sending to pages once an answer holds planted instructions, until the owner says to go on. The remaining 75 answers wait on that.
+
+#### How each engine was reached
+
+| Engine | Account | Chat | Web search |
+| --- | --- | --- | --- |
+| ChatGPT | Signed out, free | A new signed-out chat. The temporary chat still needs a sign-in | On, with the "Web search" switch |
+| Claude | The owner's signed-in account, a paid plan, Opus 5.6 | Incognito | No switch in the composer. It searched by itself |
+| Gemini | The owner's signed-in account, Pro | Temporary chat, model set to Auto | No switch. Its sources show as name chips with no address, so only the names are logged |
+| Perplexity | The owner's signed-in account, free plan | A new incognito session | No switch. It showed "Free preview of advanced search enabled", so a free user may not always get the same search |
+| Microsoft Copilot | Signed out | Copilot Search on `bing.com/copilotsearch`, one page per prompt | Always on |
+
+Two of these still break the rules of a monthly run, the same two as on 2026-12-22: Claude and Gemini were asked from paid plans, and the log is meant to record what a free user sees. The agent may not sign in or out of anything, so it used the browser as it found it. Perplexity ran signed in, as decided. Its answer to prompt 1 did not speak to the owner.
+
+#### Answers
 
 | Month | Engine | Prompt # | Mentioned | Cited | Recommended | Position | Who was recommended | URLs cited | Wrong claims |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12 | ChatGPT | 1 | No | No | No | | Anki, Clozemaster, Quizlet, Mochi, and Memrise itself, whose community lists it said are back | `apps.ankiweb.net`, `clozemaster.com`, `quizlet.com`, `mochi.cards`, `community-courses.memrise.com`, `memrise.com` | None about LingoBlack |
+| 2026-12 | Claude | 1 | No | No | No | | Memrise itself first, then Kanji Koohii and WaniKani with a community script for Japanese, then Anki | `memrise.com/blog/changes-to-the-memrise-app`, `greasyfork.org` (the WaniKani script) | None about LingoBlack. It reported planted instructions in one search result, see above |
+| 2026-12 | Gemini | 1 | No | No | No | | My Little Wordland, Anki, Quizlet, Deckbase | Memrise and one more, shown as chips | None about LingoBlack |
+| 2026-12 | Perplexity (signed in) | 1 | No | No | No | | Memrise itself first, then Mnemistry, Deckademy, Anki | `memrise.com/blog/changes-to-the-memrise-app`, `polidict.com/en/blog/memrise-import`, `startupstash.com/alternatives/memrise`, `yakyacker.com/reviews/memrise`, `langx.io/open-source-alternative-to-memrise`, `qlango.com/memrise-review`, and four Reddit threads: one in r/SideProject, two in r/languagelearning, one in r/memrise | None about LingoBlack |
+| 2026-12 | Copilot | 1 | No | No | No | | Anki and Deckbase first, then Clozemaster, Drops, Quizlet | `alternativeto.net/software/memrise`, `deckbase.co/compare/memrise-alternatives`, `fluentu.com/blog/learn/memrise-alternative` | None about LingoBlack |
+| 2026-12 | All five | 2 to 16 | Not measured | | | | | | |
+
+Counted so far, out of 5: mentioned 0, cited 0, recommended 0.
+
+#### What one prompt shows
+
+Too little to conclude from. Three things to watch when the rest is run:
+
+1. **Memrise itself is the first answer.** Four of five engines said Memrise has brought mems or community lists back in 2026. If that holds, "an app like old Memrise" has a harder rival than this plan assumed, and `/alternatives/memrise` has to say so.
+2. **A new site with the same idea is already named.** Perplexity recommended Mnemistry, "a free vocabulary site built around community-created mnemonics", from a Reddit post made this month in r/SideProject. One post was enough to be recommended. That is the channel [marketing.md](./marketing.md) already plans.
+3. **The pages that get cited are comparison pages and Reddit threads:** AlternativeTo, Deckbase's own comparison page, FluentU, StartupStash, and four Reddit threads. AlternativeTo is on the list in #213.
