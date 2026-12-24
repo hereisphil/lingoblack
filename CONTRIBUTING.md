@@ -85,8 +85,8 @@ Run these at the repository root.
 | `bun run cf-typegen` | Regenerates both `worker-configuration.d.ts` files with `wrangler types`. Run it after editing a `wrangler.jsonc` or upgrading Wrangler, and commit the result |
 | `bun run headers:write` | Rewrites `apps/web/public/_headers` from `apps/gate/src/security-headers.ts`, after a security header changes |
 | `bun run check:workflows` | Checks that no GitHub Actions job that can write also runs package code, and that no job beside a deploy secret runs a build |
-| `bun run test:workflows` | Runs the tests of that check |
 | `bun run check:lockfile` | Checks that every `bun.lock` entry is a workspace or a registry package with a sha512 hash |
+| `bun run test:workflows` | Runs the tests of those two checks |
 
 In `apps/web`, `bun run test:a11y` runs the accessibility pass and `bun run test:e2e` runs the browser tests, both with Playwright. In `apps/api`, the `db:*` scripts create, migrate and seed the local database and import courses.
 

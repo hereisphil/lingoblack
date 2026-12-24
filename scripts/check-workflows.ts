@@ -57,10 +57,11 @@ const forbiddenActions = [
 // Fetching a repository's files by hand, the checkout action's work.
 const clone =
   /(^|[\s;&|($])(git\s+(clone|fetch|pull|submodule)|gh\s+repo\s+clone)(\s|$)/m
-// An interpreter given a file to run: `bash scripts/x.sh`, `node ./x.mjs`.
-// `bash -c "…"` and a heredoc run text the workflow itself holds, so they pass.
+// An interpreter given a file to run: `bash scripts/x.sh`, `node ./x.mjs`,
+// `bash "$file"`. `bash -c "…"` and a heredoc run text the workflow itself
+// holds, so they pass, and so does the word in a sentence.
 const scriptFile =
-  /(^|[\s;&|($])(node|deno|bash|sh|zsh|python3?|ruby|perl)\s+(?!-)[\w./~$"'{}-]+/m
+  /(^|[\s;&|($])(node|deno|bash|sh|zsh|python3?|ruby|perl)\s+["']?(\$|[\w.~-]*\/|[\w.-]+\.(sh|bash|zsh|js|mjs|cjs|ts|py|rb|pl)\b)/m
 
 function triggers(on: Triggers): string[] {
   if (on === undefined) return []
