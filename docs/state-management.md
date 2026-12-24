@@ -115,7 +115,7 @@ export function sessionReducer<T extends SessionCard>(
 ```
 
 ```tsx
-// apps/web/src/routes/_session/study.$courseId.tsx — thin wrapper, no logic
+// apps/web/src/routes/_session/-components/SessionWorkspace.tsx — thin wrapper, no logic
 const [session, dispatch] = useReducer(sessionReducer, cards, startSession)
 
 <Button onClick={() => dispatch({ type: "RESOLVE", outcome: "got_it", now: new Date() })}>
@@ -137,7 +137,7 @@ Rules of thumb:
 | Data | Owner | Where |
 | --- | --- | --- |
 | The dashboard's courses | `useSuspenseQuery(coursesQuery)`, loaded first by the route's `loader` | `apps/web/src/lib/queries.ts`, `routes/_app/dashboard.tsx` |
-| A session's cards | `queryClient.fetchQuery(studySessionQuery(...))` in the route's `loader`, always fresh | `routes/_session/study.$courseId.tsx` |
+| A session's cards | `queryClient.fetchQuery(studySessionQuery(...))` in the route's `loader`, always fresh | `routes/_session/study/$courseId.tsx` |
 | The session itself | `useReducer(sessionReducer)` from `@workspace/core`, started from those cards | same |
 | Saving reviews | `useMutation` in `useSaveReviews`, which watches `session.reviews` | `routes/_session/-components/use-save-reviews.ts` |
 

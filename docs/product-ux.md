@@ -62,22 +62,34 @@ Products that steal the homepage after login train users to fight their tools (â
 
 ### Sign-in / sign-up entry
 
-- **Every account starts from a course** (decided 2026-11-22, #198). The only way into `/signup` is a course's **Start learning**, so a new learner always lands in a session, never on an empty dashboard. This holds while sign-up is invite-only (#191).
+- **Every account starts from a course** (decided 2026-11-22, #198). The only way into `/signup` is a course's **Start learning**, so a new learner always lands in a session, never on an empty dashboard. This holds while sign-up is invite-only (#191). Once the first words are on (#386, below), **Start learning** opens the course's first round instead, and the way into `/signup` is that round's **Create an account**. The form still names the course and returns to it, so the rule holds: the account comes after the first words, not before them.
 - The home hero's one main action is the amber **Pick your first course**, to `/courses`, with "See every course first. No account needed." under it. A signed-in learner's reads **Go to your dashboard**, to `/dashboard`, with no hint (#238). It is the same button, not a redirect: `/` stays the marketing page for everyone. Until the session answers, the button holds its place unseen, so the page doesn't jump when it settles. The page ends on a black closing band with the same button (#292). The marketing header has an amber **Browse courses** for visitors (from 1280 px, and at the end of the phone menu), absent while the hero's or the closing band's button is on screen, so a screen never shows two. On other marketing pages the footer's **Start learning free** opens `/courses` too; the homepage's footer is links alone. **Sign in** goes to `/signin`, and a signed-in learner can sign out from the header's account menu without leaving the page (#292).
 - `/signin`'s **Create an account** opens `/courses?welcome=true`. When sign-in's `redirect` is a course's study path, the visitor already picked one, so it goes to `/signup` with that path instead.
 - `/courses?welcome=true` greets a visitor with the three steps (pick a course, make your account, learn your first words) above the usual list, and says whether an invite code is saved for the form or that one is needed. A signed-in learner with the param sees the normal catalog.
 - `/signup` opens only when its `redirect` names a published course (`requireCourse` in `apps/web/src/routes/_auth/signup.tsx`). Anything else, a typed address or an invite link (`/signup?invite=CODE`) included, goes to `/courses?welcome=true`. The invite code is kept for the tab first, so it fills the field once a course is picked. The card says which course comes next.
 - Auth screens should feel on-brand. Each has a back link above the card: to the course sign-up leads to, or home.
 
-### First words before sign-up (#193)
+### The first words, before an account (#193)
 
-**Decided 2026-12-23. Not built yet** (#385 to #390). Until it ships, a visitor makes an account first, as above. It stays off until sign-up opens, and goes on with it. Opening sign-up waits until this is built (#385, #386 and #387).
+**Decided 2026-12-23. The session page is built and switched off** (#385, #386). Keeping the answers (#387), the counts (#388) and the watched visits (#390) are not built yet. Until it is switched on, a visitor makes an account first, as above. It stays off until sign-up opens, and goes on with it. Opening sign-up waits until #387 is built too.
 
-- **A visitor will be able to study before signing up:** a course's first 5 words, the real first round of a learn session. More words need an account.
-- **Their answers stay in their browser**, for 3 hours at most, without the text they typed. The server stores nothing new about them until they sign up. 13+ and the Terms stay at sign-up.
-- **We ask on the round's summary** ("Save your words"). A new account then saves every answer in one request, before the next session opens. Signing in to an existing account drops them.
-- **We measure** visitors who open a course, start, finish, make an account and come back the next day, plus five watched first visits.
-- Every account still starts from a course (#198). The form moves to after the first words.
+**Built (#386), behind one switch:**
+
+- **The page is `/first-words/$courseId`**, beside `/study/$courseId`, which still needs a session. It is client-rendered from the public catalog (`GET /api/catalog/:courseId`, #385), `noindex`, and never prerendered. A signed-in learner who opens it goes to the course's page, where their own buttons are.
+- **It is the learn session itself**, not a copy: the same screen and the same reducer (`SessionWorkspace`), on the course's first 5 words, each new. A visitor meets them with their stories, then practices them. A story shows no author or votes, because the public catalog sends neither.
+- **What needs an account is not there.** No Feedback, no settings for the course, no dashboard link, no "Learn more words", no "Study these words again", and no date for the next review. **Exit** and Esc go back to the course's page. No answer is sent anywhere.
+- **The summary asks.** Under the round's result, a card reads "Save your words", with **Create an account** as the main action (Enter takes it). The same link sits quietly in the session's header, where a learner has Feedback. Both open `/signup` with the course's learn session as the return path, like the course page's button did. Leaving the page asks nothing.
+- **The course page's Start learning opens it** for a visitor, and the line "First, you'll make an account." goes away. A signed-in learner's buttons don't change.
+- **Copy says "the first words"**, never "trial": that word already means the rendering trial (#299), and "no trial" in the paid sense.
+- **The switch** is the build flag `import.meta.env.FIRST_WORDS`, read through `firstWordsOpen()` in `apps/web/src/lib/first-words.ts`. It is off unless the web app is built with `VITE_FIRST_WORDS=1` (`apps/web/build-flags.ts`), and no workflow sets that. Off, the course page is as it was and the address is the not-found page. To see it locally: `VITE_FIRST_WORDS=1 bun run dev`. Browser tests turn it on per page, in the dev and browser-test builds only ([dx-tooling.md](./dx-tooling.md#staging-vs-production)).
+
+**Still to build:**
+
+- **Their answers stay in their browser** (#387), for 3 hours at most, without the text they typed. The server stores nothing new about them until they sign up. 13+ and the Terms stay at sign-up.
+- **A new account saves every answer** in one request, before the next session opens (#387). Signing in to an existing account drops them.
+- **We measure** visitors who open a course, start, finish, make an account and come back the next day (#388), plus five watched first visits (#390).
+
+Rejected for the page: a second session screen for visitors (two to keep alike), a guest's own dashboard, and a runtime setting from the API as the switch (one more public answer to cache and wait for, where a build flag costs nothing).
 
 Rejected: guest accounts on the server (rows and personal data before consent, and each guest gets a fresh daily cap), a one-word taste (the home page has it), asking after the first word or on leaving, and an A/B test (years at the traffic we plan for). Sources and the arithmetic: [research/study-before-signup.md](./research/study-before-signup.md).
 

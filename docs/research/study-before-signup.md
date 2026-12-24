@@ -2,7 +2,7 @@
 
 **Related:** [product-ux.md](../product-ux.md) · [roadmap.md](../roadmap.md) · [analytics.md](../analytics.md) · [security.md](../security.md) · issue #193
 
-**Status:** decided 2026-12-23, as proposed. **Nothing is built yet.** The build issues are #385 to #390, listed [below](#what-was-decided).
+**Status:** decided 2026-12-23, as proposed. The catalog's words (#385) and the session page (#386) are built, and the page is switched off. What is built is described in [product-ux.md](../product-ux.md#the-first-words-before-an-account-193). The rest of this note is as it was written before the build. The build issues are #385 to #390, listed [below](#what-was-decided).
 
 Should a visitor study a course's first words before making an account? This note answers that from two kinds of evidence, kept apart: what our own code does, cited by file, and what others publish or show, cited by link. Every link was read on 2026-12-23 unless it says otherwise.
 

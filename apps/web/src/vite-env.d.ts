@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly PREVIEWS?: boolean
   /** Floating developer tools show (`vite.config.ts`). */
   readonly DEV_TOOLS?: boolean
+  /** A visitor may study a course's first words (#386). Read it through `firstWordsOpen` (`lib/first-words.ts`). */
+  readonly FIRST_WORDS?: boolean
   /** Published courses, their words and the words with a story, counted at build time (`course-stats.ts`). */
   readonly COURSE_STATS: {
     courses: number

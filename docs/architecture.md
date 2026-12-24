@@ -159,7 +159,7 @@ Every page a visitor can open without signing in arrives as real HTML. From the 
 | Side | Pages | Rendering |
 | --- | --- | --- |
 | Public | `/`, `/pricing`, `/about`, `/blog`, `/community`, `/contact`, `/privacy`, `/terms`, the course catalog `/courses`, each course overview `/courses/$courseId` | A static HTML file, built at build time. English at the root, each other language in its own folder (`/es/pricing`) |
-| Web app | `/signin`, `/signup`, `/dashboard`, `/study/$courseId`, `/settings` | Client-rendered, as today |
+| Web app | `/signin`, `/signup`, `/dashboard`, `/study/$courseId`, `/first-words/$courseId` (#386), `/settings` | Client-rendered, as today. Never prerendered |
 
 **The tool is TanStack Start**, the router's own framework (stable since 2026-10-13), inside `apps/web`. One React app and one deployable. Not a second app in Astro, not rendering wired by hand from the router's server functions (its docs call those experimental and point to Start), and not HTML from the Hono Worker.
 
