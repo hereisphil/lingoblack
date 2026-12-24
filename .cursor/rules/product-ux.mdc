@@ -82,6 +82,7 @@ A learner can ask that words they type in a language be written exactly. Detail:
 Detail: `docs/product-ux.md`, "On-screen keyboard".
 
 - **Never take focus from the answer field.** Keys prevent the mousedown that would move it, so a phone's keyboard stays up and the caret stays put.
+- **Never open a phone's keyboard from code.** It covers the field; a tap doesn't. Check `opensPhoneKeyboard` before focusing the answer field. A button that asks for the keyboard is the one exception.
 - **Character data lives in `@workspace/schemas`** (`accentCharacters`, `heldVariants`, `keyboardLayout`); the field's state in core (`answerFieldReducer`); only the components are web.
 - **Every key has an accessible name:** a learning-language letter is read in its language (`lang`), an icon key is named in the interface language.
 

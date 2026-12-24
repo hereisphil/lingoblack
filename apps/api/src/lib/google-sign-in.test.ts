@@ -216,6 +216,9 @@ describe("starting a Google sign-in", () => {
     ["callbackURL", "https://evil.example/dashboard"],
     ["errorCallbackURL", "https://evil.example/signin"],
     ["newUserCallbackURL", "//evil.example/welcome"],
+    ["callbackURL", "/.//evil.example/dashboard"],
+    ["errorCallbackURL", "/x/..//evil.example/signin"],
+    ["newUserCallbackURL", "/%2e//evil.example/welcome"],
   ])("refuses a %s on another site", async (field, url) => {
     const res = await startGoogle({ ...signIn, [field]: url })
 
@@ -319,6 +322,40 @@ describe("signing up with Google", () => {
     expect(landing(back).pathname).toBe("/dashboard")
     expect(await api.db.select().from(users)).toHaveLength(1)
     expect(await api.db.select().from(sessions)).toHaveLength(2)
+  })
+
+  it("lets a learner with no password sign out everywhere else", async () => {
+    const elsewhere = cookiesOf((await roundTrip(signUp)).back)
+    const here = cookiesOf((await roundTrip(signIn)).back)
+
+    const res = await api.request(
+      "/api/auth/revoke-other-sessions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: TEST_ORIGIN,
+          Cookie: here,
+        },
+        body: "{}",
+      },
+      null,
+      withGoogle
+    )
+    expect(res.status).toBe(200)
+
+    const left = await Promise.all(
+      [elsewhere, here].map(async (cookie) => {
+        const session = await api.request(
+          "/api/auth/get-session",
+          { headers: { Cookie: cookie } },
+          null,
+          withGoogle
+        )
+        return (await session.json()) !== null
+      })
+    )
+    expect(left).toEqual([false, true])
   })
 
   it.each([

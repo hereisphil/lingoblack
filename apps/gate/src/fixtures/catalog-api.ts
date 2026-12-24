@@ -29,7 +29,7 @@ const sampleWords = [
 ]
 
 const lookups = new Map<string, number>()
-/** The headers of the last request for a course, for the test that checks what the gate sends. */
+/** The headers of the last catalog request, for the test that checks what the gate sends. */
 let lastLookup: Record<string, string> = {}
 
 function notFound(): Response {
@@ -48,6 +48,7 @@ export default {
       return Response.json(lastLookup, { headers })
     }
     if (pathname === "/api/catalog") {
+      lastLookup = Object.fromEntries(request.headers)
       return Response.json({ courses: [french, spanish] }, { headers })
     }
     const courseId = /^\/api\/catalog\/([^/]+)$/.exec(pathname)?.[1]

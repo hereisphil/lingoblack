@@ -142,11 +142,22 @@ export function limitRequests(
     const db = database(c.env.DB)
     const now = Date.now()
 
-    const decisions = await Promise.all([
-      consume(db, learnerKey(route, viewerId(c)), limits.perLearner, now),
-      consume(db, addressKey(c, route), limits.perAddress, now),
-    ])
-    return refusal(c, decisions) ?? next()
+    // One after the other: a refused learner never spends what their network shares.
+    const learner = await consume(
+      db,
+      learnerKey(route, viewerId(c)),
+      limits.perLearner,
+      now
+    )
+    const refused = refusal(c, [learner])
+    if (refused !== null) return refused
+    const address = await consume(
+      db,
+      addressKey(c, route),
+      limits.perAddress,
+      now
+    )
+    return refusal(c, [address]) ?? next()
   }
 }
 

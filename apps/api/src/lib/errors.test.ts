@@ -1,5 +1,6 @@
 import { apiErrorSchema } from "@workspace/schemas/api/error"
 import { Hono } from "hono"
+import { inspect } from "node:util"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { errorResponse, handleError } from "./errors"
@@ -38,5 +39,23 @@ describe("handleError", () => {
     })
     expect(text).not.toContain("SQLITE_ERROR")
     expect(logged).toHaveBeenCalledWith(failure)
+  })
+
+  it("answers the same for a thrown value that is not an Error, and logs it without a query's values", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+    const app = new Hono().get("/boom", () => {
+      throw "Failed query: select ?\nparams: ana@example.com"
+    })
+    app.onError(handleError)
+
+    const res = await app.request("/boom")
+
+    expect(res.status).toBe(500)
+    expect(apiErrorSchema.parse(await res.json())).toEqual({
+      error: { code: "INTERNAL_ERROR" },
+    })
+    const text = inspect(logged.mock.calls, { depth: null })
+    expect(text).toContain("Failed query: select ?")
+    expect(text).not.toContain("ana@example.com")
   })
 })

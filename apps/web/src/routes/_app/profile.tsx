@@ -16,6 +16,7 @@ import {
 import { NameSection } from "./-components/NameForm"
 import { PasswordSection } from "./-components/PasswordForm"
 import {
+  DevicesSection,
   GoogleSection,
   PasskeySection,
   useHasPassword,
@@ -73,6 +74,7 @@ function Profile(): JSX.Element {
       {hasPassword === true ? <PasswordSection className={cardClass} /> : null}
       <PasskeySection className={cardClass} />
       <GoogleSection className={cardClass} googleError={error} />
+      <DevicesSection className={cardClass} />
     </div>
   )
 }

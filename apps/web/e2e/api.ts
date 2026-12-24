@@ -181,6 +181,8 @@ export type ApiStub = {
   renameRefusal?: AuthRefusal
   /** Refuses `POST /api/auth/change-password` (#244). */
   changePasswordRefusal?: AuthRefusal
+  /** Refuses `POST /api/auth/revoke-other-sessions`, the profile's "Sign out everywhere else". */
+  signOutOthersRefusal?: AuthRefusal
   /** Google's keys are set: `/api/auth/sign-in-methods` says so (#107). */
   google?: boolean
   /** How the learner signs in, as `/api/auth/list-accounts` answers. `credential` alone otherwise. */
@@ -533,6 +535,7 @@ async function stubApi(
     current = { ...current, name: body.name ?? current.name }
     return route.fulfill({ json: { status: true } })
   })
+  let passkeys = [...(stub.passkeys ?? [])]
   await page.route(path(/^\/api\/auth\/change-password$/), (route) => {
     accountChanges.push({
       path: "/change-password",
@@ -541,13 +544,23 @@ async function stubApi(
     if (stub.changePasswordRefusal) {
       return route.fulfill(refusal(stub.changePasswordRefusal))
     }
+    passkeys = []
     return route.fulfill({ json: { token: "e2e-new-token", user: current } })
+  })
+  await page.route(path(/^\/api\/auth\/revoke-other-sessions$/), (route) => {
+    accountChanges.push({
+      path: "/revoke-other-sessions",
+      body: route.request().postDataJSON(),
+    })
+    if (stub.signOutOthersRefusal) {
+      return route.fulfill(refusal(stub.signOutOthersRefusal))
+    }
+    return route.fulfill({ json: { status: true } })
   })
   // Google and passkeys (#107). The trip to Google ends at a stand-in page.
   await page.route(path(/^\/api\/auth\/sign-in-methods$/), (route) =>
     route.fulfill({ json: { google: stub.google === true } })
   )
-  let passkeys = [...(stub.passkeys ?? [])]
   await page.route(
     path(/^\/api\/auth\/passkey\/list-user-passkeys$/),
     (route) => route.fulfill({ json: passkeys })

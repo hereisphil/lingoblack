@@ -1,0 +1,6 @@
+# Local secrets an agent has no reason to open. Claude Code's copy of this list
+# is .claude/settings.json. What it stops and what it doesn't: docs/security.md.
+.dev.vars*
+!.dev.vars.example
+.env*
+.cf

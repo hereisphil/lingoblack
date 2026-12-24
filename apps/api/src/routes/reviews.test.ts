@@ -386,6 +386,24 @@ describe("POST /api/reviews", () => {
     expect(await loggedRows()).toEqual([])
   })
 
+  it("saves a body that declares its length, as a browser sends it", async () => {
+    // Without the header, the size check reads and rebuilds the body first.
+    const [cardId = ""] = await addPublishedCourse(api.db, "spanish", 1)
+    const body = JSON.stringify({ reviews: [review(cardId)] })
+
+    const res = await api.request("/api/reviews", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": String(new TextEncoder().encode(body).length),
+      },
+      body,
+    })
+
+    expect(res.status).toBe(200)
+    expect(await loggedRows()).toHaveLength(1)
+  })
+
   it("accepts a JSON content type with a charset", async () => {
     const [cardId = ""] = await addPublishedCourse(api.db, "spanish", 1)
 
