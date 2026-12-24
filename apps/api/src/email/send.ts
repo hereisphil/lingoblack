@@ -2,7 +2,7 @@ import { BRAND } from "@workspace/schemas/brand"
 
 import type { Database } from "../db/client"
 import { later } from "../lib/background"
-import { consume, type Limit } from "../lib/rate-limit"
+import { consume, giveBack, type Limit } from "../lib/rate-limit"
 import { emailCopy, type AccountEmailKind } from "./messages"
 import { renderEmail } from "./render"
 
@@ -98,29 +98,38 @@ export type AccountEmail = {
 /** What a send needs. `site` is `BETTER_AUTH_URL`, so a staging footer links to staging. */
 type Outbox = { mailer: SendEmail; db: Database; site: string }
 
-/** Why an email may not go, or `null` when every count has room for it. */
-async function dropReason(
+type DropCode = "INBOX_LIMIT" | "SITE_LIMIT"
+
+/**
+ * Counts one email against every limit it is under. `dropped` says which one
+ * had no room, and `spent` lists the counts it took, to return if no email goes.
+ */
+async function spendCounts(
   db: Database,
   email: AccountEmail,
   now: number
-): Promise<"INBOX_LIMIT" | "SITE_LIMIT" | null> {
+): Promise<{ dropped: DropCode | null; spent: string[] }> {
   const count = inboxCountOf(email.kind)
-  if (count !== null) {
-    const inbox = await consume(
-      db,
-      await inboxKey(email.to, count),
-      INBOX_LIMIT,
-      now
-    )
-    if (!inbox.allowed) return "INBOX_LIMIT"
-  }
   // Resets and notices stop first, so a flood of them leaves room to confirm.
-  if (count === "reset" || count === "existingAccount") {
-    const other = await consume(db, SITE_OTHER_KEY, SITE_OTHER_LIMIT, now)
-    if (!other.allowed) return "SITE_LIMIT"
+  const other = count === "reset" || count === "existingAccount"
+  const steps: [string, Limit, DropCode][] = []
+  if (count !== null) {
+    steps.push([await inboxKey(email.to, count), INBOX_LIMIT, "INBOX_LIMIT"])
   }
-  const site = await consume(db, SITE_KEY, SITE_LIMIT, now)
-  return site.allowed ? null : "SITE_LIMIT"
+  if (other) steps.push([SITE_OTHER_KEY, SITE_OTHER_LIMIT, "SITE_LIMIT"])
+  steps.push([SITE_KEY, SITE_LIMIT, "SITE_LIMIT"])
+  const spent: string[] = []
+  for (const [key, limit, code] of steps) {
+    const decision = await consume(db, key, limit, now)
+    if (!decision.allowed) return { dropped: code, spent }
+    spent.push(key)
+  }
+  return { dropped: null, spent }
+}
+
+/** Returns the counts an email took when it never went out (#393). */
+async function returnCounts(db: Database, spent: string[]): Promise<void> {
+  for (const key of spent) await giveBack(db, key, 1)
 }
 
 /** Sends now. A refusal is logged by its code alone, with no address. */
@@ -128,14 +137,12 @@ async function deliver(
   { mailer, db, site }: Outbox,
   email: AccountEmail
 ): Promise<void> {
-  const dropped = await dropReason(db, email, Date.now())
-  if (dropped === "INBOX_LIMIT") {
-    console.warn("account email dropped", { kind: email.kind, code: dropped })
-    return
-  }
-  // The owner's alert: nobody gets an account email until the day is over.
-  if (dropped === "SITE_LIMIT") {
-    console.error("account email dropped", { kind: email.kind, code: dropped })
+  const { dropped, spent } = await spendCounts(db, email, Date.now())
+  if (dropped !== null) {
+    await returnCounts(db, spent)
+    // Past the site's count is the owner's alert: no account email goes today.
+    const log = dropped === "SITE_LIMIT" ? console.error : console.warn
+    log("account email dropped", { kind: email.kind, code: dropped })
     return
   }
   const url = typeof email.url === "string" ? email.url : await email.url()
@@ -149,6 +156,8 @@ async function deliver(
       ...message,
     })
   } catch (error) {
+    // A send the provider refused uses up none of the inbox's or the site's counts.
+    await returnCounts(db, spent)
     console.error("account email not sent", {
       kind: email.kind,
       code: failureCode(error),

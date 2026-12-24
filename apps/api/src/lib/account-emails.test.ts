@@ -1436,6 +1436,27 @@ describe("a send that fails", () => {
     expect(logged).not.toContain(learner.email)
     errors.mockRestore()
   })
+
+  it("uses up none of an inbox's or the site's counts", async () => {
+    const errors = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined)
+    await confirmedLearner()
+    await api.db.delete(requestCounts)
+    api.failSends("E_DAILY_LIMIT_EXCEEDED")
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      await post(
+        "/request-password-reset",
+        { email: learner.email },
+        { address: `203.0.113.${String(n)}` }
+      )
+    }
+    await api.settle()
+
+    expect(errors).toHaveBeenCalledTimes(6)
+    expect(await api.db.select().from(requestCounts)).toEqual([])
+    errors.mockRestore()
+  })
 })
 
 describe("the email routes", () => {
