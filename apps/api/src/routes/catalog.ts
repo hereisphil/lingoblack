@@ -37,20 +37,18 @@ export const CATALOG_LIMIT = { windowSeconds: 60, max: 300 }
 catalogRoutes.use(limitAddress("catalog", CATALOG_LIMIT))
 catalogRoutes.use(optionalViewer)
 
-/** What the catalog shows of a course, whichever route sends it. */
+/**
+ * What the catalog shows of a course, whichever route sends it. `follows` is
+ * sent only while the course it names is published, so a draft's id stays unsaid.
+ */
 function listed(
   course: PublishedCourse,
   wordCount: number,
-  added: boolean
+  added: boolean,
+  followsPublished: boolean
 ): CatalogResponse["courses"][number] {
-  const {
-    courseId,
-    title,
-    learningLanguage,
-    answerLanguage,
-    description,
-    follows,
-  } = course
+  const { courseId, title, learningLanguage, answerLanguage, description } =
+    course
   return {
     courseId,
     title,
@@ -59,7 +57,7 @@ function listed(
     description,
     wordCount,
     added,
-    follows,
+    follows: followsPublished ? course.follows : null,
   }
 }
 
@@ -74,12 +72,14 @@ catalogRoutes.get("/", async (c) => {
     learner === null ? new Set<string>() : addedCourseIds(db, learner),
   ])
 
+  const published = new Set(courses.map((course) => course.courseId))
   const body: CatalogResponse = {
     courses: courses.map((course) =>
       listed(
         course,
         wordCounts.get(course.courseId) ?? 0,
-        added.has(course.courseId)
+        added.has(course.courseId),
+        course.follows !== null && published.has(course.follows)
       )
     ),
   }
@@ -98,10 +98,11 @@ catalogRoutes.get(
     if (course === null) return errorResponse(c, "NOT_FOUND")
 
     const learner = optionalViewerId(c)
-    const [wordCount, sampleWords, added] = await Promise.all([
+    const [wordCount, sampleWords, added, followed] = await Promise.all([
       cardCount(db, courseId),
       firstWords(db, courseId, SAMPLE_WORD_COUNT),
       learner === null ? false : hasAdded(db, learner, courseId),
+      course.follows === null ? null : findPublishedCourse(db, course.follows),
     ])
     // Sign-up shows the first word's story beside the form (#293).
     const firstWord = sampleWords[0]
@@ -111,7 +112,7 @@ catalogRoutes.get(
         : { cardId: firstWord.cardId, ...firstWord.mnemonic }
 
     const body: CatalogCourseDetail = {
-      ...listed(course, wordCount, added),
+      ...listed(course, wordCount, added, followed !== null),
       publishedAt: course.publishedAt.toISOString(),
       source: course.source,
       license: course.license,

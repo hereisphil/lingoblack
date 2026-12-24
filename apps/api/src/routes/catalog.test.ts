@@ -106,6 +106,24 @@ describe("GET /api/catalog", () => {
     ])
   })
 
+  it("says which course one follows only while that course is published", async () => {
+    for (const courseId of ["spanish", "french", "draft"]) {
+      await addCourse(api.db, courseId, 1)
+    }
+    await publishCourse(api.db, "spanish", { follows: "draft" })
+    await publishCourse(api.db, "french", { follows: "never-imported" })
+
+    expect((await getCatalog()).map((course) => course.follows)).toEqual([
+      null,
+      null,
+    ])
+    expect((await getOverview("spanish")).follows).toBeNull()
+
+    await publishCourse(api.db, "draft")
+
+    expect((await getOverview("spanish")).follows).toBe("draft")
+  })
+
   it("marks only the courses the viewer added", async () => {
     for (const courseId of ["spanish", "french"]) {
       await addCourse(api.db, courseId, 1)

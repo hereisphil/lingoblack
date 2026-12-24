@@ -62,6 +62,17 @@ test.describe("signed out", () => {
       )
     })
 
+    test("keeps the form for a code it has no copy for, whatever its text (#401)", async ({
+      page,
+    }) => {
+      await page.goto("/signin?error=__proto__", { waitUntil: "networkidle" })
+
+      await expect(page.getByRole("alert")).toHaveText(
+        "Something went wrong. Try again."
+      )
+      await expect(page.getByLabel("Email address")).toBeVisible()
+    })
+
     test("signs up with Google only with an invite and the Terms", async ({
       page,
       sentAccountChanges,
