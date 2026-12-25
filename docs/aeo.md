@@ -61,7 +61,7 @@ Other facts that matter here:
 
 - **`robots.txt` doesn't exist yet** (#212, Stage 1). With no robots file, every bot is allowed by default, so the plan in [seo.md](./seo.md) (allow everything) changes nothing for AI crawlers. It only makes it explicit.
 - **The public README disagreed with the product,** and no longer does: its opening is the description below, and a test keeps the two the same (2026-12-23). The repository is public. Its first paragraph said learners "write and share their own mnemonics" and that a session shows "a community mnemonic". Neither is built (#187). The landing page has the same problem and #212 fixes it there. An engine that reads either one repeats a feature LingoBlack doesn't have.
-- **No answer baseline exists for discovery.** Only the first of the 16 discovery questions has been asked, on 2026-12-24 ([aeo-log.md](./aeo-log.md)). The rest is Stage 0. The four branded questions were asked on 2026-12-22 ([aeo-log.md](./aeo-log.md)). The expected result for a brand-new product is zero mentions, and the useful part is who gets recommended instead and which pages get cited.
+- **No engine names LingoBlack yet.** The 16 discovery questions were asked on 2026-12-24, and none of the 76 answers mentioned it ([aeo-log.md](./aeo-log.md)). Perplexity's last four are still to run: its free search limit stopped them. Zero is what a brand-new product should expect, and the useful part is who gets recommended instead and which pages get cited. The four branded questions were asked on 2026-12-22.
 - **The name is unchecked.** Whether "LingoBlack" already means something else to a search engine is an open question in [seo.md](./seo.md). For an answer engine the risk is sharper: it may describe a different LingoBlack with full confidence. The same check applied to the new name, LingoBlack (#215). Asked on 2026-12-22, three of four engines found the right product, and none described the musician as the product ([aeo-log.md](./aeo-log.md)).
 - **Sign-up is invite-only (#191).** An honest recommendation today reads "it's in an invite-only beta". During the beta the goal is to be described correctly, not to be recommended widely.
 
@@ -354,7 +354,7 @@ Rules that keep the runs comparable:
 
 ### The log
 
-One row per answer, in [`docs/aeo-log.md`](./aeo-log.md). It began on 2026-12-22 with the four branded prompts (#224). The 16 discovery prompts began on 2026-12-24 with prompt 1, and the other 15 are still to run.
+One row per answer, in [`docs/aeo-log.md`](./aeo-log.md). It began on 2026-12-22 with the four branded prompts (#224). The 16 discovery prompts were run on 2026-12-24: 76 of the 80 answers, with Perplexity's prompts 13 to 16 still to run.
 
 | Month | Engine | Prompt # | Mentioned | Cited | Recommended | Position | Who was recommended | URLs cited | Wrong claims |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
