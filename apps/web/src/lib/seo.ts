@@ -62,7 +62,7 @@ export const SEO_PAGES = {
   "/": {
     path: "/",
     title: `Learn Vocab with Mnemonics & Spaced Repetition · ${BRAND.name}`,
-    description: `${BRAND.name} pairs every new word with a memory hook, then brings it back with spaced repetition before you forget. Browse courses, no account needed.`,
+    description: `${BRAND.name} ties new words to memory hooks, then brings them back with spaced repetition before you forget. Browse courses, no account needed.`,
     indexable: true,
     structuredData: [
       // Tells a search engine the site's name, so results don't show the hostname.
@@ -86,7 +86,7 @@ export const SEO_PAGES = {
     path: "/courses",
     title: `Vocabulary Courses with Mnemonics · ${BRAND.name}`,
     description:
-      "Pick a vocabulary course and see its first words before you sign up. Every word comes with a mnemonic story and spaced repetition reviews.",
+      "Pick a vocabulary course and see its first words before you sign up. Learn with mnemonic stories and spaced repetition reviews.",
     indexable: true,
   },
   "/signin": {

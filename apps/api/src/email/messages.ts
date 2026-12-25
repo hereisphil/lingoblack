@@ -102,7 +102,7 @@ const enEmails: LocaleCopy["emails"] = {
     preview: "Your email is confirmed. Your first words are waiting.",
     lines: [
       "Your email is confirmed. Welcome to {brand}!",
-      "Every word comes with a picture and a short story.",
+      "Short stories help new words stick.",
       "Each word comes back right before you would forget it.",
       "A few minutes a day is enough.",
     ],

@@ -198,8 +198,8 @@ Set per route: `<title>`, `<meta name="description">`, `<link rel="canonical">`,
 
 | Page | Title | Description |
 | --- | --- | --- |
-| `/` | Learn Vocab with Mnemonics & Spaced Repetition · LingoBlack | LingoBlack pairs every new word with a memory hook, then brings it back with spaced repetition before you forget. Browse courses, no account needed. |
-| `/courses` | Vocabulary Courses with Mnemonics · LingoBlack | Pick a vocabulary course and see its first words before you sign up. Every word comes with a mnemonic story and spaced repetition reviews. |
+| `/` | Learn Vocab with Mnemonics & Spaced Repetition · LingoBlack | LingoBlack ties new words to memory hooks, then brings them back with spaced repetition before you forget. Browse courses, no account needed. |
+| `/courses` | Vocabulary Courses with Mnemonics · LingoBlack | Pick a vocabulary course and see its first words before you sign up. Learn with mnemonic stories and spaced repetition reviews. |
 | `/courses/french-starter` | French Starter: French Vocab with Mnemonics · LingoBlack | Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, with mnemonics and spaced repetition reviews. |
 | `/courses/spanish-starter` | Spanish Starter: Spanish Vocab with Mnemonics · LingoBlack | Your first Spanish words: people, food, home, getting around, and the verbs to use them. 130 words, with mnemonics and spaced repetition reviews. |
 | `/signin` | Sign In · LingoBlack | Sign in to LingoBlack to pick up your reviews where you left off. |
