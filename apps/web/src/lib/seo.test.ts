@@ -137,7 +137,8 @@ describe("the routes", () => {
   it.each([
     "/nothing/here",
     "/courses/french-starter/extra",
-    "/blog/fsrs-explained",
+    "/blog/no-such-guide",
+    "/alternatives",
     "/wp-login.php",
   ])("finds no page at %s", (path) => {
     expect(seoForPath(path)).toEqual({ kind: "notFound" })
@@ -187,6 +188,13 @@ describe("the copy", () => {
       "/privacy",
       "/terms",
       "/code-of-conduct",
+      "/about",
+      "/alternatives/memrise",
+      "/alternatives/anki",
+      "/blog",
+      "/blog/how-to-remember-spanish-words",
+      "/blog/how-to-remember-french-words",
+      "/blog/fsrs-explained",
     ])
   })
 
@@ -207,7 +215,7 @@ describe("a course page", () => {
       path: "/courses/french-starter",
       title: `French Starter: French Vocab with Mnemonics · ${BRAND.name}`,
       description:
-        "Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, each with a mnemonic and spaced repetition reviews.",
+        "Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, with mnemonics and spaced repetition reviews.",
       indexable: true,
     })
   })

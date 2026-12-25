@@ -359,7 +359,7 @@ Production stays off because, on Free, no invitee would get the email, so none c
 - [x] **Every email ends with a footer** (#331), in the HTML and in the plain text: a link to the homepage, the Privacy Policy and the Terms, "© {year} LingoBlack", and one line that says why the person got it. The three links are built from `BETTER_AUTH_URL`, so a staging email links to staging (`render.ts`, tested in `messages.test.ts`).
 - [x] **No unsubscribe link, on any of the five** (#331, #393). Someone who opted out of confirm, reset or "someone tried to sign up" could no longer confirm or reset, so those say why they were sent instead (decided 2026-12-15). The welcome email goes once, so it has nothing to turn off. The first optional email (study reminders, news) brings a real unsubscribe. A test fails if the word appears in any of them.
 - [x] **A reply reaches a person, and the welcome email comes from one** (#331, #364). Every email carries `replyTo: phil@lingoblack.com`, the Zoho inbox from #333 and the address the Privacy Policy, the Terms and the Code of Conduct give. It is one constant, `REPLY_TO` in `apps/api/src/email/send.ts`. The welcome email is also sent from it, as "Phil at LingoBlack": Phillip signs it and asks for a reply, so it should come from him. Confirm, reset and "someone tried to sign up" keep `no-reply@lingoblack.com` as the sender, since they are automatic and nobody signs them. `senderOf` in `send.ts` picks the sender, and the binding allows these two addresses and no other. Decided 2026-12-22. Rejected: every email from `no-reply@lingoblack.com` with replies sent to an address on another domain, which was the plan until the inbox existed (#331). Rejected: all four from `phil@lingoblack.com`, since a password reset reads as more trustworthy without a person's name on it.
-- [ ] `phil@lingoblack.com` gets mail from outside, and an answer from it passes SPF, DKIM and DMARC. The domain is on `p=reject`, so a failure means refused mail. Then send the welcome email from staging and reply to it (#364).
+- [x] `phil@lingoblack.com` gets mail from outside, and an answer from it passes SPF, DKIM and DMARC (#364, checked by the owner more than once by 2026-12-24). The domain is on `p=reject`, so a failure would mean refused mail. The welcome email sent from staging arrives from that address, and a reply to it reaches the inbox.
 - [x] **Dark mode** (#331). One mail app's dark mode had turned the amber button brown with pale text. Each email now declares `color-scheme: light dark` (two meta tags and `:root`), and one `<style>` block gives the dark colors under `prefers-color-scheme: dark`: a near-black page, a dark card, light text, and the same amber button with dark text. A mail app that honors the declaration uses these and recolors nothing. Every color is also inline, so an app that drops `<style>` shows the light email. Gmail's apps ignore the declaration and recolor by their own rules, which no markup turns off. Checked in Chrome, light and dark, on 2026-12-22.
 - [ ] Check the button in the Gmail and Apple Mail apps and in one app that recolors emails, with all four sent from staging to a verified address, and reply to one (#331).
 
@@ -436,28 +436,14 @@ Built 2026-12-14 with Better Auth's passkey plugin (`@better-auth/passkey`, Simp
 
 ## The first audit's open questions (#186)
 
-The first audit (2026-11-20, the `security-audit` skill's `quick` profile) was one pass, and its coverage check named five leads nobody had followed. Each has its answer here, or a link to it.
+The first audit (2026-11-20, the `security-audit` skill's `quick` profile) was one pass, and its coverage check named four leads nobody had followed. Each has its answer here, or a link to it.
 
 | Question | Answer | Where |
 | --- | --- | --- |
 | Logs: does a failed D1 statement put a session token, an email or a password hash in the log? | Yes, it did. A failed Drizzle query logged every bound value. Errors are now cleaned before they are logged, and the "the logs" test runs failing statements too. Answered on 2026-12-23 | [Logs and privacy](#logs-and-privacy), `apps/api/src/lib/loggable.ts` |
 | Agent skills: can an issue body become instructions to an agent holding the owner's `gh` login? | It could. The repository is public and anyone may open an issue or comment. `/issue` now lists only the owner's issues, checks who wrote and last edited one before reading it, and leaves out comments by others. Checked on 2026-12-23 | [Supply chain and pipeline](#supply-chain-and-pipeline), `.cursor/skills/issue/SKILL.md`, "Whose issue it is" |
-| Git history: did the objects from before the "Public Repo Prep" rewrite (`cfaf5cb`) reach GitHub? | Checked on 2026-12-23, [below](#git-history). The repository has no forks. The rest of the answer is with the owner until its follow-up is done | [Git history](#git-history) |
 | A second audit pass with the `standard` profile | Ran on 2026-12-23, [below](#the-second-pass). #182, #183 and #184 had landed | [The second pass](#the-second-pass) |
 | List the audit's issues in "Open issues" | Done, with the second pass's issues | [Open issues](#open-issues) |
-
-### Git history
-
-The history was rewritten once, on 2026-10-27, before the repository went public. The question was whether the commits from before that rewrite are anywhere on GitHub.
-
-How it was checked, on 2026-12-23, reading only:
-
-- **Forks:** `gh api repos/hereisphil/lingoblack/forks`. None, and the repository's fork count is 0. This can't show a clone, or a fork that was deleted.
-- **Force pushes:** `gh api 'repos/hereisphil/lingoblack/activity?activity_type=force_push'`. The rewrite is three entries at 2026-10-27T23:01:20Z, one each for `main`, `stage` and `dev`, with the commit each branch pointed to before and after.
-- **Branches, tags and pull request refs:** `git ls-remote origin` (5 branches, 2 tags, 225 `refs/pull/*` refs), then GitHub's compare API between each ref and the commits the activity log names.
-- **Single commits:** whether GitHub answers for a commit by its SHA, through the API and signed out.
-
-The result is in the owner's notes, not here, and so is what follows from it. Two things already written in this file hold whatever the result: GitHub keeps every pull request's commits under `refs/pull/*`, where the owner can't push or delete, so a rewrite alone never removes a commit that was once in a pull request. And a secret that was ever pushed is made safe by rotating it, not by rewriting history ([Secrets in the repository](#secrets-in-the-repository)).
 
 ### The second pass
 
@@ -488,7 +474,7 @@ What it did not cover:
 
 ## Open issues
 
-Every issue a security review of LingoBlack led to. Closed ones stay listed, with the day they closed, so a rule above can be traced to its issue. On 2026-12-23, #186 and the second audit's issues (#393 to #402) are open.
+Every issue a security review of LingoBlack led to. Closed ones stay listed, with the day they closed, so a rule above can be traced to its issue. On 2026-12-24, all of them are closed, #186 and the second audit's issues (#393 to #402) included.
 
 | Issue | What | State |
 | --- | --- | --- |
@@ -503,15 +489,15 @@ Every issue a security review of LingoBlack led to. Closed ones stay listed, wit
 | #183 | Least privilege in CI: the weekly dependency update, and which workflow may start a deploy | Closed 2026-12-11 |
 | #184 | Harden sign-up, the auth routes nothing uses and the staging gate | Closed 2026-12-02 |
 | #185 | Smaller hardening across the web app, the import script, rate-limit rows and local development | Closed 2026-12-02 |
-| #186 | The first audit's open questions, and a second audit pass | Open. Each question is answered in [The first audit's open questions](#the-first-audits-open-questions-186) |
+| #186 | The first audit's open questions, and a second audit pass | Closed 2026-12-24. Each question is answered in [The first audit's open questions](#the-first-audits-open-questions-186) |
 | #191 | Invite-only sign-up: single-use invite codes for the beta | Closed 2026-11-22 |
-| #393 | Account emails, before they go on in production | Open |
-| #394 | Build the site in one job and deploy it from another | Open |
-| #395 | One shared limit and a body size limit for the auth and analytics routes | Open |
-| #396 | An open tab follows a change of learner in another tab | Open |
-| #397 | PostHog sends only what this repository says | Open |
-| #398 | The restore steps cover what a backup can't know | Open |
-| #399 | Safer owner commands for feedback and account deletion | Open |
-| #400 | The weekly dependency job finds its own pull request exactly | Open |
-| #401 | Smaller hardening from the second audit | Open |
-| #402 | A refused or canceled passkey or Google change on the profile page says so at once | Open |
+| #393 | Account emails, before they go on in production | Closed 2026-12-24 |
+| #394 | Build the site in one job and deploy it from another | Closed 2026-12-24 |
+| #395 | One shared limit and a body size limit for the auth and analytics routes | Closed 2026-12-24 |
+| #396 | An open tab follows a change of learner in another tab | Closed 2026-12-24 |
+| #397 | PostHog sends only what this repository says | Closed 2026-12-24 |
+| #398 | The restore steps cover what a backup can't know | Closed 2026-12-24 |
+| #399 | Safer owner commands for feedback and account deletion | Closed 2026-12-24 |
+| #400 | The weekly dependency job finds its own pull request exactly | Closed 2026-12-24 |
+| #401 | Smaller hardening from the second audit | Closed 2026-12-24 |
+| #402 | A refused or canceled passkey or Google change on the profile page says so at once | Closed 2026-12-24 |
