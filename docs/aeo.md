@@ -2,7 +2,7 @@
 
 **Related:** [seo.md](./seo.md) · [marketing.md](./marketing.md) · [analytics.md](./analytics.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · issue #214 · issue #212 · issue #213 · issue #211 · issue #178 · issue #175
 
-**Status:** decided 2026-11-28. Built on 2026-12-23: the description constant, the README's opening, and the gate Worker's count of AI agents. The rest is tracked in #214.
+**Status:** decided 2026-11-28. Built on 2026-12-23: the description constant, the README's opening, and the gate Worker's count of AI agents. Built on 2026-12-24: At a glance on `/about`. The rest is tracked in #214.
 
 How LingoBlack gets named, cited and described correctly when a learner asks an AI assistant instead of a search engine, and how an AI agent that visits the site gets something it can read. Covers the questions we test, what changes on the site, what changes off it, Cloudflare's Search for Agents, and how results are measured by hand at 0 USD.
 
@@ -61,7 +61,7 @@ Other facts that matter here:
 
 - **`robots.txt` doesn't exist yet** (#212, Stage 1). With no robots file, every bot is allowed by default, so the plan in [seo.md](./seo.md) (allow everything) changes nothing for AI crawlers. It only makes it explicit.
 - **The public README disagreed with the product,** and no longer does: its opening is the description below, and a test keeps the two the same (2026-12-23). The repository is public. Its first paragraph said learners "write and share their own mnemonics" and that a session shows "a community mnemonic". Neither is built (#187). The landing page has the same problem and #212 fixes it there. An engine that reads either one repeats a feature LingoBlack doesn't have.
-- **No answer baseline exists for discovery.** Nobody has asked the five engines the 16 discovery questions yet. That is Stage 0. The four branded questions were asked on 2026-12-22 ([aeo-log.md](./aeo-log.md)). The expected result for a brand-new product is zero mentions, and the useful part is who gets recommended instead and which pages get cited.
+- **No engine names LingoBlack yet.** The 16 discovery questions were asked on 2026-12-24, and none of the 76 answers mentioned it ([aeo-log.md](./aeo-log.md)). Perplexity's last four are still to run: its free search limit stopped them. Zero is what a brand-new product should expect, and the useful part is who gets recommended instead and which pages get cited. The four branded questions were asked on 2026-12-22.
 - **The name is unchecked.** Whether "LingoBlack" already means something else to a search engine is an open question in [seo.md](./seo.md). For an answer engine the risk is sharper: it may describe a different LingoBlack with full confidence. The same check applied to the new name, LingoBlack (#215). Asked on 2026-12-22, three of four engines found the right product, and none described the musician as the product ([aeo-log.md](./aeo-log.md)).
 - **Sign-up is invite-only (#191).** An honest recommendation today reads "it's in an invite-only beta". During the beta the goal is to be described correctly, not to be recommended widely.
 
@@ -212,6 +212,13 @@ Rules:
 
 `/about` is already "the first to write" in [seo.md](./seo.md). This gives it its second section.
 
+Built on 2026-12-24 as `AtAGlance.tsx`, a table with a row for each fact above and a last one, "Last checked", whose date is `FACTS_CHECKED` in `at-a-glance.ts`. The facts were read against the catalog and the course files that day, and all of them held.
+
+- **The Courses row is the public catalog,** `GET /api/catalog`: each published course's name and word count, linked to its page. The row says who the courses are for when every course answers in the same language.
+- **The Method row's two numbers are counted from the course files when the app is built** (`COURSE_STATS`), the same count the home page shows. The catalog's list doesn't carry how many words have a story.
+- **Only the Courses cell waits on the catalog.** Every other row shows at once. While the catalog loads, the cell says so, and if it can't load, the cell says that and offers "Try again". It never falls back on typed names or counts.
+- **Rejected:** a description list (`dl`), which reads the same to a person. A table is what this plan asked for, and each row is a name and its value. Also rejected: loading the catalog before the page shows, which would hold eleven fixed rows back for one.
+
 ### One description, everywhere
 
 One sentence and one paragraph, held as the constant `BRAND_DESCRIPTION` next to the brand name in `apps/web/src/lib/seo.ts`, and pasted unchanged wherever LingoBlack is described. A test in `seo.test.ts` fails when the constant, this doc and the README's opening stop saying the same thing. The long one opens by saying the short one again, so the README has the short one and then the rest of the long one.
@@ -220,9 +227,9 @@ One sentence and one paragraph, held as the constant `BRAND_DESCRIPTION` next to
 Short:  LingoBlack is a free web app for learning vocabulary with mnemonics
         and spaced repetition.
 
-Long:   LingoBlack is a free web app for learning vocabulary. Every word in a
-        course comes with a memory hook, and reviews are scheduled with
-        FSRS, the open algorithm that Anki also ships. It is in an
+Long:   LingoBlack is a free web app for learning vocabulary. Its courses
+        teach words with short memory stories, and reviews are scheduled
+        with FSRS, the open algorithm that Anki also ships. It is in an
         invite-only beta with two courses, French Starter and Spanish
         Starter, and runs in the browser.
 ```
@@ -347,7 +354,7 @@ Rules that keep the runs comparable:
 
 ### The log
 
-One row per answer, in [`docs/aeo-log.md`](./aeo-log.md). It began on 2026-12-22 with the four branded prompts (#224). The 16 discovery prompts start with the first monthly run.
+One row per answer, in [`docs/aeo-log.md`](./aeo-log.md). It began on 2026-12-22 with the four branded prompts (#224). The 16 discovery prompts were run on 2026-12-24: 76 of the 80 answers, with Perplexity's prompts 13 to 16 still to run.
 
 | Month | Engine | Prompt # | Mentioned | Cited | Recommended | Position | Who was recommended | URLs cited | Wrong claims |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -413,7 +420,7 @@ Five stages. Stage 0 needs nothing. Each later stage names what it waits on.
 
 - **`robots.txt`** from [seo.md](./seo.md), unchanged: everything allowed. No AI bot is named, because none is blocked.
 - **The description constant** in `apps/web/src/lib/seo.ts`. Built on 2026-12-23.
-- **At a glance** on `/about`, with word counts from the catalog.
+- **At a glance** on `/about`, with word counts from the catalog. Built on 2026-12-24.
 - **The three writing rules** applied to `/about`, `/alternatives/*` and `/blog/*` as each is written. Applied on 2026-12-24, when the six pages were written (#212).
 - **The landing page copy** in #212 already removes the claims an engine would repeat.
 

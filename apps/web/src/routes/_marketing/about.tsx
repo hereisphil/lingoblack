@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { ArticlePage } from "./-components/ArticlePage"
+import { AtAGlance } from "./-components/AtAGlance"
 import { BRAND } from "@workspace/schemas/brand"
 import { BRAND_DESCRIPTION, pageHead } from "@/lib/seo"
 
@@ -120,8 +121,7 @@ function About(): JSX.Element {
       title={messages.title}
       updated={messages.updated}
       intro={messages.intro}
-      // The "At a glance" facts table (#214) goes here: afterIntro={<AtAGlance />}.
-      afterIntro={null}
+      afterIntro={<AtAGlance />}
       sections={messages.sections}
       links={links}
       values={{ words, stories }}

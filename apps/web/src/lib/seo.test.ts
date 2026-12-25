@@ -215,7 +215,7 @@ describe("a course page", () => {
       path: "/courses/french-starter",
       title: `French Starter: French Vocab with Mnemonics · ${BRAND.name}`,
       description:
-        "Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, each with a mnemonic and spaced repetition reviews.",
+        "Your first French words: people, food, home, getting around, and the verbs to use them. 128 words, with mnemonics and spaced repetition reviews.",
       indexable: true,
     })
   })

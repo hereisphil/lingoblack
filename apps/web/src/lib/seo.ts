@@ -12,7 +12,7 @@ export const SITE_ORIGIN = "https://lingoblack.com"
  */
 export const BRAND_DESCRIPTION = {
   short: `${BRAND.name} is a free web app for learning vocabulary with mnemonics and spaced repetition.`,
-  long: `${BRAND.name} is a free web app for learning vocabulary. Every word in a course comes with a memory hook, and reviews are scheduled with FSRS, the open algorithm that Anki also ships. It is in an invite-only beta with two courses, French Starter and Spanish Starter, and runs in the browser.`,
+  long: `${BRAND.name} is a free web app for learning vocabulary. Its courses teach words with short memory stories, and reviews are scheduled with FSRS, the open algorithm that Anki also ships. It is in an invite-only beta with two courses, French Starter and Spanish Starter, and runs in the browser.`,
 } as const
 
 /**
@@ -62,7 +62,7 @@ export const SEO_PAGES = {
   "/": {
     path: "/",
     title: `Learn Vocab with Mnemonics & Spaced Repetition · ${BRAND.name}`,
-    description: `${BRAND.name} pairs every new word with a memory hook, then brings it back with spaced repetition before you forget. Browse courses, no account needed.`,
+    description: `${BRAND.name} ties new words to memory hooks, then brings them back with spaced repetition before you forget. Browse courses, no account needed.`,
     indexable: true,
     structuredData: [
       // Tells a search engine the site's name, so results don't show the hostname.
@@ -86,7 +86,7 @@ export const SEO_PAGES = {
     path: "/courses",
     title: `Vocabulary Courses with Mnemonics · ${BRAND.name}`,
     description:
-      "Pick a vocabulary course and see its first words before you sign up. Every word comes with a mnemonic story and spaced repetition reviews.",
+      "Pick a vocabulary course and see its first words before you sign up. Learn with mnemonic stories and spaced repetition reviews.",
     indexable: true,
   },
   "/signin": {
@@ -258,8 +258,7 @@ export const COURSE_FALLBACK_SEO: SeoEntry = {
 
 const messages = {
   courseTitle: `{course}: {language} Vocab with Mnemonics · ${BRAND.name}`,
-  courseWords:
-    "{count} words, each with a mnemonic and spaced repetition reviews.",
+  courseWords: "{count} words, with mnemonics and spaced repetition reviews.",
   studyTitle: `Study · ${BRAND.name}`,
   studyDescription: `A ${BRAND.name} study session.`,
   firstWordsTitle: `First Words · ${BRAND.name}`,
