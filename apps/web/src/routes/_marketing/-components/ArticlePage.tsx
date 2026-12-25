@@ -307,7 +307,7 @@ export function ArticlePage({
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
-                className="inline-flex min-h-11 items-center text-base text-link underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center py-2 text-base text-link underline-offset-4 hover:underline"
               >
                 {section.title}
               </a>

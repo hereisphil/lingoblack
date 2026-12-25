@@ -304,7 +304,7 @@ export function Nav(): JSX.Element {
       data-sticky-header=""
       className={cn(
         "sticky top-0 z-50 w-full backdrop-blur-sm transition-colors duration-300 motion-reduce:transition-none",
-        mobileOpen ? "bg-background" : "bg-background/65"
+        mobileOpen ? "bg-background" : "bg-background/90"
       )}
     >
       {/* From lg up: seven links, Theme and Sign in don't fit a 768 px tablet (#174).
