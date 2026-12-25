@@ -12,7 +12,7 @@ export const SITE_ORIGIN = "https://lingoblack.com"
  */
 export const BRAND_DESCRIPTION = {
   short: `${BRAND.name} is a free web app for learning vocabulary with mnemonics and spaced repetition.`,
-  long: `${BRAND.name} is a free web app for learning vocabulary. Every word in a course comes with a memory hook, and reviews are scheduled with FSRS, the open algorithm that Anki also ships. It is in an invite-only beta with two courses, French Starter and Spanish Starter, and runs in the browser.`,
+  long: `${BRAND.name} is a free web app for learning vocabulary. Its courses teach words with short memory stories, and reviews are scheduled with FSRS, the open algorithm that Anki also ships. It is in an invite-only beta with two courses, French Starter and Spanish Starter, and runs in the browser.`,
 } as const
 
 /**
@@ -62,7 +62,7 @@ export const SEO_PAGES = {
   "/": {
     path: "/",
     title: `Learn Vocab with Mnemonics & Spaced Repetition · ${BRAND.name}`,
-    description: `${BRAND.name} pairs every new word with a memory hook, then brings it back with spaced repetition before you forget. Browse courses, no account needed.`,
+    description: `${BRAND.name} ties new words to memory hooks, then brings them back with spaced repetition before you forget. Browse courses, no account needed.`,
     indexable: true,
     structuredData: [
       // Tells a search engine the site's name, so results don't show the hostname.
@@ -86,7 +86,7 @@ export const SEO_PAGES = {
     path: "/courses",
     title: `Vocabulary Courses with Mnemonics · ${BRAND.name}`,
     description:
-      "Pick a vocabulary course and see its first words before you sign up. Every word comes with a mnemonic story and spaced repetition reviews.",
+      "Pick a vocabulary course and see its first words before you sign up. Learn with mnemonic stories and spaced repetition reviews.",
     indexable: true,
   },
   "/signin": {
@@ -164,23 +164,56 @@ export const SEO_PAGES = {
     description: `How ${BRAND.name} teaches and reviews your words.`,
     indexable: false,
   },
-  // One-line placeholders, out of the index until each is written.
+  // The written pages (#212). Each owns the keywords docs/seo.md gives it.
   "/about": {
     path: "/about",
-    title: `About · ${BRAND.name}`,
-    description: `Who builds ${BRAND.name} and why. ${comingSoon}`,
-    indexable: false,
+    title: `About: Who Builds It and Why · ${BRAND.name}`,
+    description: `Who builds ${BRAND.name}, why, what it has today and what is not built yet: a free web app for learning vocabulary with mnemonics.`,
+    indexable: true,
   },
+  "/alternatives/memrise": {
+    path: "/alternatives/memrise",
+    title: `A Memrise Alternative Built Around Mnemonics · ${BRAND.name}`,
+    description: `Miss the mems from old Memrise? ${BRAND.name} teaches words with mnemonic stories and FSRS reviews. See what it has today and what is still coming.`,
+    indexable: true,
+  },
+  "/alternatives/anki": {
+    path: "/alternatives/anki",
+    title: `An Anki Alternative for Language Learners · ${BRAND.name}`,
+    description: `${BRAND.name} uses FSRS, the scheduler Anki users know, with courses and mnemonics ready to study in the browser. No decks to build, no settings to tune.`,
+    indexable: true,
+  },
+  "/blog": {
+    path: "/blog",
+    title: `Blog: Mnemonics and Spaced Repetition · ${BRAND.name}`,
+    description: `Guides from ${BRAND.name} on remembering Spanish and French words with mnemonics, and on how FSRS decides when a word comes back.`,
+    indexable: true,
+  },
+  "/blog/how-to-remember-spanish-words": {
+    path: "/blog/how-to-remember-spanish-words",
+    title: `How to Remember Spanish Words with Mnemonics · ${BRAND.name}`,
+    description:
+      "Why Spanish words slip away, and how a mnemonic story plus spaced repetition makes them stay. With worked examples from the Spanish Starter course.",
+    indexable: true,
+  },
+  "/blog/how-to-remember-french-words": {
+    path: "/blog/how-to-remember-french-words",
+    title: `How to Remember French Words with Mnemonics · ${BRAND.name}`,
+    description:
+      "Why French words slip away, and how a mnemonic story plus spaced repetition makes them stay. With worked examples from the French Starter course.",
+    indexable: true,
+  },
+  "/blog/fsrs-explained": {
+    path: "/blog/fsrs-explained",
+    title: `FSRS Algorithm Explained in Plain Language · ${BRAND.name}`,
+    description: `What the FSRS algorithm is, how it decides when a word comes back, and why ${BRAND.name} uses it instead of a fixed review schedule.`,
+    indexable: true,
+  },
+  // One-line placeholders, out of the index until each is written.
   "/pricing": {
     path: "/pricing",
     title: `Pricing · ${BRAND.name}`,
     description: `What ${BRAND.name} costs. ${comingSoon}`,
-    indexable: false,
-  },
-  "/blog": {
-    path: "/blog",
-    title: `Blog · ${BRAND.name}`,
-    description: `Guides on mnemonics and spaced repetition from ${BRAND.name}. ${comingSoon}`,
     indexable: false,
   },
   "/community": {
@@ -225,8 +258,7 @@ export const COURSE_FALLBACK_SEO: SeoEntry = {
 
 const messages = {
   courseTitle: `{course}: {language} Vocab with Mnemonics · ${BRAND.name}`,
-  courseWords:
-    "{count} words, each with a mnemonic and spaced repetition reviews.",
+  courseWords: "{count} words, with mnemonics and spaced repetition reviews.",
   studyTitle: `Study · ${BRAND.name}`,
   studyDescription: `A ${BRAND.name} study session.`,
   firstWordsTitle: `First Words · ${BRAND.name}`,

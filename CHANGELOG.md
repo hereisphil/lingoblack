@@ -6,6 +6,19 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 **Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
+## 24 December 2026
+
+### `FEATURE` An About page, two honest comparisons and three guides
+
+Six pages a learner can find in a search and read before signing up. Each one answers its question in the first lines, and links a source for every claim about another product or about memory research.
+
+* `/about` says who builds LingoBlack, why, what it costs and what is not built yet
+* `/alternatives/memrise` and `/alternatives/anki` compare each with LingoBlack, and say who should stay where they are. The Memrise page says Memrise brought Mems back in May 2026
+* `/blog/how-to-remember-spanish-words` and `/blog/how-to-remember-french-words` each work through five stories from their course, and each course page links its guide
+* `/blog/fsrs-explained` says what FSRS is and how LingoBlack uses it. `/blog` lists the guides
+* All of them are in the sitemap, with their own title and description in the first response
+* Refs [#212](https://github.com/hereisphil/lingoblack/issues/212)
+
 ## 23 December 2026
 
 ### `SECURITY` One command each to read feedback and to delete an account

@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react"
+import { Link } from "@tanstack/react-router"
 import type { CatalogCourseDetail } from "@workspace/schemas/api/catalog"
 import { Heading } from "@workspace/ui/components/heading"
 import { BackLink } from "@/components/back-link"
@@ -18,11 +19,25 @@ const messages = {
   },
   sampleHeading: "First words",
   sampleIntro: "You'll meet these first.",
+  // Each course links its language's guide, and the guide links back (#212, docs/seo.md).
+  guides: {
+    es: "New to memory stories? Read <guide>how to remember Spanish words</guide>.",
+    fr: "New to memory stories? Read <guide>how to remember French words</guide>.",
+  },
   aboutHeading: "About this course",
   source: "Source",
   license: "License",
   credit: "Credit",
 } as const
+
+const guidePaths = {
+  es: "/blog/how-to-remember-spanish-words",
+  fr: "/blog/how-to-remember-french-words",
+} as const
+
+function hasGuide(language: string): language is keyof typeof guidePaths {
+  return language in guidePaths
+}
 
 /** Back to the catalog: shown on the overview and on its not-found state. */
 export function BackToCourses(): JSX.Element {
@@ -40,7 +55,8 @@ export function CourseOverview({
   course: CatalogCourseDetail
   actions: ReactNode
 }): JSX.Element {
-  const { plural, languageName } = useFormatters()
+  const { plural, languageName, rich } = useFormatters()
+  const language = course.learningLanguage
 
   return (
     <div className="flex flex-col gap-8">
@@ -123,6 +139,21 @@ export function CourseOverview({
           </ul>
         </section>
       )}
+
+      {hasGuide(language) ? (
+        <Text className="wrap-break-word">
+          {rich(messages.guides[language], {
+            guide: (chunk) => (
+              <Link
+                to={guidePaths[language]}
+                className="font-semibold text-link underline underline-offset-4"
+              >
+                {chunk}
+              </Link>
+            ),
+          })}
+        </Text>
+      ) : null}
 
       <section aria-labelledby="about-heading" className="flex flex-col gap-3">
         <Heading id="about-heading" level={2} size="3">

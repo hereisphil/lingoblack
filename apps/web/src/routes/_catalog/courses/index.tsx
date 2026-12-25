@@ -32,7 +32,7 @@ import { pageHead } from "@/lib/seo"
 
 const messages = {
   heading: "Courses",
-  intro: "Pick a course to start learning. Each word comes with a story.",
+  intro: "Pick a course to start learning. Short stories help new words stick.",
   filterLabel: "Language",
   filterTrigger: "Language: {language}",
   empty: {

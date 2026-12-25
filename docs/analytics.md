@@ -82,11 +82,13 @@ What this can't tell, because nothing is stored to tell it with (privacy rule 1)
 
 Every link we share carries UTM tags, so each channel shows up by name.
 
-| Tag | Use | Example |
+| Tag | Use | Values |
 | --- | --- | --- |
-| `utm_source` | Where the link is posted | `reddit`, `linkedin`, `discord` |
-| `utm_medium` | What kind of post | `social`, `community`, `email` |
-| `utm_campaign` | Which push | `beta-launch` |
+| `utm_source` | Where the link is posted | `x`, `linkedin`, `reddit`, `discord`, `dev`, `ankiweb`, `alternativeto`, `hackernews`, `producthunt`, `card`, `flyer`, `talk`, `classpack` |
+| `utm_medium` | What kind of post | `social`, `community`, `listing`, `email`, `print`, `event` |
+| `utm_campaign` | Which push | `word-of-the-week`, `build-in-public`, `mnemonic-challenge`, `beta-launch`, `profile`, or an event's name and month, such as `meetup-2027-02` |
+
+These are every value the marketing plan uses (#213). [marketing.md](./marketing.md#utm-tags) says which medium goes with which source, and a new value is added to both tables in the same commit.
 
 ### Reading the data
 

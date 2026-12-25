@@ -34,7 +34,7 @@ Four facts shape the order of this plan. Each one is a gate.
 | Fact | What it blocks | Cleared by |
 | --- | --- | --- |
 | Nothing is measured. There is no analytics yet | Any campaign. A post that can't be measured can't be judged | #211 |
-| A shared link shows a blank card. Link previews read the first HTML, and LingoBlack's has no title, description or image ([seo.md](./seo.md)) | Any post that carries a link | #212, Stage 1 for a default card, Stage 2 for one per page |
+| A shared link shows a blank card. Link previews read the first HTML, and LingoBlack's has no title, description or image ([seo.md](./seo.md)). Checked again on 2026-12-24: a card now shows ([Link previews](#link-previews-checked-2026-12-24)) | Any post that carries a link | #212, Stage 1 for a default card, Stage 2 for one per page |
 | The address is `lingoblack.com` since the move on 2026-11-29 ([rebranding/decision.md](./rebranding/decision.md#how-the-move-was-done)); the old `workers.dev` one is gone | Anything printed, any listing, any handle that is hard to rename | #175 and the rename in #215 |
 | Sign-up is invite-only (#191) | Launch sites that expect anyone to be able to try the product | Opening sign-up, which waits for #193 |
 
@@ -163,7 +163,7 @@ Costs are in USD. "Time" is the owner's time each week unless it says otherwise.
 
 | Site | Rule that matters | When |
 | --- | --- | --- |
-| AlternativeTo | Free to suggest an app. Approval is at the admins' discretion and the queue is usually months long, with an optional paid fast track (AlternativeTo, 2026) | Submit the week the domain is live, because of the queue |
+| AlternativeTo | Free to suggest an app. Approval is at the admins' discretion and the queue is usually months long, with an optional paid fast track (AlternativeTo, 2026). Its FAQ says an app in closed or early access is not accepted (AlternativeTo, n.d.), and LingoBlack is invite-only, so read [seo.md](./seo.md#off-the-site) before submitting | Submit the week the domain is live, because of the queue |
 | Show HN | Must be something people can try, ideally with no sign-up, and friends must not be asked to upvote (Y Combinator, n.d.) | After open sign-up, which waits for #193 |
 | Product Hunt | Free. A maker launches their own product from a personal account. Asking for upvotes is against the rules, asking for feedback is not (Product Hunt, n.d.-a, n.d.-b) | After open sign-up |
 | DEV | Posts can name a canonical URL, so a cross-post credits the original (DEV Community, n.d.) | From the first technical post |
@@ -250,6 +250,25 @@ It comes from two posts on X that the owner recorded in #377 and that were not o
 - **Not "you'll never forget it".** In the keyword study below, recall fell from 72% to 43% in about six weeks. The control group fell from 46% to 28%.
 - **Not "mnemonics are the best way to study".** A large review rated the keyword mnemonic low, because it seems to help with a limited set of materials and over short periods, and rated practice testing and spaced practice high (Dunlosky et al., 2013, abstract only). That is the case for pairing a story with reviews, which is what LingoBlack does.
 
+### The post bank
+
+18 drafts, none posted. The plan asked for 16: twelve words of the week and four building-in-public posts. The two posts on the method came with #377 and are extra.
+
+| Drafts | Pillar | Where | Format | Link |
+| --- | --- | --- | --- | --- |
+| 1 to 3 | Word of the week | X | Short | None |
+| 4 and 5 | The method | X | Short | None |
+| 6 to 11 | Word of the week | X | Short | None |
+| 12 to 14 | Word of the week | X | The word and its story only | 14 has one |
+| 15 to 18 | Building in public | LinkedIn | A few short paragraphs | 16 and 18 have one |
+
+- **Twelve words, six from each course.** French Starter: le poulet, le fromage, la maison, la table, le livre, le frère. Spanish Starter: la escuela, el arroz, la manzana, el pescado, el perro, la noche. Each has a memory story in its course file, and the story in a post is that one.
+- **Four weeks of the weekly rhythm is 12 posts on X and 4 on LinkedIn.** So the twelve words go to X, and the four building-in-public posts go to LinkedIn, one a week.
+- **Three words stay out of the short format,** which the test in [Does the short format work?](#does-the-short-format-work) asks for.
+- **Three posts carry a link,** each with its UTM tags. They wait for Stage 1. The other 15 can go out now.
+- **A post with a link says the owner builds LingoBlack,** which is rule 5.
+- **A fact about LingoBlack is one of the facts in [aeo.md](./aeo.md#one-set-of-facts):** free, an invite-only beta, 258 words, a memory story on 140 of them, no mobile app, and no mnemonics written by learners yet.
+
 ### First five drafts
 
 Written 2026-12-23, not posted. They count toward the bank of 16 posts in #213. None of them says "I", because none rests on something the owner did. He can add a line of his own, and no draft makes one up for him. The stories are the ones in the course files, `apps/api/courses/`.
@@ -288,6 +307,146 @@ Written 2026-12-23, not posted. They count toward the bank of 16 posts in #213. 
 
 - **Source:** Cepeda et al. (2006). Of 271 comparisons, 12 showed no effect or a negative effect from spacing, with the same study time on both sides.
 - **Limit:** the review covers recall of verbal material in general, not only foreign words. It doesn't name one best gap, so the post doesn't either.
+
+### Nine more words of the week
+
+Written 2026-12-24, not posted. Drafts 6 to 11 use the short format, and 12 to 14 are the word and its story only. As in the first five, none says "I" about something the owner did, apart from the line in draft 14 that says he builds LingoBlack. Each claim about memory was checked on 2026-12-24 against the source named under it: the full text of Atkinson and Raugh (1975), and the abstract of Dunlosky et al. (2013).
+
+**6. Word of the week: el arroz** (Spanish Starter)
+
+> Finding an English word that sounds like the new one is only half a memory trick. The other half is a picture that ties the sound to the meaning. For el arroz, rice, don't stop at "arrows". See Cupid shoot arrows into a sack of rice.
+
+- **Source:** Atkinson and Raugh (1975). The keyword method is a chain of two links: the foreign word to a keyword by sound, then the keyword to the meaning by a mental image.
+- **Limit:** the post says what the method is. It does not say how much the picture adds, because this study did not test the sound without the picture against the two together.
+
+**7. Word of the week: la manzana** (Spanish Starter)
+
+> A memory story won't hold a word forever. In a 1975 study, students who learned words with one scored 72% the day after their lessons and 43% about six weeks later. So picture a man in a sauna munching an apple for la manzana. Then test yourself on it again.
+
+- **Source:** Atkinson and Raugh (1975). The keyword group scored 72% on the test the day after the last lesson and 43% on a surprise test 30 to 60 days after the start, 43 days on average. The control group fell from 46% to 28%.
+- **Limit:** nobody reviewed the words between the two tests, so the fall says what happens with no review. The study did not test whether another test stops it. Draft 4 has the source for that.
+
+**8. Word of the week: el pescado** (Spanish Starter)
+
+> You won't need the story every time you want the word. The researchers who tested the keyword method called it a crutch: it gets you to the meaning while the word and its meaning join up directly. For el pescado, fish, a pesky cod, oh no, steals your bait.
+
+- **Source:** Atkinson and Raugh (1975), in the discussion. With practice a direct link forms between the foreign word and its translation, and the chain through the keyword is "a crutch" while that link is learned.
+- **Limit:** this is the authors' account of their results, drawn from a theory by Atkinson and Wescourt (1974). This study did not measure it, so the post says "called it" and gives no number.
+
+**9. Word of the week: le livre** (French Starter)
+
+> A memory trick is not a study plan. A 2013 review of study techniques rated the keyword trick low, and rated testing yourself and spreading practice out high. So picture a whole book about the liver for le livre, then quiz yourself on it over several days.
+
+- **Source:** Dunlosky et al. (2013), abstract only. Practice testing and distributed practice were rated high. The keyword mnemonic was rated low, because it seems to help with a limited set of materials and over short periods, and is hard to use in some settings.
+- **Limit:** only the abstract was read. The review covers students' learning in general, not only foreign words, and it doesn't say how many days, so the post doesn't either.
+
+**10. Word of the week: la maison** (French Starter)
+
+> Stop learning "maison". Learn "la maison". The article carries the gender, and the words around a noun have to agree with it. So picture a mason building your house brick by brick, and say the "la" every time.
+
+- **Source:** none needed. The post makes no claim about memory, only one about French grammar. Both courses show every noun with its article since #311 ([course-files.md](./course-files.md)).
+- **Limit:** it doesn't say the article makes the word easier to remember.
+
+**11. Word of the week: la table** (French Starter)
+
+> Not every word needs a memory trick. In a test reported in 1975, students could ask for a sound-alike word. They asked 89% of the time, and said a few words stuck without one. La table is "table", said the French way, so save your stories for the words that slip.
+
+- **Source:** Atkinson and Raugh (1975), in the discussion. In the free-choice procedure a keyword was requested 89% of the time when a word was first shown. Subjects reported that they usually wanted one, and that occasional words could be learned at once without it.
+- **Limit:** the 89% is for the first time a word was shown, and the experiment is one the authors describe from a paper that was still in press. Keep "in a test reported in 1975".
+
+**12. Word of the week: le frère** (French Starter)
+
+> Le frère, brother. Your brother becomes a friar, and now everyone calls him Brother.
+
+- **Source:** none needed. It is the word and its story, with no claim.
+
+**13. Word of the week: la noche** (Spanish Starter)
+
+> La noche, night. Late at night the fridge has no cheese left.
+
+- **Source:** none needed. It is the word and its story, with no claim.
+
+**14. Word of the week: el perro** (Spanish Starter)
+
+> El perro, dog. Your dog chews up a pair o' shoes.
+>
+> It's from Spanish Starter, one of the two courses in LingoBlack, the free vocabulary app I build. Sign-up needs an invite code for now, and anyone can read the course: `https://lingoblack.com/courses/spanish-starter?utm_source=x&utm_medium=social&utm_campaign=word-of-the-week`
+
+- **Source:** [aeo.md](./aeo.md#one-set-of-facts) for free, two courses and the invite code. The course page opens without an account.
+- **Limit:** it has a link, so it waits for Stage 1. In X's compose box on 2026-12-24 a course page showed no card (see [Link previews](#link-previews-checked-2026-12-24)), so look at the draft before posting.
+
+### Four building-in-public posts
+
+Written 2026-12-24, not posted, for LinkedIn, one a week. They are in the first person, because each is about something the owner did, and the record of it is named under the draft. They make no claim about memory, so they cite no study. The owner should change any line that isn't how he would say it.
+
+**15. Building in public: every page said the same thing**
+
+> In November I asked my own site for seven things with curl: the home page, the course list, one course, robots.txt, the sitemap, the icon, and a page that doesn't exist.
+>
+> All seven answered 200 with the same 4,249 bytes. It was an empty shell that waits for JavaScript. A crawler, or the card under a shared link, saw the same title on every page, and no description or word of the courses.
+>
+> The cause was one line of configuration that answered every unknown address with the home page.
+>
+> Today each public page of LingoBlack answers with its own title and description, and the missing page answers 404.
+>
+> What I took from it: look at your site the way a crawler does, before any JavaScript runs. One curl command would have told me months earlier.
+
+- **Source:** [seo.md](./seo.md#where-lingoblack-stands-today), measured 2026-11-27. The last claim was checked with `curl` on 2026-12-24: `/`, `/courses` and both course pages each answered with a different title, and `/this-page-does-not-exist` answered 404.
+- **Limit:** "months earlier" is the owner's to keep or cut. The repository began in June 2026, and the measurement was in November.
+
+**16. Building in public: the article is part of the word**
+
+> I build LingoBlack, a vocabulary app. Last week I changed what counts as a right answer.
+>
+> Until then the French course taught "fromage". Now it teaches "le fromage", and the voice says the article too. The article is where the gender lives, and "fromage" alone leaves it out.
+>
+> So when a card asks for the word and you type "fromage", LingoBlack answers "Almost! Check the article." If you turned strict spelling on, it counts as missed and the word comes back.
+>
+> The small decisions took longer than the rule. "The cheese" has to count as "cheese". And a card that asks for the word can't show the gender first, or it gives the article away.
+>
+> Both courses work this way now, French and Spanish: `https://lingoblack.com/courses/french-starter?utm_source=linkedin&utm_medium=social&utm_campaign=build-in-public`
+
+- **Source:** `CHANGELOG.md`, 23 December 2026, "Nouns carry their article" (#311), and [product-ux.md](./product-ux.md).
+- **Limit:** "last week" is true only in the week after 2026-12-23, so change it on the day. It has a link, so it waits for Stage 1.
+
+**17. Building in public: the label said something that wasn't true**
+
+> My app had a heading above every memory story: "Community mnemonic".
+>
+> No learner has written one. I wrote them. Learners can't write or share their own in LingoBlack yet. It is the feature I most want to build, and it isn't built.
+>
+> I had written the label for the product I plan, and it sat in the product I have. So the heading is now "Mnemonic", and the dashboard says "Courses are word lists with memory tricks."
+>
+> If you build in public, read your own screens the way a stranger would. Whatever they say, a stranger will believe.
+
+- **Source:** `CHANGELOG.md`, 22 December 2026, "The app no longer says its mnemonics come from other learners" (#187), and [aeo.md](./aeo.md#one-set-of-facts), "Not built yet".
+- **Limit:** "I wrote them" is the owner's to confirm. The course files say "Written for LingoBlack" and name no author.
+
+**18. Building in public: meet a word before you are tested on it**
+
+> A decision in LingoBlack, the vocabulary app I build, that I would make again: a new word is never a test the first time you see it.
+>
+> You meet five new words, one card each: the word, its audio, the meaning, an example, and a memory story when the word has one. No questions yet.
+>
+> Then the five come back as tests, in a shuffled order. Miss one and it comes back later in the same round.
+>
+> Meeting a word saves nothing. The first rating the scheduler gets comes from your first real try at recalling the word, not from reading the answer. The scheduler is FSRS, the open algorithm Anki also ships.
+>
+> LingoBlack is free and in an invite-only beta: `https://lingoblack.com/?utm_source=linkedin&utm_medium=social&utm_campaign=build-in-public`
+
+- **Source:** [product-ux.md](./product-ux.md#study-sessions), "A learn session teaches a word before it tests it" (#241), and [aeo.md](./aeo.md#one-set-of-facts) for the story on 140 of the 258 words, FSRS, free and the invite code.
+- **Limit:** it says what the session does and why the owner built it so. It doesn't say this order makes words stick better, because no source for that was checked. It has a link, so it waits for Stage 1.
+
+### A line for the profiles
+
+**A suggestion, not done.** The profiles are the owner's, and nothing was edited. [aeo.md](./aeo.md#one-description-everywhere) says the short description goes on both, unchanged, so the line is that sentence with the owner in front:
+
+```text
+I build LingoBlack, a free web app for learning vocabulary with mnemonics
+and spaced repetition. In an invite-only beta.
+```
+
+The link beside it is the home page with its tags, so profile visits show up by network: `https://lingoblack.com/?utm_source=x&utm_medium=social&utm_campaign=profile` on X, and the same with `utm_source=linkedin` on LinkedIn. `profile` is a new campaign value, added to the table under [UTM tags](#utm-tags) on 2026-12-24. Drop it there if the profile link should stay bare.
 
 ---
 
@@ -463,16 +622,16 @@ Four stages. Each waits on the gate named in its heading.
 ### Stage 0: set up (now, 0 USD)
 
 - **The brand is decided: LingoBlack** (2026-11-28, #215). The trademark search found no exact match, and the handle is `lingoblackapp` on every network, because `LingoBlack` is taken on X ([rebranding/decision.md](./rebranding/decision.md)).
-- **Tidy the owner's X and LinkedIn profiles:** one line on what LingoBlack is, and the link.
-- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from `docs/` and the changelog. Five are drafted (#377): three words of the week, and two on the method that this list didn't plan for. See [First five drafts](#first-five-drafts).
+- **Tidy the owner's X and LinkedIn profiles:** one line on what LingoBlack is, and the link. A line to start from is under [A line for the profiles](#a-line-for-the-profiles). It is a suggestion, and the profiles are the owner's to edit.
+- **Write a bank of posts:** twelve words of the week, taken from the two courses, and four building-in-public posts, taken from `docs/` and the changelog. All 16 are drafted, and two on the method that this list didn't plan for, so the bank holds 18. See [The post bank](#the-post-bank).
 - **Request a SCORE mentor** and send this plan.
-- **Start the weekly log** (see Measuring results).
+- **Start the weekly log** (see Measuring results). It is [marketing-log.md](./marketing-log.md), started 2026-12-24 with an empty first week.
 - **Start posting posts that carry no link.** They need no gate.
 
 ### Stage 1: measured posts (waits on #211 and #212 Stage 1)
 
-- **Confirm a shared link shows a card.** Paste a LingoBlack link into an X draft and a LinkedIn draft and look at the preview.
-- **Add UTM tags to every link,** from the table below.
+- **Confirm a shared link shows a card.** Paste a LingoBlack link into an X draft and a LinkedIn draft and look at the preview. Done 2026-12-24: see [Link previews](#link-previews-checked-2026-12-24).
+- **Add UTM tags to every link,** from the table below. The three links in the post bank are tagged, and [analytics.md](./analytics.md#campaign-links) lists every value.
 - **Start the weekly rhythm in full:** X, LinkedIn, and the small dose of Reddit and Discord.
 - **Make invite codes in labeled batches** and hand the first batch to the people who have already asked for one. The `--batch` option is built (#213, see Measuring results).
 - **Start the mnemonic challenge** on X.
@@ -518,9 +677,25 @@ This extends the table in [analytics.md](./analytics.md).
 | --- | --- |
 | `utm_source` | `x`, `linkedin`, `reddit`, `discord`, `dev`, `ankiweb`, `alternativeto`, `hackernews`, `producthunt`, `card`, `flyer`, `talk`, `classpack` |
 | `utm_medium` | `social`, `community`, `listing`, `email`, `print`, `event` |
-| `utm_campaign` | `word-of-the-week`, `build-in-public`, `mnemonic-challenge`, `beta-launch`, or the event's name and month |
+| `utm_campaign` | `word-of-the-week`, `build-in-public`, `mnemonic-challenge`, `beta-launch`, `profile`, or the event's name and month |
+
+Which medium goes with which source: `social` for `x` and `linkedin`. `community` for `reddit`, `discord` and `dev`. `listing` for `ankiweb`, `alternativeto`, `hackernews` and `producthunt`. `print` for `card` and `flyer`. `event` for `talk`. `email` for `classpack`. `profile` is the link in the owner's X and LinkedIn profiles, and is a suggestion (see [A line for the profiles](#a-line-for-the-profiles)).
 
 A card's QR code holds a full tagged address, for example `https://{host}/courses?utm_source=card&utm_medium=print&utm_campaign=meetup-2027-02`. Each print run gets its own campaign value.
+
+### Link previews, checked 2026-12-24
+
+Each link was typed into the compose box on X (the `lingoblackapp` account) and on LinkedIn (the owner's profile), then the box was cleared and closed. Nothing was posted and no draft was saved.
+
+| Link | X | LinkedIn |
+| --- | --- | --- |
+| `https://lingoblack.com/` | A large card. Image: the default one, the mark with "LingoBlack" and "Stop Brute-Forcing Your Vocabulary." Title over the image: "Learn Vocab with Mnemonics & Spaced Repetition · LingoBlack". Under it: "From lingoblack.com". No description | A small card. Image: the same one, as a thumbnail on the left. Title: the same. Under it: "lingoblack.com". No description |
+| `https://lingoblack.com/courses/spanish-starter` | **No card.** The link stayed plain text in three tries, one of them with `/courses/french-starter` | A small card. Image: the default one, not one for the course. Title: "Spanish Starter: Spanish Vocab with Mnemonics · LingoBlack". Under it: "lingoblack.com". No description |
+
+- **Both networks read the tags.** The titles are the ones in each page's first response, so the gate's tags work (#212).
+- **Neither card shows the description.** The pages do send one, in `og:description`. Don't count on it being read.
+- **Why X showed no card for a course page is not known.** The page answers X's crawler with the same kind of tags as the home page: a title, a description, `og:image` and `twitter:card`, checked with `curl` as `Twitterbot` the same day. It may be that X had not fetched the page yet. So look at the card in the compose box before any post with a course link, and try again another day before changing code.
+- **The course page's description said "130 words, each with a mnemonic"** when this was checked, though 140 of the 258 words have a story ([aeo.md](./aeo.md#one-set-of-facts)). It isn't shown in either card. Corrected the same day to "with mnemonics".
 
 ### Invite batches
 
@@ -547,7 +722,7 @@ This is the only code change the marketing plan asks for.
 
 ### The weekly log
 
-One row a week, kept in this folder once Stage 1 starts.
+One row a week, kept in [marketing-log.md](./marketing-log.md). It was started on 2026-12-24, in Stage 0, so the hours spent before any post are counted too.
 
 | Week | Hours | Dollars | Posts (X / LinkedIn / other) | Visits with a known source | Sign-ups | Finished a session | Best post, and why |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -595,7 +770,7 @@ Monthly, with the analytics and SEO reviews.
 ## Limits and dependencies
 
 - **Analytics (#211) comes first.** Without it, nothing here can be judged.
-- **Link previews (#212).** Until Stage 1 of the SEO plan ships, a shared link is a blank card. Whether X and LinkedIn read tags set by JavaScript was not confirmed, so the test is to paste a link and look.
+- **Link previews (#212).** Until Stage 1 of the SEO plan ships, a shared link is a blank card. Whether X and LinkedIn read tags set by JavaScript was not confirmed, so the test is to paste a link and look. Pasted on 2026-12-24: both show a card for the home page, and X showed none for a course page ([Link previews](#link-previews-checked-2026-12-24)).
 - **The domain (#175) and the brand.** Printed cards, the AlternativeTo listing and the LinkedIn Page are all hard to rename. They wait.
 - **Invite-only sign-up (#191).** Marketing can bring a visitor to a course page and no further without a code. Until that changes, the goal is learning which channels work, and a small group of real learners.
 - **One person.** The rhythm assumes three and a half hours a week. If that slips, the order to cut is Reddit, then DEV, then LinkedIn's Page. X and the weekly LinkedIn post stay.
@@ -611,11 +786,11 @@ Monthly, with the analytics and SEO reviews.
 | --- | --- |
 | Memli or FluentVine? | Answered 2026-11-28: neither. The product becomes LingoBlack (#215, [rebranding/decision.md](./rebranding/decision.md)) |
 | Are language learners on X responsive to mnemonic posts? | Stage 0 and Stage 1 posts, judged in the weekly log |
-| Do X and LinkedIn previews read LingoBlack's tags? | Paste a link into a draft on each, after #212 Stage 1 |
+| Do X and LinkedIn previews read LingoBlack's tags? | Answered 2026-12-24: yes for the home page on both, and for a course page on LinkedIn. X showed no card for a course page, and why is not known. See [Link previews](#link-previews-checked-2026-12-24) |
 | Is CC BY 4.0 content compatible with AnkiWeb's shared deck license? | AnkiWeb's default license is personal use, and authors may grant more rights but not add restrictions. Read the terms in full, and ask on the Anki forum, before publishing |
 | What is the owner's preferred employer type? | Answered 2026-12-23: education companies, meaning language learning and edtech. See Audience B |
 | Is X Premium worth 8 USD a month? | Revisit after 90 days of Stage 1, with the log |
-| What does AlternativeTo's paid fast track cost? | Its terms don't say. Read it in the submission form |
+| What does AlternativeTo's paid fast track cost? | Still open. Read again on 2026-12-24: the terms and the FAQ both say it is a one-time fee and that the price is shown at checkout, and neither gives the amount (AlternativeTo, 2026, n.d.). Read it at checkout, and buy nothing without the owner's approval |
 | When and where are the 2027 polyglot events? | Check the Polyglot Gathering and Polyglot Conference sites in early 2027 |
 
 ---
@@ -625,6 +800,8 @@ Monthly, with the analytics and SEO reviews.
 Read on 2026-11-27, except the four memory studies (Atkinson and Raugh, Cepeda et al., Dunlosky et al., Karpicke and Roediger), read on 2026-12-23. Where a page showed no date, the reference says "n.d." A few help-center titles are taken from the page's address and should be checked against the page before this plan is exported.
 
 AlternativeTo. (2026, October 7). *Terms of service*. <https://alternativeto.net/terms/>
+
+AlternativeTo. (n.d.). *Frequently asked questions*. Read on 2026-12-24. <https://alternativeto.net/faq/>
 
 American Library Association. (2025, May 29). *User-initiated exhibits, displays, and bulletin boards: An interpretation of the Library Bill of Rights*. <https://www.ala.org/advocacy/intfreedom/librarybill/interpretations/exhibitsdisplaysbulletinboards>
 
