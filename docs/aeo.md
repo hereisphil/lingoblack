@@ -22,7 +22,7 @@ This plan adds to [seo.md](./seo.md) and [marketing.md](./marketing.md). It does
 | Paid AEO tools | None. The cheapest plan of the vendor whose checklist this plan borrows from is 144 USD a month |
 | AI crawlers | Allowed, training bots included (the owner, 2026-12-23). Search and user-request bots must be |
 | On the site | One set of facts on `/about`, one description used everywhere, answers and sources in the new pages, and a count of AI agent visits in the gate Worker |
-| Cloudflare Search for Agents | Turn it on when LingoBlack has a domain on Cloudflare (#175). It is on every plan, Free included, but it needs a zone, so it can't run on `workers.dev` |
+| Cloudflare Search for Agents | An owner step in Stage 4. It is on every plan, Free included, but it needs a zone, so it couldn't run on `workers.dev`. `lingoblack.com` is one since 2026-11-28 |
 | `llms.txt` and special AI markup | Still no ([seo.md](./seo.md)). No engine's documentation asks for either |
 | Never | Bought or seeded mentions, fake reviews, text written for a model and not a person, and any claim LingoBlack can't back |
 | Cost | 0 USD, and about 2 hours a month |
@@ -294,7 +294,7 @@ An answer is assembled from many sites. This plan adds one habit to the off-site
 - **The channels already planned are the right ones.** Reddit in a small dose, an AlternativeTo listing, technical posts on DEV, a deck on AnkiWeb, and later Product Hunt. Each is a place answer engines are reported to read.
 - **Same description on each.** See One description, everywhere.
 - **The same honesty rules.** No bought or seeded mentions, no asking for votes, and the owner says he builds LingoBlack whenever he recommends it ([marketing.md](./marketing.md), Rules for every post).
-- **All of it waits for the domain (#175) and the rename to LingoBlack (#215),** for the reasons given in both plans. The name was decided on 2026-11-28, before launch, so an engine has little to unlearn.
+- **All of it waited for the domain and the rename to LingoBlack (#215),** for the reasons given in both plans. Both were done by 2026-11-29. The name was decided on 2026-11-28, before launch, so an engine has little to unlearn.
 
 ### When an answer is wrong
 
@@ -325,7 +325,7 @@ Announced 2026-11-25. One toggle gives a site a search endpoint that an AI agent
 
 What that means for LingoBlack:
 
-- **The plan isn't the blocker. The domain is.** The feature is on the Free plan. It needs a Cloudflare zone, which `lingoblack.com` is since the move in #215. Turning it on waits on #175, like Search Console's Domain property and everything printed.
+- **The plan was never the blocker. The domain was.** The feature is on the Free plan. It needs a Cloudflare zone, which `lingoblack.com` is since the move in #215. Nothing blocks turning it on now: it is an owner step in Stage 4.
 - **Moving to Workers Paid (5 USD a month) doesn't unlock it** and isn't needed for it. Paid removes the crawl limit of 500 pages a day, which LingoBlack is nowhere near, and it is where overage starts being billed. Markdown for Agents is a different thing again: it needs the Pro plan on the zone, not Workers Paid.
 - **It could read LingoBlack before Phase 3 ships (#178),** if "Rendered sites" mode works on the app. That is to try.
 - **It needs something worth retrieving.** It indexes public pages. Until course pages show their mnemonics and the guides exist (#212), the index is a few sentences.
@@ -435,7 +435,9 @@ Five stages. Stage 0 needs nothing. Each later stage names what it waits on.
 
 Not planned here. It is the change that matters most for answer engines, because it is what lets a crawler that doesn't run JavaScript read a mnemonic. #178 decided (2026-12-11) on a static HTML file for every public page, which meets this plan's one requirement: **AI crawlers and user-request agents are readers of the public pages,** next to Bing and link previews.
 
-### Stage 4: after the domain (waits on #175, owner)
+### Stage 4: after the domain (owner)
+
+The domain is live since 2026-11-29, so nothing here waits on it.
 
 - **Check the zone's AI crawler policies.** Cloudflare's docs say new domains default to "Allow" for search, agents and training. Confirm it, and leave the managed `robots.txt` off so the site's own file is the only one.
 - **AI Crawl Control.** On every plan. The Free plan identifies crawlers by user agent and shows the past 24 hours.
@@ -468,7 +470,7 @@ Not planned here. It is the change that matters most for answer engines, because
 
 - **#212 comes first.** `robots.txt`, real 404s, the sitemap, the metadata, the honest landing page and the five new pages all live there. This plan has little to stand on without them.
 - **Phase 3 (rendering, decided in #178).** Until public pages arrive as HTML, an AI crawler reads titles and descriptions at best.
-- **The domain (#175) and the brand.** Search for Agents, AI Crawl Control and every off-site step wait on them.
+- **The domain and the brand.** Search for Agents, AI Crawl Control and every off-site step waited on them. Both are settled since 2026-11-29 (#215), so those are owner steps in Stage 4 now.
 - **Invite-only sign-up (#191).** The goal during the beta is accuracy, not recommendations.
 - **Answers vary.** The same prompt gives different answers on different days, accounts and countries. The log is a sample of 100, not a measurement.
 - **Free apps aren't the whole product.** A paid tier may use a different model or search more. The log records what a free user sees.

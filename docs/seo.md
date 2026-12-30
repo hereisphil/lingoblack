@@ -510,8 +510,8 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 ## Limits and dependencies
 
 - **Phase 3 (rendering, decided in #178).** Until public pages arrive as HTML, only Google reads LingoBlack's content. Stage 2 gets the metadata out, not the page.
-- **The domain (#175).** `lingoblack.com` is the address to promote, once the move in #215 is live.
-- **The brand.** Decided on 2026-11-28: LingoBlack (#215). Google answers "lingoblack" with "Did you mean" today and lists unrelated products, so the brand search is not ours yet ([the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md)). The rename ships before Stage 4's off-site work.
+- **The domain.** `lingoblack.com` is the address to promote. The move in #215 has been live since 2026-11-29.
+- **The brand.** Decided on 2026-11-28: LingoBlack (#215). Google answers "lingoblack" with "Did you mean" today and lists unrelated products, so the brand search is not ours yet ([the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md)). The rename shipped on 2026-11-29, before Stage 4's off-site work.
 - **Invite-only sign-up (#191).** Search visitors can browse but not join. During the beta, the goal of SEO is to be indexed and to learn which keywords work, not sign-ups. #193 (study a course's first words before signing up) would give a search visitor something to do.
 - **No volumes yet.** The keyword list is built on autocomplete, not numbers. The first monthly review may change it.
 - **Third-party facts.** That AI crawlers don't run JavaScript comes from one 2024 study, not from the crawlers' own docs. The subreddit rules come from aggregator sites, because Reddit blocked the fetch.

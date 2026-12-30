@@ -2,7 +2,7 @@
 
 **LingoBlack** is a free web app for learning vocabulary with mnemonics and spaced repetition. Its courses teach words with short memory stories, and reviews are scheduled with [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), the open algorithm that Anki also ships. It is in an invite-only beta with two courses, French Starter and Spanish Starter, and runs in the browser. Live at **[lingoblack.com](https://lingoblack.com/)**.
 
-![The LingoBlack homepage: the headline "Stop Brute-Forcing Your Vocabulary." beside a card that asks what the Spanish word "gato" means](./docs/images/home.png)
+![The LingoBlack homepage: the headline "Stop Brute-Forcing Your Vocabulary." beside a card that asks what the Spanish word "el gato" means](./docs/images/home.png)
 
 It began in June 2026 as my Full Sail University capstone, under the name Memli; the course material is kept at the tag [`capstone-final`](https://github.com/hereisphil/lingoblack/tree/capstone-final/docs/capstone), and [`docs/rebranding/decision.md`](./docs/rebranding/decision.md) explains the name.
 
