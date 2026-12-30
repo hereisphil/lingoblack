@@ -19,20 +19,29 @@ Optional body for context. Link the issue with `Refs #N`. `close-finished-issues
 
 | Tag | Use for |
 |-----|---------|
-| `[DX]` | Tooling, configs, Cursor rules, lint/format, hooks |
-| `[DX:web]` | DX change scoped to the web app |
-| `[web:marketing]` | Marketing UI / landing routes |
-| `[web:auth]` | Auth/signin surfaces |
-| `[web]` | Other web app work |
+| `[web]` | The web app, when no narrower tag fits |
+| `[web:marketing]` | Public pages: the homepage, `/about`, the guides and comparisons |
+| `[web:auth]` | Sign-in and sign-up surfaces |
+| `[api]` | `apps/api`: routes, the database, migrations, the owner's scripts |
+| `[gate]` | The gate Worker |
+| `[core]` | `packages/core` |
+| `[schemas]` | `packages/schemas` |
 | `[ui]` | Shared `packages/ui` components |
+| `[auth]` | Sign-in and sessions, when the change spans the API and the web app |
+| `[content]` | The course files and their words |
+| `[docs]` | Documentation only |
+| `[DX]` | Tooling, configs, rules and skills, lint/format, hooks, CI |
+| `[DX:web]` | DX change scoped to the web app |
 | `[DEPLOY]` / `[STAGING]` | Deploy pipeline or staging-only infra |
 | `[BRANDING]` | Product naming / brand assets |
 
-Use `[area:subarea]` when it helps (e.g. `[DX:web]`, `[web:marketing]`).
+Use `[area:subarea]` when it helps (e.g. `[DX:web]`, `[web:marketing]`). Spell a tag the way the table does: `[api]`, not `[API]`.
 
 ## Examples (from this repo)
 
 - `[DX] Document the GitHub auth caveat for a forced token.`
+- `[api] Invite codes are made in labeled batches, and counted per batch.`
+- `[docs] The AEO plan says the discovery baseline was run.`
 - `[web:marketing] WhyMnemonics.tsx - put h1/p atop of flashcarddemo, better ui/ux, especially for mobile.`
 - `[DX] Created .cursor/rules and added basic .mdc files to assist the Cursor IDE's AI agents.`
 

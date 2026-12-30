@@ -35,7 +35,7 @@ Before you change an area, read its page in [`docs/`](./docs/README.md). Those p
    Refs #108
    ```
 
-   Common tags are `[DX]`, `[web]`, `[web:marketing]`, `[web:auth]`, `[ui]`, `[DEPLOY]`, `[STAGING]` and `[BRANDING]`. The full list and the examples are in [`commit-messages.mdc`](./.cursor/rules/commit-messages.mdc).
+   Common tags are `[web]`, `[web:marketing]`, `[web:auth]`, `[api]`, `[core]`, `[schemas]`, `[ui]`, `[content]`, `[docs]` and `[DX]`. The full list and the examples are in [`commit-messages.mdc`](./.cursor/rules/commit-messages.mdc).
 
 5. **Run the checks before you push.** The pre-push hook runs most of them. The rest:
 
@@ -127,7 +127,7 @@ Other workflows:
 
 ### Tests
 
-[`packages/core`](./packages/core) covers the domain logic and the session reducer. [`apps/api`](./apps/api) tests its routes with Hono's `app.request()` against a local D1, with no server running, and checks that `@workspace/schemas` and `@workspace/core` agree. [`packages/schemas`](./packages/schemas) tests its validation rules, and [`packages/ui`](./packages/ui) tests the color tokens against the contrast floors. The gate Worker's tests are in [`src/`](./src). Marketing pages and route components are covered by the browser tests, not unit tests.
+[`packages/core`](./packages/core) covers the domain logic and the session reducer. [`apps/api`](./apps/api) tests its routes with Hono's `app.request()` against a local D1, with no server running, and checks that `@workspace/schemas` and `@workspace/core` agree. [`packages/schemas`](./packages/schemas) tests its validation rules, and [`packages/ui`](./packages/ui) tests the color tokens against the contrast floors. The gate Worker's tests are in [`apps/gate/src/`](./apps/gate/src). Marketing pages and route components are covered by the browser tests, not unit tests.
 
 ### Adding a shadcn/ui component
 
@@ -156,6 +156,7 @@ How the owner works day to day. A contributor needs none of it: a pull request i
 - Branch protection makes `stage` and `main` take pull requests only. Which branch a pull request comes from is the owner's check when merging: no workflow refuses another source, since `main` is merged back into `stage` now and then.
 - A release is two more pull requests: `dev` into `stage`, then `stage` into `main`. Every merge is a merge commit: squash is off, so the three branches keep the same history.
 - A change that touches only documentation (Markdown and rule files, with no code, config or workflows) is committed straight to `dev`.
+- Several issues done in one go share a batch branch. Each issue gets its own pull request into `batch-…`, with `verify.yml` started by hand on its branch, and one pull request then takes the batch into `dev`.
 - Issues have no milestones. Each has a type (Bug, Feature or Task), labels for its area, and `up-next` or `backlog` for when.
 - When a commit finishes a task on an issue, that box is checked on the issue. An issue closes when its work reaches `stage` and every box is checked.
 - A deploy is skipped when the pushed commit's message contains `[skip deploy]`, and when the push changes only `docs/`, Markdown at the root, `.cursor/` or `.claude/`.
