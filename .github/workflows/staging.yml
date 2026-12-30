@@ -24,8 +24,9 @@ concurrency:
 
 jobs:
   # A deploy never runs unverified code, without checking twice: this branch takes
-  # only pull requests (admins included) whose `validate` passed on an up-to-date
-  # branch, so the merged commit is exactly what was checked. Keep that branch
+  # only pull requests (admins included) whose `validate` passed on the pull
+  # request merged with its base. "Require branches to be up to date" is off, so
+  # don't merge two pull requests into this branch at once. Keep that branch
   # protection, or bring the validate job back here (#215).
   #
   # Two jobs (#394). `build` runs the build tools with no environment and no
