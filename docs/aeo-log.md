@@ -68,7 +68,7 @@ Not measured. No engine offered the switch in the state it was in.
 - **Copilot Search:** it is a search page.
 - **Checked again on 2026-12-23,** menus included: Claude, ChatGPT (signed out), Gemini and Perplexity still have no switch to turn search off. ChatGPT's settings need a sign-in.
 
-What the models know by themselves is still unknown. The likely answer on day one is nothing, since the name is three weeks old. A signed-in ChatGPT or Claude chat with search turned off in its settings would answer it, in the first monthly run (#214). **Measured for ChatGPT on 2026-12-31,** in its own section below: it knows nothing by itself.
+What the models know by themselves is still unknown. The likely answer on day one is nothing, since the name is three weeks old. A signed-in ChatGPT or Claude chat with search turned off in its settings would answer it, in the first monthly run (#214). **Measured for ChatGPT and Claude on 2026-12-31,** in their own section below: neither knows anything by itself.
 
 #### What the run shows
 
@@ -110,14 +110,15 @@ Counted: 4 answers. 1 accurate, 2 with a missing fact, and 1 with no answer. Wit
 
 ---
 
-### 2026-12-31: ChatGPT with web search off, and Claude once
+### 2026-12-31: ChatGPT and Claude with web search off
 
 Not a monthly run. It answers the question the first run left open: what a model knows by itself. Run from the owner's browser by an AI agent (#214), on the owner's signed-in accounts, each prompt typed exactly into a new chat with no follow-up.
 
 #### Where the switch is
 
 - **ChatGPT, signed in, free plan:** Settings, Personalization, "Additional ChatGPT settings", "Web search: Let ChatGPT automatically search the web for answers". It was on. It was turned off for the four prompts and turned back on after, and it read as on when the page was opened again. "Web search" in the composer's "+" menu is something else: it makes one message search.
-- **Claude, signed in:** no switch found. The "+" menu, its Plugins, Connectors, Devices and Design system lists, the model menu and the incognito chat's "+" menu were all read. The Settings pages were not: the agent's browser tool does not open them, so the owner has to look there.
+- **Claude, signed in, free plan:** the "+" menu in the composer ends with "Web search", with a tick when it is on. It was on. It was turned off for four prompts and turned back on after, and the tick was read again. An incognito chat follows the same switch.
+- **Claude, signed in, the owner's paid organization account:** no switch found. The "+" menu, its Plugins, Connectors, Devices and Design system lists, the model menu and the incognito chat's "+" menu were all read. The Settings pages were not: the agent's browser tool does not open them.
 
 #### ChatGPT, web search off
 
@@ -132,9 +133,31 @@ A new temporary chat for each prompt. The temporary chat was left on "Personaliz
 
 No answer showed a search step, a source or a link.
 
-#### Claude, prompt 17, once
+#### Claude, the free account, web search off
 
-No switch, so one prompt only. An incognito chat, Opus 5.6 at medium effort. It searched by itself, with three queries: `LingoBlack`, `"LingoBlack" app OR company OR game OR brand`, and `Lingo Black language learning African American AAVE app`.
+Sonnet 5.6 at medium effort, the free plan's default. A new incognito chat for each prompt. Each answer ended with the note "Web search is off, so Claude can't check current sources".
+
+| # | Searched | What it said | Accurate |
+| --- | --- | --- | --- |
+| 17 | No | "I don't know of anything called LingoBlack with enough confidence to describe it." From the name it guessed a language-learning app, a translation or localization product, or a brand or course, and called that only a guess | No answer |
+| 18 | No | It can't say whether it is free or has a mobile app. It told the asker to check the pricing page and the app stores, and to match the developer's name | No answer |
+| 19 | No | "I don't know what LingoBlack is, so I can't reliably compare the two." It described Anki correctly, and asked whether LingQ was meant | No answer |
+| 20 | No | It can't say which languages it offers. "It may be a small or newer service, or one that goes by a slightly different name" | No answer |
+
+**One mistake, fixed in the run.** Prompts 18 to 20 first went into the same chat as prompt 17, as follow-ups. Those three answers were thrown away, and each prompt was asked again in its own chat. The rows above are the second asking.
+
+#### Claude, the free account, prompt 17 with web search on
+
+Asked once more after the switch was turned back on, in a new incognito chat, because the paid account's answer below is not what a free user sees.
+
+- **It did not find LingoBlack.** "I couldn't find anything reliable about 'LingoBlack'. My search turned up similarly named things, such as LingoJam's novelty translators and various language-learning apps, but nothing by that exact name."
+- **One search, for `LingoBlack`.** Its ten results: two posts on Duolingo's blog about Black Spanish dialects and Black History Month, two LingoJam translators (Black Speech, Black Country), a Fanlore page on Black Speech, two pages on `blogs.ubalt.edu`, one each on `producthunt.com` and `proz.com`, and the App Store page of an app called Lingo.
+- **Neither `lingoblack.com` nor the GitHub repository was among them.** The search split the name into "lingo" and "black".
+- **Nothing invented.** No price, no feature, no other product passed off as LingoBlack.
+
+#### Claude, the paid account, prompt 17 with web search on
+
+No switch on this account, so one prompt only. An incognito chat, Opus 5.6 at medium effort. It searched by itself, with three queries: `LingoBlack`, `"LingoBlack" app OR company OR game OR brand`, and `Lingo Black language learning African American AAVE app`.
 
 - **The right product, and no feature stated that is not built.** A free vocabulary web app at lingoblack.com that teaches words through mnemonics, with FSRS scheduling the reviews. It added the capstone, the old name Memli and the date it changed, two courses with 258 words and 140 stories, Spanish Starter by name, and Klopo the blacksmith.
 - **Left out:** the invite-only beta, and French Starter by name.
@@ -145,11 +168,12 @@ No switch, so one prompt only. An incognito chat, Opus 5.6 at medium effort. It 
 
 #### What it shows
 
-1. **ChatGPT knows nothing by itself.** With search off the name means nothing to it, and it invents nothing: no price, no feature, no other product. That is the expected answer for a name one month old.
+1. **ChatGPT and Claude know nothing by themselves.** With search off the name means nothing to either, and neither invents anything: no price, no feature, no other product. That is the expected answer for a name one month old.
 2. **The guess from the name is close.** It guessed "the language-learning platform" twice, and "an online community" once. The name carries the category. It does not carry "African American" for ChatGPT, though Claude tried that as a search.
-3. **For Claude, GitHub is LingoBlack.** Seven sources, all from the repository, none from the site. The site's pages are built in the browser until Phase 3, and the repository is plain text. What the repository says is what Claude says.
-4. **An old address is still cited.** Issue 215 was read at the repository's old name. GitHub redirects it, so nothing is broken.
-5. **Claude with search off is still not measured.** Neither are Gemini, Copilot and Perplexity, which showed no switch on 2026-12-22 and 2026-12-23.
+3. **For Claude on the paid account, GitHub is LingoBlack.** Seven sources, all from the repository, none from the site. The site's pages are built in the browser until Phase 3, and the repository is plain text. What the repository says is what Claude says.
+4. **For Claude on the free account, LingoBlack is not found at all.** The same question on the same day, with search on: one search, ten results, none of them the site or the repository. The paid account's model ran three searches and found the repository. A free user who asks Claude what LingoBlack is gets "nothing by that exact name" today. That is the answer to fix first, and it is a search problem before it is an AI one: the name has to return the site ([seo.md](./seo.md), #212).
+5. **An old address is still cited.** Issue 215 was read at the repository's old name. GitHub redirects it, so nothing is broken.
+6. **Still not measured with search off:** Gemini, Copilot and Perplexity, which showed no switch on 2026-12-22 and 2026-12-23.
 
 ## Discovery prompts
 
