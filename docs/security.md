@@ -236,7 +236,7 @@ Only the owner can do these: they need a new Cloudflare token and GitHub's secre
 
 - **Accessibility:** axe (WCAG 2.2 AA) runs in CI on every preview in both themes.
 - **Terms and community rules** (#170): `/terms` covers the 13+ age requirement (COPPA), the license to show learners' mnemonics, reporting, and DMCA notices. `/code-of-conduct` says what a mnemonic may and may not be. Both are in `apps/web/src/routes/_marketing/`. Reports and notices go to phil@lingoblack.com, and Arizona law applies. Sign-up asks the learner to tick "I am 13 or older, and I accept the Terms of Service". The API refuses a sign-up without the current `TERMS_VERSION` (`TERMS_NOT_ACCEPTED`) and records `terms_version` and `terms_accepted_at` on the user, so a change to the Terms can tell who accepted which version.
-- **Privacy policy** (#170): `/privacy` lists every table that holds personal data (since #191, `invites` too: which account used a code, and when, and since #213 which batch the code came from; since #182, `study_quarter_hours`; since #249, `learner_settings`), Cloudflare, Have I Been Pwned and PostHog (#211), how long each thing is kept, and how to ask for a copy or a deletion (GDPR / CCPA). Its promises rely on the daily cleanup (see Rate limiting). If a table, a third party or a retention period changes, change `privacy.tsx` in the same pull request.
+- **Privacy policy** (#170): `/privacy` lists every table that holds personal data (since #191, `invites` too: which account used a code, and when, and since #213 which batch the code came from; since #182, `study_quarter_hours`; since #249, `learner_settings`), Cloudflare, Have I Been Pwned, PostHog (#211) and Zoho Mail (#333, with the emails people send us), how long each thing is kept, and how to ask for a copy or a deletion (GDPR / CCPA). Its promises rely on the daily cleanup (see Rate limiting). If a table, a third party or a retention period changes, change `privacy.tsx` in the same pull request.
 - **PostHog** (#211): cookieless product analytics on production only. The browser talks to LingoBlack's `/api/pulse/*`, which forwards to PostHog's EU hosts. The proxy forwards a short list of headers in each direction, so `Cookie`, `Authorization` and `Referer` never leave and no `Set-Cookie` comes back, and it sets `X-Forwarded-For` from `CF-Connecting-IP`. It runs on production only (`ANALYTICS_PROXY`), forwards only events, and only for LingoBlack's own project once the secret `POSTHOG_PROJECT_KEY` is set. The SDK loads no script from PostHog and never asks for the project's settings, so what is collected is decided in `apps/web/src/lib/analytics.ts` ([analytics.md](./analytics.md), "SDK options", #397). No database, no session lookup, no rate-limit row. A body over 1 MB is refused as it arrives (#395, "Every input is checked"). The Content Security Policy (#168) needs no PostHog hostname, because every request is same-origin.
 - [ ] **Register a DMCA designated agent before #114 opens sign-up.** The Terms describe DMCA notices, but the safe harbor only protects LingoBlack once an agent is registered in the Copyright Office's [DMCA Designated Agent Directory](https://copyright.gov/dmca-directory/). Online only, $6, and it expires 3 years after it was filed or last changed (a reminder email comes first). The directory is public: a P.O. box is allowed for the agent's address. Afterwards, name the agent in the "Copyright complaints" section of `terms.tsx`, exactly as registered.
 - **Deleting an account** keeps the author's mnemonics with `author: null`.
@@ -325,6 +325,23 @@ Confirming an email, resetting a password, and one welcome email. Built 2026-12-
 - **Workers Paid** (5 USD a month) sends to anyone, with 3,000 emails a month included, then 0.35 USD per 1,000. Sends to verified addresses are free on both plans and count toward no limit.
 - New accounts start with a small daily quota that grows. Cloudflare gives no number, for it or for the rate limit. The account's own number is in the dashboard, under Email Sending, Usage, "Daily sending quota". Read on 2026-12-23, on Workers Free, it says "Unavailable", so it can only be read once the account is on Workers Paid.
 - **The sending domain** must be on the account, and is set up once in the dashboard: Compute, Email Service, Email Sending, Onboard Domain. Cloudflare adds the records itself: MX and SPF on `cf-bounce.lingoblack.com`, DKIM on `cf-bounce._domainkey.lingoblack.com`, and `v=DMARC1; p=reject;` on `_dmarc.lingoblack.com` when no DMARC record exists. Wrangler has no command for it.
+
+**The inbox people write to: Zoho Mail (#333).** `phil@lingoblack.com` is a mailbox on the owner's Zoho account, live since 2026-12-22. It is the only address: `press@` and `hello@` were planned and not made. Zoho only receives and answers. Every email the app sends still goes through Cloudflare, the welcome email from this address included (#364).
+
+The two services share the domain because each has its own records. Read from public DNS on 2026-12-31:
+
+| Record | Cloudflare, sending | Zoho, the inbox |
+| --- | --- | --- |
+| MX | `cf-bounce.lingoblack.com` | `lingoblack.com`: `mx.zoho.com`, `mx2.zoho.com`, `mx3.zoho.com` |
+| SPF | `cf-bounce.lingoblack.com`: `include:_spf.mx.cloudflare.net` | `lingoblack.com`: `v=spf1 include:zohomail.com ~all` |
+| DKIM | `cf-bounce._domainkey` | `zmail._domainkey` |
+| DMARC | `_dmarc`, `p=reject`, one record for both | the same record |
+
+- **One SPF record on the root.** A second one makes both invalid. A new sender is added to the record that is there.
+- **Never turn on Cloudflare Email Routing for `lingoblack.com`.** It needs the root MX records, which are Zoho's.
+- **DMARC stayed at `p=reject`.** #333 planned `p=none` for the setup. It was `p=reject` on 2026-12-22 with Zoho's records live, and mail from the inbox passes (the box on `phil@lingoblack.com` below), so it was left.
+- **The Privacy Policy names Zoho Mail** since 2026-12-31: the emails people send, who holds them, and that they are kept until the sender asks for them to be deleted.
+- Rejected: an inbox on another domain, which was the address until 2026-12-22 (`docs/maintenance-plan.md`, "5.2 Answer the contact inbox").
 
 **Where it is on.** `ACCOUNT_EMAILS` in `apps/api/wrangler.jsonc`, checked by `parseApiEnv`, off unless an environment says `on`.
 
