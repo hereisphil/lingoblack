@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- The "hola" mnemonic: a friend waves across the street and sings "oh-la". -->
+  <rect width="400" height="300" fill="#cfe8f7"/>
+  <circle cx="346" cy="40" r="22" fill="#f5b942"/>
+  <!-- Buildings on the far side -->
+  <rect x="0" y="74" width="122" height="124" fill="#eecfa9"/>
+  <rect x="122" y="48" width="150" height="150" fill="#b9c9e2"/>
+  <rect x="272" y="88" width="128" height="110" fill="#e9b3a2"/>
+  <g fill="#fdf6e7">
+    <rect x="18" y="94" width="24" height="30" rx="2"/>
+    <rect x="62" y="94" width="24" height="30" rx="2"/>
+    <rect x="18" y="142" width="24" height="30" rx="2"/>
+    <rect x="62" y="142" width="24" height="30" rx="2"/>
+    <rect x="140" y="68" width="22" height="28" rx="2"/>
+    <rect x="232" y="68" width="22" height="28" rx="2"/>
+    <rect x="140" y="118" width="22" height="28" rx="2"/>
+    <rect x="232" y="118" width="22" height="28" rx="2"/>
+    <rect x="292" y="108" width="26" height="30" rx="2"/>
+    <rect x="352" y="108" width="26" height="30" rx="2"/>
+  </g>
+  <rect x="322" y="150" width="26" height="48" rx="3" fill="#8a4f3d"/>
+  <!-- Far sidewalk, street, near curb -->
+  <rect x="0" y="198" width="400" height="20" fill="#ddd7ca"/>
+  <rect x="0" y="216" width="400" height="5" fill="#b8b2a5"/>
+  <rect x="0" y="221" width="400" height="79" fill="#3a3d45"/>
+  <g fill="#f5b942">
+    <rect x="14" y="254" width="44" height="7" rx="2"/>
+    <rect x="102" y="254" width="44" height="7" rx="2"/>
+    <rect x="190" y="254" width="44" height="7" rx="2"/>
+    <rect x="278" y="254" width="44" height="7" rx="2"/>
+    <rect x="366" y="254" width="44" height="7" rx="2"/>
+  </g>
+  <rect x="0" y="288" width="400" height="12" fill="#ddd7ca"/>
+  <!-- The friend -->
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M180 134 L166 166" stroke="#f5b942" stroke-width="13"/>
+    <path d="M220 134 L246 114 L252 82" stroke="#f5b942" stroke-width="13"/>
+    <path d="M266 66 q9 8 8 21 M276 56 q14 13 12 33" stroke="#1d1f24" stroke-width="3.5"/>
+  </g>
+  <circle cx="166" cy="168" r="8" fill="#c98a5e"/>
+  <circle cx="252" cy="76" r="9" fill="#c98a5e"/>
+  <rect x="182" y="176" width="16" height="30" rx="5" fill="#27407a"/>
+  <rect x="202" y="176" width="16" height="30" rx="5" fill="#27407a"/>
+  <ellipse cx="188" cy="208" rx="11" ry="5" fill="#1d1f24"/>
+  <ellipse cx="212" cy="208" rx="11" ry="5" fill="#1d1f24"/>
+  <rect x="175" y="122" width="50" height="62" rx="14" fill="#f5b942"/>
+  <circle cx="200" cy="96" r="25" fill="#c98a5e"/>
+  <path d="M175 94 a25 25 0 0 1 50 0 q-10 -14 -25 -13 q-15 -1 -25 13 z" fill="#1d1f24"/>
+  <circle cx="191" cy="95" r="3" fill="#1d1f24"/>
+  <circle cx="209" cy="95" r="3" fill="#1d1f24"/>
+  <ellipse cx="200" cy="108" rx="6" ry="7" fill="#7a2f2a"/>
+  <!-- The song -->
+  <g fill="#1d1f24">
+    <g transform="translate(150 40) rotate(-12)">
+      <ellipse rx="8" ry="6" transform="rotate(-20)"/>
+      <rect x="5" y="-30" width="3.5" height="30"/>
+      <path d="M8 -30 q13 4 10 18 q-3 -9 -10 -9 z"/>
+    </g>
+    <g transform="translate(104 62) rotate(8)">
+      <ellipse rx="8" ry="6" transform="rotate(-20)"/>
+      <rect x="5" y="-30" width="3.5" height="30"/>
+      <path d="M8 -30 q13 4 10 18 q-3 -9 -10 -9 z"/>
+    </g>
+    <g transform="translate(46 38) rotate(-6)">
+      <ellipse rx="7" ry="5" transform="rotate(-20)"/>
+      <rect x="4" y="-26" width="3" height="26"/>
+      <ellipse cx="22" cy="-4" rx="7" ry="5" transform="rotate(-20 22 -4)"/>
+      <rect x="26" y="-30" width="3" height="26"/>
+      <path d="M4 -26 L29 -30 v6 L4 -20 z"/>
+    </g>
+  </g>
+</svg>

@@ -47,7 +47,11 @@
               "kind": "plain",
               "text": ": hello."
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/hola.svg",
+            "alt": "A friend across the street waves and sings, and music notes float up."
+          }
         }
       ]
     },
@@ -86,7 +90,11 @@
               "kind": "plain",
               "text": ", thank you."
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/gracias.svg",
+            "alt": "A person naps on a thick green lawn while the neighbor waves from beside the house, with a heart between them."
+          }
         }
       ]
     },
@@ -133,7 +141,11 @@
               "kind": "plain",
               "text": "."
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/por-favor.svg",
+            "alt": "One hand pours water from a jug into a glass that another hand holds out."
+          }
         }
       ]
     },
@@ -172,7 +184,11 @@
               "kind": "plain",
               "text": "!"
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/adios.svg",
+            "alt": "A red car with a plate that reads AUDI drives away at sunset, and the driver waves a hand out the window."
+          }
         }
       ]
     },
@@ -216,7 +232,11 @@
               "kind": "plain",
               "text": "."
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/agua.svg",
+            "alt": "A hand squeezes a pink guava over a glass of water, and drops fall in."
+          }
         }
       ]
     },

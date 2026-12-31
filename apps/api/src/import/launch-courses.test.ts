@@ -35,6 +35,9 @@ function read(name: string): CourseFile {
 /** Where the web app serves meaning pictures from (#248). */
 const meaningPictures = join(apiRoot, "../web/public/meaning-pictures")
 
+/** Where the web app serves mnemonic pictures from. */
+const mnemonicPictures = join(apiRoot, "../web/public/mnemonics")
+
 /**
  * Nouns with a picture of their meaning (#248). Most of a starter course's nouns have a clear one;
  * words like "week" or "name" don't, and get no picture card.
@@ -63,6 +66,12 @@ const MIN_NOUNS_AND_VERBS = 0.75
  * tester meets 10 new words a day, so this many cover their first week.
  */
 const WORDS_WITH_STORIES = 70
+
+/**
+ * Words at the start of each course whose story must have a picture (#389): the
+ * first round a visitor studies before signing up. The plan is one on every word.
+ */
+const WORDS_WITH_PICTURES = 5
 
 it("has at least two launch courses", () => {
   expect(files.length).toBeGreaterThanOrEqual(2)
@@ -213,6 +222,21 @@ describe.each(files)("%s", (name) => {
       .slice(0, WORDS_WITH_STORIES)
       .filter((card) => !card.mnemonics?.length)
     expect(missing.map((card) => card.term)).toEqual([])
+  })
+
+  it("starts with pictures, so the first round shows each story (#389)", () => {
+    const missing = cards
+      .slice(0, WORDS_WITH_PICTURES)
+      .filter((card) => card.mnemonics?.[0]?.image === undefined)
+    expect(missing.map((card) => card.term)).toEqual([])
+  })
+
+  it("only points at mnemonic pictures the web app serves", () => {
+    const missing = cards
+      .flatMap((card) => card.mnemonics ?? [])
+      .flatMap((mnemonic) => mnemonic.image?.src ?? [])
+      .filter((src) => !existsSync(join(mnemonicPictures, basename(src))))
+    expect(missing).toEqual([])
   })
 })
 

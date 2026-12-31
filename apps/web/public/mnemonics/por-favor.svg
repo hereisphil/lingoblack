@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- The "por favor" mnemonic: one hand pours water as a favor for the hand that holds out a glass. -->
+  <defs>
+    <clipPath id="jug">
+      <path transform="translate(132 96) rotate(55)" d="M-30 -42 L30 -42 L25 44 Q0 52 -25 44 z"/>
+    </clipPath>
+  </defs>
+  <rect width="400" height="300" fill="#fde9c8"/>
+  <circle cx="206" cy="136" r="112" fill="#fbd795"/>
+  <!-- The table -->
+  <rect x="0" y="252" width="400" height="48" fill="#b97a48"/>
+  <rect x="0" y="252" width="400" height="8" fill="#d39a66"/>
+  <!-- The arm that pours -->
+  <path d="M40 26 L88 48" stroke="#8d5a3b" stroke-width="24" stroke-linecap="round"/>
+  <path d="M-12 4 L58 32" stroke="#d9503f" stroke-width="34" stroke-linecap="round"/>
+  <!-- The jug -->
+  <g transform="translate(132 96) rotate(55)">
+    <path d="M-30 -26 q-30 4 -28 32 q2 22 30 24" fill="none" stroke="#7fb4d3" stroke-width="9" stroke-linecap="round"/>
+    <path d="M-30 -42 L30 -42 L25 44 Q0 52 -25 44 z" fill="#eaf6fc"/>
+    <path d="M28 -42 l18 3 l-19 11 z" fill="#eaf6fc"/>
+  </g>
+  <rect x="60" y="97" width="140" height="70" fill="#6dbfe8" clip-path="url(#jug)"/>
+  <g transform="translate(132 96) rotate(55)">
+    <path d="M-30 -42 L30 -42 L25 44 Q0 52 -25 44 z" fill="none" stroke="#7fb4d3" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-17 -30 L-14 30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+  </g>
+  <circle cx="94" cy="52" r="15" fill="#8d5a3b"/>
+  <!-- The water -->
+  <path d="M183 106 Q242 104 246 226" fill="none" stroke="#6dbfe8" stroke-width="10" stroke-linecap="round"/>
+  <!-- The glass -->
+  <path d="M212 170 L280 170 L272 252 L220 252 z" fill="#eaf6fc"/>
+  <path d="M216.5 216 L275.5 216 L272 252 L220 252 z" fill="#6dbfe8"/>
+  <path d="M212 170 L280 170 L272 252 L220 252 z" fill="none" stroke="#7fb4d3" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="#6dbfe8">
+    <circle cx="230" cy="206" r="4"/>
+    <circle cx="262" cy="204" r="3.5"/>
+    <circle cx="256" cy="194" r="2.5"/>
+  </g>
+  <!-- The hand that asks -->
+  <path d="M352 226 L300 222" stroke="#f2c39b" stroke-width="24" stroke-linecap="round"/>
+  <path d="M412 232 L342 225" stroke="#3d7fc4" stroke-width="34" stroke-linecap="round"/>
+  <ellipse cx="288" cy="220" rx="17" ry="22" fill="#f2c39b"/>
+  <g fill="#f2c39b">
+    <rect x="252" y="198" width="34" height="11" rx="5.5"/>
+    <rect x="248" y="212" width="38" height="11" rx="5.5"/>
+    <rect x="250" y="226" width="36" height="11" rx="5.5"/>
+  </g>
+</svg>
