@@ -356,7 +356,7 @@ Rules that keep the runs comparable:
 
 ### The log
 
-One row per answer, in [`docs/aeo-log.md`](./aeo-log.md). It began on 2026-12-22 with the four branded prompts (#224). The 16 discovery prompts were run on 2026-12-24: 76 of the 80 answers, with Perplexity's prompts 13 to 16 still to run.
+One row per answer, in [`docs/aeo-log.md`](./aeo-log.md). It began on 2026-12-22 with the four branded prompts (#224). The 16 discovery prompts were run on 2026-12-24: 76 of the 80 answers. Perplexity's prompts 13 to 16 followed on 2026-12-31, so the baseline is all 100 answers.
 
 | Month | Engine | Prompt # | Mentioned | Cited | Recommended | Position | Who was recommended | URLs cited | Wrong claims |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
