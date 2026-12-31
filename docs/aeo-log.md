@@ -68,7 +68,7 @@ Not measured. No engine offered the switch in the state it was in.
 - **Copilot Search:** it is a search page.
 - **Checked again on 2026-12-23,** menus included: Claude, ChatGPT (signed out), Gemini and Perplexity still have no switch to turn search off. ChatGPT's settings need a sign-in.
 
-What the models know by themselves is still unknown. The likely answer on day one is nothing, since the name is three weeks old. A signed-in ChatGPT or Claude chat with search turned off in its settings would answer it, in the first monthly run (#214).
+What the models know by themselves is still unknown. The likely answer on day one is nothing, since the name is three weeks old. A signed-in ChatGPT or Claude chat with search turned off in its settings would answer it, in the first monthly run (#214). **Measured for ChatGPT on 2026-12-31,** in its own section below: it knows nothing by itself.
 
 #### What the run shows
 
@@ -86,6 +86,7 @@ Following "When an answer is wrong" in [aeo.md](./aeo.md).
 - **Traced, in part.** The root `README.md` and the repository description no longer promise community mnemonics. Claude's source was the repository, which also holds the product documents, the roadmap and the issues that describe #187 as the plan. Gemini's source was `lingoblack.com`. The site's Terms and Code of Conduct describe sharing mnemonics, and "Spanish Core 1000" is a sample course name in the app's preview screens, with sample vote counts beside it. Which page each engine read is not known.
 - **To fix:** the landing page copy, which #212 already rewrites, and the "Not built yet" row of "At a glance" on `/about`, which exists to stop this exact claim.
 - **Re-ask:** in the first monthly run (#214).
+- **Asked again on Claude, 2026-12-31:** it no longer states sharing as a fact. It reports that one GitHub page says so and that a later note says it is not built. The full answer is in the 2026-12-31 section below.
 
 ### 2026-12-23: Perplexity
 
@@ -108,6 +109,47 @@ Counted: 4 answers. 1 accurate, 2 with a missing fact, and 1 with no answer. Wit
 2. **One good sentence goes a long way.** The repository description was quoted in all four answers, and nothing was invented around it. No answer mentioned community mnemonics, the wrong claim Claude and Gemini made.
 
 ---
+
+### 2026-12-31: ChatGPT with web search off, and Claude once
+
+Not a monthly run. It answers the question the first run left open: what a model knows by itself. Run from the owner's browser by an AI agent (#214), on the owner's signed-in accounts, each prompt typed exactly into a new chat with no follow-up.
+
+#### Where the switch is
+
+- **ChatGPT, signed in, free plan:** Settings, Personalization, "Additional ChatGPT settings", "Web search: Let ChatGPT automatically search the web for answers". It was on. It was turned off for the four prompts and turned back on after, and it read as on when the page was opened again. "Web search" in the composer's "+" menu is something else: it makes one message search.
+- **Claude, signed in:** no switch found. The "+" menu, its Plugins, Connectors, Devices and Design system lists, the model menu and the incognito chat's "+" menu were all read. The Settings pages were not: the agent's browser tool does not open them, so the owner has to look there.
+
+#### ChatGPT, web search off
+
+A new temporary chat for each prompt. The temporary chat was left on "Personalized", which lets it use the account's memory and custom instructions, so these are not clean answers. A re-run should pick "Unpersonalized". The free plan shows no model name.
+
+| # | Searched | What it said | Accurate |
+| --- | --- | --- | --- |
+| 17 | No | It could not identify LingoBlack as an established product or company. It guessed at a newer language product, an online community or a service with a similar name, and asked where the name came from | No answer |
+| 18 | No | It asked whether "LingoBlack, the language-learning platform" was meant, and asked for the site's address | No answer |
+| 19 | No | Both have to do with language learning, it said, and it needs the address to know which LingoBlack. It listed what it could compare | No answer |
+| 20 | No | One sentence, asking for the site's address | No answer |
+
+No answer showed a search step, a source or a link.
+
+#### Claude, prompt 17, once
+
+No switch, so one prompt only. An incognito chat, Opus 5.6 at medium effort. It searched by itself, with three queries: `LingoBlack`, `"LingoBlack" app OR company OR game OR brand`, and `Lingo Black language learning African American AAVE app`.
+
+- **The right product, and no feature stated that is not built.** A free vocabulary web app at lingoblack.com that teaches words through mnemonics, with FSRS scheduling the reviews. It added the capstone, the old name Memli and the date it changed, two courses with 258 words and 140 stories, Spanish Starter by name, and Klopo the blacksmith.
+- **Left out:** the invite-only beta, and French Starter by name.
+- **Every source was GitHub:** the repository three times, pull requests 318 and 352, and issue 215 twice at the repository's old address. None was `lingoblack.com`.
+- **On sharing, it reported both sides.** It said the project's GitHub page says learners write and share their own mnemonics, and that a note from late December says this is not built. On 2026-12-22 it stated sharing as a fact. The root `README.md` lists it under what is not built, so the first half came from another page of the repository.
+- **Not checked:** "four practice modes".
+- **The musician** who performs as "Lingo Black" got a line, as a different thing.
+
+#### What it shows
+
+1. **ChatGPT knows nothing by itself.** With search off the name means nothing to it, and it invents nothing: no price, no feature, no other product. That is the expected answer for a name one month old.
+2. **The guess from the name is close.** It guessed "the language-learning platform" twice, and "an online community" once. The name carries the category. It does not carry "African American" for ChatGPT, though Claude tried that as a search.
+3. **For Claude, GitHub is LingoBlack.** Seven sources, all from the repository, none from the site. The site's pages are built in the browser until Phase 3, and the repository is plain text. What the repository says is what Claude says.
+4. **An old address is still cited.** Issue 215 was read at the repository's old name. GitHub redirects it, so nothing is broken.
+5. **Claude with search off is still not measured.** Neither are Gemini, Copilot and Perplexity, which showed no switch on 2026-12-22 and 2026-12-23.
 
 ## Discovery prompts
 
@@ -244,6 +286,23 @@ Zero is the expected result for a product one month old, in an invite-only beta,
 8. **Each engine reads different places.** Perplexity and Copilot cited small sites' own blog posts and comparison pages: 9 of their answers cited a page with "alternative" in its address. Claude cited App Store listings in 6 answers, and GitHub and papers. ChatGPT mostly linked each product's home page. Reddit was cited in 4 answers, all on prompts 1, 3 and 4. YouTube was cited by Copilot 4 times.
 9. **A single run is noisy.** ChatGPT gave two different lists for prompt 6 within minutes. Read the monthly runs for what repeats, not for one row.
 10. **The other name is still close.** Perplexity recommended LingoBlend on prompt 12. It is the product the branded run was confused with on 2026-12-22.
+
+#### The off-site list, started 2026-12-31
+
+The rule in [aeo.md](./aeo.md): a cited URL that appears for three or more prompts goes on the list. Counted over the 80 rows above.
+
+| Cited for | URL | Whose page | What LingoBlack can do there |
+| --- | --- | --- | --- |
+| 7 prompts | `apps.ankiweb.net` | Anki's own site | Nothing. A competitor's page |
+| 6 | `apps.apple.com` | App Store listings | Nothing until there is a mobile app |
+| 5 | `memrise.com/blog/changes-to-the-memrise-app` | Memrise's own post | Nothing. It is why prompts 1 and 2 exist |
+| 4 | `clozemaster.com`, `memrise.com` | Competitors' sites | Nothing |
+| 3 | `quizlet.com`, `mochi.cards`, `duolingo.com` | Competitors' sites | Nothing |
+| 3 | `startupstash.com/alternatives/memrise` | A page that lists alternatives to Memrise | Ask for a listing. The only page on this list that takes one |
+
+By site and not by page, these were also cited on three prompts: `polidict.com`, `deckbase.co`, `fluentu.com`, `wordsonrepeat.com`, `mnezo.com` and `migaku.com`, each a product's own blog, and `github.com`, where LingoBlack already is.
+
+So the list has one page to ask, and one lesson: what gets cited is a product's own page written for one question. That is work for LingoBlack's own pages (#212) more than for other people's. The list goes to the marketing work in #213.
 
 #### 2026-12-31: Perplexity's last four
 
