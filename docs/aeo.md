@@ -274,6 +274,8 @@ Nothing stores the lines yet ([maintenance-plan.md](./maintenance-plan.md), "Kno
 
 **What a stored line holds, seen on 2026-12-31.** Another Worker in the same account stores its logs, with invocation logs on. One of its lines held the visitor's IP address twice (`cf-connecting-ip` and `x-real-ip`), the user agent, and the city, postal code and coordinates Cloudflare works out from the address. So `invocation_logs` has to be `false` for the gate. What Cloudflare attaches to one of our own lines when it is off is still not known: Cloudflare's page doesn't say, and the way to find out is one deploy to staging and one look at a stored line there.
 
+**The check on staging.** `apps/gate/wrangler.jsonc` turns Workers Logs on for the staging gate only, with invocation logs and traces off and query strings removed. Once that is deployed: open `/llms.txt` on staging, which writes one `aeo_request` line even when the password is refused. Then open that line in the Cloudflare dashboard, under Workers & Pages, `lingoblack-staging`, Observability. If it shows no address and no user agent, copy the `observability` block to the top level, so production keeps the lines, and change the test in `apps/gate/src/index.test.ts` that holds production to none. If it shows either, production stays without stored logs.
+
 Cloudflare's AI Crawl Control shows the same thing at the edge. Its docs say the free plan shows 24 hours. The dashboard showed the last 7 days on 2026-12-31 (see Stage 4).
 
 ### Markdown for agents: try it, then decide

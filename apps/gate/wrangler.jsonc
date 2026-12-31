@@ -57,6 +57,16 @@
       },
       // /api/* goes to apps/api after the gate, so the browser stays on one origin (#165).
       "services": [{ "binding": "API", "service": "lingoblack-api-staging" }],
+      // Workers Logs, on staging only for now (#214). Production keeps the
+      // aeo_request lines once one stored line here shows that Cloudflare adds
+      // no address and no user agent to it. An invocation log holds both, so
+      // those stay off. Not inherited from the top level, which has none.
+      "observability": {
+        "enabled": true,
+        "redact_query_string": true,
+        "logs": { "enabled": true, "invocation_logs": false },
+        "traces": { "enabled": false }
+      },
       "assets": {
         "directory": "../web/dist",
         "not_found_handling": "single-page-application",
