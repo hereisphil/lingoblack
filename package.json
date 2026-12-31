@@ -27,6 +27,7 @@
     "check:lockfile": "bun scripts/check-lockfile.ts",
     "secrets": "bash scripts/gitleaks.sh git --redact --no-banner .",
     "headers:write": "bun scripts/write-static-headers.ts",
+    "indexnow": "bun scripts/indexnow.ts",
     "cf-typegen": "bun run --cwd apps/gate cf-typegen && bun run --cwd apps/api cf-typegen",
     "prepare": "lefthook install",
     "deploy:staging": "turbo build && bun run --cwd apps/gate deploy:staging",

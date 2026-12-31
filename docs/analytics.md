@@ -276,7 +276,7 @@ Accepted on 2026-11-27:
 
 Analytics and SEO are separate jobs. This plan covers the first. The second has its own plan: [seo.md](./seo.md) (#212).
 
-- **Google Search Console** is the source for search queries, clicks and position. A Domain property waits on the production domain (#175 buys it). A URL-prefix property is verified with a file on the site, so it may work on the `workers.dev` address already ([seo.md](./seo.md), Stage 4). Its newest data is marked preliminary.
+- **Google Search Console** is the source for search queries, clicks and position. The URL-prefix property `https://lingoblack.com/` was verified on 2026-12-23, with a file on the site ([seo.md](./seo.md), Stage 4). Its newest data is marked preliminary.
 - **In PostHog,** Search Console can be connected later as a data source (1M rows a month free). It is not part of the web analytics dashboard, so it takes setup.
 - **The real SEO gaps are not analytics.** Public pages are client-rendered, and `apps/web/public` has no `robots.txt` or `sitemap.xml`. #178 decided how public pages are rendered (static HTML, in Phase 3). Titles, descriptions, the sitemap and `robots.txt` are planned in [seo.md](./seo.md), in stages that don't wait on it.
 

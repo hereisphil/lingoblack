@@ -71,7 +71,7 @@ Products that steal the homepage after login train users to fight their tools (â
 
 ### The first words, before an account (#193)
 
-**Decided 2026-12-23. The session page and keeping the answers are built, and switched off** (#385, #386, #387). The counts (#388) and the watched visits (#390) are not built yet. Until it is switched on, a visitor makes an account first, as above. It stays off until sign-up opens, and goes on with it.
+**Decided 2026-12-23. The session page and keeping the answers are built, and switched off** (#385, #386, #387). The counts are built too (#388). The watched visits (#390) are still to do. Until it is switched on, a visitor makes an account first, as above. It stays off until sign-up opens, and goes on with it.
 
 **Built (#386), behind one switch:**
 
@@ -91,9 +91,13 @@ Products that steal the homepage after login train users to fight their tools (â
 - **Signing in to an existing account drops them**, and so does signing out. On a shared computer it may be someone else. Answers for another course than the one signed up for are dropped too. Nothing offers to add them.
 - The Privacy Policy says what waits on the device and for how long. The rules and their limits are in [security.md](./security.md), "A visitor's first answers wait in their browser".
 
-**Still to build:**
+**Built (#388):**
 
-- **We measure** visitors who open a course, start, finish, make an account and come back the next day (#388), plus five watched first visits (#390).
+- **We count** visitors who open a course, start, finish, make an account and come back the next day. [analytics.md](./analytics.md#the-first-words-five-numbers) says where each number is read.
+
+**Still to do:**
+
+- **Five watched first visits** before the switch goes on, and five after (#390).
 
 Rejected for the page: a second session screen for visitors (two to keep alike), a guest's own dashboard, and a runtime setting from the API as the switch (one more public answer to cache and wait for, where a build flag costs nothing).
 

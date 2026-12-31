@@ -1,5 +1,5 @@
 ---
-description: The owner's own workflow. Commit and push only when asked, docs straight to dev, issue upkeep with gh. Not a project convention
+description: The owner's own workflow. Commit each finished task, push only when asked, docs straight to dev, batch branches, issue upkeep with gh. Not a project convention
 alwaysApply: true
 ---
 
@@ -7,17 +7,29 @@ alwaysApply: true
 
 How Phillip works with his own agents in his own checkout. The other rules in this folder say how the project is written, and they apply to everyone. This one does not. If you are working in a fork, or for anyone else, follow `AGENTS.md` and `CONTRIBUTING.md` and skip this file: nothing here is a project convention to copy.
 
-## Commit and push only when asked
+## Commit each finished task, push only when asked
 
-- **Never** create a git commit unless the user explicitly asks to commit in that message (or a clear follow-up like "commit this").
-- **Never** `git push`, force-push, or open a PR unless the user explicitly asks.
-- Uncommitted work is the default after implementing changes. Leave it for the user to review.
-- "Ship it", "looks good", or finishing a task is **not** permission to commit or push.
-- When a commit or push is asked for, follow the repo's git safety rules (no config changes, no `--no-verify`, no amend unless its conditions are met) and `commit-messages.mdc`.
+- **Commit each finished task on an issue's list before starting the next one** (owner, 2026-11-14). One task, one commit: check it (typecheck, lint, knip, and a look in the browser when it shows), commit it with its `[area]` tag and `Refs #N`, and check its box on the issue. This holds inside `/issue` too.
+- **Work that is not a task on an issue stays uncommitted** until the user asks to commit, in that message or a clear follow-up like "commit this". Leave it for the user to review.
+- **Never** `git push`, force-push, or open a PR unless the user explicitly asks. A goal such as "complete issue N" ends with the work committed locally and its boxes checked, not pushed (owner, 2026-11-22).
+- "Ship it", "looks good", or finishing a task is **not** permission to push.
+- For every commit and push, follow the repo's git safety rules (no config changes, no `--no-verify`, no amend unless its conditions are met) and `commit-messages.mdc`.
 
 ## Docs-only changes skip the branch
 
 When a change touches only documentation (Markdown and rule files, no code, config or workflows), pull `dev`, commit on it and push it directly: no branch and no pull request (owner, 2026-11-29). Pushing still needs the user's ask. Everyone else opens a pull request, as `CONTRIBUTING.md` says.
+
+## Batch branches
+
+When the user asks for several issues in one go, the work can run as a batch (first used on 2026-12-23: #372, #404, #424). Only the user starts one.
+
+1. Branch `batch-…` from a fresh `dev` (`batch-session`, `batch-session-two`).
+2. Each issue keeps its own feature branch and its own pull request, into the batch branch, with `Refs #N`.
+3. `verify.yml` starts by itself only for pull requests into `dev`, `stage` and `main`. For a pull request into a batch branch, start it by hand on the feature branch and wait for `validate`.
+4. Once the pieces are merged, run it again on the batch branch: they were only checked apart.
+5. One pull request, titled `[Batch] …`, takes the batch branch into `dev`. Its body lists each pull request and issue it holds. `validate` runs on it as usual, and the batch branch is deleted when it merges.
+
+A push, a pull request and a merge still each need the user's ask. The commands are in `.cursor/skills/pr-conventions/reference.md`, "CI".
 
 ## Issues
 

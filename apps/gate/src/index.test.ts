@@ -7,7 +7,10 @@ import { SECURITY_HEADERS } from "./security-headers"
 /** wrangler.jsonc as an object. Full-line comments only, so dropping them leaves plain JSON. */
 function wrangler(): {
   assets: { run_worker_first: string[] }
-  env: { staging: { assets: { run_worker_first: unknown } } }
+  observability?: unknown
+  env: {
+    staging: { assets: { run_worker_first: unknown }; observability?: unknown }
+  }
 } {
   return JSON.parse(wranglerConfig.replace(/^\s*\/\/.*$/gm, "")) as ReturnType<
     typeof wrangler
@@ -343,6 +346,20 @@ describe("the security headers", () => {
   })
 })
 
+// Workers Logs (#214). An invocation log holds the caller's address and user
+// agent, which the aeo_request line leaves out on purpose.
+describe("stored logs", () => {
+  it("keep no invocation logs on staging, and nothing yet in production", () => {
+    expect(wrangler().env.staging.observability).toEqual({
+      enabled: true,
+      redact_query_string: true,
+      logs: { enabled: true, invocation_logs: false },
+      traces: { enabled: false },
+    })
+    expect(wrangler().observability).toBeUndefined()
+  })
+})
+
 // Production skips the gate for the static folders (#302). Their files get
 // the headers from apps/web/public/_headers: see security-headers.test.ts.
 describe("which paths run the gate in production", () => {
@@ -359,6 +376,7 @@ describe("which paths run the gate in production", () => {
       "!/icon.svg",
       "!/apple-touch-icon.png",
       "!/robots.txt",
+      "!/indexnow-key.txt",
     ])
   })
 
