@@ -120,7 +120,7 @@ Other workflows:
 | Workflow | When | What |
 | --- | --- | --- |
 | [staging.yml](./.github/workflows/staging.yml) | A push to `stage` | Migrates the staging database, deploys the API, then the gate Worker with the web app |
-| [production.yml](./.github/workflows/production.yml) | A push to `main` | The same, for production |
+| [production.yml](./.github/workflows/production.yml) | A push to `main` | The same, for production. Then it tells IndexNow which pages changed ([seo.md](./docs/seo.md#stage-4-tell-the-search-engines-needs-the-owner-and-best-after-the-domain)) |
 | [dependency-update.yml](./.github/workflows/dependency-update.yml) | Mondays, 13:00 UTC | Opens or refreshes one pull request with in-range dependency updates |
 | [close-finished-issues.yml](./.github/workflows/close-finished-issues.yml) | A pull request merges into `stage` | Closes each issue its commits name with `Refs #N`, once every box in it is checked. It reads commit messages only, never a pull request's title or body |
 | [delete-merged-branch.yml](./.github/workflows/delete-merged-branch.yml) | A pull request merges | Deletes the feature branch |

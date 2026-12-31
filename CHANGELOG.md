@@ -6,6 +6,17 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 **Writing an entry.** Add it under a date heading, such as `## 21 December 2026`, with one `###` heading for each change. The heading starts with a tag in backticks (`FEATURE`, `FIX`, `DESIGN`, `SECURITY`, `DX`, `DOCUMENTATION` or `RELEASE`), then says what changed in one sentence. A short paragraph follows on what it means for a learner or a developer, then bullets, the last one `Refs #N`.
 
+## 31 December 2026
+
+### `DX` A production deploy tells Bing which pages changed
+
+Bing, and the search engines that share its IndexNow list, used to find a changed page whenever they next crawled it. Now the production deploy tells them, so a new title or a new guide is picked up sooner.
+
+* A third job in `production.yml` sends the sitemap's pages to IndexNow after the deploy, and only when the deploy changed a file a public page is made from
+* The key is a public file on the site, so the job holds no secret
+* `bun run indexnow` sends the pages by hand, for example after a course import
+* Refs [#212](https://github.com/hereisphil/lingoblack/issues/212)
+
 ## 24 December 2026
 
 ### `FEATURE` An About page, two honest comparisons and three guides

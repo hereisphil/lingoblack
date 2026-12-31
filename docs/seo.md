@@ -2,7 +2,7 @@
 
 **Related:** [analytics.md](./analytics.md) · [marketing.md](./marketing.md) · [aeo.md](./aeo.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · [i18n.md](./i18n.md) · [product-ux.md](./product-ux.md) · issue #212 · issue #178 · issue #213 · issue #214
 
-**Status:** decided 2026-11-27. Stages 1 and 2 are built (2026-12-22): the metadata table, a `head` on every route, `robots.txt` and the site-wide tags, then each page's tags and status in the first response, `/sitemap.xml` and the JSON-LD. Stage 4 has started: Google and Bing both have the site and its sitemap (2026-12-23). The Content pages are written (2026-12-24): `/about`, the two comparisons and the three guides. The rest is tracked in #212.
+**Status:** built. Decided 2026-11-27. Stages 1 and 2 shipped on 2026-12-22: the metadata table, a `head` on every route, `robots.txt` and the site-wide tags, then each page's tags and status in the first response, `/sitemap.xml` and the JSON-LD. The Content pages shipped on 2026-12-24: `/about`, the two comparisons and the three guides. Stage 4 is done as far as it can be on 2026-12-31: Google and Bing have the site and its sitemap, Brave has the home page, IndexNow is built and first runs with the next production deploy, and the baselines are under [Measuring results](#measuring-results). Stage 3 is Phase 3 (#178). Link previews work in Discord, Slack and iMessage ([Link previews](#link-previews-2026-12-31)). What is left is waiting, not work: Google has three pages to crawl again, asked for on 2026-12-31 and checked again in #435. The listing on AlternativeTo and Reddit are marketing work, in #213.
 
 How LingoBlack gets found by the people it is built for: serious adult language learners who want mnemonics and spaced repetition. Covers the keywords, the metadata, the content changes, and how results are measured, on more than one search engine.
 
@@ -59,7 +59,7 @@ This decides how much of the above matters.
 | Discord and iMessage link previews | No. Discord: "No code is executed" | Discord and Apple developer docs |
 | Slack, WhatsApp, LinkedIn link previews | Not stated. Each fetches the page once and reads the `<head>` | Their developer docs |
 
-Google can see LingoBlack today. Almost nothing else can. A link to a course pasted in Discord shows a blank card.
+Google can see LingoBlack today. Almost nothing else can. A link to a course pasted in Discord shows a blank card. (No longer: since Stage 2 it shows a full one, [Link previews](#link-previews-2026-12-31).)
 
 ---
 
@@ -391,6 +391,7 @@ Being named, cited and described correctly in those answers has its own plan: [a
 
 - **Reddit.** The audience's own search engine. Reddit reported over 75 million people a week using its search (Q3 2025), and its threads fill Google's "Discussions and forums" block. The plan is to take part as a learner, answer questions about mnemonics and spaced repetition, and say plainly that I build LingoBlack when it comes up. Each subreddit's self-promotion rule gets read in its sidebar first. r/languagelearning, the largest, is reported to allow a creator's own content less than once a month.
 - **Listings.** AlternativeTo is the first DuckDuckGo result for "memrise alternative". Getting LingoBlack listed there as an alternative to Memrise and Anki puts it on a page that already ranks. How it accepts an app, and the rule that may stop LingoBlack while it is invite-only, are under [How AlternativeTo accepts a new app](#how-alternativeto-accepts-a-new-app).
+- **Both are tracked in #213,** the marketing issue, since 2026-12-31. They were the last line of #212's Stage 4.
 - **Both point at `lingoblack.com`.** The old `memli.thereisphil.workers.dev` redirected there until it was deleted on 2026-12-10 (#215, #223), so no link should name it.
 
 #### How AlternativeTo accepts a new app
@@ -464,11 +465,18 @@ Not planned here. #178 decided (2026-12-11) that every public page becomes a sta
 
 ### Stage 4: tell the search engines (needs the owner, and best after the domain)
 
-- **Google Search Console. Done on 2026-12-23.** The URL-prefix property `https://lingoblack.com/` is verified by its ownership file in `apps/web/public` (`google6ea93807625fe9be.html`), which has to stay for as long as the property does. The sitemap is submitted, and Google read it the same day: Success, 8 pages. For the first minutes it said "Couldn't fetch", which was only the wait. The home page is already indexed. The other public pages are still to check with URL Inspection, and the reports say to come back in a day or so.
-- **Bing Webmaster Tools. Done on 2026-12-23.** The site is imported from Search Console. The sitemap did not come with it, because Google had none yet, so it was submitted by hand: Success, 8 pages. Data shows after about 48 hours. The keyword volumes are still to pull.
-- **IndexNow.** A key file at the site root, and one POST to `api.indexnow.org` from the production deploy listing the changed URLs. It reaches Bing, Yandex, Seznam, Naver and Yep at once. Google doesn't take part.
-- **Brave.** Submit the home page through Brave's URL form.
-- **When the domain arrives:** 301 every `workers.dev` URL to the new one, keep the redirects at least a year (Google's guidance), update the origin constant, resubmit the sitemap, and use Search Console's Change of Address tool. Google says to expect a few weeks of movement on a small site.
+- **Google Search Console. Done on 2026-12-23.** The URL-prefix property `https://lingoblack.com/` is verified by its ownership file in `apps/web/public` (`google6ea93807625fe9be.html`), which has to stay for as long as the property does. The sitemap is submitted, and Google read it the same day: Success, 8 pages. For the first minutes it said "Couldn't fetch", which was only the wait. The home page was indexed that day. Every page was checked with URL Inspection on 2026-12-31: 14 of the 15 in the sitemap are on Google, and 12 show the title this plan gives them ([Google's index](#googles-index-2026-12-31)).
+- **Bing Webmaster Tools. Done on 2026-12-23.** The site is imported from Search Console. The sitemap did not come with it, because Google had none yet, so it was submitted by hand: Success, 8 pages. On 2026-12-31 it reads Success with 15 pages, last crawled on 2026-12-28. Search Performance shows no impressions and no clicks yet, and Site Explorer has no count of indexed pages. The keyword volumes were pulled the same day, and Bing has none for these phrases ([Bing's keyword volumes](#bings-keyword-volumes-2026-12-31)).
+- **IndexNow. Built on 2026-12-31, and first runs with the next production deploy.** A key file at the site root, and one POST to `api.indexnow.org` after the production deploy. One request reaches every engine that takes part: IndexNow's FAQ lists Bing, Yandex, Seznam, Naver, Yep and Amazon. Google doesn't take part.
+  - **The key** is `apps/web/public/indexnow-key.txt`. It is public on purpose: an engine reads it to check that the request came from the site. It sits at the root so it covers every page, and the request names it with `keyLocation`, so the file keeps a readable name.
+  - **The job** is `tell-search-engines` in `production.yml`, after the deploy, with no secret. It runs `scripts/indexnow.ts`, which reads the key and the sitemap from the live site and sends the sitemap's pages.
+  - **Only when a page changed.** IndexNow's FAQ says "Do not resubmit unchanged URLs", and may answer 422 for a page sent again with nothing new. So the script compares the commits before and after the push, and sends nothing unless a file a public page is made from changed: the web app, the tags the gate writes, or the shared packages. A deploy of the API alone, or the weekly dependency update, sends nothing.
+  - **Every page or none.** The pages are one client-rendered app, so a change to shared code changes them all. Sending each page by its own changes waits on Phase 3, when a page is a file that can be compared.
+  - **A course import is not a deploy.** After one, `bun run indexnow /courses/spanish-starter /courses` sends those pages by hand ([maintenance-plan.md](./maintenance-plan.md)). `bun run indexnow` alone sends every page in the sitemap.
+  - **Rejected:** sending the whole sitemap on every deploy (it resends unchanged pages), and Cloudflare's Crawler Hints, a zone setting that sends IndexNow by itself. Cloudflare describes it as working from what its cache sees, and these pages are written by the Worker and never cached, so the plan doesn't lean on it. It was not tried.
+  - **A failure never fails the deploy.** The job is marked and the run stays green. 200 means received, and 202 means received with the key still to be checked.
+- **Brave. Done on 2026-12-31.** The home page was submitted through [Brave's URL form](https://search.brave.com/submit-url), which answered "Success" and says a change can take up to 3 days to show. Brave finds the other pages from there, and from its own users' visits.
+- **The domain. Done.** `lingoblack.com` has been the address since 2026-11-29 (#215). The origin constant in `apps/web/src/lib/seo.ts` names it, and the sitemap both engines read is the one it serves. Search Console's Change of Address tool was not needed: it moves a verified property, and the `workers.dev` address was never one. The old address answered 301 from the move until its Workers were deleted on 2026-12-10 (#223), which is shorter than the year Google suggests for a site it already knows.
 
 ---
 
@@ -480,15 +488,139 @@ Not planned here. #178 decided (2026-12-11) that every public page becomes a sta
 | Do we show up for the 14 keywords? | Impressions and average position per query | Search Console (Performance), Bing (Search Performance) |
 | Do people click? | Clicks and click-through rate per page | The same reports. A page with impressions and few clicks needs a better title or description |
 | Do Google's AI answers send people? | Clicks, impressions and average CTR in AI Overviews, AI Mode and the AI features in Discover. Clicks and CTR were added on 2026-12-01 ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights)) | Search Console (Generative AI performance report). Query groups and impression share are in its Insights report ([aeo.md](./aeo.md#free-first-party-reports)) |
-| Which engine sends learners who study? | Visits by referrer (google, bing, duckduckgo, search.brave, chatgpt.com, perplexity.ai), through to `session_started` | PostHog (#211), "LingoBlack marketing" dashboard |
-| Where do we rank elsewhere? | A monthly check of the 14 keywords on DuckDuckGo and Brave, in a private window | A table in this doc |
-| Is the page fast enough? | LCP within 2.5 s, INP under 200 ms, CLS under 0.1 | PageSpeed Insights. Lab numbers only, until there is enough traffic for field data |
-| Do link previews work? | Paste a course link in Discord, Slack and iMessage | By hand, after Stages 1 and 2 |
+| Which engine sends learners who study? | Visits by referrer (google, bing, duckduckgo, search.brave, chatgpt.com, perplexity.ai), through to `session_started` | PostHog (#211), "LingoBlack marketing" dashboard. Its "Visitors by channel" tile counts daily visitors by referring domain, so each engine is its own line there. Checked on 2026-12-31: the first visit from a search engine was one from `www.google.com` on 2026-12-28, and none yet from Bing, DuckDuckGo, Brave or an AI answer engine |
+| Where do we rank elsewhere? | A monthly check of the 14 keywords on DuckDuckGo and Brave, in a private window | [The monthly keyword check](#the-monthly-keyword-check) |
+| Is the page fast enough? | LCP within 2.5 s, INP under 200 ms, CLS under 0.1 | PageSpeed Insights. Lab numbers only, until there is enough traffic for field data. [The baseline](#the-speed-baseline-2026-12-31) |
+| Do link previews work? | Paste a course link in Discord, Slack and iMessage | By hand, after Stages 1 and 2. Done: [Link previews](#link-previews-2026-12-31) |
 | Is the structured data valid? | Google's Rich Results Test on `/` and one course page | By hand, after Stage 2 |
 
 Search Console marks its newest data as preliminary, and its 24-hour view runs a few hours behind. Bing's data shows after about 48 hours.
 
 Impression share needs more than 100 impressions in a query group ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01), and the query groups are still rolling out, so a blank one isn't a fault.
+
+### The brand search, 2026-12-31
+
+The word `lingoblack` on three engines, in the owner's own Chrome window, signed in to Google, which said its results were personalised. A private window may show Google differently.
+
+| Engine | Where `lingoblack.com` is | First result | What else is on page one |
+| --- | --- | --- | --- |
+| Google | 1, and also 2, 3 and 6: the home page, `/signin`, `/about` and `/courses` | `lingoblack.com` | An AI Overview that describes LingoBlack correctly and cites the site. Blacklingual, a lens filter, a leather shoe, and the musician Lingo Black on Amazon Music |
+| Bing | Not on page one | The GitHub repository. The rename issue (#215) is fourth | The musician's Instagram and Facebook pages, an X account named @LingoBlack, a YouTube track, Lingokids, Black Belt Lingo |
+| DuckDuckGo | Not on page one | The GitHub repository. The rename issue is fifth, under the repository's old address | The same accounts as Bing, and Lingocubes |
+
+- **No engine rewrote the word.** In November Google answered it with "Did you mean". It doesn't now.
+- **No other software or company is called LingoBlack.** The name is shared with a South African musician, Lingo Black, whose pages have a few hundred to about 1,200 followers, with an unrelated X account from 2011, and with products that use "Lingo Black" as a color or model name. Bing's related searches were all about slang, so it reads the word as two.
+- **Google shows the domain as the site name,** `lingoblack.com`, not "LingoBlack". The `WebSite` markup on the home page names it, and Google says a site name can take time to show.
+- **Bing and DuckDuckGo know the project through GitHub, not the site.** That is the gap Stage 4 is there to close, and the 30 day target below is the check.
+
+### The monthly keyword check
+
+Each of the 14 keywords on DuckDuckGo (all regions) and on Brave Search (United States), safe search on moderate, the first page only: 10 results on DuckDuckGo, about 20 on Brave. Ads, AI answers and the video and discussion blocks don't count. A cell reads DuckDuckGo's position, then Brave's, and "none" is not on the first page. Each month adds a column.
+
+| # | Keyword | 2026-12-31 |
+| --- | --- | --- |
+| 1 | learn vocabulary with mnemonics | none / none |
+| 2 | spaced repetition vocabulary app | none / none |
+| 3 | spanish mnemonics app | none / none |
+| 4 | first spanish words to learn | none / none |
+| 5 | beginner spanish vocabulary | none / none |
+| 6 | french visual mnemonics | none / none |
+| 7 | first french words to learn | none / none |
+| 8 | beginner french vocabulary | none / none |
+| 9 | app like old memrise | none / none |
+| 10 | memrise community courses alternative | none / none |
+| 11 | anki alternative for language learning | none / none |
+| 12 | how to remember spanish words | none / none |
+| 13 | how to remember french words | none / none |
+| 14 | fsrs algorithm | none / none |
+
+The first check is the baseline: 8 days after the sitemaps were read, the site is on neither engine's first page for any keyword. It was run in the owner's normal browser window, not a private one. Who holds the first three places today:
+
+| # | DuckDuckGo | Brave |
+| --- | --- | --- |
+| 1 | studycardsai.com, wikihow.com, wordbyword.io | mnemonicdictionary.com, memrise.com, masterofmemory.com |
+| 2 | ling-app.com, tomaruai.app, weavewords.org | play.google.com, mochi.cards, vocarium.app |
+| 3 | keymagine.app, apps.apple.com, keymagine.app | spanish-vocab-b1.netlify.app, apps.apple.com, play.google.com |
+| 4 | tellmeinspanish.com, lingopie.com, spanish.academy | spanish.academy, sarahsspanishschool.com, berlitz.com |
+| 5 | tellmeinspanish.com, spanish.academy, spanishdict.com | spanish.academy, duocards.com, tellmeinspanish.com |
+| 6 | keymagine.app, comprenders.com, artofmemory.com | keymagine.app, reddit.com, forum.artofmemory.com |
+| 7 | frenchlearner.com, lingwell.ca, lingopie.com | ecolefrench.org, learnfrenchwithclemence.com, institutdefrancais.com |
+| 8 | frenchlearner.com, lingopie.com, youfrench.com | lawlessfrench.com, frenchlearner.com, lingopie.com |
+| 9 | g2.com, fluentu.com, alternativeto.net | reddit.com, reddit.com, alternativeto.net |
+| 10 | g2.com, fluentu.com, deckbase.co | reddit.com, learnthewords.app, reddit.com |
+| 11 | atlasruna.com, taalhammer.com, lingokeep.com | lingosive.com, lingounify.com, bubblegum.la |
+| 12 | fluentu.com, springlanguages.com, breakthroughspanish.com | spanishobsessed.com, reddit.com, springlanguages.com |
+| 13 | commeunefrancaise.com, private-frenchlessons-paris.com, talkinfrench.com | reddit.com, private-frenchlessons-paris.com, learnfrenchwithalexa.com |
+| 14 | github.com, github.com, expertium.github.io | help.remnote.com, github.com, github.com |
+
+- **Reddit owns Brave's first page for the two Memrise keywords:** 14 of 20 results for keyword 9 and 16 of 20 for keyword 10. That is where those learners are, which is the case for taking part there (Off the site).
+- **AlternativeTo is third on both engines for "app like old memrise",** the listing planned under Off the site.
+- **One app, keymagine.app, is first for both mnemonic app keywords** (3 and 6) on DuckDuckGo. It was not in the November research.
+- **Brave put an AI answer above the results** for 13 of the 14 keywords.
+
+### Google's index, 2026-12-31
+
+Search Console, URL Inspection of the 15 pages in the sitemap. The sitemap reads Success with 15 pages, last read on 2026-12-26.
+
+| Pages | What Google has |
+| --- | --- |
+| `/`, `/courses`, `/privacy`, `/code-of-conduct`, `/about`, `/alternatives/memrise`, `/alternatives/anki`, `/blog`, the three guides, `/courses/french-starter` | Indexed, crawled between 2026-12-26 and 2026-12-30, with the title from the metadata table and the page's own address as the canonical |
+| `/signin`, `/terms` | Indexed from crawls on 2026-12-01 and 2026-12-14, before Stage 1 shipped, so the title is still the bare "LingoBlack" and no canonical is declared. A live test of each shows the right title today. They fix themselves at the next crawl |
+| `/courses/spanish-starter` | Not indexed: "Discovered - currently not indexed", never crawled. A live test finds nothing wrong: the right title, the canonical, and both kinds of structured data |
+
+- **Structured data.** On `/courses/french-starter` Google found the breadcrumbs (valid) and the Education Q&A item (valid, with one optional field missing, `educationalAlignment`). No other page lists any. That is as planned: only the home page and the course pages carry JSON-LD, and the home page's `WebSite` and `Organization` are not kinds this report shows.
+- **The private pages stay out.** Google found a `/signup` address with a `redirect` in it and left it out for its `noindex`. It also knows `/courses?welcome=true`, as a page that links to a course. The canonical on `/courses` is what keeps that one from being indexed as its own page.
+- **Two `<title>` elements after JavaScript runs.** The one in `index.html`, which the gate fills in, stays when the route's own arrives. In Google's rendering both hold the same text, so the title it reads is right, and on production the tab's title still follows the visitor from page to page. A page should have one, so this is a small fix to make, not a fault a learner sees.
+- **Indexing requested.** The owner asked Google to crawl the three pages above on 2026-12-31, and each showed "Indexing requested". Google gives no date for it. The next look is on 2027-01-04 (#435).
+
+### Bing's keyword volumes, 2026-12-31
+
+Bing Webmaster Tools, Keyword Research, set to the United States, all languages and devices, over three months (29 September to 27 December 2026). The figure is impressions on Bing.
+
+**All 14 keywords came back with no data.** Bing said it "doesn't have enough data" for each, and listed no related keywords. The tool itself was working: shorter phrases around them have figures.
+
+| Phrase | Impressions, all countries | In the United States |
+| --- | --- | --- |
+| anki | 353.9K | 55.8K |
+| memrise | 39K | 4K |
+| learn spanish | 7K | 3.5K |
+| spaced repetition | 3.4K | 948 |
+| fsrs | 1.6K | 353 |
+| spanish vocabulary | 1.1K | 620 |
+| french vocabulary | 991 | 201 |
+| anki alternative, memrise alternative | No data | No data |
+
+- **The 14 are long phrases, each too rare on Bing to count.** That is the trade the plan made: a phrase a new site can rank for, not one with a big number. Search Console and Bing's Search Performance will say which of them real people type, once there are impressions.
+- **"fsrs" alone is mostly something else on Bing:** its top results are a US government reporting system with the same initials. Keyword 14 keeps the word "algorithm" for that reason.
+- **The two brand names are where the volume is,** 39K for Memrise and 354K for Anki. The comparison pages are the way to that audience, even though Bing has no figure for "memrise alternative" or "anki alternative" themselves.
+
+### Link previews, 2026-12-31
+
+`https://lingoblack.com/courses/french-starter`, pasted by the owner into a Discord direct message, a Slack message to himself, and iMessage on an iPhone.
+
+| App | Title | Description | Image | Also shown |
+| --- | --- | --- | --- | --- |
+| Discord | "French Starter: French Vocab with Mnemonics · LingoBlack", as the link | The whole description | The default picture, large, under the text | "LingoBlack" as the site name, above the title |
+| Slack | The same title, in bold | The whole description | The default picture, as a small square at the right, cropped to its middle | "LingoBlack" with the site's icon, under the text |
+| iMessage | The same title | None | The default picture, large, above the title | `lingoblack.com` under the title |
+
+- **All three read the gate's tags.** The title and the description are the course's own, from the first response, and the picture is `og/default.png`. None of these apps runs JavaScript for a preview, so this is Stage 2 at work.
+- **Discord and Slack show the description. iMessage doesn't,** and neither did X or LinkedIn ([marketing.md](./marketing.md#link-previews-checked-2026-12-24)). A link has to make sense from its title and picture alone.
+- **Slack crops the picture to a square,** which cuts the wordmark to "LingoBla" and loses most of the line under it. The mark is still clear. A picture with the mark and the name inside its middle square would survive the crop, if the picture is ever redrawn.
+- **Every course shows the same picture,** the default one. No course has its own.
+
+### The speed baseline, 2026-12-31
+
+PageSpeed Insights (Lighthouse 13.9.0), lab numbers. There is no field data yet for either page, so INP, which is only measured on real visits, has no value.
+
+| Page | Device | Performance | LCP | CLS | Total Blocking Time | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | Mobile | 100 | 0.9 s | 0 | 10 ms | 100 | 96 | 100 |
+| `/` | Desktop | 100 | 0.4 s | 0 | 0 ms | 100 | 96 | 100 |
+| `/courses/french-starter` | Mobile | 100 | 0.9 s | 0 | 20 ms | 100 | 96 | 100 |
+| `/courses/french-starter` | Desktop | 100 | 0.2 s | 0 | 0 ms | 100 | 96 | 100 |
+
+Both pages are well inside the limits in the table above (LCP within 2.5 s, CLS under 0.1). Which audit costs Best Practices its 4 points was not looked at. The reports: [home](https://pagespeed.web.dev/analysis/https-lingoblack-com/owtewv87ynor30q0xsw58q), [French Starter](https://pagespeed.web.dev/analysis/https-lingoblack-com-courses-french-starter/iss209swnowezvm4z99m9u).
 
 ### Targets
 
@@ -496,14 +628,14 @@ Honest ones for a new site with no links. Google says a change takes from "a few
 
 | When | Target |
 | --- | --- |
-| Stage 1 shipped | URL Inspection shows the right title and description on all 8 public pages |
+| Stage 1 shipped | URL Inspection shows the right title and description on every public page. On 2026-12-31: 12 of 15 in Google's index, and all 15 in a live test |
 | Stage 2 shipped | `curl` shows a different title on every public page, and a 404 for a path that doesn't exist |
 | 30 days after Stage 4 | Every sitemap URL indexed on Google and on Bing. A search for "lingoblack" shows the site on the first page of both |
 | 90 days after Stage 4 | Impressions for at least 5 of the 14 keywords. The first click from a search that isn't the brand name |
 
 ### Review
 
-Monthly, with the analytics review. Compare the keyword list against the real queries in Search Console and Bing's Keyword Research volumes. A keyword with no impressions after 90 days is replaced. A query that shows up and isn't on the list gets a page or a paragraph.
+Monthly, with the analytics review. Compare the keyword list against the real queries in Search Console and in Bing's Search Performance, and add a column to [the monthly keyword check](#the-monthly-keyword-check). Bing's Keyword Research has no volumes for these phrases, so it is worth a look again only when a keyword changes. A keyword with no impressions after 90 days is replaced. A query that shows up and isn't on the list gets a page or a paragraph.
 
 ---
 
@@ -511,9 +643,9 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 
 - **Phase 3 (rendering, decided in #178).** Until public pages arrive as HTML, only Google reads LingoBlack's content. Stage 2 gets the metadata out, not the page.
 - **The domain.** `lingoblack.com` is the address to promote. The move in #215 has been live since 2026-11-29.
-- **The brand.** Decided on 2026-11-28: LingoBlack (#215). Google answers "lingoblack" with "Did you mean" today and lists unrelated products, so the brand search is not ours yet ([the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md)). The rename shipped on 2026-11-29, before Stage 4's off-site work.
+- **The brand.** Decided on 2026-11-28: LingoBlack (#215). Before the rename, Google answered "lingoblack" with "Did you mean" and listed unrelated products ([the name research](https://github.com/hereisphil/lingoblack/blob/capstone-final/docs/rebranding/research.md)). On 2026-12-31 the site is first on Google for its name, and not yet on the first page of Bing or DuckDuckGo, where the GitHub repository is first ([the brand search](#the-brand-search-2026-12-31)). The rename shipped on 2026-11-29, before Stage 4's off-site work.
 - **Invite-only sign-up (#191).** Search visitors can browse but not join. During the beta, the goal of SEO is to be indexed and to learn which keywords work, not sign-ups. #193 (study a course's first words before signing up) would give a search visitor something to do.
-- **No volumes yet.** The keyword list is built on autocomplete, not numbers. The first monthly review may change it.
+- **No volumes.** The keyword list is built on autocomplete, not numbers, and Bing has no figure for any of the 14 ([Bing's keyword volumes](#bings-keyword-volumes-2026-12-31)). Impressions in Search Console and Bing are the only numbers there will be, so the monthly review may change the list.
 - **Third-party facts.** That AI crawlers don't run JavaScript comes from one 2024 study, not from the crawlers' own docs. The subreddit rules come from aggregator sites, because Reddit blocked the fetch.
 
 ---
@@ -523,12 +655,12 @@ Monthly, with the analytics review. Compare the keyword list against the real qu
 | Question | How it gets answered |
 | --- | --- |
 | Does Search Console verify a `workers.dev` URL-prefix property? | No longer needed. `lingoblack.com` was verified on 2026-12-23 |
-| Is "LingoBlack" free of a bigger brand in search results? | Search the name on Google, Bing and DuckDuckGo before Stage 4. Not checked in this research |
+| Is "LingoBlack" free of a bigger brand in search results? | Answered 2026-12-31: yes. No other software or company uses the name. It is shared with a musician with a small following and with a few products named "Lingo Black" ([the brand search](#the-brand-search-2026-12-31)) |
 | Block the training-only AI crawlers (GPTBot, ClaudeBot) in `robots.txt`? | Answered 2026-12-23: no, they are allowed. The course content is CC BY 4.0, which already allows reuse with credit ([aeo.md](./aeo.md#training-crawlers-allow-them)) |
-| Does the "Education Q&A" flashcard markup produce a result for a course page? | Half answered: the markup is valid in the Rich Results Test (2026-12-22). Whether Google shows it is for Search Console to say, after Stage 4 |
+| Does the "Education Q&A" flashcard markup produce a result for a course page? | Waiting on Google. The markup is valid in the Rich Results Test (2026-12-22), and Search Console lists it as a valid item on `/courses/french-starter` (2026-12-31). Whether Google shows it in results needs impressions, which the monthly review will see |
 | Should `/courses?language=fr` become a real page ("French vocabulary courses")? | When a language has three or more courses. Until then it canonicals to `/courses` |
 | How does AlternativeTo accept a new app? | Answered 2026-12-24: free to suggest, approved at the admins' discretion, with a queue that is usually months long and a paid fast track whose price is shown only at checkout. An app in closed or early access is not accepted. See [How AlternativeTo accepts a new app](#how-alternativeto-accepts-a-new-app) |
-| Does Cloudflare's Crawler Hints (automatic IndexNow) work for LingoBlack? | It is a zone feature, so check after the domain is on Cloudflare |
+| Does Cloudflare's Crawler Hints (automatic IndexNow) work for LingoBlack? | No longer needed (2026-12-31). The production deploy sends IndexNow itself (Stage 4), so nothing depends on the zone setting. It was not tried |
 
 ---
 
@@ -544,5 +676,7 @@ Read on 2026-11-27.
 - Link previews: [Open Graph protocol](https://ogp.me/), [Meta image sizes](https://developers.facebook.com/docs/sharing/webmasters/images/), [Discord](https://docs.discord.com/developers/link-previews/overview), [Apple TN3156](https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages), [WhatsApp](https://developers.facebook.com/docs/whatsapp/link-previews/)
 - Keyword tools: [Ahrefs pricing](https://ahrefs.com/pricing), [Semrush pricing](https://www.semrush.com/pricing/), [Keyword Planner](https://support.google.com/google-ads/answer/7337243), [Google Trends](https://support.google.com/trends/answer/4365533), [search intent (Ahrefs)](https://ahrefs.com/blog/search-intent/)
 - Reddit: [Q3 2025 shareholder letter](https://s203.q4cdn.com/380862485/files/doc_financials/2025/q3/Q3-25-Shareholder-Letter.pdf), [Ahrefs on "Discussions and forums"](https://ahrefs.com/blog/discussions-and-forums-serps/)
+- Read on 2026-12-31: IndexNow's [FAQ](https://www.indexnow.org/faq), for the key file, the answers and "Do not resubmit unchanged URLs"
+- Measured by hand on 2026-12-31: the brand search, the 14 keywords on DuckDuckGo and Brave, PageSpeed Insights, Search Console's URL Inspection and Bing's Keyword Research, all in the owner's browser
 - Read on 2026-12-24: AlternativeTo's [terms of service](https://alternativeto.net/terms/) (2026-10-07) and [FAQ](https://alternativeto.net/faq/)
 - Measured by hand on 2026-11-27: production responses with `curl`. Autocomplete from `suggestqueries.google.com`, `api.bing.com/osjson.aspx` and `duckduckgo.com/ac`. Titles and descriptions of anki, memrise, duolingo, wanikani, clozemaster, lingvist, mochi, brainscape, linkword and drops

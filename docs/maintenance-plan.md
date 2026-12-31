@@ -240,6 +240,12 @@ Each course is one file in [`apps/api/courses/`](../apps/api/courses). Spanish S
    bun run --cwd apps/api db:import-course courses/spanish-starter.json --target production --yes
    ```
 
+6. Tell the search engines the course page changed. A deploy does this for the pages it changes, and an import is not a deploy ([seo.md](./seo.md#stage-4-tell-the-search-engines-needs-the-owner-and-best-after-the-domain)):
+
+   ```bash
+   bun run indexnow /courses/spanish-starter /courses
+   ```
+
 If the import stops because words are missing from the file, **believe it**. Deleting a word deletes every learner's progress on it. Use `--remove-missing` only when that is what you want.
 
 ### 5.5 The text on the site
