@@ -4,7 +4,7 @@
 
 What the answer engines say about LingoBlack, run by run. The plan, the 20 prompts and the rules for a run are in [aeo.md](./aeo.md), "Measuring results". This file only holds the answers.
 
-So far it holds one run of the four branded prompts, on 2026-12-22 with Perplexity added on 2026-12-23 (#224), the first time anyone asked an assistant what LingoBlack is, and the discovery baseline of 2026-12-24: the 16 prompts on five engines, 76 of the 80 answers (#214). The monthly runs belong to #214.
+So far it holds one run of the four branded prompts, on 2026-12-22 with Perplexity added on 2026-12-23 (#224), the first time anyone asked an assistant what LingoBlack is, and the discovery baseline of 2026-12-24: the 16 prompts on five engines, 76 of the 80 answers (#214). The monthly runs are a task in [maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say), and #214 asks for the first three.
 
 ---
 

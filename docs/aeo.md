@@ -2,7 +2,7 @@
 
 **Related:** [seo.md](./seo.md) · [marketing.md](./marketing.md) · [analytics.md](./analytics.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · issue #214 · issue #212 · issue #213 · issue #211 · issue #178 · issue #175
 
-**Status:** decided 2026-11-28. Built on 2026-12-23: the description constant, the README's opening, and the gate Worker's count of AI agents. Built on 2026-12-24: At a glance on `/about`. The rest is tracked in #214.
+**Status:** decided 2026-11-28. Built on 2026-12-23: the description constant, the README's opening, and the gate Worker's count of AI agents. Built on 2026-12-24: At a glance on `/about`. The monthly run and the check for wrong claims are recurring tasks in [maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say) since 2026-12-31. The rest is tracked in #214.
 
 How LingoBlack gets named, cited and described correctly when a learner asks an AI assistant instead of a search engine, and how an AI agent that visits the site gets something it can read. Covers the questions we test, what changes on the site, what changes off it, Cloudflare's Search for Agents, and how results are measured by hand at 0 USD.
 
@@ -303,6 +303,8 @@ An answer is assembled from many sites. This plan adds one habit to the off-site
 3. **Make the true fact easy to find.** It belongs in At a glance.
 4. **Re-ask next month.** Answers lag behind the web by an unknown amount. No engine publishes how long.
 
+This check is part of the same monthly task ([maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say)).
+
 ---
 
 ## Cloudflare Search for Agents
@@ -342,7 +344,7 @@ One risk to settle before turning it on under a paid plan: the endpoint is publi
 
 ### The monthly run
 
-All 20 prompts, on all five engines, in each engine's free app: 100 answers, about 2 hours.
+All 20 prompts, on all five engines, in each engine's free app: 100 answers, about 2 hours. Since 2026-12-31 it is a monthly task in [maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say), which has the short steps. The rules and the reasons stay here.
 
 Rules that keep the runs comparable:
 
