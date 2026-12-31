@@ -47,7 +47,11 @@
               "kind": "plain",
               "text": ", hello."
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/bonjour.svg",
+            "alt": "A dog wags its tail at sunrise and carries a bone to a waiting hand."
+          }
         }
       ]
     },
@@ -86,7 +90,11 @@
               "kind": "plain",
               "text": "."
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/merci.svg",
+            "alt": "A smiling cat lifts its paw off a mouse's tail, and the mouse thanks it with hearts."
+          }
         }
       ]
     },
@@ -125,7 +133,11 @@
               "kind": "plain",
               "text": ", please."
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/s-il-vous-plait.svg",
+            "alt": "A child holds a beach ball out to a seal sitting on a rock by the sea."
+          }
         }
       ]
     },
@@ -164,7 +176,11 @@
               "kind": "plain",
               "text": ", goodbye."
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/au-revoir.svg",
+            "alt": "A person in a rowboat on a river waves goodbye."
+          }
         }
       ]
     },
@@ -199,7 +215,11 @@
               "kind": "plain",
               "text": "."
             }
-          ]
+          ],
+          "image": {
+            "src": "/mnemonics/oui.svg",
+            "alt": "Four people stand side by side, each with a green check mark in a speech bubble."
+          }
         }
       ]
     },

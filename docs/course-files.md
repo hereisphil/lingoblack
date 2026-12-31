@@ -62,9 +62,20 @@ The same shape a learner's mnemonic has, without what belongs to learners:
 | `mnemonicId` | Unique across every course. Start it with `mn-` and the card: `mn-es-kitchen-cocinar-1`. The same characters as `courseId` |
 | `contentLocale` | What the story is written in. A language tag, usually `answerLanguage` |
 | `story` | Parts, never markup: `plain` text, the `term` being learned, and the `keyword` that sounds like it |
-| `image` | Optional: `{ "src": "/mnemonics/…", "alt": "…" }`. A path on LingoBlack's own site, and a description of the picture |
+| `image` | Optional: `{ "src": "/mnemonics/…", "alt": "…" }`. A picture of the story, and a description of it. See below |
 
 No `author` and no `upvotes`: votes come from learners. The import credits every starter mnemonic to **Klopo**, the mascot, so the study screen shows "By Klopo" like any other author.
+
+### Mnemonic pictures
+
+A story can have a picture that shows it: the friend who sings "oh-la" across the street for `hola`. The first five words of each starter course have one (#389), and the plan is one on every word. A story without one shows "Picture coming soon" in the same frame.
+
+| Field | Rule |
+| --- | --- |
+| `src` | A file in [`apps/web/public/mnemonics/`](../apps/web/public/mnemonics), named for the word in lowercase, with hyphens for spaces and no accents: `/mnemonics/s-il-vous-plait.svg`. The path must start `/mnemonics/` |
+| `alt` | What the picture shows, in the story's language (`contentLocale`), 250 characters at most |
+
+Draw it 4:3 with its own background, since the frame is 4:3 in light and dark. Show the story, pun included, and never reuse the word's meaning picture: the two do different jobs. These pictures are not open for reuse ([NOTICE.md](../NOTICE.md)).
 
 ### Meaning pictures
 
