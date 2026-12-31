@@ -1,6 +1,12 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "./api"
-import { ANSWERS, course, firstWords, turnOnFirstWords } from "./first-words"
+import {
+  ANSWERS,
+  course,
+  firstWords,
+  pictureTheFirstWord,
+  turnOnFirstWords,
+} from "./first-words"
 import { keepPracticeOrder, meetWords } from "./study"
 
 /**
@@ -185,6 +191,32 @@ test.describe("with the switch on, a visitor", () => {
       "content",
       "noindex"
     )
+  })
+})
+
+test.describe("with the switch on, on a short phone", () => {
+  test.skip(({ isMobile }) => !isMobile, "The phone project's test.")
+  // An iPhone SE's screen. A phone with the browser's bars showing has little more: a Redmi Note 14 gave 406 by 701.
+  test.use({ api: { signedOut: true }, viewport: { width: 375, height: 667 } })
+
+  test("the summary's Create an account is on the first screen", async ({
+    page,
+  }) => {
+    await turnOnFirstWords(page)
+    await pictureTheFirstWord(page)
+    await keepPracticeOrder(page)
+    await page.goto(firstWords, { waitUntil: "networkidle" })
+    await meetWords(page)
+    await practiceWords(page)
+
+    await expect(page.getByRole("region", { name: "All done!" })).toBeFocused()
+    // The tallest summary: the one that opens with a word's picture.
+    await expect(
+      page.getByRole("region", { name: "All done!" }).getByRole("img")
+    ).toBeVisible()
+    await expect(
+      saveYourWords(page).getByRole("link", { name: "Create an account" })
+    ).toBeInViewport({ ratio: 1 })
   })
 })
 
