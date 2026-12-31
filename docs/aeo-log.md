@@ -85,6 +85,7 @@ Following "When an answer is wrong" in [aeo.md](./aeo.md).
 - **Recorded:** above.
 - **Traced, in part.** The root `README.md` and the repository description no longer promise community mnemonics. Claude's source was the repository, which also holds the product documents, the roadmap and the issues that describe #187 as the plan. Gemini's source was `lingoblack.com`. The site's Terms and Code of Conduct describe sharing mnemonics, and "Spanish Core 1000" is a sample course name in the app's preview screens, with sample vote counts beside it. Which page each engine read is not known.
 - **To fix:** the landing page copy, which #212 already rewrites, and the "Not built yet" row of "At a glance" on `/about`, which exists to stop this exact claim.
+- **Fixed on 2026-12-31:** the Code of Conduct, the Terms and the Privacy Policy described sharing mnemonics as if it worked today. Each now says you can't share your own mnemonics yet.
 - **Re-ask:** in the first monthly run (#214).
 - **Asked again on Claude, 2026-12-31:** it no longer states sharing as a fact. It reports that one GitHub page says so and that a later note says it is not built. The full answer is in the 2026-12-31 section below.
 
