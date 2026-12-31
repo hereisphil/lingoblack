@@ -7,7 +7,10 @@ import { SECURITY_HEADERS } from "./security-headers"
 /** wrangler.jsonc as an object. Full-line comments only, so dropping them leaves plain JSON. */
 function wrangler(): {
   assets: { run_worker_first: string[] }
-  env: { staging: { assets: { run_worker_first: unknown } } }
+  observability?: unknown
+  env: {
+    staging: { assets: { run_worker_first: unknown }; observability?: unknown }
+  }
 } {
   return JSON.parse(wranglerConfig.replace(/^\s*\/\/.*$/gm, "")) as ReturnType<
     typeof wrangler
@@ -340,6 +343,20 @@ describe("the security headers", () => {
 
   it("reach staging's pages and files: its Worker runs for every path", () => {
     expect(wrangler().env.staging.assets.run_worker_first).toBe(true)
+  })
+})
+
+// Workers Logs (#214). An invocation log holds the caller's address and user
+// agent, which the aeo_request line leaves out on purpose.
+describe("stored logs", () => {
+  it("keep no invocation logs on staging, and nothing yet in production", () => {
+    expect(wrangler().env.staging.observability).toEqual({
+      enabled: true,
+      redact_query_string: true,
+      logs: { enabled: true, invocation_logs: false },
+      traces: { enabled: false },
+    })
+    expect(wrangler().observability).toBeUndefined()
   })
 })
 
