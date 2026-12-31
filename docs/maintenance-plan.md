@@ -155,7 +155,7 @@ Turn each problem into a [GitHub issue](https://github.com/hereisphil/lingoblack
 
 ### 5.2 Answer the contact inbox
 
-The Privacy Policy, the Terms and the Code of Conduct all give `phil@lingoblack.com`, an inbox on Zoho (#333). A reply to any account email arrives there too, and the welcome email is sent from it (#364). These arrive there:
+The Contact page, the About page, the Privacy Policy, the Terms and the Code of Conduct all give `phil@lingoblack.com`, an inbox on Zoho (#333). A reply to any account email arrives there too, and the welcome email is sent from it (#364). These arrive there:
 
 | Request | What to do | How fast |
 | --- | --- | --- |
@@ -168,7 +168,7 @@ The Privacy Policy, the Terms and the Code of Conduct all give `phil@lingoblack.
 
 Before deleting an account or sending data, confirm that the request came from the learner: [6.7](#67-delete-a-learners-account), step 1.
 
-**To change the address,** edit `legalEmail` in `apps/web/src/routes/_marketing/-components/LegalPage.tsx` and `REPLY_TO` in `apps/api/src/email/send.ts`, allow the new one in `allowed_sender_addresses` in `apps/api/wrangler.jsonc`, and forward the old one for a year. Keep the address the pages gave until 2026-12-22, on `phillipcantu.com`, forwarding here until 2027-12-22: emails already sent reply to it.
+**To change the address,** edit `legalEmail` in `apps/web/src/routes/_marketing/-components/LegalPage.tsx`, the `email` link in `contact.tsx` and `about.tsx` beside it, and `REPLY_TO` in `apps/api/src/email/send.ts`, allow the new one in `allowed_sender_addresses` in `apps/api/wrangler.jsonc`, and forward the old one for a year. Keep the address the pages gave until 2026-12-22, on `phillipcantu.com`, forwarding here until 2027-12-22: emails already sent reply to it.
 
 ### 5.3 Invites
 

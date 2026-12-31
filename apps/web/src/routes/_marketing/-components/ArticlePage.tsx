@@ -88,6 +88,16 @@ const articleTags: RichTags = {
       {chunk}
     </Link>
   ),
+  terms: (chunk) => (
+    <Link to="/terms" className={inlineLink}>
+      {chunk}
+    </Link>
+  ),
+  conduct: (chunk) => (
+    <Link to="/code-of-conduct" className={inlineLink}>
+      {chunk}
+    </Link>
+  ),
   memrisePage: (chunk) => (
     <Link to="/alternatives/memrise" className={inlineLink}>
       {chunk}

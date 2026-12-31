@@ -171,6 +171,12 @@ export const SEO_PAGES = {
     description: `Who builds ${BRAND.name}, why, what it has today and what is not built yet: a free web app for learning vocabulary with mnemonics.`,
     indexable: true,
   },
+  "/contact": {
+    path: "/contact",
+    title: `Contact: Email the Person Who Builds It · ${BRAND.name}`,
+    description: `How to reach ${BRAND.name}: one email address for questions, account help, course mistakes, bug reports, privacy requests and press.`,
+    indexable: true,
+  },
   "/alternatives/memrise": {
     path: "/alternatives/memrise",
     title: `A Memrise Alternative Built Around Mnemonics · ${BRAND.name}`,
@@ -220,12 +226,6 @@ export const SEO_PAGES = {
     path: "/community",
     title: `Community · ${BRAND.name}`,
     description: `Where ${BRAND.name} learners meet. ${comingSoon}`,
-    indexable: false,
-  },
-  "/contact": {
-    path: "/contact",
-    title: `Contact · ${BRAND.name}`,
-    description: `How to reach the person who builds ${BRAND.name}. ${comingSoon}`,
     indexable: false,
   },
 } as const satisfies Record<string, SeoEntry>

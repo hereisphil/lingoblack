@@ -365,6 +365,7 @@ describe("/sitemap.xml", () => {
       `${SITE_ORIGIN}/terms`,
       `${SITE_ORIGIN}/code-of-conduct`,
       `${SITE_ORIGIN}/about`,
+      `${SITE_ORIGIN}/contact`,
       `${SITE_ORIGIN}/alternatives/memrise`,
       `${SITE_ORIGIN}/alternatives/anki`,
       `${SITE_ORIGIN}/blog`,

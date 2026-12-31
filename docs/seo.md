@@ -207,6 +207,7 @@ Set per route: `<title>`, `<meta name="description">`, `<link rel="canonical">`,
 | `/terms` | Terms of Service · LingoBlack | The rules for using LingoBlack, in plain language. |
 | `/code-of-conduct` | Community Code of Conduct · LingoBlack | What kind of mnemonics are welcome on LingoBlack, where the line is, and how to report one. |
 | `/about` | About: Who Builds It and Why · LingoBlack | Who builds LingoBlack, why, what it has today and what is not built yet: a free web app for learning vocabulary with mnemonics. |
+| `/contact` | Contact: Email the Person Who Builds It · LingoBlack | How to reach LingoBlack: one email address for questions, account help, course mistakes, bug reports, privacy requests and press. |
 | `/alternatives/memrise` | A Memrise Alternative Built Around Mnemonics · LingoBlack | Miss the mems from old Memrise? LingoBlack teaches words with mnemonic stories and FSRS reviews. See what it has today and what is still coming. |
 | `/alternatives/anki` | An Anki Alternative for Language Learners · LingoBlack | LingoBlack uses FSRS, the scheduler Anki users know, with courses and mnemonics ready to study in the browser. No decks to build, no settings to tune. |
 | `/blog` | Blog: Mnemonics and Spaced Repetition · LingoBlack | Guides from LingoBlack on remembering Spanish and French words with mnemonics, and on how FSRS decides when a word comes back. |
@@ -225,7 +226,7 @@ If a course's own description is long, the template drops the second sentence be
 
 The home title and description were first written longer ("LingoBlack: Learn Vocabulary with Mnemonics and Spaced Repetition", 65 characters). The table ships the forms above, which fit rule 3 and rule 4.
 
-Pages that stay out of the index have an entry too, so no route types its own title: `/signup`, the four email steps (`/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password`), `/dashboard`, `/profile`, `/settings`, a course's settings, a study session, a visitor's first words, the three placeholders (`/pricing`, `/community`, `/contact`), and the two not-found screens.
+Pages that stay out of the index have an entry too, so no route types its own title: `/signup`, the four email steps (`/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password`), `/dashboard`, `/profile`, `/settings`, a course's settings, a study session, a visitor's first words, the two placeholders (`/pricing`, `/community`), and the two not-found screens.
 
 **Pages this plan added**
 
@@ -253,7 +254,7 @@ Written on 2026-12-24 (#212, Content), and in the table above since. Three title
 | `/signup` | `noindex` | The only way in is a course's **Start learning** (#198) |
 | `/check-inbox`, `/email-confirmed`, `/forgot-password`, `/reset-password` | `noindex` | Steps of an email link. Nobody should land on one from a search |
 | `/profile`, `/settings/{course}` | `noindex` | Signed-in pages, like the dashboard |
-| `/pricing`, `/community`, `/contact` | `noindex` until each has real content | One-line placeholders are thin pages. `/about` and `/blog` left this list on 2026-12-24, when they were written |
+| `/pricing`, `/community` | `noindex` until each has real content | One-line placeholders are thin pages. `/about` and `/blog` left this list on 2026-12-24, when they were written, and `/contact` on 2026-12-31 (#333) |
 | "Page not found" and "We couldn't find that course" | `noindex` and, since Stage 2, a real 404 status with `X-Robots-Tag: noindex`. Neither has a canonical: the screen has no address of its own | Google's documented fix for soft 404s in a single-page app |
 | `/api/*` | `X-Robots-Tag: noindex` response header | JSON should never be a search result |
 | Staging | Already behind basic auth (401) | Nothing to do |
@@ -276,7 +277,7 @@ Everything is allowed, including the AI search crawlers (OAI-SearchBot, Perplexi
 
 ### `sitemap.xml`
 
-Lists only pages that should be indexed: every entry in the metadata table marked indexable (`/`, `/courses`, `/signin`, `/privacy`, `/terms`, `/code-of-conduct`, `/about`, `/blog`, the two `/alternatives/*` pages and the three guides) and each published course. Absolute URLs. No `priority` or `changefreq`: Google ignores both.
+Lists only pages that should be indexed: every entry in the metadata table marked indexable (`/`, `/courses`, `/signin`, `/privacy`, `/terms`, `/code-of-conduct`, `/about`, `/contact`, `/blog`, the two `/alternatives/*` pages and the three guides) and each published course. Absolute URLs. No `priority` or `changefreq`: Google ignores both.
 
 As built, no URL has a `lastmod`. The rule is "only where it is accurate", and the gate has no accurate date to give: the public catalog doesn't send a course's last import, and a fixed page's last change is not recorded anywhere it can read. A wrong date is worse than none, since Google stops trusting the field. Adding one means adding the import date to the catalog contract, which is a change to make when a course is edited often enough to matter.
 
@@ -344,7 +345,7 @@ As built (2026-12-24, #212):
 
 ### Placeholders
 
-`/pricing`, `/community` and `/contact` stay out of the index until they are written. `/about` was the first written (2026-12-24): who builds LingoBlack and why is exactly what a searcher checks before trusting a new app. Its "At a glance" facts table is [aeo.md](./aeo.md)'s (#214).
+`/pricing` and `/community` stay out of the index until they are written. `/about` was the first written (2026-12-24): who builds LingoBlack and why is exactly what a searcher checks before trusting a new app. `/contact` was the second (2026-12-31, #333): one address, and where a bug, a security problem, a data request and a copyright notice each go. It is the sitemap's 16th page, so the counts of 15 on this page are from before it. Its "At a glance" facts table is [aeo.md](./aeo.md)'s (#214).
 
 ### Later: a public page per word
 

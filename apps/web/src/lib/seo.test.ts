@@ -189,6 +189,7 @@ describe("the copy", () => {
       "/terms",
       "/code-of-conduct",
       "/about",
+      "/contact",
       "/alternatives/memrise",
       "/alternatives/anki",
       "/blog",

@@ -1,9 +1,10 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "./api"
 
-/** The written pages (#212): readable by a visitor, linkable by section, sourced, no overflow. */
+/** The written pages (#212, and /contact since #333): readable by a visitor, linkable by section, sourced, no overflow. */
 const articles = [
   "/about",
+  "/contact",
   "/alternatives/memrise",
   "/alternatives/anki",
   "/blog/how-to-remember-spanish-words",
@@ -102,7 +103,9 @@ for (const path of articles) {
 }
 
 // Every claim about a competitor or about research carries its source (docs/aeo.md, "Pages that answer").
-for (const path of articles.filter((article) => article !== "/about")) {
+// /about and /contact make no such claim.
+const unsourced = new Set(["/about", "/contact"])
+for (const path of articles.filter((article) => !unsourced.has(article))) {
   test(`${path} ends on its sources, each a link to another site`, async ({
     page,
   }) => {
