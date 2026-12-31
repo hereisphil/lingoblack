@@ -8,6 +8,16 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ## 31 December 2026
 
+### `FEATURE` A Contact page, and the Privacy Policy names the inbox
+
+`/contact` was a line that said "coming soon". It now gives the one address, `phil@lingoblack.com`, says who reads it, and says where each kind of message goes.
+
+* A bug goes through **Send feedback** in the app, by email or to GitHub. A security problem goes to GitHub's private report form
+* A data request and a copyright or conduct report go to the same address, with a link to the page that explains each
+* The page is in the sitemap, with its own title and description in the first response
+* The Privacy Policy says what is kept when you email LingoBlack, that Zoho Mail holds the inbox, and that it stays until you ask for it to be deleted
+* Refs [#333](https://github.com/hereisphil/lingoblack/issues/333)
+
 ### `DX` A production deploy tells Bing which pages changed
 
 Bing, and the search engines that share its IndexNow list, used to find a changed page whenever they next crawled it. Now the production deploy tells them, so a new title or a new guide is picked up sooner.
