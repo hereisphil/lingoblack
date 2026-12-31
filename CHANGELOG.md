@@ -10,7 +10,7 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ### `FEATURE` A Contact page, and the Privacy Policy names the inbox
 
-`/contact` was a line that said "coming soon". It now gives the one address, `phil@lingoblack.com`, says who reads it, and says where each kind of message goes.
+`/contact` was a line that said "coming soon". It now gives the address, `phil@lingoblack.com`, and says where each kind of message goes.
 
 * A bug goes through **Send feedback** in the app, by email or to GitHub. A security problem goes to GitHub's private report form
 * A data request and a copyright or conduct report go to the same address, with a link to the page that explains each

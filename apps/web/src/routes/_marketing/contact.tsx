@@ -20,35 +20,8 @@ const links = {
 const messages = {
   title: `Contact ${BRAND.name}`,
   updated: "2026-12-31",
-  intro: [
-    "Email <email>phil@lingoblack.com</email>. It is the one address for everything.",
-    "One person reads it, and answers.",
-  ],
+  intro: ["Email <email>phil@lingoblack.com</email>."],
   sections: [
-    {
-      id: "who",
-      title: "Who reads my email?",
-      body: [
-        `Phillip Cantu builds ${BRAND.name}, and reads every email.`,
-        "There is no support team. An answer can take a few days.",
-        "The <about>About page</about> says more about who builds it, and why.",
-      ],
-    },
-    {
-      id: "what",
-      title: "What can I write about?",
-      body: [
-        {
-          list: [
-            `<strong>A question.</strong> How ${BRAND.name} works, or what comes next.`,
-            "<strong>Your account.</strong> If you can’t sign in, write from your account’s email address.",
-            "<strong>A mistake in a course.</strong> A wrong meaning, a typo, or a story that misleads.",
-            "<strong>An idea.</strong> A course you want, or something that would help you learn.",
-            "<strong>Press and partnerships.</strong> Teachers, writers and other builders are welcome.",
-          ],
-        },
-      ],
-    },
     {
       id: "bugs",
       title: "How do I report a bug?",
@@ -62,8 +35,8 @@ const messages = {
       id: "security",
       title: "How do I report a security problem?",
       body: [
-        "Please report it privately, never in a public issue.",
-        "Use <security>GitHub’s private report form</security>. Only the maintainer sees it.",
+        "Please report it privately, not as a public issue.",
+        "Use <security>GitHub’s private report form</security>.",
         "No GitHub account? Email instead.",
       ],
     },

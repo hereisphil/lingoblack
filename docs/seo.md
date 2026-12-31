@@ -207,7 +207,7 @@ Set per route: `<title>`, `<meta name="description">`, `<link rel="canonical">`,
 | `/terms` | Terms of Service · LingoBlack | The rules for using LingoBlack, in plain language. |
 | `/code-of-conduct` | Community Code of Conduct · LingoBlack | What kind of mnemonics are welcome on LingoBlack, where the line is, and how to report one. |
 | `/about` | About: Who Builds It and Why · LingoBlack | Who builds LingoBlack, why, what it has today and what is not built yet: a free web app for learning vocabulary with mnemonics. |
-| `/contact` | Contact: Email the Person Who Builds It · LingoBlack | How to reach LingoBlack: one email address for questions, account help, course mistakes, bug reports, privacy requests and press. One person answers. |
+| `/contact` | Contact: Email the Person Who Builds It · LingoBlack | How to reach LingoBlack: one email address for questions, account help, course mistakes, bug reports, privacy requests and press. |
 | `/alternatives/memrise` | A Memrise Alternative Built Around Mnemonics · LingoBlack | Miss the mems from old Memrise? LingoBlack teaches words with mnemonic stories and FSRS reviews. See what it has today and what is still coming. |
 | `/alternatives/anki` | An Anki Alternative for Language Learners · LingoBlack | LingoBlack uses FSRS, the scheduler Anki users know, with courses and mnemonics ready to study in the browser. No decks to build, no settings to tune. |
 | `/blog` | Blog: Mnemonics and Spaced Repetition · LingoBlack | Guides from LingoBlack on remembering Spanish and French words with mnemonics, and on how FSRS decides when a word comes back. |
@@ -345,7 +345,7 @@ As built (2026-12-24, #212):
 
 ### Placeholders
 
-`/pricing` and `/community` stay out of the index until they are written. `/about` was the first written (2026-12-24): who builds LingoBlack and why is exactly what a searcher checks before trusting a new app. `/contact` was the second (2026-12-31, #333): one address, who reads it, and where a bug, a security problem, a data request and a copyright notice each go. It is the sitemap's 16th page, so the counts of 15 on this page are from before it. Its "At a glance" facts table is [aeo.md](./aeo.md)'s (#214).
+`/pricing` and `/community` stay out of the index until they are written. `/about` was the first written (2026-12-24): who builds LingoBlack and why is exactly what a searcher checks before trusting a new app. `/contact` was the second (2026-12-31, #333): one address, and where a bug, a security problem, a data request and a copyright notice each go. It is the sitemap's 16th page, so the counts of 15 on this page are from before it. Its "At a glance" facts table is [aeo.md](./aeo.md)'s (#214).
 
 ### Later: a public page per word
 

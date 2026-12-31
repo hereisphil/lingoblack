@@ -174,7 +174,7 @@ export const SEO_PAGES = {
   "/contact": {
     path: "/contact",
     title: `Contact: Email the Person Who Builds It · ${BRAND.name}`,
-    description: `How to reach ${BRAND.name}: one email address for questions, account help, course mistakes, bug reports, privacy requests and press. One person answers.`,
+    description: `How to reach ${BRAND.name}: one email address for questions, account help, course mistakes, bug reports, privacy requests and press.`,
     indexable: true,
   },
   "/alternatives/memrise": {
