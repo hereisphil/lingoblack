@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- The "gracias" mnemonic: a nap on the neighbor's grassy lawn, and a thank-you for it. -->
+  <defs>
+    <path id="tuft" d="M0 0 l-7 -16 l6 10 l3 -19 l3 19 l6 -10 l-7 16 z"/>
+  </defs>
+  <rect width="400" height="300" fill="#cfe8f7"/>
+  <g fill="#fdf6e7">
+    <ellipse cx="78" cy="56" rx="34" ry="14"/>
+    <ellipse cx="102" cy="46" rx="22" ry="14"/>
+    <ellipse cx="58" cy="48" rx="18" ry="11"/>
+  </g>
+  <!-- The neighbor's house -->
+  <rect x="276" y="96" width="112" height="96" fill="#fdf6e7"/>
+  <path d="M262 102 L332 46 L402 102 z" fill="#b5533c"/>
+  <rect x="340" y="140" width="28" height="52" rx="3" fill="#27407a"/>
+  <rect x="292" y="118" width="32" height="30" fill="#9cc9e8" stroke="#27407a" stroke-width="4"/>
+  <!-- The lawn -->
+  <rect x="0" y="186" width="400" height="114" fill="#7dbb5f"/>
+  <g fill="#7dbb5f">
+    <use href="#tuft" x="10" y="190"/>
+    <use href="#tuft" x="34" y="190"/>
+    <use href="#tuft" x="58" y="190"/>
+    <use href="#tuft" x="82" y="190"/>
+    <use href="#tuft" x="106" y="190"/>
+    <use href="#tuft" x="130" y="190"/>
+    <use href="#tuft" x="154" y="190"/>
+    <use href="#tuft" x="178" y="190"/>
+    <use href="#tuft" x="202" y="190"/>
+    <use href="#tuft" x="250" y="190"/>
+    <use href="#tuft" x="274" y="190"/>
+    <use href="#tuft" x="298" y="190"/>
+    <use href="#tuft" x="322" y="190"/>
+    <use href="#tuft" x="346" y="190"/>
+    <use href="#tuft" x="370" y="190"/>
+    <use href="#tuft" x="394" y="190"/>
+  </g>
+  <g fill="#5a9a45">
+    <use href="#tuft" x="30" y="262"/>
+    <use href="#tuft" x="118" y="282"/>
+    <use href="#tuft" x="196" y="270"/>
+    <use href="#tuft" x="286" y="286"/>
+    <use href="#tuft" x="330" y="236"/>
+    <use href="#tuft" x="374" y="270"/>
+    <use href="#tuft" x="24" y="212"/>
+    <use href="#tuft" x="290" y="214"/>
+  </g>
+  <g fill="#a3d483">
+    <use href="#tuft" x="74" y="286"/>
+    <use href="#tuft" x="158" y="292"/>
+    <use href="#tuft" x="244" y="252"/>
+    <use href="#tuft" x="352" y="296"/>
+  </g>
+  <!-- The neighbor, waving -->
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#d9503f" stroke-width="10">
+    <path d="M218 150 L208 172"/>
+    <path d="M242 150 L258 136 L260 116"/>
+  </g>
+  <circle cx="207" cy="174" r="6" fill="#8d5a3b"/>
+  <circle cx="260" cy="111" r="7" fill="#8d5a3b"/>
+  <rect x="219" y="180" width="10" height="24" rx="4" fill="#1d1f24"/>
+  <rect x="231" y="180" width="10" height="24" rx="4" fill="#1d1f24"/>
+  <rect x="215" y="142" width="30" height="44" rx="10" fill="#d9503f"/>
+  <circle cx="230" cy="124" r="17" fill="#8d5a3b"/>
+  <path d="M213 123 a17 17 0 0 1 34 0 q-17 -12 -34 0 z" fill="#e8e2d6"/>
+  <circle cx="224" cy="125" r="2.2" fill="#1d1f24"/>
+  <circle cx="236" cy="125" r="2.2" fill="#1d1f24"/>
+  <path d="M223 132 q7 6 14 0" fill="none" stroke="#1d1f24" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- You, asleep on the grass -->
+  <ellipse cx="172" cy="246" rx="96" ry="12" fill="#5a9a45" opacity="0.55"/>
+  <g transform="translate(176 232) rotate(-90)">
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#3d7fc4" stroke-width="13">
+      <path d="M-15 -52 L-38 -70 L-20 -90"/>
+      <path d="M15 -52 L38 -70 L20 -90"/>
+    </g>
+    <rect x="-15" y="-6" width="14" height="76" rx="6" fill="#1d1f24"/>
+    <rect x="1" y="-6" width="14" height="76" rx="6" fill="#1d1f24"/>
+    <ellipse cx="-8" cy="74" rx="8" ry="11" fill="#f5b942"/>
+    <ellipse cx="8" cy="74" rx="8" ry="11" fill="#f5b942"/>
+    <rect x="-18" y="-62" width="36" height="64" rx="13" fill="#3d7fc4"/>
+    <circle cx="0" cy="-82" r="21" fill="#f2c39b"/>
+    <path d="M-21 -84 a21 21 0 0 1 42 0 q-21 -13 -42 0 z" fill="#7a4a2b"/>
+    <g fill="none" stroke="#1d1f24" stroke-width="2.5" stroke-linecap="round">
+      <path d="M-13 -81 q4 4 8 0"/>
+      <path d="M5 -81 q4 4 8 0"/>
+      <path d="M-7 -72 q7 7 14 0"/>
+    </g>
+  </g>
+  <!-- Sleep, and thanks -->
+  <g fill="none" stroke="#1d1f24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M52 166 h16 l-16 18 h16"/>
+    <path d="M28 138 h11 l-11 13 h11"/>
+  </g>
+  <path d="M150 150 c-14 -18 -34 -2 -22 14 l22 22 l22 -22 c12 -16 -8 -32 -22 -14 z" fill="#d9503f"/>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- The "oui" mnemonic: we all say yes. Four people, and every one of them says it. -->
+  <defs>
+    <g id="yes">
+      <rect x="-27" y="-24" width="54" height="44" rx="13" fill="#fdf6e7"/>
+      <path d="M-7 18 l5 15 l11 -15 z" fill="#fdf6e7"/>
+      <path d="M-13 -2 l9 10 l17 -21" fill="none" stroke="#3f8f4f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="face" fill="none" stroke="#1d1f24" stroke-linecap="round">
+      <circle cx="-11" cy="-3" r="3" fill="#1d1f24" stroke="none"/>
+      <circle cx="11" cy="-3" r="3" fill="#1d1f24" stroke="none"/>
+      <path d="M-12 9 q12 13 24 0 z" fill="#7a2f2a" stroke="none"/>
+    </g>
+  </defs>
+  <rect width="400" height="300" fill="#fde9c8"/>
+  <circle cx="200" cy="190" r="170" fill="#fbd795"/>
+  <!-- Second and fourth, a little taller, behind -->
+  <g transform="translate(155 0)">
+    <ellipse cx="0" cy="170" rx="35" ry="44" fill="#6b3f24"/>
+    <rect x="-46" y="194" width="92" height="130" rx="34" fill="#3d7fc4"/>
+    <rect x="-10" y="180" width="20" height="24" fill="#f2c39b"/>
+    <circle cx="0" cy="156" r="31" fill="#f2c39b"/>
+    <path d="M-31 154 a31 31 0 0 1 62 0 q-14 -22 -31 -20 q-17 -2 -31 20 z" fill="#6b3f24"/>
+    <use href="#face" y="158"/>
+    <use href="#yes" y="76"/>
+  </g>
+  <g transform="translate(334 0)">
+    <circle cx="0" cy="118" r="15" fill="#d99a1f"/>
+    <rect x="-46" y="194" width="92" height="130" rx="34" fill="#27407a"/>
+    <rect x="-10" y="180" width="20" height="24" fill="#e3b08a"/>
+    <circle cx="0" cy="156" r="31" fill="#e3b08a"/>
+    <path d="M-31 154 a31 31 0 0 1 62 0 q-31 -20 -62 0 z" fill="#d99a1f"/>
+    <use href="#face" y="158"/>
+    <use href="#yes" y="62"/>
+  </g>
+  <!-- First and third, in front -->
+  <g transform="translate(66 0)">
+    <rect x="-46" y="212" width="92" height="120" rx="34" fill="#d9503f"/>
+    <rect x="-10" y="198" width="20" height="24" fill="#c98a5e"/>
+    <circle cx="0" cy="174" r="31" fill="#c98a5e"/>
+    <path d="M-31 172 a31 31 0 0 1 62 0 q-10 -16 -31 -15 q-21 -1 -31 15 z" fill="#1d1f24"/>
+    <use href="#face" y="176"/>
+    <use href="#yes" y="96"/>
+  </g>
+  <g transform="translate(245 0)">
+    <rect x="-46" y="212" width="92" height="120" rx="34" fill="#5a9a45"/>
+    <rect x="-10" y="198" width="20" height="24" fill="#8d5a3b"/>
+    <circle cx="0" cy="174" r="31" fill="#8d5a3b"/>
+    <g fill="#1d1f24">
+      <circle cx="-22" cy="152" r="11"/>
+      <circle cx="-8" cy="144" r="12"/>
+      <circle cx="8" cy="144" r="12"/>
+      <circle cx="22" cy="152" r="11"/>
+    </g>
+    <use href="#face" y="176"/>
+    <use href="#yes" y="96"/>
+  </g>
+</svg>

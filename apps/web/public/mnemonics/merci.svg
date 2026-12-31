@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- The "merci" mnemonic: a cat shows mercy and lifts its paw off the mouse's tail, and the mouse thanks it. -->
+  <rect width="400" height="300" fill="#fde9c8"/>
+  <rect x="0" y="250" width="400" height="50" fill="#c98d5a"/>
+  <rect x="0" y="240" width="400" height="11" fill="#fdf6e7"/>
+  <path d="M328 251 v-30 a25 25 0 0 1 50 0 v30 z" fill="#1d1f24"/>
+  <!-- The cat -->
+  <path d="M72 266 Q18 268 26 216 Q30 196 46 202" fill="none" stroke="#7f8aa3" stroke-width="16" stroke-linecap="round"/>
+  <ellipse cx="118" cy="220" rx="58" ry="62" fill="#7f8aa3"/>
+  <ellipse cx="122" cy="234" rx="30" ry="40" fill="#c9d0de"/>
+  <ellipse cx="88" cy="278" rx="24" ry="10" fill="#5f6a85"/>
+  <ellipse cx="146" cy="278" rx="24" ry="10" fill="#5f6a85"/>
+  <path d="M156 216 L192 236" stroke="#7f8aa3" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="197" cy="238" r="14" fill="#c9d0de"/>
+  <path d="M184 212 l-5 -10 M198 209 v-12 M212 213 l6 -10" fill="none" stroke="#1d1f24" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M84 106 L88 50 L126 82 z" fill="#7f8aa3"/>
+  <path d="M168 106 L164 50 L126 82 z" fill="#7f8aa3"/>
+  <path d="M92 92 L94 66 L112 82 z" fill="#f2a7a7"/>
+  <path d="M160 92 L158 66 L140 82 z" fill="#f2a7a7"/>
+  <circle cx="126" cy="126" r="48" fill="#7f8aa3"/>
+  <g fill="none" stroke="#1d1f24" stroke-width="3.5" stroke-linecap="round">
+    <path d="M98 124 q10 -9 20 0"/>
+    <path d="M134 124 q10 -9 20 0"/>
+    <path d="M126 147 q-8 9 -16 3 M126 147 q8 9 16 3"/>
+  </g>
+  <path d="M119 139 h14 l-7 8 z" fill="#f2a7a7"/>
+  <path d="M84 138 h-30 M84 146 l-28 8 M168 138 h30 M168 146 l28 8" stroke="#3a3d45" stroke-width="2" stroke-linecap="round"/>
+  <!-- The mouse -->
+  <path d="M252 264 Q226 272 200 264" fill="none" stroke="#f2a7a7" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="270" cy="242" rx="22" ry="27" fill="#9aa1ab"/>
+  <ellipse cx="266" cy="246" rx="12" ry="17" fill="#dcd8cf"/>
+  <ellipse cx="260" cy="269" rx="9" ry="4.5" fill="#f2a7a7"/>
+  <ellipse cx="280" cy="269" rx="9" ry="4.5" fill="#f2a7a7"/>
+  <circle cx="247" cy="188" r="12" fill="#9aa1ab"/>
+  <circle cx="275" cy="186" r="12" fill="#9aa1ab"/>
+  <circle cx="247" cy="188" r="6.5" fill="#f2a7a7"/>
+  <circle cx="275" cy="186" r="6.5" fill="#f2a7a7"/>
+  <circle cx="260" cy="204" r="20" fill="#9aa1ab"/>
+  <circle cx="252" cy="201" r="2.6" fill="#1d1f24"/>
+  <circle cx="265" cy="201" r="2.6" fill="#1d1f24"/>
+  <circle cx="243" cy="210" r="3.6" fill="#f2a7a7"/>
+  <path d="M250 213 q6 5 12 0" fill="none" stroke="#1d1f24" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M266 228 L252 232" stroke="#9aa1ab" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="250" cy="231" r="5" fill="#f2a7a7"/>
+  <circle cx="256" cy="235" r="5" fill="#f2a7a7"/>
+  <!-- The thanks -->
+  <path d="M292 146 c-11 -14 -27 -1 -17 11 l17 17 l17 -17 c10 -12 -6 -25 -17 -11 z" fill="#d9503f"/>
+  <path d="M322 116 c-6 -8 -15 -1 -10 6 l10 10 l10 -10 c5 -7 -4 -14 -10 -6 z" fill="#d9503f" opacity="0.7"/>
+</svg>

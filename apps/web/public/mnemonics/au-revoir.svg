@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- The "au revoir" mnemonic: waving goodbye from a boat on a river. "Oh, river!" -->
+  <rect width="400" height="300" fill="#cfe8f7"/>
+  <circle cx="334" cy="42" r="22" fill="#f5b942"/>
+  <!-- The far bank -->
+  <path d="M0 150 q80 -52 170 -16 q70 -34 130 -6 q50 -22 100 4 v40 h-400 z" fill="#5a9a45"/>
+  <rect x="0" y="142" width="400" height="40" fill="#7dbb5f"/>
+  <g fill="#6b4a2b">
+    <rect x="50" y="118" width="6" height="30"/>
+    <rect x="92" y="124" width="6" height="26"/>
+    <rect x="316" y="116" width="6" height="30"/>
+  </g>
+  <g fill="#3f7f3a">
+    <circle cx="53" cy="108" r="18"/>
+    <circle cx="95" cy="116" r="15"/>
+    <circle cx="319" cy="106" r="18"/>
+  </g>
+  <!-- The near bank, then the river between them -->
+  <rect x="0" y="244" width="400" height="56" fill="#7dbb5f"/>
+  <path d="M0 158 Q100 142 200 156 T400 150 V274 Q300 256 200 270 T0 264 z" fill="#6dbfe8"/>
+  <path d="M26 190 h32 M316 184 h38 M58 232 h28 M306 236 h32 M96 208 h18" stroke="#eaf6fc" stroke-width="4" stroke-linecap="round"/>
+  <!-- You, in the boat -->
+  <ellipse cx="200" cy="246" rx="74" ry="7" fill="#4a9fcc" opacity="0.7"/>
+  <path d="M185 160 L170 192" stroke="#f5b942" stroke-width="12" stroke-linecap="round"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M215 160 L242 144 L248 114" stroke="#f5b942" stroke-width="12"/>
+    <path d="M264 96 q9 8 8 21 M274 86 q14 13 12 33" stroke="#1d1f24" stroke-width="3.5"/>
+  </g>
+  <circle cx="248" cy="108" r="9" fill="#8d5a3b"/>
+  <rect x="181" y="150" width="38" height="64" rx="14" fill="#f5b942"/>
+  <circle cx="200" cy="126" r="23" fill="#8d5a3b"/>
+  <path d="M177 124 a23 23 0 0 1 46 0 q-23 -15 -46 0 z" fill="#1d1f24"/>
+  <circle cx="192" cy="127" r="2.8" fill="#1d1f24"/>
+  <circle cx="208" cy="127" r="2.8" fill="#1d1f24"/>
+  <path d="M192 136 q8 7 16 0" fill="none" stroke="#1d1f24" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M130 206 H270 Q260 242 232 242 H168 Q140 242 130 206 z" fill="#8a4f3d"/>
+  <rect x="126" y="200" width="148" height="11" rx="5.5" fill="#b97a48"/>
+  <path d="M176 178 L124 250" stroke="#d39a66" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="120" cy="256" rx="8" ry="15" transform="rotate(36 120 256)" fill="#d39a66"/>
+  <circle cx="170" cy="190" r="8" fill="#8d5a3b"/>
+  <!-- Reeds on the near bank -->
+  <g stroke="#3f7f3a" stroke-width="4" stroke-linecap="round">
+    <path d="M28 300 V262 M42 300 V254 M56 300 V268 M352 300 V258 M366 300 V266 M380 300 V252"/>
+  </g>
+  <g fill="#6b4a2b">
+    <rect x="38" y="246" width="8" height="18" rx="4"/>
+    <rect x="348" y="250" width="8" height="18" rx="4"/>
+    <rect x="376" y="244" width="8" height="18" rx="4"/>
+  </g>
+</svg>
