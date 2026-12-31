@@ -693,6 +693,7 @@ Each link was typed into the compose box on X (the `lingoblackapp` account) and 
 | `https://lingoblack.com/courses/spanish-starter` | **No card.** The link stayed plain text in three tries, one of them with `/courses/french-starter` | A small card. Image: the default one, not one for the course. Title: "Spanish Starter: Spanish Vocab with Mnemonics · LingoBlack". Under it: "lingoblack.com". No description |
 
 - **Both networks read the tags.** The titles are the ones in each page's first response, so the gate's tags work (#212).
+- **Discord, Slack and iMessage were checked on 2026-12-31,** with a course link. All three show a card, and Discord and Slack show the description too ([seo.md](./seo.md#link-previews-2026-12-31)).
 - **Neither card shows the description.** The pages do send one, in `og:description`. Don't count on it being read.
 - **Why X showed no card for a course page is not known.** The page answers X's crawler with the same kind of tags as the home page: a title, a description, `og:image` and `twitter:card`, checked with `curl` as `Twitterbot` the same day. It may be that X had not fetched the page yet. So look at the card in the compose box before any post with a course link, and try again another day before changing code.
 - **The course page's description said "130 words, each with a mnemonic"** when this was checked, though 140 of the 258 words have a story ([aeo.md](./aeo.md#one-set-of-facts)). It isn't shown in either card. Corrected the same day to "with mnemonics".
