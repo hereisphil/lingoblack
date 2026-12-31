@@ -74,6 +74,7 @@ If you only do five things:
 | Answer the contact inbox | Content | [5.2](#52-answer-the-contact-inbox) |
 | Check how many invites are left, and send new ones | Content | [5.3](#53-invites) |
 | Read the analytics | Content | [5.7](#57-analytics-and-marketing) |
+| Write down which AI agents visited, for the first 30 days | Content | [5.8](#58-what-ai-assistants-say) |
 
 ### Every month
 
@@ -288,6 +289,12 @@ Once a month, ask five AI assistants about LingoBlack and write down what they a
 2. Ask each one on ChatGPT, Claude, Gemini, Perplexity and Microsoft Copilot, in the free app. Use a new signed-out or temporary chat for every question, paste the question exactly, and ask nothing after it. Perplexity does not answer without an account, so it runs on the owner's free one, in incognito. The rules and the reasons are in [aeo.md](./aeo.md#the-monthly-run).
 3. Add one row per answer to [aeo-log.md](./aeo-log.md): whether LingoBlack was named, whether one of its pages was linked, whether it was recommended, who was recommended, and which pages were cited. An answer you could not get is logged as not measured.
 
+**Count the AI agents that visit.** Every week, until 30 days are written down. Cloudflare keeps the lines for 7 days, so a missed week is lost.
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages**, then `lingoblack`, then **Observability**. Set the time to the last 7 days.
+2. In the Query Builder, keep the lines where `event` is `aeo_request`, count them, and group them by `agent` and `path`.
+3. Add one row per agent to "AI agent visits" in [aeo-log.md](./aeo-log.md#ai-agent-visits). After 30 days, [aeo.md](./aeo.md#counting-ai-agents) says what the count decides.
+
 **What the first run taught.**
 
 - **Perplexity's free plan ran out of searches after 11 questions.** Spread its 20 over two days.
@@ -344,7 +351,7 @@ To watch requests as they happen, with their errors:
 bun run --cwd apps/api wrangler tail --env production
 ```
 
-Press Control and C to stop. Nothing stores these logs, so an error that nobody was watching is only a count in Metrics. The gate Worker's lines for AI agents are read the same way ([aeo.md](./aeo.md#counting-ai-agents)).
+Press Control and C to stop. Nothing stores the API's logs, so an error that nobody was watching is only a count in Metrics. The gate Worker's lines are stored for 7 days, under **Observability**: one for each visit from an AI agent, and any error the gate itself throws ([aeo.md](./aeo.md#counting-ai-agents)).
 
 ### 6.3 Back up the database
 
@@ -602,7 +609,7 @@ What is missing today, so nobody is surprised.
 | **Account emails are off on production** | Learners cannot confirm an email or reset a password. "Forgot password?" is on the sign-in page, and its form fails there. Someone locked out can still use Google or a passkey, if they connected one. If not, the only way back is to delete the account and send a new invite, which loses their progress | Workers Paid (5 USD a month), then the steps in [security.md](./security.md#account-emails-175). [#175](https://github.com/hereisphil/lingoblack/issues/175) |
 | **Backups are made by hand** | If nobody runs [6.3](#63-back-up-the-database), only Cloudflare's 7 days exist | Not planned yet |
 | **Nothing watches the site** | No one is told when it goes down. You find out from the weekly check or from a learner | Not planned yet |
-| **Logs are not stored** | You can only see an error while you watch | Not planned yet |
+| **The API's logs are not stored** | You can only see an error while you watch. The gate's are kept for 7 days | Not planned yet |
 | **No "Delete my account" button** | Deletions are done by hand | Not planned yet |
 | **No DMCA agent is registered** | The Terms accept copyright notices, but the law's protection needs a registration: 6 USD, every 3 years | [security.md](./security.md#compliance), before learners can publish stories |
 | **Google sign-in may be limited to a test list** | It was in Google's Testing mode when it was set up on 2026-12-14. Check **Audience** in Google Cloud | [The API's README](../apps/api/README.md#google-sign-in-107) |

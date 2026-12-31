@@ -34,9 +34,9 @@ async function timingSafeEqual(a: string, b: string): Promise<boolean> {
   return mismatch === 0
 }
 
-// Staging and production both bind API. Only a gate run without one (a bare
-// `wrangler dev`) lands here. The API's own error shape
-// (@workspace/schemas/api/error), so the web app shows its error state.
+// For a gate run without an API (a bare `wrangler dev`), and for an API that
+// can't be reached. The API's own error shape (@workspace/schemas/api/error),
+// so the web app shows its error state.
 function apiUnavailable(): Response {
   return Response.json({ error: { code: "INTERNAL_ERROR" } }, { status: 503 })
 }
@@ -47,6 +47,18 @@ function withoutCredentials(request: Request): Request {
   const headers = new Headers(request.headers)
   headers.delete("Authorization")
   return new Request(request, { headers })
+}
+
+// An error the gate throws is stored with the request's full path, and a reset
+// link's path holds its token (#214). So a failed call is answered, not thrown,
+// and not logged here: the API Worker's own metrics count it.
+async function callApi(request: Request, env: Env): Promise<Response> {
+  if (!env.API) return apiUnavailable()
+  try {
+    return await env.API.fetch(withoutCredentials(request))
+  } catch {
+    return apiUnavailable()
+  }
 }
 
 /** JSON is never a search result (#212). The header says so, since JSON has no tag to say it in. */
@@ -60,11 +72,7 @@ function notForSearch(response: Response): Response {
 async function serve(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url)
   if (pathname === "/api" || pathname.startsWith("/api/")) {
-    return notForSearch(
-      env.API
-        ? await env.API.fetch(withoutCredentials(request))
-        : apiUnavailable()
-    )
+    return notForSearch(await callApi(request, env))
   }
   return servePage(request, env)
 }

@@ -200,21 +200,34 @@ describe("what the gate logs", () => {
     })
   })
 
-  it("names the public catalog, and no other API path", async () => {
+  it.each(["/api/catalog", "/api/catalog/french-starter"])(
+    "counts %s, the public catalog",
+    async (path) => {
+      const log = spy()
+
+      await gate.fetch(get(path, GPTBOT), env("production"))
+
+      expect(log).toHaveBeenCalledTimes(1)
+      expect(log.mock.calls[0]?.[0]).toMatchObject({ path })
+    }
+  )
+
+  // Cloudflare stores the full path beside the line, so there must be no line.
+  it.each([
+    "/api",
+    "/api/auth/reset-password/abc123",
+    "/api/catalogue",
+    "/api/catalog/../auth/reset-password/abc123",
+    "/api/catalog/%2e%2e/auth/reset-password/abc123",
+  ])("writes nothing for %s, a private API path", async (path) => {
     const log = spy()
 
-    await gate.fetch(
-      get("/api/catalog/french-starter", GPTBOT),
-      env("production")
-    )
-    await gate.fetch(
-      get("/api/auth/reset-password/abc123", GPTBOT),
-      env("production")
-    )
+    const production = await gate.fetch(get(path, GPTBOT), env("production"))
+    const staging = await gate.fetch(get(path, GPTBOT), env("staging"))
 
-    expect(
-      log.mock.calls.map(([line]) => (line as { path: string }).path)
-    ).toEqual(["/api/catalog/french-starter", "/api/*"])
+    expect(production.status).toBe(200)
+    expect(staging.status).toBe(401)
+    expect(log).not.toHaveBeenCalled()
   })
 
   it("answers the same with and without the count", async () => {
