@@ -2,7 +2,7 @@
 
 **Related:** [analytics.md](./analytics.md) · [seo.md](./seo.md) · [aeo.md](./aeo.md) · [roadmap.md](./roadmap.md) · [product-ux.md](./product-ux.md) · [security.md](./security.md) · issue #213 · issue #211 · issue #212 · issue #175 · issue #214
 
-**Status:** planned 2026-11-27, nothing started. The work is tracked in #213.
+**Status:** planned 2026-11-27. Stage 0 began on 2026-12-24: the post bank is written, the weekly log is started ([marketing-log.md](./marketing-log.md)) and the link previews are checked. Invite codes are made in labeled batches since 2026-12-23. The work is tracked in #213.
 
 How LingoBlack gets in front of the people it is built for, online and offline, at a budget that starts at 0 USD. Covers the audience, the channels and what each costs, what gets posted, when to hire an expert and for what, and how every method is measured.
 
@@ -35,7 +35,7 @@ Four facts shape the order of this plan. Each one is a gate.
 | --- | --- | --- |
 | Nothing is measured. There is no analytics yet | Any campaign. A post that can't be measured can't be judged | #211 |
 | A shared link shows a blank card. Link previews read the first HTML, and LingoBlack's has no title, description or image ([seo.md](./seo.md)). Checked again on 2026-12-24: a card now shows ([Link previews](#link-previews-checked-2026-12-24)) | Any post that carries a link | #212, Stage 1 for a default card, Stage 2 for one per page |
-| The address is `lingoblack.com` since the move on 2026-11-29 ([rebranding/decision.md](./rebranding/decision.md#how-the-move-was-done)); the old `workers.dev` one is gone | Anything printed, any listing, any handle that is hard to rename | #175 and the rename in #215 |
+| The address is `lingoblack.com` since the move on 2026-11-29 ([rebranding/decision.md](./rebranding/decision.md#how-the-move-was-done)); the old `workers.dev` one is gone | Anything printed, any listing, any handle that is hard to rename | Cleared: the domain was bought on 2026-11-28, and the move was live on 2026-11-29 (#215) |
 | Sign-up is invite-only (#191) | Launch sites that expect anyone to be able to try the product | Opening sign-up, which waits for #193 |
 
 So marketing starts quietly. Posts that stand on their own can begin now. Posts that send people to LingoBlack wait for the first two gates. Print and listings wait for the third. Launch sites wait for the fourth.
@@ -193,7 +193,7 @@ Costs are in USD. "Time" is the owner's time each week unless it says otherwise.
 | TikTok and YouTube | YouTube reaches 95% of 18 to 29 year olds (Pew Research Center, 2026). Video is also the most expensive content to make well. Revisit when there is budget to hire an editor |
 | Paid ads | 0 USD budget. LinkedIn asks for at least 10 USD a day and 100 USD over a new campaign's life, Reddit for 5 USD a day, and X has no minimum (LinkedIn, n.d.-c; Reddit, n.d.; X Corp., n.d.-b). Paying for visits to an app people can't join yet buys nothing |
 | Ad pixels and retargeting | They set other companies' cookies. That breaks the Privacy Policy and brings back the cookie banner ([analytics.md](./analytics.md)) |
-| Email newsletter | Needs an email service and a domain (#175), and collects more personal data. Later |
+| Email newsletter | Needs a mailing-list service, and collects more personal data. The domain is there since 2026-11-28. Later |
 | Paid creators | A rough benchmark puts a small creator's median fee near 134 USD a post (Cozma, 2026), and anything of value given for a mention must be disclosed (Federal Trade Commission, 2019). Later, if at all |
 | Bought followers, likes, votes or reviews | Illegal and banned everywhere (see Hiring an expert) |
 
@@ -600,8 +600,8 @@ For r/languagelearning, from the owner's own account, after checking the communi
 | Stage | Item | Cost (USD) |
 | --- | --- | --- |
 | Now | X, LinkedIn, Reddit, Discord, DEV, meetups, class packs, SCORE mentoring | 0 |
-| After the domain (#175) | 100 mnemonic cards, shipped | 21.98 |
-| After the domain | AlternativeTo listing | 0 |
+| Stage 2 (the domain is live) | 100 mnemonic cards, shipped | 21.98 |
+| Stage 2 | AlternativeTo listing | 0 |
 | Before the public launch, on the owner's approval | Upwork consultation | About 12 to 47 |
 | Before the public launch, on the owner's approval | Upwork plan review and content calendar | About 64 to 330 |
 | Not planned | One produced asset on Fiverr, such as a short demo video | From about 70 plus fees, not verified |
@@ -609,7 +609,7 @@ For r/languagelearning, from the owner's own account, after checking the communi
 | Not planned | A social media manager, 5 hours a week | About 280 to 700 a month |
 | Not planned | Paid ads | From 5 a day |
 
-Planned total: **0 USD today, and at most about 400 USD** if every optional step is approved. The domain's own cost belongs to #175.
+Planned total: **0 USD today, and at most about 400 USD** if every optional step is approved. The domain's own cost, 11.17 USD a year, is not counted here.
 
 The other cost is time: about three and a half hours a week, plus one evening and one technical post a month. It is tracked in the weekly log, because a channel that costs four hours for one learner is expensive at any price.
 
@@ -636,7 +636,7 @@ Four stages. Each waits on the gate named in its heading.
 - **Make invite codes in labeled batches** and hand the first batch to the people who have already asked for one. The `--batch` option is built (#213, see Measuring results).
 - **Start the mnemonic challenge** on X.
 
-### Stage 2: print and listings (waits on the domain, #175)
+### Stage 2: print and listings (waited on the domain, live since 2026-11-29)
 
 - **Order the first 100 mnemonic cards,** with a static QR code that points at the new domain.
 - **Submit LingoBlack to AlternativeTo** as an alternative to Memrise and Anki.
@@ -693,6 +693,7 @@ Each link was typed into the compose box on X (the `lingoblackapp` account) and 
 | `https://lingoblack.com/courses/spanish-starter` | **No card.** The link stayed plain text in three tries, one of them with `/courses/french-starter` | A small card. Image: the default one, not one for the course. Title: "Spanish Starter: Spanish Vocab with Mnemonics · LingoBlack". Under it: "lingoblack.com". No description |
 
 - **Both networks read the tags.** The titles are the ones in each page's first response, so the gate's tags work (#212).
+- **Discord, Slack and iMessage were checked on 2026-12-31,** with a course link. All three show a card, and Discord and Slack show the description too ([seo.md](./seo.md#link-previews-2026-12-31)).
 - **Neither card shows the description.** The pages do send one, in `og:description`. Don't count on it being read.
 - **Why X showed no card for a course page is not known.** The page answers X's crawler with the same kind of tags as the home page: a title, a description, `og:image` and `twitter:card`, checked with `curl` as `Twitterbot` the same day. It may be that X had not fetched the page yet. So look at the card in the compose box before any post with a course link, and try again another day before changing code.
 - **The course page's description said "130 words, each with a mnemonic"** when this was checked, though 140 of the 258 words have a story ([aeo.md](./aeo.md#one-set-of-facts)). It isn't shown in either card. Corrected the same day to "with mnemonics".
@@ -771,7 +772,7 @@ Monthly, with the analytics and SEO reviews.
 
 - **Analytics (#211) comes first.** Without it, nothing here can be judged.
 - **Link previews (#212).** Until Stage 1 of the SEO plan ships, a shared link is a blank card. Whether X and LinkedIn read tags set by JavaScript was not confirmed, so the test is to paste a link and look. Pasted on 2026-12-24: both show a card for the home page, and X showed none for a course page ([Link previews](#link-previews-checked-2026-12-24)).
-- **The domain (#175) and the brand.** Printed cards, the AlternativeTo listing and the LinkedIn Page are all hard to rename. They wait.
+- **The domain and the brand.** Printed cards, the AlternativeTo listing and the LinkedIn Page are all hard to rename, so they waited for both. Both are settled: `lingoblack.com` was bought on 2026-11-28 and live on 2026-11-29 (#215).
 - **Invite-only sign-up (#191).** Marketing can bring a visitor to a course page and no further without a code. Until that changes, the goal is learning which channels work, and a small group of real learners.
 - **One person.** The rhythm assumes three and a half hours a week. If that slips, the order to cut is Reddit, then DEV, then LinkedIn's Page. X and the weekly LinkedIn post stay.
 - **Unverified numbers.** Fiverr's prices came from search previews. The Facebook and Instagram reach figures come from one vendor's study that disagrees with itself. The Dropbox figure is the founder's own. Each is marked where it is used.

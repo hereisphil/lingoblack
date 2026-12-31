@@ -18,10 +18,12 @@ env -u GITHUB_TOKEN -u GH_TOKEN gh <command> --repo hereisphil/lingoblack
 | PR | Base ← head | Issue link keyword | Effect on issues |
 |----|-------------|--------------------|------------------|
 | Feature | `dev` ← feature branch | `Refs #N` | None |
+| Batch piece | `batch-…` ← feature branch | `Refs #N` | None |
+| Batch | `dev` ← `batch-…` | `Refs #N` for every issue in it | None |
 | Promote | `stage` ← `dev` | (none; read from the commits) | **Issues close** once every box is checked (`close-finished-issues.yml`) |
 | Release | `main` ← `stage` | (none) | None |
 
-Default for these skills: **feature → `dev`**. Do not open or merge a `dev → stage` or `stage → main` promotion unless the user explicitly asks for a promotion.
+Default for these skills: **feature → `dev`**. Do not open or merge a `dev → stage` or `stage → main` promotion unless the user explicitly asks for a promotion. A batch branch is the base only when the user names it (`owner-workflow.mdc`, "Batch branches").
 
 ## Before opening
 
@@ -63,14 +65,23 @@ env -u GITHUB_TOKEN -u GH_TOKEN gh pr checks <number> --repo hereisphil/lingobla
 
 Or poll `gh pr view <n> --json statusCheckRollup,state,mergeable,url` until `validate` is success or failure.
 
-## Merge (feature → `dev` only)
+**A pull request into a batch branch runs no CI by itself:** `verify.yml` starts only for pull requests into `dev`, `stage` and `main`. Start it on the head branch, then read the run for the reviewed commit:
+
+```bash
+env -u GITHUB_TOKEN -u GH_TOKEN gh workflow run verify.yml --repo hereisphil/lingoblack --ref <feature-branch>
+env -u GITHUB_TOKEN -u GH_TOKEN gh run list --repo hereisphil/lingoblack --workflow verify.yml --commit <reviewed SHA> --json status,conclusion,url
+```
+
+After the pieces are merged, run it once more on the batch branch itself.
+
+## Merge (feature → `dev`, or a batch branch the user named)
 
 Only when:
 
 1. User invoked `pr-merge` (or clearly asked to merge if CI is green).
-2. `validate` succeeded.
+2. `validate` succeeded. Into a batch branch, that is the run started by hand (CI, above).
 3. PR is mergeable (no blocking conflicts).
-4. Base is `dev` (refuse silent promotion merges).
+4. Base is `dev`, or a batch branch the user named in this request (refuse silent promotion merges).
 5. The head is still the commit that was reviewed and that `validate` ran on (#401).
 6. The PR is from this repository, or the user named a fork's PR by number.
 

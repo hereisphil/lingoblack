@@ -74,6 +74,7 @@ If you only do five things:
 | Answer the contact inbox | Content | [5.2](#52-answer-the-contact-inbox) |
 | Check how many invites are left, and send new ones | Content | [5.3](#53-invites) |
 | Read the analytics | Content | [5.7](#57-analytics-and-marketing) |
+| Write down which AI agents visited, for the first 30 days | Content | [5.8](#58-what-ai-assistants-say) |
 
 ### Every month
 
@@ -84,6 +85,8 @@ If you only do five things:
 | Test sign-up, a study session and sign-in on staging, on a phone and a computer | Technical | [6.1](#61-check-that-the-site-is-healthy) |
 | Delete backups older than 30 days | Technical | [6.3](#63-back-up-the-database) |
 | Check GitHub's [security tab](https://github.com/hereisphil/lingoblack/security) for alerts and reports | Technical | [SECURITY.md](../SECURITY.md) |
+| Ask the 20 questions on five AI assistants, and log every answer | Content | [5.8](#58-what-ai-assistants-say) |
+| Fix or follow up every wrong thing an assistant said about LingoBlack | Content | [5.8](#58-what-ai-assistants-say) |
 | Review analytics, search, answer engines and marketing together | Content | [5.7](#57-analytics-and-marketing) |
 | Add what changed to [CHANGELOG.md](../CHANGELOG.md) | Content | One dated entry |
 
@@ -238,6 +241,12 @@ Each course is one file in [`apps/api/courses/`](../apps/api/courses). Spanish S
    bun run --cwd apps/api db:import-course courses/spanish-starter.json --target production --yes
    ```
 
+6. Tell the search engines the course page changed. A deploy does this for the pages it changes, and an import is not a deploy ([seo.md](./seo.md#stage-4-tell-the-search-engines-needs-the-owner-and-best-after-the-domain)):
+
+   ```bash
+   bun run indexnow /courses/spanish-starter /courses
+   ```
+
 If the import stops because words are missing from the file, **believe it**. Deleting a word deletes every learner's progress on it. Use `--remove-missing` only when that is what you want.
 
 ### 5.5 The text on the site
@@ -268,7 +277,40 @@ Change them **together** when the beta opens, when a price is decided, or when a
 
 - **Weekly:** open the "LingoBlack marketing" dashboard in PostHog. It shows visitors by channel, the top pages, and the path from first visit to a finished study session. [analytics.md](./analytics.md) says what each event means.
 - **Posting:** [marketing.md](./marketing.md#weekly-rhythm) plans three posts a week on X and one on LinkedIn. The plan is tracked in [#213](https://github.com/hereisphil/lingoblack/issues/213).
-- **Monthly:** once the search work ([#212](https://github.com/hereisphil/lingoblack/issues/212)) and the answer-engine work ([#214](https://github.com/hereisphil/lingoblack/issues/214)) have shipped, check both in the same sitting. [seo.md](./seo.md) and [aeo.md](./aeo.md#the-monthly-run) have the steps.
+- **Monthly:** review search and the answer engines in the same sitting. The search steps are in [seo.md](./seo.md), once that work has shipped ([#212](https://github.com/hereisphil/lingoblack/issues/212)). The answer-engine run is [5.8](#58-what-ai-assistants-say), and [aeo.md](./aeo.md#review) says what to do with its results.
+
+### 5.8 What AI assistants say
+
+Once a month, ask five AI assistants about LingoBlack and write down what they answer. It takes about 2 hours. Do it in the same week each month, so the runs can be compared. The first run was from 2026-12-22 to 2026-12-24, so that is the fourth week.
+
+**Ask the questions.**
+
+1. Open [aeo.md](./aeo.md#the-questions) for the 20 questions: 16 that a learner might ask, and 4 that name LingoBlack.
+2. Ask each one on ChatGPT, Claude, Gemini, Perplexity and Microsoft Copilot, in the free app. Use a new signed-out or temporary chat for every question, paste the question exactly, and ask nothing after it. Perplexity does not answer without an account, so it runs on the owner's free one, in incognito. The rules and the reasons are in [aeo.md](./aeo.md#the-monthly-run).
+3. Add one row per answer to [aeo-log.md](./aeo-log.md): whether LingoBlack was named, whether one of its pages was linked, whether it was recommended, who was recommended, and which pages were cited. An answer you could not get is logged as not measured.
+
+**Count the AI agents that visit.** Every week, until 30 days are written down. Cloudflare keeps the lines for 7 days, so a missed week is lost.
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages**, then `lingoblack`, then **Observability**. Set the time to the last 7 days.
+2. Open the Query Builder, the button left of **Events**. Under **Group By**, add `agent`, then `path`. The list offers a longer name that ends in `user-agent` first: that is another Worker's field, not this one. Under **Order By**, raise "up to 10 results" to 100. Press **Run Query**.
+3. Change **Events** to **Visualizations**. The table under the chart has one row per agent and path, with its count.
+4. Remove `agent` from the groups and run it again. `/llms.txt` and `/.well-known/search` are counted for any caller, and a caller that is not on our list has no agent name, so the first table leaves those out.
+5. Add one row per agent to "AI agent visits" in [aeo-log.md](./aeo-log.md#ai-agent-visits). After 30 days, [aeo.md](./aeo.md#counting-ai-agents) says what the count decides.
+
+**What the first run taught.**
+
+- **Perplexity's free plan ran out of searches after 11 questions.** Spread its 20 over two days.
+- **Use free accounts where you can.** Claude and Gemini were asked from paid plans in December, and the log says so. A paid plan may search more than a free one.
+- **One answer proves little.** The same question got two different lists within minutes. Read three months together, not one row.
+
+**When an answer says something wrong about LingoBlack.**
+
+1. Write the claim in the log, with the assistant, the question and the pages it cited.
+2. Find where it came from. If the page is LingoBlack's (the site, the README, a post), fix it. If it is someone else's, ask them to correct it, once, politely.
+3. Check that the true fact is in "At a glance" on [/about](https://lingoblack.com/about).
+4. Ask again next month, and write down whether the answer changed. Nobody says how long an assistant takes to catch up.
+
+[#214](https://github.com/hereisphil/lingoblack/issues/214) asks for the first three runs: January, February and March 2027. The task goes on after that.
 
 ---
 
@@ -311,7 +353,7 @@ To watch requests as they happen, with their errors:
 bun run --cwd apps/api wrangler tail --env production
 ```
 
-Press Control and C to stop. Nothing stores these logs, so an error that nobody was watching is only a count in Metrics. The gate Worker's lines for AI agents are read the same way ([aeo.md](./aeo.md#counting-ai-agents)).
+Press Control and C to stop. Nothing stores the API's logs, so an error that nobody was watching is only a count in Metrics. The gate Worker's lines are stored for 7 days, under **Observability**: one for each visit from an AI agent, and any error the gate itself throws ([aeo.md](./aeo.md#counting-ai-agents)).
 
 ### 6.3 Back up the database
 
@@ -569,7 +611,7 @@ What is missing today, so nobody is surprised.
 | **Account emails are off on production** | Learners cannot confirm an email or reset a password. "Forgot password?" is on the sign-in page, and its form fails there. Someone locked out can still use Google or a passkey, if they connected one. If not, the only way back is to delete the account and send a new invite, which loses their progress | Workers Paid (5 USD a month), then the steps in [security.md](./security.md#account-emails-175). [#175](https://github.com/hereisphil/lingoblack/issues/175) |
 | **Backups are made by hand** | If nobody runs [6.3](#63-back-up-the-database), only Cloudflare's 7 days exist | Not planned yet |
 | **Nothing watches the site** | No one is told when it goes down. You find out from the weekly check or from a learner | Not planned yet |
-| **Logs are not stored** | You can only see an error while you watch | Not planned yet |
+| **The API's logs are not stored** | You can only see an error while you watch. The gate's are kept for 7 days | Not planned yet |
 | **No "Delete my account" button** | Deletions are done by hand | Not planned yet |
 | **No DMCA agent is registered** | The Terms accept copyright notices, but the law's protection needs a registration: 6 USD, every 3 years | [security.md](./security.md#compliance), before learners can publish stories |
 | **Google sign-in may be limited to a test list** | It was in Google's Testing mode when it was set up on 2026-12-14. Check **Audience** in Google Cloud | [The API's README](../apps/api/README.md#google-sign-in-107) |

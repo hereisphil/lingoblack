@@ -25,7 +25,8 @@
       "!/favicon.ico",
       "!/icon.svg",
       "!/apple-touch-icon.png",
-      "!/robots.txt"
+      "!/robots.txt",
+      "!/indexnow-key.txt"
     ]
   },
   // Production (`--env=""`, Worker "lingoblack"): /api/* goes to apps/api, as on
@@ -40,6 +41,16 @@
   // mistyped, it asks for one. Not inherited by env.staging.
   "vars": {
     "ENVIRONMENT": "production"
+  },
+  // Workers Logs keep the aeo_request lines for 7 days (#214). An invocation log
+  // holds the visitor's address and user agent, so those stay off. A stored line
+  // still holds the request's full path: src/agents.ts says what gets no line.
+  // Inherited by env.staging.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false }
   },
   "env": {
     "staging": {

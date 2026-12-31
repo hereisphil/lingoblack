@@ -2,7 +2,7 @@
 
 **Related:** [seo.md](./seo.md) · [marketing.md](./marketing.md) · [analytics.md](./analytics.md) · [architecture.md](./architecture.md) · [roadmap.md](./roadmap.md) · issue #214 · issue #212 · issue #213 · issue #211 · issue #178 · issue #175
 
-**Status:** decided 2026-11-28. Built on 2026-12-23: the description constant, the README's opening, and the gate Worker's count of AI agents. Built on 2026-12-24: At a glance on `/about`. The rest is tracked in #214.
+**Status:** decided 2026-11-28. Built on 2026-12-23: the description constant, the README's opening, and the gate Worker's count of AI agents. Built on 2026-12-24: At a glance on `/about`. The monthly run and the check for wrong claims are recurring tasks in [maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say) since 2026-12-31. The rest is tracked in #214.
 
 How LingoBlack gets named, cited and described correctly when a learner asks an AI assistant instead of a search engine, and how an AI agent that visits the site gets something it can read. Covers the questions we test, what changes on the site, what changes off it, Cloudflare's Search for Agents, and how results are measured by hand at 0 USD.
 
@@ -22,7 +22,7 @@ This plan adds to [seo.md](./seo.md) and [marketing.md](./marketing.md). It does
 | Paid AEO tools | None. The cheapest plan of the vendor whose checklist this plan borrows from is 144 USD a month |
 | AI crawlers | Allowed, training bots included (the owner, 2026-12-23). Search and user-request bots must be |
 | On the site | One set of facts on `/about`, one description used everywhere, answers and sources in the new pages, and a count of AI agent visits in the gate Worker |
-| Cloudflare Search for Agents | Turn it on when LingoBlack has a domain on Cloudflare (#175). It is on every plan, Free included, but it needs a zone, so it can't run on `workers.dev` |
+| Cloudflare Search for Agents | An owner step in Stage 4. It is on every plan, Free included, but it needs a zone, so it couldn't run on `workers.dev`. `lingoblack.com` is one since 2026-11-28. **Off, and staying off** (decided 2026-12-31, see Stage 4) |
 | `llms.txt` and special AI markup | Still no ([seo.md](./seo.md)). No engine's documentation asks for either |
 | Never | Bought or seeded mentions, fake reviews, text written for a model and not a person, and any claim LingoBlack can't back |
 | Cost | 0 USD, and about 2 hours a month |
@@ -248,10 +248,10 @@ What these rules are not: writing for a model. Google says there is no need to "
 
 ### Counting AI agents
 
-Built on 2026-12-23 in `apps/gate/src/agents.ts`. A static file never runs the Worker, so it leaves no line. A page and `/api/*` do (#212, Stage 2).
+Built on 2026-12-23 in `apps/gate/src/agents.ts`. A static file never runs the Worker, so it leaves no line. A page and the public catalog do (#212, Stage 2).
 
 - **One log line per request from a known AI agent:** the agent's name, its kind (training, search or user request), the path and the status. No IP address and no user agent string. A bot is not a person, but the habit of logging less is the same one as in [analytics.md](./analytics.md).
-- **The path has no query string,** which may hold a token. Under `/api` only the public catalog is named, and every other route is written `/api/*`. The catalog is named because a bot that asks for `/api/catalog` after a course page runs JavaScript (see Open questions).
+- **The path has no query string,** which may hold a token. Under `/api` only the public catalog is counted. Every other route leaves no line at all, because a path there can hold a token, as a password reset link does (see "What a stored line holds"). The catalog is counted because a bot that asks for `/api/catalog` after a course page runs JavaScript (see Open questions).
 - **The list of names** is one typed constant, `AI_AGENTS`, each with the vendor's own page it was read from: GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Googlebot, Google-Agent, bingbot. Google-Agent was added on 2026-12-23: Google's page on user-triggered fetchers lists it as the agent that browses when a user asks. A name goes in only from its vendor's page.
 - **Two paths are counted for any caller:** `/llms.txt` and `/.well-known/search`. Requests for them are free evidence of whether anything is looking, before building either. Their line names no agent unless the caller is a listed one.
 - **A user agent string can be faked.** These are counts to watch a trend, not proof.
@@ -270,9 +270,26 @@ A line looks like this:
 bun run --cwd apps/gate wrangler tail --env="" --search aeo_request
 ```
 
-Nothing stores the lines yet ([maintenance-plan.md](./maintenance-plan.md), "Known gaps"), so this is a look, not a 30-day count. Keeping them means turning on Workers Logs for the gate: `"observability": { "enabled": true, "logs": { "invocation_logs": false } }` in `apps/gate/wrangler.jsonc`. The free plan keeps 3 days and 200,000 lines a day. That is the owner's call, and it was left out on purpose: check first what Cloudflare adds to a stored line by itself, because a request's address or user agent in that metadata would undo the rule above.
+**Stored for 7 days** in Workers Logs, on staging and in production, by the `observability` block in `apps/gate/wrangler.jsonc`. In production from the first release that holds it. Cloudflare's page, read on 2026-12-31, gives 7 days as the longest a line is kept, so a 30-day count is a tally written down every week ([maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say)). The free plan stores 0.5 GB a day for the whole account. Past that, new lines aren't stored until midnight UTC.
 
-Cloudflare's AI Crawl Control shows the same thing at the edge, for the past 24 hours on the free plan (see Stage 4).
+**What a stored line holds,** read on staging on 2026-12-31 from three test requests:
+
+| In the line | Stored |
+| --- | --- |
+| The visitor's IP address or place | No |
+| The user agent string | No. Only the agent's name from our list |
+| The query string | No. `redact_query_string` removes it |
+| The request's full path | **Yes.** Cloudflare adds it beside our own fields, whatever our line says |
+
+Three rules follow, and a test holds each one:
+
+- **Invocation logs stay off.** Another Worker in the account has them on, and one of its lines held the visitor's IP address, user agent, city, postal code and coordinates.
+- **A private `/api` request gets no line.** The gate used to write those as `/api/*`, but Cloudflare stored the real path next to it, and `/api/auth/reset-password/<token>` holds a token. What is lost is the count of agents that ask for private routes, which nothing here needs. Checked on staging the same day, after the change: as GPTBot, a reset link's path and another private path left no line, and `/about` and `/api/catalog` left one each.
+- **The gate answers a failed API call and doesn't throw.** Workers Logs keep uncaught errors too, for any visitor, with the same full path. The web app gets the API's usual error with a 503.
+
+No cookie is set and nothing is kept on the visitor's device, so this needs no consent banner.
+
+Cloudflare's AI Crawl Control shows the same thing at the edge. Its docs say the free plan shows 24 hours. The dashboard showed the last 7 days on 2026-12-31 (see Stage 4).
 
 ### Markdown for agents: try it, then decide
 
@@ -294,7 +311,7 @@ An answer is assembled from many sites. This plan adds one habit to the off-site
 - **The channels already planned are the right ones.** Reddit in a small dose, an AlternativeTo listing, technical posts on DEV, a deck on AnkiWeb, and later Product Hunt. Each is a place answer engines are reported to read.
 - **Same description on each.** See One description, everywhere.
 - **The same honesty rules.** No bought or seeded mentions, no asking for votes, and the owner says he builds LingoBlack whenever he recommends it ([marketing.md](./marketing.md), Rules for every post).
-- **All of it waits for the domain (#175) and the rename to LingoBlack (#215),** for the reasons given in both plans. The name was decided on 2026-11-28, before launch, so an engine has little to unlearn.
+- **All of it waited for the domain and the rename to LingoBlack (#215),** for the reasons given in both plans. Both were done by 2026-11-29. The name was decided on 2026-11-28, before launch, so an engine has little to unlearn.
 
 ### When an answer is wrong
 
@@ -303,11 +320,15 @@ An answer is assembled from many sites. This plan adds one habit to the off-site
 3. **Make the true fact easy to find.** It belongs in At a glance.
 4. **Re-ask next month.** Answers lag behind the web by an unknown amount. No engine publishes how long.
 
+This check is part of the same monthly task ([maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say)).
+
 ---
 
 ## Cloudflare Search for Agents
 
 Announced 2026-11-25. One toggle gives a site a search endpoint that an AI agent can query.
+
+**Not in use.** The owner decided on 2026-12-31 to keep it off for the foreseeable future. The reason is in Stage 4. The rest of this section is what was learned about it.
 
 | Question | Answer | Source |
 | --- | --- | --- |
@@ -325,7 +346,7 @@ Announced 2026-11-25. One toggle gives a site a search endpoint that an AI agent
 
 What that means for LingoBlack:
 
-- **The plan isn't the blocker. The domain is.** The feature is on the Free plan. It needs a Cloudflare zone, which `lingoblack.com` is since the move in #215. Turning it on waits on #175, like Search Console's Domain property and everything printed.
+- **The plan was never the blocker. The domain was.** The feature is on the Free plan. It needs a Cloudflare zone, which `lingoblack.com` is since the move in #215. Nothing blocks turning it on now: it is an owner step in Stage 4.
 - **Moving to Workers Paid (5 USD a month) doesn't unlock it** and isn't needed for it. Paid removes the crawl limit of 500 pages a day, which LingoBlack is nowhere near, and it is where overage starts being billed. Markdown for Agents is a different thing again: it needs the Pro plan on the zone, not Workers Paid.
 - **It could read LingoBlack before Phase 3 ships (#178),** if "Rendered sites" mode works on the app. That is to try.
 - **It needs something worth retrieving.** It indexes public pages. Until course pages show their mnemonics and the guides exist (#212), the index is a few sentences.
@@ -342,7 +363,7 @@ One risk to settle before turning it on under a paid plan: the endpoint is publi
 
 ### The monthly run
 
-All 20 prompts, on all five engines, in each engine's free app: 100 answers, about 2 hours.
+All 20 prompts, on all five engines, in each engine's free app: 100 answers, about 2 hours. Since 2026-12-31 it is a monthly task in [maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say), which has the short steps. The rules and the reasons stay here.
 
 Rules that keep the runs comparable:
 
@@ -354,7 +375,7 @@ Rules that keep the runs comparable:
 
 ### The log
 
-One row per answer, in [`docs/aeo-log.md`](./aeo-log.md). It began on 2026-12-22 with the four branded prompts (#224). The 16 discovery prompts were run on 2026-12-24: 76 of the 80 answers, with Perplexity's prompts 13 to 16 still to run.
+One row per answer, in [`docs/aeo-log.md`](./aeo-log.md). It began on 2026-12-22 with the four branded prompts (#224). The 16 discovery prompts were run on 2026-12-24: 76 of the 80 answers. Perplexity's prompts 13 to 16 followed on 2026-12-31, so the baseline is all 100 answers.
 
 | Month | Engine | Prompt # | Mentioned | Cited | Recommended | Position | Who was recommended | URLs cited | Wrong claims |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -374,11 +395,13 @@ The score is three plain counts out of 80 (16 discovery prompts on 5 engines): m
 | Does Copilot cite LingoBlack's pages, and for what? | Total citations, cited pages, and "grounding queries" (the phrases the AI used to retrieve content) | Bing Webmaster Tools, AI Performance report. A public preview since February 2026 |
 | Does Google's AI show LingoBlack? | Clicks, impressions and average CTR in AI Overviews and AI Mode, with a separate report for Discover. Clicks and CTR were added on 2026-12-01 ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights)). The same traffic is also counted inside the normal Performance report | Search Console, Generative AI performance report. Open to every property since 2026-08-31 ([Google](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports)) |
 | Which topics bring Google's AI to LingoBlack? | Query groups, each with its impressions and its impression share: how often the AI answers for that group link to LingoBlack, in five ranges from 0-20% to 80-100% ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01) | Search Console, Insights report, "Generative AI features" card. Rolling out to some properties first |
-| Do people arrive from an assistant? | Visits by referrer (`chatgpt.com`, `perplexity.ai`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`) and by `utm_source=chatgpt.com`, through to `session_started` | PostHog (#211) |
-| Which AI agents visit, and what do they ask for? | The gate Worker's count by bot name and kind | `wrangler tail` on the gate, Workers Logs once the owner turns them on, and AI Crawl Control |
+| Do people arrive from an assistant? | Visits by referrer (`chatgpt.com`, `perplexity.ai`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`) and by `utm_source=chatgpt.com`, through to `session_started` | PostHog (#211). Two charts are on the "LingoBlack marketing" dashboard since 2026-12-31: "Visits from AI assistants" (pageviews whose referring domain is one of the five, by domain) and "Visits tagged utm_source chatgpt.com", both over 90 days. Both were empty that day |
+| Which AI agents visit, and what do they ask for? | The gate Worker's count by bot name and kind | Workers Logs on the gate, `wrangler tail` for a live look, and AI Crawl Control |
 | Does anything call the search endpoint? | Requests to `/.well-known/search` | The Worker's count, then AI Search's own usage figures |
 
 **A blank report in Search Console isn't a fault.** The site was verified on 2026-12-23, so expect little or no data at first. The generative AI report stays away until a property has enough impressions in AI features, and Google gives no number ([help page](https://support.google.com/webmasters/answer/16984139), read 2026-12-23). Impression share shows only for a query group with more than 100 impressions ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01). Google never shows the single queries.
+
+**Opened on 2026-12-31.** The Generative AI report is there, eight days after the site was verified: under Performance, "Generative AI", marked Beta. Over 3 months it shows 0 clicks and 2 impressions, one on December 27 and one on December 28, both for the home page, both from the United States. It has tabs for pages, countries, devices and days, and none for queries. The Insights page is empty ("No clicks for this time period"), so the query groups are not showing yet.
 
 The URL scrubbing in [analytics.md](./analytics.md) keeps `utm_*` parameters, so ChatGPT's tag survives it. Some assistants send no referrer at all, and those visits count as direct. The number is a floor.
 
@@ -429,18 +452,20 @@ Five stages. Stage 0 needs nothing. Each later stage names what it waits on.
 - **Count AI agent page requests** by name and kind, plus any request for `/llms.txt` or `/.well-known/search`. Built on 2026-12-23.
 - **Real 404s** (#212) also end the soft 404 on those two paths.
 - **Test:** a request with a known bot's user agent is counted once, with no IP address in the log line. An unknown agent isn't counted as a bot. Staging still answers 401 without its password. In `apps/gate/src/agents.test.ts`.
-- **Decide on Markdown** after 30 days of counts. The 30 days start when the lines are stored.
+- **Decide on Markdown** after 30 days of counts. The 30 days start when the release that stores the lines reaches production.
 
 ### Stage 3: content in the first response (Phase 3, decided in #178)
 
 Not planned here. It is the change that matters most for answer engines, because it is what lets a crawler that doesn't run JavaScript read a mnemonic. #178 decided (2026-12-11) on a static HTML file for every public page, which meets this plan's one requirement: **AI crawlers and user-request agents are readers of the public pages,** next to Bing and link previews.
 
-### Stage 4: after the domain (waits on #175, owner)
+### Stage 4: after the domain (owner)
 
-- **Check the zone's AI crawler policies.** Cloudflare's docs say new domains default to "Allow" for search, agents and training. Confirm it, and leave the managed `robots.txt` off so the site's own file is the only one.
-- **AI Crawl Control.** On every plan. The Free plan identifies crawlers by user agent and shows the past 24 hours.
-- **Turn on Search for Agents,** in rendered mode if Phase 3 hasn't shipped, with the excluded paths above. Query it by hand with three of the 16 prompts and record what comes back.
-- **Bing Webmaster Tools and Search Console** are set up in #212. Open their AI reports once data shows.
+The domain is live since 2026-11-29, so nothing here waits on it.
+
+- **Check the zone's AI crawler policies.** Cloudflare's docs say new domains default to "Allow" for search, agents and training. Confirm it, and leave the managed `robots.txt` off so the site's own file is the only one. **Confirmed on 2026-12-31:** Search, Training and Agents are all "Allow (do not block)", so is each personal agent in the list, and "Enable Bot Preference Sync", which is the managed `robots.txt`, is off. It is under Security, Settings, "AI Crawler and Agent access policies".
+- **AI Crawl Control.** On every plan. The Free plan identifies crawlers by user agent and shows the past 24 hours. **Opened on 2026-12-31,** where it showed the last 7 days: 402 requests, all allowed. Google 220 (Googlebot and one more), epochal 133 (Epochal-Search and one more), Meta 42 (Meta-ExternalAgent and three more), Microsoft 6 (BingBot), OpenAI 1 (GPTBot and two more). None from Anthropic, Apple, ByteDance, Perplexity or Common Crawl. The path crawled most was the app's JavaScript file, with 36 requests. Epochal-Search and Meta-ExternalAgent are not in the gate's `AI_AGENTS` list, which takes a name only from its vendor's own page.
+- **Turn on Search for Agents,** in rendered mode if Phase 3 hasn't shipped, with the excluded paths above. Query it by hand with three of the 16 prompts and record what comes back. **Not turned on, 2026-12-31.** The switch opens a notice that says usage "is subject to AI Search pricing and plan limits", and the pricing page says usage past the included 1,000 queries a month "is billed", with no line that caps a free account. The endpoint is public, anyone can send it queries, and the budget is 0 USD, so it waited for the owner's decision. Whether the account has a payment method that could be charged was not checked. **Decided by the owner on 2026-12-31: it stays off for the foreseeable future,** and a move to the Workers Paid plan does not change that. The reason is cost with no cap on an endpoint anyone can query. Look again if AI Crawl Control or the gate's counts show requests to `/.well-known/search`.
+- **Bing Webmaster Tools and Search Console** are set up in #212. Open their AI reports once data shows. **Opened on 2026-12-31.** Bing's AI Performance report is in the left menu under Search Performance, marked Beta: 0 citations and 0 cited pages, with days from December 25 to 29 only, and no grounding queries. Search Console's is under "Free first-party reports" above.
 - **Add the AI referrers** to the "LingoBlack marketing" dashboard (#211).
 - **Start the off-site list** from the citation log, and hand it to the marketing work (#213).
 
@@ -468,7 +493,7 @@ Not planned here. It is the change that matters most for answer engines, because
 
 - **#212 comes first.** `robots.txt`, real 404s, the sitemap, the metadata, the honest landing page and the five new pages all live there. This plan has little to stand on without them.
 - **Phase 3 (rendering, decided in #178).** Until public pages arrive as HTML, an AI crawler reads titles and descriptions at best.
-- **The domain (#175) and the brand.** Search for Agents, AI Crawl Control and every off-site step wait on them.
+- **The domain and the brand.** Search for Agents, AI Crawl Control and every off-site step waited on them. Both are settled since 2026-11-29 (#215), so those are owner steps in Stage 4 now.
 - **Invite-only sign-up (#191).** The goal during the beta is accuracy, not recommendations.
 - **Answers vary.** The same prompt gives different answers on different days, accounts and countries. The log is a sample of 100, not a measurement.
 - **Free apps aren't the whole product.** A paid tier may use a different model or search more. The log records what a free user sees.
@@ -484,11 +509,11 @@ Not planned here. It is the change that matters most for answer engines, because
 | --- | --- |
 | What do the five engines say about LingoBlack today? | Stage 0 |
 | Does "LingoBlack" mean something else to an answer engine? | Stage 0, with the search check in #212 |
-| Do the AI crawlers run JavaScript? | Not stated by any of them. The Worker's counts will show whether they fetch `/api/catalog` after a course page, which only happens if they do |
+| Do the AI crawlers run JavaScript? | Not stated by any of them. The Worker's counts will show whether they fetch `/api/catalog` after a course page, which only happens if they do. A first sign, 2026-12-31: AI Crawl Control says the app's JavaScript file is the path crawled most, and that epochal's crawlers took 5.28 MB of JavaScript in 7 days. Fetching the file is not proof of running it |
 | Does anything request `/llms.txt` or `/.well-known/search`? | Stage 2 counts |
-| Does Search for Agents work on a Worker's custom domain, and does its rendered mode read the app? | Try it in Stage 4 |
-| Can the search endpoint be rate limited, and what happens past 1,000 queries on the Free plan? | Cloudflare's docs don't say. Ask or test before moving to a paid plan |
-| Do the `agent:*` meta tags reach a page served by a Worker? | Check the HTML in Stage 4 |
+| Does Search for Agents work on a Worker's custom domain, and does its rendered mode read the app? | Not tried. Search for Agents stays off (decided 2026-12-31, Stage 4) |
+| Can the search endpoint be rate limited, and what happens past 1,000 queries on the Free plan? | Read on 2026-12-31. Rate limiting: the how-to says requests to the endpoint stay subject to the zone's WAF, and the Free zone has one rate limiting rule, unused. It limits one address over a short time. It is not a cap for the month. Past 1,000 queries: the pricing page says usage beyond the included amounts "is billed" (0.75 USD per 1,000 semantic queries), and billing began on 2026-12-01. Nothing says a free account is stopped and not billed. That is why the switch is still off |
+| Do the `agent:*` meta tags reach a page served by a Worker? | Not tried, for the same reason. The live pages carry none |
 | Which report does Search Console show for AI features? | Answered 2026-12-23: the Generative AI performance report, for clicks, impressions and CTR, and the Insights report for query groups and impression share ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01). What they show for LingoBlack is recorded in #214 |
 | Verify the owner's X profile in Search Console, as a platform property? | Decided 2026-12-23: yes. The owner added it the same day, and Search Console shows him as its verified owner. It shows how the X posts do in Google, not on X, and had no data yet that day. Google's own screen asks only for basic profile info, like the username and follower count. What X's login grants is not recorded, and Google's help pages don't say ([help page](https://support.google.com/webmasters/answer/34592), read 2026-12-23) |
 | Allow the training crawlers? | Answered 2026-12-23: yes |

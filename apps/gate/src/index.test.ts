@@ -7,7 +7,10 @@ import { SECURITY_HEADERS } from "./security-headers"
 /** wrangler.jsonc as an object. Full-line comments only, so dropping them leaves plain JSON. */
 function wrangler(): {
   assets: { run_worker_first: string[] }
-  env: { staging: { assets: { run_worker_first: unknown } } }
+  observability?: unknown
+  env: {
+    staging: { assets: { run_worker_first: unknown }; observability?: unknown }
+  }
 } {
   return JSON.parse(wranglerConfig.replace(/^\s*\/\/.*$/gm, "")) as ReturnType<
     typeof wrangler
@@ -343,6 +346,45 @@ describe("the security headers", () => {
   })
 })
 
+// Workers Logs (#214). An invocation log holds the caller's address and user
+// agent, which the aeo_request line leaves out on purpose.
+describe("stored logs", () => {
+  it("keep no invocation logs, in production or on staging", () => {
+    expect(wrangler().observability).toEqual({
+      enabled: true,
+      redact_query_string: true,
+      logs: { enabled: true, invocation_logs: false },
+      traces: { enabled: false },
+    })
+    // Staging inherits the block above. One of its own would replace it.
+    expect(wrangler().env.staging.observability).toBeUndefined()
+  })
+
+  // Cloudflare stores a thrown error with the full path, for any visitor.
+  it("get no thrown error from an API that fails, so no reset token", async () => {
+    const env = stagingEnv({
+      ENVIRONMENT: "production",
+      API: {
+        fetch: () => Promise.reject(new Error("unreachable")),
+        connect: vi.fn(),
+      },
+    } as unknown as Partial<Env>)
+    const written = (["log", "warn", "error"] as const).map((method) =>
+      vi.spyOn(console, method).mockImplementation(() => {})
+    )
+
+    const res = await gate.fetch(get("/api/auth/reset-password/abc123"), env)
+
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ error: { code: "INTERNAL_ERROR" } })
+    expect(res.headers.get("X-Robots-Tag")).toBe("noindex")
+    for (const spy of written) {
+      expect(spy).not.toHaveBeenCalled()
+      spy.mockRestore()
+    }
+  })
+})
+
 // Production skips the gate for the static folders (#302). Their files get
 // the headers from apps/web/public/_headers: see security-headers.test.ts.
 describe("which paths run the gate in production", () => {
@@ -359,6 +401,7 @@ describe("which paths run the gate in production", () => {
       "!/icon.svg",
       "!/apple-touch-icon.png",
       "!/robots.txt",
+      "!/indexnow-key.txt",
     ])
   })
 

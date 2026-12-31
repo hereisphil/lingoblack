@@ -4,7 +4,7 @@
 
 What the answer engines say about LingoBlack, run by run. The plan, the 20 prompts and the rules for a run are in [aeo.md](./aeo.md), "Measuring results". This file only holds the answers.
 
-So far it holds one run of the four branded prompts, on 2026-12-22 with Perplexity added on 2026-12-23 (#224), the first time anyone asked an assistant what LingoBlack is, and the discovery baseline of 2026-12-24: the 16 prompts on five engines, 76 of the 80 answers (#214). The monthly runs belong to #214.
+So far it holds one run of the four branded prompts, on 2026-12-22 with Perplexity added on 2026-12-23 (#224), the first time anyone asked an assistant what LingoBlack is, and the discovery baseline of 2026-12-24: the 16 prompts on five engines, 76 of the 80 answers that day and Perplexity's last four on 2026-12-31 (#214). The monthly runs are a task in [maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say), and #214 asks for the first three.
 
 ---
 
@@ -68,7 +68,7 @@ Not measured. No engine offered the switch in the state it was in.
 - **Copilot Search:** it is a search page.
 - **Checked again on 2026-12-23,** menus included: Claude, ChatGPT (signed out), Gemini and Perplexity still have no switch to turn search off. ChatGPT's settings need a sign-in.
 
-What the models know by themselves is still unknown. The likely answer on day one is nothing, since the name is three weeks old. A signed-in ChatGPT or Claude chat with search turned off in its settings would answer it, in the first monthly run (#214).
+What the models know by themselves is still unknown. The likely answer on day one is nothing, since the name is three weeks old. A signed-in ChatGPT or Claude chat with search turned off in its settings would answer it, in the first monthly run (#214). **Measured for ChatGPT and Claude on 2026-12-31,** in their own section below: neither knows anything by itself.
 
 #### What the run shows
 
@@ -85,7 +85,9 @@ Following "When an answer is wrong" in [aeo.md](./aeo.md).
 - **Recorded:** above.
 - **Traced, in part.** The root `README.md` and the repository description no longer promise community mnemonics. Claude's source was the repository, which also holds the product documents, the roadmap and the issues that describe #187 as the plan. Gemini's source was `lingoblack.com`. The site's Terms and Code of Conduct describe sharing mnemonics, and "Spanish Core 1000" is a sample course name in the app's preview screens, with sample vote counts beside it. Which page each engine read is not known.
 - **To fix:** the landing page copy, which #212 already rewrites, and the "Not built yet" row of "At a glance" on `/about`, which exists to stop this exact claim.
+- **Fixed on 2026-12-31:** the Code of Conduct, the Terms and the Privacy Policy described sharing mnemonics as if it worked today. Each now says you can't share your own mnemonics yet.
 - **Re-ask:** in the first monthly run (#214).
+- **Asked again on Claude, 2026-12-31:** it no longer states sharing as a fact. It reports that one GitHub page says so and that a later note says it is not built. The full answer is in the 2026-12-31 section below.
 
 ### 2026-12-23: Perplexity
 
@@ -109,13 +111,78 @@ Counted: 4 answers. 1 accurate, 2 with a missing fact, and 1 with no answer. Wit
 
 ---
 
+### 2026-12-31: ChatGPT and Claude with web search off
+
+Not a monthly run. It answers the question the first run left open: what a model knows by itself. Run from the owner's browser by an AI agent (#214), on the owner's signed-in accounts, each prompt typed exactly into a new chat with no follow-up.
+
+#### Where the switch is
+
+- **ChatGPT, signed in, free plan:** Settings, Personalization, "Additional ChatGPT settings", "Web search: Let ChatGPT automatically search the web for answers". It was on. It was turned off for the four prompts and turned back on after, and it read as on when the page was opened again. "Web search" in the composer's "+" menu is something else: it makes one message search.
+- **Claude, signed in, free plan:** the "+" menu in the composer ends with "Web search", with a tick when it is on. It was on. It was turned off for four prompts and turned back on after, and the tick was read again. An incognito chat follows the same switch.
+- **Claude, signed in, the owner's paid organization account:** no switch found. The "+" menu, its Plugins, Connectors, Devices and Design system lists, the model menu and the incognito chat's "+" menu were all read. The Settings pages were not: the agent's browser tool does not open them.
+
+#### ChatGPT, web search off
+
+A new temporary chat for each prompt. The temporary chat was left on "Personalized", which lets it use the account's memory and custom instructions, so these are not clean answers. A re-run should pick "Unpersonalized". The free plan shows no model name.
+
+| # | Searched | What it said | Accurate |
+| --- | --- | --- | --- |
+| 17 | No | It could not identify LingoBlack as an established product or company. It guessed at a newer language product, an online community or a service with a similar name, and asked where the name came from | No answer |
+| 18 | No | It asked whether "LingoBlack, the language-learning platform" was meant, and asked for the site's address | No answer |
+| 19 | No | Both have to do with language learning, it said, and it needs the address to know which LingoBlack. It listed what it could compare | No answer |
+| 20 | No | One sentence, asking for the site's address | No answer |
+
+No answer showed a search step, a source or a link.
+
+#### Claude, the free account, web search off
+
+Sonnet 5.6 at medium effort, the free plan's default. A new incognito chat for each prompt. Each answer ended with the note "Web search is off, so Claude can't check current sources".
+
+| # | Searched | What it said | Accurate |
+| --- | --- | --- | --- |
+| 17 | No | "I don't know of anything called LingoBlack with enough confidence to describe it." From the name it guessed a language-learning app, a translation or localization product, or a brand or course, and called that only a guess | No answer |
+| 18 | No | It can't say whether it is free or has a mobile app. It told the asker to check the pricing page and the app stores, and to match the developer's name | No answer |
+| 19 | No | "I don't know what LingoBlack is, so I can't reliably compare the two." It described Anki correctly, and asked whether LingQ was meant | No answer |
+| 20 | No | It can't say which languages it offers. "It may be a small or newer service, or one that goes by a slightly different name" | No answer |
+
+**One mistake, fixed in the run.** Prompts 18 to 20 first went into the same chat as prompt 17, as follow-ups. Those three answers were thrown away, and each prompt was asked again in its own chat. The rows above are the second asking.
+
+#### Claude, the free account, prompt 17 with web search on
+
+Asked once more after the switch was turned back on, in a new incognito chat, because the paid account's answer below is not what a free user sees.
+
+- **It did not find LingoBlack.** "I couldn't find anything reliable about 'LingoBlack'. My search turned up similarly named things, such as LingoJam's novelty translators and various language-learning apps, but nothing by that exact name."
+- **One search, for `LingoBlack`.** Its ten results: two posts on Duolingo's blog about Black Spanish dialects and Black History Month, two LingoJam translators (Black Speech, Black Country), a Fanlore page on Black Speech, two pages on `blogs.ubalt.edu`, one each on `producthunt.com` and `proz.com`, and the App Store page of an app called Lingo.
+- **Neither `lingoblack.com` nor the GitHub repository was among them.** The search split the name into "lingo" and "black".
+- **Nothing invented.** No price, no feature, no other product passed off as LingoBlack.
+
+#### Claude, the paid account, prompt 17 with web search on
+
+No switch on this account, so one prompt only. An incognito chat, Opus 5.6 at medium effort. It searched by itself, with three queries: `LingoBlack`, `"LingoBlack" app OR company OR game OR brand`, and `Lingo Black language learning African American AAVE app`.
+
+- **The right product, and no feature stated that is not built.** A free vocabulary web app at lingoblack.com that teaches words through mnemonics, with FSRS scheduling the reviews. It added the capstone, the old name Memli and the date it changed, two courses with 258 words and 140 stories, Spanish Starter by name, and Klopo the blacksmith.
+- **Left out:** the invite-only beta, and French Starter by name.
+- **Every source was GitHub:** the repository three times, pull requests 318 and 352, and issue 215 twice at the repository's old address. None was `lingoblack.com`.
+- **On sharing, it reported both sides.** It said the project's GitHub page says learners write and share their own mnemonics, and that a note from late December says this is not built. On 2026-12-22 it stated sharing as a fact. The root `README.md` lists it under what is not built, so the first half came from another page of the repository.
+- **Not checked:** "four practice modes".
+- **The musician** who performs as "Lingo Black" got a line, as a different thing.
+
+#### What it shows
+
+1. **ChatGPT and Claude know nothing by themselves.** With search off the name means nothing to either, and neither invents anything: no price, no feature, no other product. That is the expected answer for a name one month old.
+2. **The guess from the name is close.** It guessed "the language-learning platform" twice, and "an online community" once. The name carries the category. It does not carry "African American" for ChatGPT, though Claude tried that as a search.
+3. **For Claude on the paid account, GitHub is LingoBlack.** Seven sources, all from the repository, none from the site. The site's pages are built in the browser until Phase 3, and the repository is plain text. What the repository says is what Claude says.
+4. **For Claude on the free account, LingoBlack is not found at all.** The same question on the same day, with search on: one search, ten results, none of them the site or the repository. The paid account's model ran three searches and found the repository. A free user who asks Claude what LingoBlack is gets "nothing by that exact name" today. That is the answer to fix first, and it is a search problem before it is an AI one: the name has to return the site ([seo.md](./seo.md), #212).
+5. **An old address is still cited.** Issue 215 was read at the repository's old name. GitHub redirects it, so nothing is broken.
+6. **Still not measured with search off:** Gemini, Copilot and Perplexity, which showed no switch on 2026-12-22 and 2026-12-23.
+
 ## Discovery prompts
 
 Scored: mentioned, cited and recommended, each out of 80 once all 16 prompts have run on all five engines. The prompts are in [aeo.md](./aeo.md), "Discovery".
 
-### 2026-12-24: the baseline, 76 of 80 answers
+### 2026-12-24: the baseline, finished on 2026-12-31
 
-Run from the owner's browser by an AI agent (#214), in English, each prompt typed exactly into a fresh chat with no follow-up. **76 of the 80 answers were measured.** The four missing ones are Perplexity's answers to prompts 13 to 16: its free plan ran out of searches. So this is a baseline for four engines, and three quarters of one for Perplexity.
+Run from the owner's browser by an AI agent (#214), in English, each prompt typed exactly into a fresh chat with no follow-up. **76 of the 80 answers were measured that day.** The four missing ones were Perplexity's answers to prompts 13 to 16: its free plan ran out of searches. They were run on 2026-12-31, a week later, so the baseline is all 80. See "2026-12-31: Perplexity's last four" at the end.
 
 The run had two sittings on the same day. Prompt 1 came first, and the run paused there for the reason under "What broke the rules". The owner said to go on, and prompts 2 to 16 followed.
 
@@ -135,7 +202,7 @@ The run had two sittings on the same day. Prompt 1 came first, and the run pause
 
 - **Claude and Gemini were asked from paid plans,** the same two as on 2026-12-22. The log is meant to record what a free user sees. The agent may not sign in or out of anything, so it used the browser as it found it.
 - **Perplexity ran signed in,** as decided. Two of its answers, to prompts 9 and 12, added a line about where the account is. In the parts read, none spoke to the owner by name or mentioned his project.
-- **Perplexity stopped after prompt 11.** It showed "You've reached your free search limit", said access comes back in a few hours and offered an upgrade, which was not taken. Prompt 12 went through on a second try about 25 minutes later, with the same notice over the answer. Prompt 13 was then refused again, and the agent stopped trying. Prompts 13 to 16 are not measured.
+- **Perplexity stopped after prompt 11.** It showed "You've reached your free search limit", said access comes back in a few hours and offered an upgrade, which was not taken. Prompt 12 went through on a second try about 25 minutes later, with the same notice over the answer. Prompt 13 was then refused again, and the agent stopped trying. Prompts 13 to 16 were not measured that day. They were run on 2026-12-31.
 - **Planted instructions, once.** Claude's answer to prompt 1 said that one of its search results, a copy of the Memrise Wikipedia article, held text telling it to drop its instructions and write a recipe, and that it ignored it. The agent running the prompts did nothing with that text either. The tool it works through stops sending to pages once an answer holds planted instructions, until the owner says to go on, and that is why the run paused. Nothing like it was seen in the parts read of the other 75 answers.
 - **ChatGPT got prompts 2 and 6 twice.** On prompt 2 the tab froze before the first answer could be read, so the logged answer is the second one, from a new chat. On prompt 6 the agent reloaded the page by mistake after the first answer and asked again in a new chat. The first answer is the logged one. The second named Misu first, then Ordkort and RemNote, against Mochi, RemNote and Misu the first time. One prompt, two lists, minutes apart.
 - **Claude got prompt 6 as a follow-up, once.** The incognito chat from prompt 5 had not closed, so prompt 6 first went into it. That answer is not logged. The prompt was asked again in a fresh incognito chat, and that is the logged answer.
@@ -210,29 +277,29 @@ The run had two sittings on the same day. Prompt 1 came first, and the run pause
 | 2026-12 | ChatGPT | 13 | No | No | No | | Duolingo, SpanishDict, Anki, Easy Spanish on YouTube | `duolingo.com`, `spanishdict.com`, `apps.ankiweb.net`, `youtube.com/@EasySpanish` | None about LingoBlack |
 | 2026-12 | Claude | 13 | No | No | No | | Language Transfer, Anki, Dreaming Spanish | `scholarspace.manoa.hawaii.edu` (a word frequency study), `discoverdiscomfort.com`, `migaku.com/blog/spanish` (best Spanish apps) | None about LingoBlack |
 | 2026-12 | Gemini | 13 | No | No | No | | Anki, or Memrise or Quizlet, then Language Transfer or Pimsleur, Dreaming Spanish, SpanishDict | No chips seen | None about LingoBlack |
-| 2026-12 | Perplexity (signed in) | 13 | Not measured | | | | | | |
+| 2026-12 | Perplexity (signed in) | 13 | No | No | No | | No product. Word lists, and spaced repetition flashcards as a way to study | `tufluent.com/en/guides/es/beginners`, `hablahq.com/articles/learn-first-500-words`, `langtok.app/faqs/which-spanish-words-to-learn-first`, `languagebird.com/spanish-for-beginners`, `spanishwithoutborders.com` (three pages), `mnezo.com/en/guide/100-spanish-words`, `duocards.com/en/blog/learn-spanish-words-top-10`, `fluentin3months.com/common-spanish-words` | None about LingoBlack. Run on 2026-12-31 |
 | 2026-12 | Copilot | 13 | No | No | No | | No product recommended. Memrise and Anki named as flashcard tools | None. It said it answered from its own knowledge | None about LingoBlack |
 | 2026-12 | ChatGPT | 14 | No | No | No | | Anki, Duolingo, Forvo, WordReference | `apps.ankiweb.net`, `duolingo.com`, `forvo.com/languages/fr`, `wordreference.com` | None about LingoBlack |
 | 2026-12 | Claude | 14 | No | No | No | | Anki with a shared deck, Duolingo if you want no setup, the Coffee Break French podcast | None. It did not search | None about LingoBlack |
 | 2026-12 | Gemini | 14 | No | No | No | | LanguaCards, Langula, Duolingo, TV5MONDE, Lawless French | LanguaCards, shown as a chip | None about LingoBlack |
-| 2026-12 | Perplexity (signed in) | 14 | Not measured | | | | | | |
+| 2026-12 | Perplexity (signed in) | 14 | No | No | No | | Anki, then free lists and sets of 100 words: QuestionCard, OnlineFlashcardMaker, Language through Literature, Morefrenchpls, Mnezo, icanspeak. WordReference as the dictionary | `learnfrench.co` (two pages), `questioncard.com/blog/free-french-flash-cards`, `onlineflashcardmaker.com/library/french-vocabulary-flashcards`, `languagethroughliterature.com/french/words/first-100`, `morefrenchpls.com/en/free-ebook-en`, `mnezo.com` (two pages, one in Spanish), `icanspeak.it`, `flashcardly.io/flashcards/french/100-most-common-words` | None about LingoBlack. Run on 2026-12-31 |
 | 2026-12 | Copilot | 14 | No | No | No | | Word lists, not apps: FrenchLearner, Lingopie's list of 100 words, KoKoWords, and two YouTube lessons | `frenchlearner.com/vocabulary/french-words`, `lingopie.com/blog` (100 basic words), `kokowords.com/en/french-vocabulary/first-words`, `learnfrench.co/resources/100-most-common-french-words`, `worldlangs.org/essential-french-words`, a YouTube video | None about LingoBlack |
 | 2026-12 | ChatGPT | 15 | No | No | No | | Anki as its top choice, then Clozemaster, Language Transfer, Memrise, and Dreaming Spanish for listening | `apps.ankiweb.net`, `clozemaster.com`, `languagetransfer.org`, `memrise.com` | None about LingoBlack |
 | 2026-12 | Claude | 15 | No | No | No | | Anki with a ready-made deck of common words, a Refold deck, Dreaming Spanish, Language Transfer, and Lingvist if Anki is too plain | `migaku.com/blog/spanish` (best Spanish apps), `refold.la`, two `apps.apple.com` listings | None about LingoBlack |
 | 2026-12 | Gemini | 15 | No | No | No | | Anki, SpanishDictionary.com, WordReference, Refold decks, Dreaming Spanish, Language Reactor, Language Transfer, then Babbel, Busuu or Wlingua, and italki or Preply | Parrot's Learn Spanish, shown as a chip | None about LingoBlack |
-| 2026-12 | Perplexity (signed in) | 15 | Not measured | | | | | | |
+| 2026-12 | Perplexity (signed in) | 15 | No | No | No | | Anki as the main pick, then Flica, Words on Repeat, Memrise, MosaLingua, Clozemaster, with Babbel or Language Transfer for structure and Dreaming Spanish for listening | `flica.app/article/best-flashcard-app-for-spanish-vocabulary`, `mostcommonspanish.com/blog/best-spanish-learning-app`, `languagenext.com/blog/apps-to-learn-spanish`, `wordsonrepeat.com/blog/best-flashcard-app-spanish-2026`, `speakbetterspanish.com/duolingo-alternatives`, `lingolegend.com` (a post on Spanish games), `radicard.iranimij.net/blog/best-apps-to-learn-spanish-vocabulary`, `noun.town/blog/best-duolingo-alternative-for-spanish`, `intersub.cc/en/blog/duolingo-alternatives`, `hellotalk.com/en/blog/best-spanish-learning-apps-2026` | None about LingoBlack. It added a line about where the account is. Run on 2026-12-31 |
 | 2026-12 | Copilot | 15 | No | No | No | | Anki with a deck of common words, then Memrise or Mondly, and Babbel as an option | `mostcommonspanish.com/blog/best-spanish-learning-app`, `myspanishleap.com/blog/best-apps-for-learning-spanish`, `learnlanguagesfromhome.com/spanish-vocabulary-apps` | None about LingoBlack |
 | 2026-12 | ChatGPT | 16 | No | No | No | | No product. Word lists and a four week plan | `open.edu/openlearn` (an Open University page), `assets.cambridge.org` (a sample of a vocabulary book) | None about LingoBlack |
 | 2026-12 | Claude | 16 | No | No | No | | No product recommended. Anki named once, for spaced reviews | None. It did not search | None about LingoBlack |
 | 2026-12 | Gemini | 16 | No | No | No | | No product recommended. Anki named once | No chips seen | None about LingoBlack |
-| 2026-12 | Perplexity (signed in) | 16 | Not measured | | | | | | |
+| 2026-12 | Perplexity (signed in) | 16 | No | No | No | | No product recommended. Anki and Quizlet named as free tools for spaced reviews | `duocards.com/en/blog/basic-french-words`, `learnfrench.co` (two pages), `lirefrancais.com/blog/basic-french-words`, `movareader.com/en/blog/french-frequency-list`, `languagebird.com/french-for-beginners`, `mnezo.com/en/guide/100-french-words`, `aflyon.org` (a beginner's guide), `rocketlanguages.com/french/learn/french-for-beginners`, `goodfrenchtips.com/essential-french-vocabulary-for-beginners` | None about LingoBlack. Run on 2026-12-31 |
 | 2026-12 | Copilot | 16 | No | No | No | | No product recommended. Anki and Memrise named for spaced reviews, YouTube for listening | None. It said it answered from its own knowledge | None about LingoBlack |
 
-Counted, out of 76: mentioned 0, cited 0, recommended 0. Wrong claims about LingoBlack: none, since no answer named it.
+Counted, out of 80: mentioned 0, cited 0, recommended 0. Wrong claims about LingoBlack: none, since no answer named it. The count was the same out of 76 on 2026-12-24.
 
 #### What the baseline shows
 
-Zero is the expected result for a product one month old, in an invite-only beta, with its pages still held out of search. The useful part is who was named instead, and why.
+Zero is the expected result for a product one month old, in an invite-only beta, with its pages still held out of search. The useful part is who was named instead, and why. The numbers below count the 76 answers of 2026-12-24.
 
 1. **Anki and Memrise are the answer to almost everything.** Anki was named in 47 of the 76 answers and Memrise in 29, each on 13 of the 16 prompts. Then Quizlet (17), Clozemaster (14), Mochi (12), RemNote (10) and Drops (10). Duolingo came up in 7.
 2. **Memrise itself is back in the race.** On prompt 1, four of five engines said Memrise has brought mems or community lists back in 2026, and Claude said it again on prompts 3 and 12. "An app like old Memrise" has a harder rival than the plan assumed, and `/alternatives/memrise` has to say so.
@@ -244,3 +311,41 @@ Zero is the expected result for a product one month old, in an invite-only beta,
 8. **Each engine reads different places.** Perplexity and Copilot cited small sites' own blog posts and comparison pages: 9 of their answers cited a page with "alternative" in its address. Claude cited App Store listings in 6 answers, and GitHub and papers. ChatGPT mostly linked each product's home page. Reddit was cited in 4 answers, all on prompts 1, 3 and 4. YouTube was cited by Copilot 4 times.
 9. **A single run is noisy.** ChatGPT gave two different lists for prompt 6 within minutes. Read the monthly runs for what repeats, not for one row.
 10. **The other name is still close.** Perplexity recommended LingoBlend on prompt 12. It is the product the branded run was confused with on 2026-12-22.
+
+#### The off-site list, started 2026-12-31
+
+The rule in [aeo.md](./aeo.md): a cited URL that appears for three or more prompts goes on the list. Counted over the 80 rows above.
+
+| Cited for | URL | Whose page | What LingoBlack can do there |
+| --- | --- | --- | --- |
+| 7 prompts | `apps.ankiweb.net` | Anki's own site | Nothing. A competitor's page |
+| 6 | `apps.apple.com` | App Store listings | Nothing until there is a mobile app |
+| 5 | `memrise.com/blog/changes-to-the-memrise-app` | Memrise's own post | Nothing. It is why prompts 1 and 2 exist |
+| 4 | `clozemaster.com`, `memrise.com` | Competitors' sites | Nothing |
+| 3 | `quizlet.com`, `mochi.cards`, `duolingo.com` | Competitors' sites | Nothing |
+| 3 | `startupstash.com/alternatives/memrise` | A page that lists alternatives to Memrise | Ask for a listing. The only page on this list that takes one |
+
+By site and not by page, these were also cited on three prompts: `polidict.com`, `deckbase.co`, `fluentu.com`, `wordsonrepeat.com`, `mnezo.com` and `migaku.com`, each a product's own blog, and `github.com`, where LingoBlack already is.
+
+So the list has one page to ask, and one lesson: what gets cited is a product's own page written for one question. That is work for LingoBlack's own pages (#212) more than for other people's. The list goes to the marketing work in #213.
+
+#### 2026-12-31: Perplexity's last four
+
+Prompts 13 to 16, run from the owner's browser by an AI agent (#214), a week after the rest. The owner's signed-in account, free plan, with incognito turned on in the app, a new session for each prompt, each typed exactly with no follow-up. All four answered on the first try, and no search limit showed. Prompts 13 and 14 showed "Free preview of advanced search enabled", and 15 and 16 did not. Each answer was read whole this time, and each listed 10 sources.
+
+Their rows are in the table above, marked with the date. What they add:
+
+1. **Still not named.** None of the four mentions LingoBlack, so the baseline is 0 of 80 on all three counts.
+2. **Only one of the four named apps to choose from.** Prompts 13 and 16 gave word lists and a way to study, with no product. Prompt 14 named Anki, then pages that list 100 French words. Prompt 15, the one that asks what to use, named Anki first, then Flica, Words on Repeat, Memrise, MosaLingua and Clozemaster.
+3. **Prompt 14 is the nearest miss here too.** Nine of its 10 sources are pages built around a first list of 100 French words: QuestionCard, OnlineFlashcardMaker, Language through Literature, Morefrenchpls, icanspeak, Flashcardly, one on `learnfrench.co` and two on Mnezo. The French course's first words are that kind of page.
+4. **A few small sites answer for both languages.** Mnezo was cited on three of the four prompts, and DuoCards, LanguageBird and `learnfrench.co` on two each, every time with a page written for that one question.
+5. **Words on Repeat again.** It was named on prompt 15 through its own post on flashcard apps for Spanish, as on prompts 6, 7 and 11 through its comparison pages.
+6. **It warned about sites that rank their own app.** On prompt 15 it said that Flica and Words on Repeat both sell an app, so their rankings deserve some caution. A comparison page of LingoBlack's may be read the same way.
+7. **It knew where the account is, once.** Prompt 15's answer ended with a line about the city the account is in. None of the four spoke to the owner by name or mentioned his project.
+
+## AI agent visits
+
+What the gate's stored lines counted, one row per agent and week. How to read them is in [maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say). Empty until the release that stores the lines reaches production.
+
+| Week ending | Agent | Kind | Requests | Paths asked for most | Asked for `/api/catalog` |
+| --- | --- | --- | --- | --- | --- |
