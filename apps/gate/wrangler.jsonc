@@ -25,7 +25,8 @@
       "!/favicon.ico",
       "!/icon.svg",
       "!/apple-touch-icon.png",
-      "!/robots.txt"
+      "!/robots.txt",
+      "!/indexnow-key.txt"
     ]
   },
   // Production (`--env=""`, Worker "lingoblack"): /api/* goes to apps/api, as on

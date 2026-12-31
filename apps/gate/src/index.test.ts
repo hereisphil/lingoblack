@@ -359,6 +359,7 @@ describe("which paths run the gate in production", () => {
       "!/icon.svg",
       "!/apple-touch-icon.png",
       "!/robots.txt",
+      "!/indexnow-key.txt",
     ])
   })
 

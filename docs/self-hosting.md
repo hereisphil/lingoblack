@@ -109,6 +109,8 @@ Open the link it prints, sign up and study a word. With emails off there is noth
 
 If the token can reach more than one Cloudflare account, also set `CLOUDFLARE_ACCOUNT_ID` in the deploy steps' `env`.
 
+`production.yml` has a third job, `tell-search-engines`, that tells the IndexNow search engines which of lingoblack.com's pages changed. It runs only in `hereisphil/lingoblack`, so your deploy skips it. To use it for your own site, put your own key in `apps/web/public/indexnow-key.txt`, change `ORIGIN` in `scripts/indexnow.ts` and the repository name in the job's `if:`.
+
 ## What your copy leaves out
 
 | Not included | How to add it |
