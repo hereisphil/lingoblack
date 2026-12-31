@@ -42,6 +42,16 @@
   "vars": {
     "ENVIRONMENT": "production"
   },
+  // Workers Logs keep the aeo_request lines for 7 days (#214). An invocation log
+  // holds the visitor's address and user agent, so those stay off. A stored line
+  // still holds the request's full path: src/agents.ts says what gets no line.
+  // Inherited by env.staging.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
   "env": {
     "staging": {
       "name": "lingoblack-staging",
@@ -57,16 +67,6 @@
       },
       // /api/* goes to apps/api after the gate, so the browser stays on one origin (#165).
       "services": [{ "binding": "API", "service": "lingoblack-api-staging" }],
-      // Workers Logs, on staging only for now (#214). Production keeps the
-      // aeo_request lines once one stored line here shows that Cloudflare adds
-      // no address and no user agent to it. An invocation log holds both, so
-      // those stay off. Not inherited from the top level, which has none.
-      "observability": {
-        "enabled": true,
-        "redact_query_string": true,
-        "logs": { "enabled": true, "invocation_logs": false },
-        "traces": { "enabled": false }
-      },
       "assets": {
         "directory": "../web/dist",
         "not_found_handling": "single-page-application",
