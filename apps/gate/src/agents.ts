@@ -58,15 +58,15 @@ export function agentFor(userAgent: string | null): Agent | null {
 }
 
 /**
- * The path as the log keeps it: never the query string, which may hold a
- * token. Under /api only the public catalog is named, for the same reason.
+ * Every API route but the public catalog. Its path may hold a token, as a
+ * password reset link does, and Cloudflare stores the full path beside any
+ * line the gate writes. So these requests get no line at all.
  */
-function loggedPath(pathname: string): string {
+function isPrivateApi(pathname: string): boolean {
   const isApi = pathname === "/api" || pathname.startsWith("/api/")
   const isCatalog =
     pathname === "/api/catalog" || pathname.startsWith("/api/catalog/")
-  if (isApi && !isCatalog) return "/api/*"
-  return pathname.slice(0, PATH_MAX)
+  return isApi && !isCatalog
 }
 
 /**
@@ -76,12 +76,14 @@ function loggedPath(pathname: string): string {
 export function countRequest(request: Request, status: number): void {
   try {
     const { pathname } = new URL(request.url)
+    if (isPrivateApi(pathname)) return
     const agent = agentFor(request.headers.get("User-Agent"))
     if (agent === null && !WATCHED_PATHS.includes(pathname)) return
     console.log({
       event: "aeo_request",
       ...(agent === null ? {} : { agent: agent.name, kind: agent.kind }),
-      path: loggedPath(pathname),
+      // Never the query string, which may hold a token.
+      path: pathname.slice(0, PATH_MAX),
       status,
     })
   } catch {

@@ -341,3 +341,10 @@ Their rows are in the table above, marked with the date. What they add:
 5. **Words on Repeat again.** It was named on prompt 15 through its own post on flashcard apps for Spanish, as on prompts 6, 7 and 11 through its comparison pages.
 6. **It warned about sites that rank their own app.** On prompt 15 it said that Flica and Words on Repeat both sell an app, so their rankings deserve some caution. A comparison page of LingoBlack's may be read the same way.
 7. **It knew where the account is, once.** Prompt 15's answer ended with a line about the city the account is in. None of the four spoke to the owner by name or mentioned his project.
+
+## AI agent visits
+
+What the gate's stored lines counted, one row per agent and week. How to read them is in [maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say). Empty until the release that stores the lines reaches production.
+
+| Week ending | Agent | Kind | Requests | Paths asked for most | Asked for `/api/catalog` |
+| --- | --- | --- | --- | --- | --- |

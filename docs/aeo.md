@@ -248,10 +248,10 @@ What these rules are not: writing for a model. Google says there is no need to "
 
 ### Counting AI agents
 
-Built on 2026-12-23 in `apps/gate/src/agents.ts`. A static file never runs the Worker, so it leaves no line. A page and `/api/*` do (#212, Stage 2).
+Built on 2026-12-23 in `apps/gate/src/agents.ts`. A static file never runs the Worker, so it leaves no line. A page and the public catalog do (#212, Stage 2).
 
 - **One log line per request from a known AI agent:** the agent's name, its kind (training, search or user request), the path and the status. No IP address and no user agent string. A bot is not a person, but the habit of logging less is the same one as in [analytics.md](./analytics.md).
-- **The path has no query string,** which may hold a token. Under `/api` only the public catalog is named, and every other route is written `/api/*`. The catalog is named because a bot that asks for `/api/catalog` after a course page runs JavaScript (see Open questions).
+- **The path has no query string,** which may hold a token. Under `/api` only the public catalog is counted. Every other route leaves no line at all, because a path there can hold a token, as a password reset link does (see "What a stored line holds"). The catalog is counted because a bot that asks for `/api/catalog` after a course page runs JavaScript (see Open questions).
 - **The list of names** is one typed constant, `AI_AGENTS`, each with the vendor's own page it was read from: GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Googlebot, Google-Agent, bingbot. Google-Agent was added on 2026-12-23: Google's page on user-triggered fetchers lists it as the agent that browses when a user asks. A name goes in only from its vendor's page.
 - **Two paths are counted for any caller:** `/llms.txt` and `/.well-known/search`. Requests for them are free evidence of whether anything is looking, before building either. Their line names no agent unless the caller is a listed one.
 - **A user agent string can be faked.** These are counts to watch a trend, not proof.
@@ -270,11 +270,24 @@ A line looks like this:
 bun run --cwd apps/gate wrangler tail --env="" --search aeo_request
 ```
 
-Nothing stores the lines yet ([maintenance-plan.md](./maintenance-plan.md), "Known gaps"), so this is a look, not a 30-day count. Keeping them means turning on Workers Logs for the gate: `"observability": { "enabled": true, "logs": { "invocation_logs": false } }` in `apps/gate/wrangler.jsonc`. The free plan allows 200,000 lines and 0.5 GB a day. This plan first said it keeps 3 days. Cloudflare's page, read on 2026-12-31, gives 7 days as the longest and names no shorter time for the free plan. **Decided by the owner on 2026-12-31: store them, once a check on staging shows a stored line holds no address and no user agent.** It was left out on purpose until then: check first what Cloudflare adds to a stored line by itself, because a request's address or user agent in that metadata would undo the rule above.
+**Stored for 7 days** in Workers Logs, on staging and in production, by the `observability` block in `apps/gate/wrangler.jsonc`. In production from the first release that holds it. Cloudflare's page, read on 2026-12-31, gives 7 days as the longest a line is kept, so a 30-day count is a tally written down every week ([maintenance-plan.md](./maintenance-plan.md#58-what-ai-assistants-say)). The free plan stores 0.5 GB a day for the whole account. Past that, new lines aren't stored until midnight UTC.
 
-**What a stored line holds, seen on 2026-12-31.** Another Worker in the same account stores its logs, with invocation logs on. One of its lines held the visitor's IP address twice (`cf-connecting-ip` and `x-real-ip`), the user agent, and the city, postal code and coordinates Cloudflare works out from the address. So `invocation_logs` has to be `false` for the gate. What Cloudflare attaches to one of our own lines when it is off is still not known: Cloudflare's page doesn't say, and the way to find out is one deploy to staging and one look at a stored line there.
+**What a stored line holds,** read on staging on 2026-12-31 from three test requests:
 
-**The check on staging.** `apps/gate/wrangler.jsonc` turns Workers Logs on for the staging gate only, with invocation logs and traces off and query strings removed. Once that is deployed: open `/llms.txt` on staging, which writes one `aeo_request` line even when the password is refused. Then open that line in the Cloudflare dashboard, under Workers & Pages, `lingoblack-staging`, Observability. If it shows no address and no user agent, copy the `observability` block to the top level, so production keeps the lines, and change the test in `apps/gate/src/index.test.ts` that holds production to none. If it shows either, production stays without stored logs.
+| In the line | Stored |
+| --- | --- |
+| The visitor's IP address or place | No |
+| The user agent string | No. Only the agent's name from our list |
+| The query string | No. `redact_query_string` removes it |
+| The request's full path | **Yes.** Cloudflare adds it beside our own fields, whatever our line says |
+
+Three rules follow, and a test holds each one:
+
+- **Invocation logs stay off.** Another Worker in the account has them on, and one of its lines held the visitor's IP address, user agent, city, postal code and coordinates.
+- **A private `/api` request gets no line.** The gate used to write those as `/api/*`, but Cloudflare stored the real path next to it, and `/api/auth/reset-password/<token>` holds a token. What is lost is the count of agents that ask for private routes, which nothing here needs.
+- **The gate answers a failed API call and doesn't throw.** Workers Logs keep uncaught errors too, for any visitor, with the same full path. The web app gets the API's usual error with a 503.
+
+No cookie is set and nothing is kept on the visitor's device, so this needs no consent banner.
 
 Cloudflare's AI Crawl Control shows the same thing at the edge. Its docs say the free plan shows 24 hours. The dashboard showed the last 7 days on 2026-12-31 (see Stage 4).
 
@@ -383,7 +396,7 @@ The score is three plain counts out of 80 (16 discovery prompts on 5 engines): m
 | Does Google's AI show LingoBlack? | Clicks, impressions and average CTR in AI Overviews and AI Mode, with a separate report for Discover. Clicks and CTR were added on 2026-12-01 ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights)). The same traffic is also counted inside the normal Performance report | Search Console, Generative AI performance report. Open to every property since 2026-08-31 ([Google](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports)) |
 | Which topics bring Google's AI to LingoBlack? | Query groups, each with its impressions and its impression share: how often the AI answers for that group link to LingoBlack, in five ranges from 0-20% to 80-100% ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01) | Search Console, Insights report, "Generative AI features" card. Rolling out to some properties first |
 | Do people arrive from an assistant? | Visits by referrer (`chatgpt.com`, `perplexity.ai`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`) and by `utm_source=chatgpt.com`, through to `session_started` | PostHog (#211). Two charts are on the "LingoBlack marketing" dashboard since 2026-12-31: "Visits from AI assistants" (pageviews whose referring domain is one of the five, by domain) and "Visits tagged utm_source chatgpt.com", both over 90 days. Both were empty that day |
-| Which AI agents visit, and what do they ask for? | The gate Worker's count by bot name and kind | `wrangler tail` on the gate, Workers Logs once the owner turns them on, and AI Crawl Control |
+| Which AI agents visit, and what do they ask for? | The gate Worker's count by bot name and kind | Workers Logs on the gate, `wrangler tail` for a live look, and AI Crawl Control |
 | Does anything call the search endpoint? | Requests to `/.well-known/search` | The Worker's count, then AI Search's own usage figures |
 
 **A blank report in Search Console isn't a fault.** The site was verified on 2026-12-23, so expect little or no data at first. The generative AI report stays away until a property has enough impressions in AI features, and Google gives no number ([help page](https://support.google.com/webmasters/answer/16984139), read 2026-12-23). Impression share shows only for a query group with more than 100 impressions ([Google](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), 2026-12-01). Google never shows the single queries.
@@ -439,7 +452,7 @@ Five stages. Stage 0 needs nothing. Each later stage names what it waits on.
 - **Count AI agent page requests** by name and kind, plus any request for `/llms.txt` or `/.well-known/search`. Built on 2026-12-23.
 - **Real 404s** (#212) also end the soft 404 on those two paths.
 - **Test:** a request with a known bot's user agent is counted once, with no IP address in the log line. An unknown agent isn't counted as a bot. Staging still answers 401 without its password. In `apps/gate/src/agents.test.ts`.
-- **Decide on Markdown** after 30 days of counts. The 30 days start when the lines are stored.
+- **Decide on Markdown** after 30 days of counts. The 30 days start when the release that stores the lines reaches production.
 
 ### Stage 3: content in the first response (Phase 3, decided in #178)
 
