@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- The "adiós" mnemonic: driving off in an Audi, with a hand out the window waving goodbye. -->
+  <rect width="400" height="300" fill="#fbd38a"/>
+  <rect y="96" width="400" height="60" fill="#f9bb78"/>
+  <circle cx="200" cy="152" r="48" fill="#fff1c9"/>
+  <g fill="#fdf6e7" opacity="0.85">
+    <ellipse cx="304" cy="52" rx="36" ry="11"/>
+    <ellipse cx="326" cy="43" rx="22" ry="11"/>
+    <ellipse cx="84" cy="76" rx="30" ry="9"/>
+    <ellipse cx="66" cy="69" rx="18" ry="9"/>
+  </g>
+  <!-- Hills and fields -->
+  <path d="M0 152 q70 -44 150 -8 q60 -30 120 -4 q70 -30 130 12 v40 h-400 z" fill="#5a9a45"/>
+  <rect x="0" y="160" width="400" height="140" fill="#7dbb5f"/>
+  <!-- The road -->
+  <path d="M188 160 L212 160 L330 300 L70 300 z" fill="#3a3d45"/>
+  <g fill="#f5b942">
+    <path d="M198.6 164 h2.8 l1 12 h-4.8 z"/>
+    <path d="M196 276 h8 l1.4 24 h-10.8 z"/>
+  </g>
+  <!-- The car, from behind -->
+  <ellipse cx="200" cy="272" rx="78" ry="8" fill="#1d1f24" opacity="0.35"/>
+  <rect x="144" y="252" width="24" height="20" rx="5" fill="#1d1f24"/>
+  <rect x="232" y="252" width="24" height="20" rx="5" fill="#1d1f24"/>
+  <path d="M152 202 L167 164 Q200 155 233 164 L248 202 z" fill="#b83d2e"/>
+  <path d="M163 198 L174 170 Q200 163 226 170 L237 198 z" fill="#27344a"/>
+  <circle cx="183" cy="190" r="9" fill="#1d1f24"/>
+  <rect x="134" y="198" width="132" height="56" rx="15" fill="#d9503f"/>
+  <rect x="141" y="210" width="26" height="12" rx="5" fill="#ffd7a8"/>
+  <rect x="233" y="210" width="26" height="12" rx="5" fill="#ffd7a8"/>
+  <rect x="176" y="224" width="48" height="18" rx="3" fill="#fdf6e7"/>
+  <text x="200" y="238" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1" fill="#1d1f24">AUDI</text>
+  <rect x="130" y="246" width="140" height="11" rx="5" fill="#2a2c33"/>
+  <!-- The wave -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M126 176 L112 144" stroke="#f2c39b" stroke-width="10"/>
+    <path d="M156 188 L126 176" stroke="#3d7fc4" stroke-width="13"/>
+    <path d="M92 120 q-10 10 -9 24 M80 110 q-16 16 -13 38" stroke="#1d1f24" stroke-width="3.5"/>
+    <path d="M128 118 q9 9 9 21" stroke="#1d1f24" stroke-width="3.5"/>
+  </g>
+  <circle cx="110" cy="136" r="10" fill="#f2c39b"/>
+  <!-- Dust behind the wheels -->
+  <g fill="#fdf6e7" opacity="0.8">
+    <circle cx="132" cy="280" r="9"/>
+    <circle cx="116" cy="288" r="6"/>
+    <circle cx="268" cy="280" r="9"/>
+    <circle cx="284" cy="288" r="6"/>
+  </g>
+</svg>

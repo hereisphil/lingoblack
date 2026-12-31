@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- The "el agua" mnemonic: a guava squeezed into a glass of water. -->
+  <defs>
+    <path id="drop" d="M0 -10 C7 0 7 7 0 9 C-7 7 -7 0 0 -10 z"/>
+  </defs>
+  <rect width="400" height="300" fill="#d6efe4"/>
+  <circle cx="200" cy="150" r="118" fill="#bfe5d3"/>
+  <!-- The table -->
+  <rect x="0" y="258" width="400" height="42" fill="#b97a48"/>
+  <rect x="0" y="258" width="400" height="8" fill="#d39a66"/>
+  <!-- A whole guava, and one cut open -->
+  <path d="M84 206 q4 -14 16 -16 q-2 14 -16 16 z" fill="#5a9a45"/>
+  <path d="M82 212 v-10" stroke="#6b4a2b" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="82" cy="238" rx="27" ry="29" fill="#9ccc5a"/>
+  <ellipse cx="72" cy="226" rx="7" ry="10" fill="#c3e38d" opacity="0.8"/>
+  <circle cx="318" cy="240" r="29" fill="#9ccc5a"/>
+  <circle cx="318" cy="240" r="23" fill="#f48aa0"/>
+  <circle cx="318" cy="240" r="13" fill="#f9b3c1"/>
+  <g fill="#fdf6e7">
+    <circle cx="318" cy="229" r="2.4"/>
+    <circle cx="328" cy="235" r="2.4"/>
+    <circle cx="327" cy="246" r="2.4"/>
+    <circle cx="318" cy="251" r="2.4"/>
+    <circle cx="309" cy="246" r="2.4"/>
+    <circle cx="308" cy="235" r="2.4"/>
+    <circle cx="318" cy="240" r="2.4"/>
+  </g>
+  <!-- The glass of water -->
+  <path d="M152 150 L248 150 L238 258 L162 258 z" fill="#eaf6fc"/>
+  <path d="M155.2 184 L244.8 184 L238 258 L162 258 z" fill="#8fd0f0"/>
+  <ellipse cx="200" cy="188" rx="24" ry="5" fill="#f48aa0" opacity="0.75"/>
+  <path d="M196 196 q-10 18 4 30 q10 10 2 24" fill="none" stroke="#f48aa0" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+  <path d="M152 150 L248 150 L238 258 L162 258 z" fill="none" stroke="#7fb4d3" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M168 164 L173 240" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+  <!-- The hand and the guava -->
+  <path d="M286 30 L240 62" stroke="#c98a5e" stroke-width="26" stroke-linecap="round"/>
+  <path d="M352 -14 L272 41" stroke="#f5b942" stroke-width="36" stroke-linecap="round"/>
+  <ellipse cx="216" cy="70" rx="36" ry="27" fill="#c98a5e"/>
+  <circle cx="200" cy="88" r="31" fill="#9ccc5a"/>
+  <ellipse cx="200" cy="108" rx="25" ry="10" fill="#f48aa0"/>
+  <g fill="#fdf6e7">
+    <circle cx="188" cy="108" r="2"/>
+    <circle cx="200" cy="111" r="2"/>
+    <circle cx="212" cy="108" r="2"/>
+  </g>
+  <g fill="#c98a5e">
+    <rect x="166" y="54" width="14" height="40" rx="7" transform="rotate(14 173 74)"/>
+    <rect x="183" y="50" width="14" height="44" rx="7" transform="rotate(6 190 72)"/>
+    <rect x="200" y="50" width="14" height="44" rx="7" transform="rotate(-3 207 72)"/>
+    <rect x="217" y="54" width="14" height="40" rx="7" transform="rotate(-12 224 74)"/>
+  </g>
+  <!-- The juice -->
+  <g fill="#f48aa0">
+    <use href="#drop" x="200" y="132"/>
+    <use href="#drop" x="192" y="154"/>
+    <use href="#drop" x="207" y="170"/>
+  </g>
+</svg>

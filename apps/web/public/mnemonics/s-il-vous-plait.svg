@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- The "s'il vous plaît" mnemonic: a child holds a ball out to a seal and asks, "Seal, will you play?" -->
+  <rect width="400" height="300" fill="#cfe8f7"/>
+  <circle cx="58" cy="46" r="22" fill="#f5b942"/>
+  <rect x="0" y="150" width="400" height="90" fill="#6dbfe8"/>
+  <path d="M24 178 q10 -8 20 0 t20 0 M306 172 q10 -8 20 0 t20 0 M208 206 q10 -8 20 0 t20 0" fill="none" stroke="#eaf6fc" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="0" y="232" width="400" height="68" fill="#f3dba8"/>
+  <!-- The seal on its rock -->
+  <ellipse cx="104" cy="264" rx="94" ry="24" fill="#9aa1ab"/>
+  <ellipse cx="38" cy="236" rx="21" ry="9" transform="rotate(-32 38 236)" fill="#55637c"/>
+  <ellipse cx="34" cy="256" rx="21" ry="9" transform="rotate(18 34 256)" fill="#55637c"/>
+  <path d="M56 246 Q116 268 146 224 Q164 192 158 152" fill="none" stroke="#6f7f99" stroke-width="54" stroke-linecap="round"/>
+  <ellipse cx="172" cy="228" rx="29" ry="11" transform="rotate(28 172 228)" fill="#55637c"/>
+  <circle cx="162" cy="130" r="31" fill="#6f7f99"/>
+  <ellipse cx="188" cy="138" rx="17" ry="13" fill="#a9b6c9"/>
+  <ellipse cx="200" cy="132" rx="5.5" ry="4.5" fill="#1d1f24"/>
+  <circle cx="170" cy="119" r="4" fill="#1d1f24"/>
+  <path d="M186 142 l24 5 M185 147 l21 12" stroke="#1d1f24" stroke-width="2" stroke-linecap="round"/>
+  <!-- The child -->
+  <rect x="306" y="212" width="14" height="36" rx="6" fill="#c98a5e"/>
+  <rect x="326" y="212" width="14" height="36" rx="6" fill="#c98a5e"/>
+  <ellipse cx="311" cy="250" rx="11" ry="6" fill="#1d1f24"/>
+  <ellipse cx="335" cy="250" rx="11" ry="6" fill="#1d1f24"/>
+  <rect x="300" y="194" width="46" height="28" rx="8" fill="#27407a"/>
+  <rect x="300" y="140" width="46" height="64" rx="14" fill="#d9503f"/>
+  <circle cx="300" cy="94" r="11" fill="#1d1f24"/>
+  <circle cx="344" cy="94" r="11" fill="#1d1f24"/>
+  <circle cx="322" cy="114" r="25" fill="#c98a5e"/>
+  <path d="M297 113 a25 25 0 0 1 50 0 q-25 -17 -50 0 z" fill="#1d1f24"/>
+  <circle cx="313" cy="116" r="3" fill="#1d1f24"/>
+  <circle cx="331" cy="116" r="3" fill="#1d1f24"/>
+  <g fill="none" stroke="#1d1f24" stroke-linecap="round">
+    <path d="M308 108 q5 -4 10 -1 M326 107 q5 -3 10 1" stroke-width="2.2"/>
+    <path d="M314 126 q8 7 16 0" stroke-width="2.8"/>
+  </g>
+  <!-- The ball, held out -->
+  <path d="M308 158 L280 166" stroke="#d9503f" stroke-width="12" stroke-linecap="round"/>
+  <path d="M308 176 L280 186" stroke="#d9503f" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="252" cy="176" r="25" fill="#fdf6e7"/>
+  <path d="M252 176 L252 151 A25 25 0 0 1 273.7 163.5 z" fill="#d9503f"/>
+  <path d="M252 176 L273.7 188.5 A25 25 0 0 1 252 201 z" fill="#3d7fc4"/>
+  <path d="M252 176 L230.3 188.5 A25 25 0 0 1 230.3 163.5 z" fill="#f5b942"/>
+  <circle cx="252" cy="176" r="5" fill="#fdf6e7"/>
+  <circle cx="276" cy="166" r="7" fill="#c98a5e"/>
+  <circle cx="276" cy="187" r="7" fill="#c98a5e"/>
+</svg>
