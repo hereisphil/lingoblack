@@ -284,7 +284,7 @@ bun run --cwd apps/gate wrangler tail --env="" --search aeo_request
 Three rules follow, and a test holds each one:
 
 - **Invocation logs stay off.** Another Worker in the account has them on, and one of its lines held the visitor's IP address, user agent, city, postal code and coordinates.
-- **A private `/api` request gets no line.** The gate used to write those as `/api/*`, but Cloudflare stored the real path next to it, and `/api/auth/reset-password/<token>` holds a token. What is lost is the count of agents that ask for private routes, which nothing here needs.
+- **A private `/api` request gets no line.** The gate used to write those as `/api/*`, but Cloudflare stored the real path next to it, and `/api/auth/reset-password/<token>` holds a token. What is lost is the count of agents that ask for private routes, which nothing here needs. Checked on staging the same day, after the change: as GPTBot, a reset link's path and another private path left no line, and `/about` and `/api/catalog` left one each.
 - **The gate answers a failed API call and doesn't throw.** Workers Logs keep uncaught errors too, for any visitor, with the same full path. The web app gets the API's usual error with a 503.
 
 No cookie is set and nothing is kept on the visitor's device, so this needs no consent banner.

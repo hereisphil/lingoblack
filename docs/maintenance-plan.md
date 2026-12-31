@@ -292,8 +292,10 @@ Once a month, ask five AI assistants about LingoBlack and write down what they a
 **Count the AI agents that visit.** Every week, until 30 days are written down. Cloudflare keeps the lines for 7 days, so a missed week is lost.
 
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages**, then `lingoblack`, then **Observability**. Set the time to the last 7 days.
-2. In the Query Builder, keep the lines where `event` is `aeo_request`, count them, and group them by `agent` and `path`.
-3. Add one row per agent to "AI agent visits" in [aeo-log.md](./aeo-log.md#ai-agent-visits). After 30 days, [aeo.md](./aeo.md#counting-ai-agents) says what the count decides.
+2. Open the Query Builder, the button left of **Events**. Under **Group By**, add `agent`, then `path`. The list offers a longer name that ends in `user-agent` first: that is another Worker's field, not this one. Under **Order By**, raise "up to 10 results" to 100. Press **Run Query**.
+3. Change **Events** to **Visualizations**. The table under the chart has one row per agent and path, with its count.
+4. Remove `agent` from the groups and run it again. `/llms.txt` and `/.well-known/search` are counted for any caller, and a caller that is not on our list has no agent name, so the first table leaves those out.
+5. Add one row per agent to "AI agent visits" in [aeo-log.md](./aeo-log.md#ai-agent-visits). After 30 days, [aeo.md](./aeo.md#counting-ai-agents) says what the count decides.
 
 **What the first run taught.**
 

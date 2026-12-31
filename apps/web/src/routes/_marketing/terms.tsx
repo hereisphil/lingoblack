@@ -63,6 +63,7 @@ const messages = {
       title: "Your mnemonics",
       body: [
         "Mnemonics are stories or images that help you remember words.",
+        "You can’t write or share your own mnemonics yet. This section applies once you can.",
         `You own the mnemonics you write or upload. To show them in ${BRAND.name}, we need your permission.`,
         `When you share a mnemonic, you give ${BRAND.name} a license to:`,
         {
