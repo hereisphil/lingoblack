@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_marketing/privacy")({
  */
 const messages = {
   title: "Privacy Policy",
-  updated: "2026-12-24",
+  updated: "2026-12-31",
   intro: [
     `This page explains what ${BRAND.name} stores about you, why, and how long.`,
     `We collect only what ${BRAND.name} needs to work. We never sell your data.`,
@@ -28,7 +28,7 @@ const messages = {
         "<strong>Your account.</strong> When you sign up, we store:",
         {
           list: [
-            "The name you choose. Other learners see it under mnemonics you share.",
+            "The name you choose. Other learners will see it under mnemonics you share, once you can share them.",
             "Your email address, and whether you confirmed it",
             "Your password, only as a scrambled hash. We never see the password itself.",
             `The language you use ${BRAND.name} in`,
@@ -52,7 +52,7 @@ const messages = {
           ],
         },
         "We do not store the answers you type.",
-        "<strong>Your mnemonics.</strong> Mnemonics you share are stored with your name.",
+        "<strong>Your mnemonics.</strong> You can’t share your own mnemonics yet. When you can, the ones you share are stored with your name.",
         "<strong>Feedback.</strong> We store notes you send us, with your account.",
         "We also store the page you were on, and the face you picked, if any.",
         "In a study session, we also store the course and the word on screen.",
@@ -110,7 +110,7 @@ const messages = {
         "<strong>Have I Been Pwned</strong> checks new passwords against known data breaches. We send only the first five characters of a hash of it. The service never learns your password or your email.",
         `<strong>Google</strong>, if you sign in with Google. Google learns that you signed in to ${BRAND.name}.`,
         "<strong>PostHog</strong> (European Union) receives the page you visit, the referrer, and the device type. It does not receive your name, email, or answers you type. Requests go through our own servers first, so your sign-in cookie never reaches PostHog.",
-        "<strong>Other learners</strong> see your name and the mnemonics you share. They never see your email, your study history or your feedback.",
+        "<strong>Other learners</strong> will see your name and the mnemonics you share, once you can share them. They never see your email, your study history or your feedback.",
         "We share data with the authorities only when the law requires it.",
       ],
     },

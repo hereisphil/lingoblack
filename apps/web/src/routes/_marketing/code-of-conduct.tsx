@@ -15,9 +15,9 @@ export const Route = createFileRoute("/_marketing/code-of-conduct")({
  */
 const messages = {
   title: "Community Code of Conduct",
-  updated: "2026-12-22",
+  updated: "2026-12-31",
   intro: [
-    `${BRAND.name} learners share mnemonics to help each other remember words. These rules keep that space useful and kind.`,
+    `You can’t write or share your own mnemonics in ${BRAND.name} yet. These rules are ready for when you can, so that space stays useful and kind.`,
     "They add detail to the community rules in our <terms>Terms of Service</terms>.",
   ],
   sections: [
