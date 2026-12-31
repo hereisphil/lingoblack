@@ -310,9 +310,7 @@ export function FirstWordsSummary({
         <Heading id="save-your-words-heading" level={2} size="3">
           {messages.firstWords.heading}
         </Heading>
-        <Text variant="muted" className="max-w-md text-pretty">
-          {messages.firstWords.body}
-        </Text>
+        {/* The button before its reasons: under them it starts below a phone's first screen, where a visitor never sees it. */}
         <Link
           {...signUp}
           className={cn(
@@ -320,10 +318,18 @@ export function FirstWordsSummary({
             "w-full rounded-xl text-base sm:w-auto sm:min-w-60 pointer-fine:px-4"
           )}
           aria-keyshortcuts="Enter"
+          aria-describedby="save-your-words-detail"
         >
           {messages.firstWords.createAccount}
           <ShortcutHint />
         </Link>
+        <Text
+          id="save-your-words-detail"
+          variant="muted"
+          className="max-w-md text-pretty"
+        >
+          {messages.firstWords.body}
+        </Text>
       </section>
       <Link
         to="/courses/$courseId"

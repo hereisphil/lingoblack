@@ -8,6 +8,16 @@ From 21 December 2026 every entry is about the product: what a learner sees, or 
 
 ## 31 December 2026
 
+### `FIX` A phone shows Create an account at the end of the first words
+
+The first words are still switched off. On a real phone, the button a visitor's round ends on started below the first screen, under four lines of text.
+
+* The button now comes straight after "Save your words", and the text sits under it
+* A screen reader reads that text as the button's description
+* A browser test keeps the button on the first screen of a short phone, 375 by 667, with a word's picture above it
+* Found by finishing a round on a real phone
+* Refs [#386](https://github.com/hereisphil/lingoblack/issues/386)
+
 ### `FEATURE` A Contact page, and the Privacy Policy names the inbox
 
 `/contact` was a line that said "coming soon". It now gives the address, `phil@lingoblack.com`, and says where each kind of message goes.
